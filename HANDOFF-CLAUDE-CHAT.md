@@ -369,3 +369,10 @@ Python helper scripts used during development:
 
 ## Two malls
 - buildMall(id,X,Z,title,lineup,tint) builds a mall; MALLS.mall (x 6300) and MALLS.plaza (x 6420). MALL is the current mall (set from P.inside). Each has its own elevator (M.elev). Nexus Plaza shop door (SP.shops clothes) → XROOM clothes:plaza. The downtown mall building converts all its doors to mall and skips buildings with SP.shops.
+
+## 2026-11-28 — Nexus City multiplayer fix
+- Stale-player check now uses Firebase `.info/serverTimeOffset` (a device with a wrong clock used to drop everyone → "2 online vs 1", one-way visibility).
+- Write errors are no longer swallowed: a toast + "connection error" on the online pill.
+- Shared world: each player sends the traffic/peds around them in `mp/players/{uid}.w` (c: cars, p: peds with look seed). Others draw them as ghosts (mpEnts). When two players are close, the one whose uid sorts later becomes guest (MPGUEST): it removes and stops spawning its own traffic/peds and shows only the host's.
+- Peds in multi mode get seeded looks (seedLook) so ghosts look identical. No rules change needed.
+- Limitation: ghost cars/peds of the host can't be hijacked/hit by the guest (they still push you away).
