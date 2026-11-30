@@ -3604,14 +3604,14 @@ const HK={
   chand(x,z,y){cyl('gold',x,y-.6,y,z,.02,.02,6);cyl('gold',x,y-.7,y-.6,z,.5,.3,20);for(let k=0;k<8;k++){const a=k/8*6.283;sph('white',x+Math.sin(a)*.45,y-.78,z+Math.cos(a)*.45,.07);}glow('#fff1c9',x,y-.8,z,.001,.001,0,0);},
   win(x,z,ry,w){glow('#bcd9f2',x,1.75,z,w||1.6,1.5,ry,.85);},
   art(x,y,z,ry,seed,w){pframe(paintingTex(seed),x,y,z,w||1.3,(w||1.3)*.66,ry);},
-  stairs(x,z,w,n){for(let i=0;i<n;i++)itb('marble',x-w/2,x+w/2,0,(i+1)*.2,z-(i+1)*.34,z-i*.34,{col:1});const top=n*.2,zt=z-n*.34;itb('marble',x-w/2-3,x+w/2+3,0,top,zt-2.2,zt,{col:1});
-    for(const a of[-1,1]){itb('gold',x+a*(w/2+.05)-.03,x+a*(w/2+.05)+.03,.9,.95,zt,z);}glow('#cfe3ee',x,top+.5,zt-.02,w+5.6,1,0,.25);},
+  stairs(x,z,w,n){for(let i=0;i<n;i++)itb('marble',x-w/2,x+w/2,0,(i+1)*.2,z-(i+1)*.34,z-i*.34,{col:1});const top=n*.2,zt=z-n*.34;itb('marble',x-w/2-1,x+w/2+1,0,top,zt-2.2,zt,{col:1});
+    for(const a of[-1,1]){itb('gold',x+a*(w/2+.05)-.03,x+a*(w/2+.05)+.03,.9,.95,zt,z);}for(const a of[-1,1])cyl('gold',x+a*(w/2+.6),top,top+1,zt-1.1,.04,.04,8);itb('gold',x-w/2-1,x+w/2+1,top+.95,top+1,zt-2.2,zt-2.15);},
   garage(R,x,z,s,H){HB('steel',x-1.6,x+1.6,0,2.8,z+s*.02,z+s*.1);for(let k=0;k<9;k++)HB('dark',x-1.55,x+1.55,.2+k*.3,.23+k*.3,z+s*.1,z+s*.12);glow('#c1f354',x,3.05,z+s*.1,1.6,.22,s>0?0:Math.PI,1.2);
     act(R,x,z+s*1.3,1.6,()=>L('Vào garage xe của bạn','Enter your car garage'),()=>{GAR.page=0;GAR.from=H.id;garShow();enterInterior('mygarage',{x:H.gdoor.x,z:H.gdoor.z+.2,h:Math.PI});});}};
 function wallZ(k,z,xa,xb,h,g0,g1){if(g0==null){itb(k,xa,xb,0,h,z-.08,z+.08,{col:1});return;}itb(k,xa,g0,0,h,z-.08,z+.08,{col:1});itb(k,g1,xb,0,h,z-.08,z+.08,{col:1});itb(k,g0,g1,2.5,h,z-.08,z+.08);}
 function wallX(k,x,za,zb,h,g0,g1){if(g0==null){itb(k,x-.08,x+.08,0,h,za,zb,{col:1});return;}itb(k,x-.08,x+.08,0,h,za,g0,{col:1});itb(k,x-.08,x+.08,0,h,g1,zb,{col:1});itb(k,x-.08,x+.08,2.5,h,g0,g1);}
 /* the six interiors */
-const HSZ=[[10,8,2.8,'oak','oak'],[16,12,3.2,'paper','oak'],[22,16,3.4,'plasterW','oak'],[30,22,4,'plasterW','marble'],[36,26,4.2,'plasterW','marble'],[50,36,5.5,'plasterW','marble']];
+const HSZ=[[10,8,2.8,'oak','oak'],[16,12,3.2,'paper','oak'],[22,16,3.4,'paper','oak'],[30,22,4,'paper','oak'],[36,26,4.2,'plaster','marble'],[50,36,5.5,'plaster','marbleDk']];
 HOUSES.forEach((H,t)=>{const[w,d,h,wa,fl]=HSZ[t],cx=8000+t*130,R=room(H.id,cx,0,w,d,h,{wall:wa,floor:fl,fts:t>=3?2.2:1.8,wts:1.6,ceil:t>=3?'ceilT':'plaster',crown:t>=2?'white':null,skirt:t>=3?'white':'walnut'});R.seats=[];H.room=H.id;
   const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,k=HK,WL=wa;
   if(t===0){k.bed(R,x0+1.25,z0,1,1.4,'blanket',1);k.ward(R,x0+3.7,z0,1,1.5);k.tv(R,cx+.8,z0,1,1.1);k.kitchen(R,x1-3.3,x1-.1,z0,1);k.table(R,x1-1.7,.9,2,'oak');sofa(R,cx+.8,z0+3.4,Math.PI,1.4,'sofa');
@@ -3643,11 +3643,11 @@ HOUSES.forEach((H,t)=>{const[w,d,h,wa,fl]=HSZ[t],cx=8000+t*130,R=room(H.id,cx,0,
     // garage, gym and plants
     k.garage(R,x1-2.5,z1,-1,H);if(t===3)k.gym(R,lx,-1.5);else k.gym(R,x0+sw+3,3);
     if(t===4){k.pool(R,lx-4,lx+4,z0+8,z0+12.5);k.cinema(R,kx,z1,-1,4);}
-    if(big){k.pool(R,lx-6,lx+6,z0+8.5,z0+14);k.cinema(R,kx,z1,-1,5);k.stairs(cx,z1-3.2,5,9);for(const cxx of[lx-7.5,lx+7.5])for(const cz of[-12,6])cyl('white',cxx,0,h,cz,.32,.32,20);
-      k.chand(lx,z0+4,h);k.chand(cx,z1-5,h);k.chand(kx,z0+8,h);k.art(lx,3.6,z0+.03,0,13,3.2);}
+    if(big){k.pool(R,lx-6,lx+6,z0+8.5,z0+14);k.cinema(R,kx,z1,-1,5);k.stairs(cx,z1-7,5,9);for(const cxx of[lx-7.5,lx+7.5])for(const cz of[-12,6])cyl('white',cxx,0,h,cz,.32,.32,20);
+      k.chand(lx,z0+4,h);k.chand(cx,z1-3.5,h);k.chand(kx,z0+8,h);k.art(lx,3.6,z0+.03,0,13,3.2);}
     for(const p of[[x0+sw+.7,z0+.7],[x1-.7,z1-.7],[x0+sw+.7,z1-.7],[lx+(big?8:6),z0+.7]])k.plant(p[0],p[1],1);
     for(let q=0;q<(big?4:3);q++){k.win(x0+.03,z0+3+q*6,Math.PI/2,2.4);k.win(x1-.03,z0+3+q*6,-Math.PI/2,2.4);}
-    R.lights=big?[[x0+7,h-.4,-8,1.3,'#ffd9a8',24],[lx,h-.4,-6,1.6,'#fff1dc',28],[kx,h-.4,-4,1.5,'#fff1dc',26],[cx,h-.4,10,1.4,'#e8f0ff',26]]:[[x0+sw/2,h-.4,-5,1.2,'#ffd9a8',20],[lx,h-.4,-3,1.5,'#fff1dc',24],[kx,h-.4,-2,1.4,'#fff1dc',22],[cx,h-.4,7,1.1,'#bfe6ff',20]];}
+    R.lights=big?[[x0+7,h-.4,-8,.6,'#ffd9a8',20],[lx,h-.4,-6,.7,'#fff1dc',22],[kx,h-.4,-4,.65,'#fff1dc',20],[cx,h-.4,10,.6,'#e8f0ff',20]]:[[x0+sw/2,h-.4,-5,.6,'#ffd9a8',16],[lx,h-.4,-3,.75,'#fff1dc',18],[kx,h-.4,-2,.7,'#fff1dc',17],[cx,h-.4,7,.55,'#bfe6ff',16]];}
 });
 
 if(!Array.isArray(save.houses))save.houses=[];
@@ -3886,7 +3886,7 @@ if(SP.myGar){const G=SP.myGar,f=G.face,fz=f<0?G.z0:G.z1,bz=f<0?G.z1:G.z0,x0=G.x0
   if(hyp(homeCar.x-G.out.x,homeCar.z-G.out.z)<5){homeCar.x=SP.garage.x;homeCar.z=SP.garage.z;homeCar.h=SP.garage.h;syncCar(homeCar);}
   for(const q of cars.slice())if(q!==homeCar&&q.kind==='parked'&&hyp(q.x-gx,q.z-(zA+zB)/2)<(zB-zA)/2+4)removeCar(q);}
 /* the six houses outside: each one built from boxes, a roof, real glass, warm windows; garage doors on the three big ones */
-{const EM=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),EG=hdrReg(new T.MeshStandardMaterial({vertexColors:true,roughness:.06,metalness:.9,envMapIntensity:1.3})),EL=new T.MeshStandardMaterial({color:lin('#2b2014'),emissive:lin('#ffcf8a'),emissiveIntensity:.85}),
+{const EM=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),EG=hdrReg(new T.MeshStandardMaterial({vertexColors:true,roughness:.06,metalness:.9,envMapIntensity:1.3})),EL=new T.MeshStandardMaterial({color:lin('#2b2014'),emissive:lin('#ffc27a'),emissiveIntensity:.42}),
   EP=new T.MeshStandardMaterial({color:lin('#1f9fd6'),emissive:lin('#0d5f8a'),emissiveIntensity:.5,roughness:.05,metalness:.2});EG.userData.envBase=1.3;
   const prism=(len,dep,rh)=>{const s=new T.Shape();s.moveTo(-dep/2,0);s.lineTo(dep/2,0);s.lineTo(0,rh);s.lineTo(-dep/2,0);const g=new T.ExtrudeGeometry(s,{depth:len,bevelEnabled:false});g.rotateY(Math.PI/2);g.translate(-len/2,0,0);return g;};
   const hip=(w,d,rh)=>{const g=new T.CylinderGeometry(.02,1,rh,4,1);g.rotateY(Math.PI/4);g.scale(w/1.414,1,d/1.414);g.translate(0,rh/2,0);return g;};
@@ -3909,14 +3909,14 @@ if(SP.myGar){const G=SP.myGar,f=G.face,fz=f<0?G.z0:G.z1,bz=f<0?G.z1:G.z0,x0=G.x0
       if(!W2){B(A,cx-w/2,cx+w/2,0,3.7,fz,bz,body);B(A,cx-w/2+2,cx+w/2-1,3.7,7.2,fz+1,bz,up);B(A,cx-w/2-.6,cx+w/2+.6,7.2,7.45,fz-.8,bz+.6,'#f4f4f2');B(A,cx-w/2-.4,cx+w/2+.4,3.7,3.9,fz-1.4,bz+.4,'#f4f4f2');
         B(G,cx-w/2+.5,cx-1,.4,3.4,fz-.08,fz+.01,'#2a3a4a');B(LT,cx-w/2+.6,cx-1.1,.5,3.3,fz-.085,fz-.08);B(G,cx-w/2+2.4,cx+w/2-1.5,4.2,6.8,fz+.92,fz+1.01,'#2a3a4a');B(LT,cx-w/2+3,cx+w/2-3,4.3,6.7,fz+.915,fz+.912);
         B(G,cx-w/2+.4,cx+w/2-.4,4.9,5.0,fz-.4,fz-.35,'#9fc3d6');B(A,cx-.6,cx+.6,0,2.6,fz-.06,fz,'#1f2329');
-        if(t===4){B(A,cx-w/2-1,cx+w/2+1,0,.12,lt.z0+1,fz-1,'#d8cbb0');const px0=cx-w/2+1,px1=cx+1.6;B(PL,px0,px1,.06,.14,lt.z0+2.4,fz-2.4,'#000');B(A,px0-.3,px1+.3,0,.16,lt.z0+2.1,fz-2.1,'#f4f4f2');
+        if(t===4){B(A,cx-w/2-1,cx+w/2+1,0,.12,lt.z0+1,fz-1,'#d8cbb0');const px0=cx-w/2+1,px1=cx+1.6;B(PL,px0,px1,.15,.2,lt.z0+2.4,fz-2.4,'#000');B(A,px0-.3,px1+.3,0,.16,lt.z0+2.1,fz-2.1,'#f4f4f2');
           for(const a of[px0-1.5,px1+1.5])tree(a,lt.z0+1.8,.9,1);for(let k=0;k<3;k++)B(A,px1+1+k*1.1,px1+1.8+k*1.1,.12,.45,fz-4,fz-2.2,'#ffffff');}}
       else{const cw=16;B(A,cx-cw/2,cx+cw/2,0,h,fz,bz,body);for(const a of[-1,1])B(A,cx+a*(cw/2+3.5)-3.5,cx+a*(cw/2+3.5)+3.5,0,7.2,fz+1,bz,body);
         for(const y of[3.5,7])B(A,cx-w/2,cx+w/2,y,y+.25,fz-.05+(Math.abs(y-7)<.1?1:0),bz,'#e3ddd0');Gx(hip(cw+1.2,d+1.2,3.2),cx,h,(fz+bz)/2,'#5b6470');for(const a of[-1,1])Gx(hip(8,d-1,2.2),cx+a*(cw/2+3.5),7.2,(fz+bz)/2+.5,'#5b6470');
         for(let k=0;k<6;k++){const x=cx-6.25+k*2.5;Gx(new T.CylinderGeometry(.38,.42,8.3,16),x,1.15+4.15,fz-3.2,'#ffffff');}B(A,cx-7.6,cx+7.6,0,.5,fz-4.6,fz,'#efeae0');B(A,cx-7.6,cx+7.6,.5,1.15,fz-4.3,fz,'#efeae0');
         B(A,cx-7.4,cx+7.4,9.45,10.1,fz-3.8,fz-.2,'#ffffff');{const s=new T.Shape();s.moveTo(-7.7,0);s.lineTo(7.7,0);s.lineTo(0,2.4);s.lineTo(-7.7,0);Gx(new T.ExtrudeGeometry(s,{depth:3.6,bevelEnabled:false}),cx,10.1,fz-3.8,'#ffffff');}
         B(A,cx-1,cx+1,1.15,4.2,fz-.08,fz,'#c9a227');for(const y of[1.4,4.9,8.2])for(const a of[-6.5,-4,4,6.5])win(cx+a,y,1.4,2.2,1);for(const a of[-1,1])for(const y of[1.4,4.6])for(const q of[-2,0,2])win(cx+a*(cw/2+3.5)+q,y,1.1,1.9,1,fz+1);
-        const fx=cx,fzz=lt.z0+6;Gx(new T.CylinderGeometry(3,3.2,.6,28),fx,.3,fzz,'#f4f4f2');B(PL,fx-2.4,fx+2.4,.56,.62,fzz-2.4,fzz+2.4,'#000');Gx(new T.CylinderGeometry(.35,.5,2.2,12),fx,1.4,fzz,'#f4f4f2');Gx(new T.CylinderGeometry(1,1,.25,20),fx,2.4,fzz,'#f4f4f2');
+        const fx=cx,fzz=lt.z0+6;Gx(new T.CylinderGeometry(3,3.2,.6,28),fx,.3,fzz,'#f4f4f2');B(PL,fx-2.3,fx+2.3,.6,.65,fzz-2.3,fzz+2.3,'#000');Gx(new T.CylinderGeometry(.35,.5,2.2,12),fx,1.4,fzz,'#f4f4f2');Gx(new T.CylinderGeometry(1,1,.25,20),fx,2.4,fzz,'#f4f4f2');
         for(const a of[-1,1]){tree(cx+a*12.5,lt.z0+3,1.1);tree(cx+a*12.5,lt.z0+8,1.1);B(A,cx+a*9-.25,cx+a*9+.25,0,3.6,lt.z0+1,lt.z0+1.5,'#2b2b2b');}B(A,cx-w/2-1,cx+w/2+1,0,.08,lt.z0,fz-4.6,'#cfc6b4');}
       // garage door on the right of the facade
       const gx=W2?cx+11.5:cx+w/2-2.8,gz=W2?fz+1:fz;B(A,gx-2.2,gx+2.2,0,3.0,gz-.08,gz-.02,'#c9ced4');for(let k=0;k<10;k++)B(A,gx-2.15,gx+2.15,.15+k*.28,.18+k*.28,gz-.11,gz-.08,'#8f959c');B(LT,gx-2,gx+2,3.05,3.15,gz-.12,gz-.1);
