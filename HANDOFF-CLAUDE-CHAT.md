@@ -376,3 +376,11 @@ Python helper scripts used during development:
 - Shared world: each player sends the traffic/peds around them in `mp/players/{uid}.w` (c: cars, p: peds with look seed). Others draw them as ghosts (mpEnts). When two players are close, the one whose uid sorts later becomes guest (MPGUEST): it removes and stops spawning its own traffic/peds and shows only the host's.
 - Peds in multi mode get seeded looks (seedLook) so ghosts look identical. No rules change needed.
 - Limitation: ghost cars/peds of the host can't be hijacked/hit by the guest (they still push you away).
+
+## 2026-11-30 — Home garage + premium cars
+- Lost purchases: index.html skipped cloud saves after a mid-game sync (`stale`), so the older cloud copy won on next load. City saves now always sync.
+- 10 premium bodies p_drift…p_aero (CAR_T + PREM: name, price, accent, colours): own silhouettes, premKit (wings/bars/grilles…), light bars, accent rims, underglow, tinted glass. Never in traffic. Nexus Motors sells only these.
+- Speeds: spec.top hard cap in carStep (300 km/h premium, 500 km/h legend); steering calmer above 45 m/s; player car sub-steps at speed.
+- ownCar(c): hp getter fixed at 100 → owned cars never break.
+- Garage: building on the house driveway (SP.myGar), room 'mygarage' at x 7500 with 12 bays (GAR, garShow, garDrive, page panel if >12). Buying sends the car there + waypoint.
+- Old saves: street-car types in save.garage are migrated to the premium of the same class.
