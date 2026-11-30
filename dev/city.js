@@ -2413,7 +2413,7 @@ function heal(n){P.hp=Math.min(maxHp(),P.hp+n);}
 let shopOpen=null;
 function shopItems(id){const S=SHOPS[id];if(S.kind==='clothes'){const L2=[];for(const k in OUTFITS){const o=OUTFITS[k],own=save.outfits.includes(k);if(S.own&&!own)continue;L2.push({n:o.n,d:own?(save.outfit===k?L('Đang mặc','Wearing'):L('Đã có · bấm để mặc','Owned · tap to wear')):'',p:own?0:o.p,label:own?(save.outfit===k?'✓':L('Mặc','Wear')):null,dis:save.outfit===k,fn:()=>{if(!own)save.outfits.push(k);save.outfit=k;rebuildPlayer();}});}
     if(!S.own||save.capOwned)L2.push({n:L('Mũ lưỡi trai','Baseball cap'),d:save.capOwned?(save.cap?L('Đang đội · bấm để bỏ','On · tap to remove'):L('Đã có · bấm để đội','Owned · tap to wear')):'',p:save.capOwned?0:80,label:save.capOwned?(save.cap?L('Bỏ','Remove'):L('Đội','Wear')):null,fn:()=>{save.capOwned=true;save.cap=!save.cap;rebuildPlayer();}});return L2;}
-  if(S.kind==='cars'){return Object.keys(VEH).filter(k=>VEH[k].prem).map(k=>({n:VEH[k].n,d:(save.garage.some(o=>o.type===k)?L('Đã có trong garage · ','Already in your garage · '):'')+PREM[k].kmh+L(' km/h · không bao giờ hư · giao về garage nhà bạn',' km/h · never breaks · delivered to your home garage'),p:VEH[k].p,fn:()=>buyVehicle(k)}));}
+  if(S.kind==='cars'){return Object.keys(VEH).filter(k=>VEH[k].prem).map(k=>({n:VEH[k].n,d:(save.garage.some(o=>o.type===k)?L('Đã có trong garage · ','Already in your garage · '):'')+PREM[k].kmh+L(' km/h · không bao giờ hư · giao về garage nhà bạn',' km/h · never breaks · delivered to your home garage'),p:VEH[k].p,img:k,fn:()=>buyVehicle(k,PREM[k].cols[0])}));}
   return S.items.map(it=>{if(it.w){const own=!!save.weapons[it.w];return Object.assign({},it,{dis:own,label:own?L('Đã có','Owned'):null,fn:()=>{save.weapons[it.w]=true;save.ammo[it.w]+=({pistol:36,smg:120,rifle:60})[it.w];selectWeapon(it.w);}});}
     if(it.a)return Object.assign({},it,{dis:!save.weapons[it.a],d:save.weapons[it.a]?L('Đang có ','You have ')+save.ammo[it.a]:L('Cần mua súng trước','Buy the gun first'),fn:()=>{save.ammo[it.a]+=it.q;}});
     const dis=(it.need==='car'&&!P.car)||(it.ok&&!it.ok());return Object.assign({},it,{dis,d:it.need==='car'&&!P.car?L('Cần lái xe tới đây','Drive a car here first'):it.d});});}
@@ -2422,14 +2422,25 @@ let relock=false;
 function freeMouse(){if(document.pointerLockElement===cv){relock=true;try{document.exitPointerLock();}catch(_){}}lockHintUpd();}
 function backMouse(){if(relock&&!shopOpen&&!mapOpen&&!paused){relock=false;mouseLock();}lockHintUpd();}
 function lockHintUpd(){if(hud&&hud.lockHint)hud.lockHint.hidden=MOBILE||document.pointerLockElement===cv||!!shopOpen||mapOpen||paused||!active;}
+/* a studio photo of a car for the shop list: rendered once with the game's own renderer and kept as an image */
+const THUMB={};let thumbRig=null;
+function carThumb(type,color){const key=type+'|'+color;if(THUMB[key])return THUMB[key];
+  try{if(!thumbRig){const sc=new T.Scene();sc.background=lin('#1b1e24');sc.add(new T.HemisphereLight(0xdfe8ff,0x2a2c33,1.15));const d1=new T.DirectionalLight(0xffffff,2.2);d1.position.set(5,7,6);sc.add(d1);const d2=new T.DirectionalLight(0x9fc4ff,.9);d2.position.set(-6,3,-4);sc.add(d2);
+      const fl=new T.Mesh(new T.CircleGeometry(5.5,40).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:lin('#2b2f37'),roughness:.55,metalness:.2}));sc.add(fl);
+      const cv=document.createElement('canvas');cv.width=320;cv.height=180;thumbRig={sc,cam:new T.PerspectiveCamera(26,1,.1,100),cv};}
+    const R=thumbRig,el=renderer.domElement,W=el.width,H=el.height,m=makeCar(type,color);R.sc.add(m.g);m.g.position.set(0,0,0);m.g.rotation.set(0,0,0);
+    const s=CAR_T[type]||{len:4.5},dist=s.len*2.05+2.2;R.cam.aspect=W/H;R.cam.position.set(dist*.62,dist*.3,dist*.78);R.cam.lookAt(0,.75,0);R.cam.updateProjectionMatrix();
+    const sh=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.setRenderTarget(null);renderer.render(R.sc,R.cam);renderer.shadowMap.enabled=sh;
+    const g=R.cv.getContext('2d'),ch=Math.min(H,W*180/320)*.7,cw=ch*320/180;g.drawImage(el,(W-cw)/2,(H-ch)/2,cw,ch,0,0,320,180);
+    scene.add(m.g);m.g.visible=false;(carPool[type]=carPool[type]||[]).push(m);return THUMB[key]=R.cv.toDataURL('image/jpeg',.86);}catch(e){console.warn('thumb',e);return '';}}
 function openShop(id){shopOpen=id;freeMouse();keys.clear();renderShop();hud.shop.hidden=false;sfx('door');tutEvent('shop');}
 function closeShop(){shopOpen=null;hud.shop.hidden=true;writeSave();backMouse();}
 function renderShop(){const id=shopOpen;if(!id)return;const its=shopItems(id);hud.shop.querySelector('h3').textContent=SHOPS[id].n;hud.shop.querySelector('.nc-cash').textContent=fmt$(save.money);
   const ul=hud.shop.querySelector('.nc-items');ul.innerHTML='';its.forEach((it,i)=>{const b=document.createElement('button');b.type='button';const poor=it.p>save.money;b.disabled=!!it.dis||poor&&!it.label;
-    b.innerHTML=`<span class="k">${i+1}</span><span class="t"><b></b><small></small></span><span class="p"></span>`;b.querySelector('b').textContent=it.n;b.querySelector('small').textContent=it.d||'';b.querySelector('.p').textContent=it.label||(it.p?fmt$(it.p):L('Miễn phí','Free'));
-    b.addEventListener('click',()=>buyItem(it));ul.appendChild(b);});}
+    b.innerHTML=`<span class="k">${i+1}</span>${it.img?`<img class="nc-carpic" alt="" src="${carThumb(it.img,PREM[it.img]?PREM[it.img].cols[0]:'#888888')}">`:''}<span class="t"><b></b><small></small></span><span class="p"></span>`;b.querySelector('b').textContent=it.n;b.querySelector('small').textContent=it.d||'';b.querySelector('.p').textContent=it.label||(it.p?fmt$(it.p):L('Miễn phí','Free'));
+    if(it.img)b.classList.add('car');b.addEventListener('click',()=>buyItem(it));ul.appendChild(b);});}
 function buyItem(it){if(it.dis)return;if(it.p>save.money){showPrompt(L('Không đủ tiền','Not enough money'),1.2);return;}save.money-=it.p;it.fn();sfx(it.p?'cash':'door');writeSave();renderShop();if(it.p)showPrompt(L('Đã mua: ','Bought: ')+it.n,1.4);}
-function buyVehicle(k){const col=PREM[k]?pick(PREM[k].cols):pick(CARC);save.garage.push({type:k,color:col});writeSave();closeShop();
+function buyVehicle(k,cl){const col=cl||(PREM[k]?pick(PREM[k].cols):pick(CARC));save.garage.push({type:k,color:col});writeSave();closeShop();
   if(SP.myGar)setWaypoint(SP.myGar.door.x,SP.myGar.door.z,L('Garage nhà bạn','Your garage'));
   banner(VEH[k].n,L('Xe đã được đưa về garage nhà bạn · vào garage để lái','Delivered to your home garage · go in to drive it'),4);}
 function ownCar(c){Object.defineProperty(c,'hp',{get:()=>100,set:()=>{},configurable:true});c.owned=c.owned||1;c.unbreak=1;return c;}
@@ -3812,7 +3823,7 @@ const css=document.createElement('style');css.textContent=`
 .nc-shopbox{width:min(460px,92vw);max-height:86vh;overflow:auto;background:#101318;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px;display:grid;gap:10px}
 .nc-shophead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.nc-shophead h3{margin:0;font:700 22px "Space Grotesk",Inter,sans-serif}.nc-cash{font:700 18px "Space Grotesk",Inter,sans-serif;color:#c1f354}
 .nc-items{display:grid;gap:6px}.nc-items button{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 12px;color:#fff;font:500 14px Inter,sans-serif;cursor:pointer}
-.nc-items button:hover:not(:disabled){background:rgba(193,243,84,.12);border-color:rgba(193,243,84,.4)}.nc-items button:disabled{opacity:.45;cursor:default}
+.nc-items button.car{grid-template-columns:26px 136px 1fr auto;padding-top:8px;padding-bottom:8px}.nc-carpic{width:136px;height:76px;border-radius:8px;object-fit:cover;display:block;box-shadow:0 2px 10px rgba(0,0,0,.35)}.nc-items button:hover:not(:disabled){background:rgba(193,243,84,.12);border-color:rgba(193,243,84,.4)}.nc-items button:disabled{opacity:.45;cursor:default}
 .nc-items .k{width:24px;height:24px;border-radius:6px;background:#fff;color:#111;display:grid;place-items:center;font-weight:700;font-size:12px}.nc-items small{display:block;color:#aab;font-size:12px;margin-top:2px}.nc-items .p{font:700 15px "Space Grotesk",Inter,sans-serif;color:#c1f354}
 .nc-shopbox p{margin:0;color:#99a;font-size:12px}.nc-shopx{justify-self:end;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 14px;font:500 13px Inter,sans-serif;cursor:pointer}
 .nc-touch{position:absolute;inset:0}
