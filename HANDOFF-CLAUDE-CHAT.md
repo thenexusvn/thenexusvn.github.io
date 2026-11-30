@@ -406,3 +406,6 @@ Python helper scripts used during development:
 - Interiors: rooms hs1..hs6 at x 8000+130·t, furniture kit HK (bed=sleep to morning+heal+save, fridge, TV, shower/bath, PC=Nexus Motors online, wardrobe, safe=stashAtHome, gym=run boost, piano, bar, pool, cinema, shelves, stairs, garage door).
 - Door: not owned → "For sale" → shop buy_<id>; owned → enter; MP: player data `hs` lists owned ids, friends near the door get "Visit X's house". 
 - hs4–hs6 have a garage (exterior roll-up door + door inside the house) into the same 'mygarage'; GAR.from decides where the car comes out; deliveries waypoint to the best owned garage house.
+
+## 2026-11-30 — Admin gift
+- adminGift(): free mode, once (save.adminGift). If the signed-in email is in window.NEXUS_ADMIN_EMAILS (the site admin list, 1 entry): +$10,000,000 and every premium car + legend added to save.garage. Retries every 3 s for 2 min while sign-in loads. No email is hard-coded in city.js.

@@ -5288,6 +5288,12 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;MP.t-=dt;const now=Date.now()+MP.o
   if(MP.el&&(MP.n!==n||MP.errN!==MP.err)){MP.n=n;MP.errN=MP.err;MP.el.textContent='🌐 '+L('Đang online: ','Online: ')+n+(MP.err?L(' · lỗi kết nối',' · connection error'):'');}}
 
 // free mode: collect the one-time reward of a finished story
+/* one-time gift for the site admin's own account only: $10,000,000 plus every car in the game and the Legend */
+const isAdminEmail=em=>(window.NEXUS_ADMIN_EMAILS||[]).map(x=>String(x).toLowerCase()).includes(em);
+function adminGift(){if(STORY||save.adminGift)return true;const u=window.NexusData&&window.NexusData.user,em=u&&u.email&&String(u.email).toLowerCase();if(!em)return false;if(!isAdminEmail(em))return true;
+  save.adminGift=1;save.money+=10000000;for(const k of [...Object.keys(PREM),'legend'])if(!save.garage.some(o=>o.type===k))save.garage.push({type:k,color:PREM[k]?PREM[k].cols[0]:'#d4a017'});writeSave();
+  setTimeout(()=>banner(L('Quà Admin','Admin gift'),L('+$10.000.000 và toàn bộ xe (kể cả Siêu xe Huyền Thoại) đã vào garage','+$10,000,000 and every car (Legend included) is now in your garage'),4),1500);return true;}
+{let tries=0;const tk=()=>{if(adminGift()||++tries>40)return;setTimeout(tk,3000);};setTimeout(tk,2500);}
 if(!STORY){let lg=null;try{lg=JSON.parse(localStorage.getItem('nexus-city2-legend')||'null');}catch(_){}
   if(lg&&lg.done&&!lg.claimed){lg.claimed=true;try{localStorage.setItem('nexus-city2-legend',JSON.stringify(lg));}catch(_){}
     if(!save.garage.some(o=>o.type==='legend')){save.money+=500000;save.garage.push({type:'legend',color:'#d4a017'});save.legend=true;writeSave();setTimeout(()=>banner(L('Phần thưởng phá đảo!','Story reward!'),L('+$500.000 và Siêu xe Huyền Thoại 500 km/h · xe ở garage nhà bạn','+$500,000 and the 500 km/h Legend supercar · it is in your home garage'),5),2500);}}}
