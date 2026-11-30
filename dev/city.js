@@ -2425,12 +2425,12 @@ function lockHintUpd(){if(hud&&hud.lockHint)hud.lockHint.hidden=MOBILE||document
 /* a studio photo of a car for the shop list: rendered once with the game's own renderer and kept as an image */
 const THUMB={};let thumbRig=null;
 function carThumb(type,color){const key=type+'|'+color;if(THUMB[key])return THUMB[key];
-  try{if(!thumbRig){const sc=new T.Scene();sc.background=lin('#1b1e24');sc.add(new T.HemisphereLight(0xdfe8ff,0x2a2c33,1.15));const d1=new T.DirectionalLight(0xffffff,2.2);d1.position.set(5,7,6);sc.add(d1);const d2=new T.DirectionalLight(0x9fc4ff,.9);d2.position.set(-6,3,-4);sc.add(d2);
+  try{if(!thumbRig){const sc=new T.Scene();sc.background=lin('#1b1e24');sc.add(new T.HemisphereLight(0xdfe8ff,0x2a2c33,.75));const d1=new T.DirectionalLight(0xffffff,1.5);d1.position.set(5,7,6);sc.add(d1);const d2=new T.DirectionalLight(0x9fc4ff,.9);d2.position.set(-6,3,-4);sc.add(d2);
       const fl=new T.Mesh(new T.CircleGeometry(5.5,40).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:lin('#2b2f37'),roughness:.55,metalness:.2}));sc.add(fl);
       const cv=document.createElement('canvas');cv.width=320;cv.height=180;thumbRig={sc,cam:new T.PerspectiveCamera(26,1,.1,100),cv};}
     const R=thumbRig,el=renderer.domElement,W=el.width,H=el.height,m=makeCar(type,color);R.sc.add(m.g);m.g.position.set(0,0,0);m.g.rotation.set(0,0,0);
-    const s=CAR_T[type]||{len:4.5},dist=s.len*2.05+2.2;R.cam.aspect=W/H;R.cam.position.set(dist*.62,dist*.3,dist*.78);R.cam.lookAt(0,.75,0);R.cam.updateProjectionMatrix();
-    const sh=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.setRenderTarget(null);renderer.render(R.sc,R.cam);renderer.shadowMap.enabled=sh;
+    const s=CAR_T[type]||{len:4.5},dist=s.len*2.35+2.6;R.cam.aspect=W/H;R.cam.position.set(dist*.62,dist*.3,dist*.78);R.cam.lookAt(0,.75,0);R.cam.updateProjectionMatrix();
+    const sh=renderer.shadowMap.enabled,ex=renderer.toneMappingExposure;renderer.shadowMap.enabled=false;renderer.toneMappingExposure=.95;renderer.setRenderTarget(null);renderer.render(R.sc,R.cam);renderer.shadowMap.enabled=sh;renderer.toneMappingExposure=ex;
     const g=R.cv.getContext('2d'),ch=Math.min(H,W*180/320)*.7,cw=ch*320/180;g.drawImage(el,(W-cw)/2,(H-ch)/2,cw,ch,0,0,320,180);
     scene.add(m.g);m.g.visible=false;(carPool[type]=carPool[type]||[]).push(m);return THUMB[key]=R.cv.toDataURL('image/jpeg',.86);}catch(e){console.warn('thumb',e);return '';}}
 function openShop(id){shopOpen=id;freeMouse();keys.clear();renderShop();hud.shop.hidden=false;sfx('door');tutEvent('shop');}
