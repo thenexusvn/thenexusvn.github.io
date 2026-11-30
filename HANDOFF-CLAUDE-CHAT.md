@@ -387,3 +387,6 @@ Python helper scripts used during development:
 
 ## 2026-11-30 — MP ride-along
 - In multiplayer, walk up to a friend who is in a car (moving < ~22 km/h) and press F/E: P.ride = their uid. Your position follows their car (mpTick), your body hides, you send r:<uid>; their screen hides your avatar and says you're riding. F again, or them leaving the car, drops you beside it (mpRideOff). The car stays theirs (nothing changes in their garage).
+
+## 2026-11-30 — Premium top speeds by price
+- PKMH: drift 200, storm 215, shark 230, classic 245, volt 260, royal 275, titan 290, raptor 305, neon 325, aero 350 km/h (legend stays 500). Shop text and drive-out banner show each car's speed. All reach top in ~4–7 s.
