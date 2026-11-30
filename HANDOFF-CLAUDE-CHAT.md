@@ -400,3 +400,9 @@ Python helper scripts used during development:
 - Reward $500,000 (+ Legend). Credits list Philip as a villain.
 - Rev: revCar (top ≥ 300 km/h: raptor, neon, aero, legend) → Space = rev (engine pitch, exhaust flames, pops) instead of handbrake.
 - NOT tested in the browser (browser tools unavailable this turn); node --check only.
+
+## 2026-11-30 — Houses for sale
+- HOUSES (hs1..hs6, $25k → $3M) on blocks 12,2 (3 lots), 12,1 (2 villas), 12,0 (mansion) — ESTATE map; those blocks skip the generic houses. Exteriors built in the garage-EXT phase (vertex-coloured boxes, real glass, lit windows, pools/fountain, for-sale board hidden once owned via houseSigns()).
+- Interiors: rooms hs1..hs6 at x 8000+130·t, furniture kit HK (bed=sleep to morning+heal+save, fridge, TV, shower/bath, PC=Nexus Motors online, wardrobe, safe=stashAtHome, gym=run boost, piano, bar, pool, cinema, shelves, stairs, garage door).
+- Door: not owned → "For sale" → shop buy_<id>; owned → enter; MP: player data `hs` lists owned ids, friends near the door get "Visit X's house". 
+- hs4–hs6 have a garage (exterior roll-up door + door inside the house) into the same 'mygarage'; GAR.from decides where the car comes out; deliveries waypoint to the best owned garage house.
