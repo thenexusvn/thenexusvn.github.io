@@ -393,3 +393,10 @@ Python helper scripts used during development:
 
 ## 2026-11-30 — Car photos in Nexus Motors
 - carThumb(type,color): renders the car once in a small studio scene with the game renderer (main canvas, then drawImage crop → JPEG data URL, cached in THUMB). Shop items with `img` get .nc-carpic + button.car layout. Buying gives the colour shown (PREM.cols[0]).
+
+## 2026-11-30 — Story: twist, harder finale, rev button, $500k
+- Story gunmen (n.story): range 46, fire every .5–.9 s (bosses 3-shot bursts), hit .52, dmg 8+chapter (bosses 16). District bosses 900+220i hp, crews 5+i × (200+30i).
+- Finale (stStartTower/stTowerTick): Vương 2600 hp + 8 guards, backup waves at 66%/33%. At 20% → stTwist → filmTwist (Philip shoots Vương, reveals he ran the Syndicate and the ch4 apology call was bait) → SS.twist=1 (checkpoint: retries start at Philip). Philip 3400 hp, shielded (n.inv, hurtNPC ignores) while red-jacket guards live; reshield + 5 guards at 66%/33%. At 12% he flees in the heli: 450 hp, bullet-proof for 3 s, smg + rockets (red ring telegraph, 40 dmg, r 4.6), guard waves every 22 s. Heli down → victory. SS.twist resets with lives.
+- Reward $500,000 (+ Legend). Credits list Philip as a villain.
+- Rev: revCar (top ≥ 300 km/h: raptor, neon, aero, legend) → Space = rev (engine pitch, exhaust flames, pops) instead of handbrake.
+- NOT tested in the browser (browser tools unavailable this turn); node --check only.
