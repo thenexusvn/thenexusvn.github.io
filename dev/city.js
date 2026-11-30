@@ -2317,7 +2317,7 @@ function seqUpdate(dt){const q=P.seq,c=q.c,H=P.H,D=c.m.D,S=D.seat;q.t+=dt;let sp
   if(q.ph==='pull'){const k=Math.min(1,q.t/.6);H.armL.rotation.x=H.armR.rotation.x=-1.35+k*.6;H.elL.rotation.x=H.elR.rotation.x=-.5;H.spine.rotation.x=-.32*Math.sin(Math.min(1,q.t/.8)*Math.PI);}
   if(q.ph==='climb'){const k=Math.min(1,q.t/.55),u=Math.sin(k*Math.PI);H.legR.rotation.x=-1.1*u;H.knR.rotation.x=1.2*u;H.spine.rotation.x=.35*u;H.root.position.y+=.18*u;}
 }
-function toggleCar(){
+function toggleCar(){if(MP.on&&(P.ride||mpRideNear())){const o=mpRideOpt();if(o){o.fn();return;}}
   if(P.koT>0||P.seq)return;
   if(P.tour){endTour();return;}if(P.plane){exitPlane();return;}if(!P.car){const pl=nearPlane();if(pl){enterPlane(pl);return;}}
   if(P.car){const c=P.car;if(Math.abs(c.vf)>6){showPrompt('Giảm tốc để xuống xe',1.2);return;}
@@ -3982,7 +3982,7 @@ function sitUpdate(dt){const S=P.sit,H=P.H,st=S.s;P.moving=0;P.h=st.h;H.root.pos
   const mv=K('w')||K('a')||K('s')||K('d')||K('arrowup')||K('arrowdown')||K('arrowleft')||K('arrowright')||Math.abs(joy.x)+Math.abs(joy.y)>.3;if(mv&&!(S.left>0))standUp();}
 function trayUpdate(){const want=!!P.tray;if(!want){if(TRAYM&&TRAYM.parent)TRAYM.parent.remove(TRAYM);return;}const m=trayMesh(P.tray.col);if(m.parent!==P.H.root)P.H.root.add(m);
   if(P.sit)m.position.set(0,.785,.58);else{m.position.set(0,1.02,.4);const H=P.H;H.armL.rotation.x=H.armR.rotation.x=-.8;H.elL.rotation.x=H.elR.rotation.x=-.75;}}
-function interactOption(){const t=P.car||P,near=(p,r)=>p&&hyp(P.x-p.x,P.z-p.z)<r;{const so=stDoorOption()||bbOption();if(so)return so;}
+function interactOption(){if(MP.on){const ro=mpRideOpt();if(ro)return ro;}const t=P.car||P,near=(p,r)=>p&&hyp(P.x-p.x,P.z-p.z)<r;{const so=stDoorOption()||bbOption();if(so)return so;}
   if(P.inside){const R=ROOMS[P.inside];
     if(P.sit)return{k:'E',txt:P.sit.left>0?L('Đang ăn · bấm E để đứng dậy','Eating · press E to stand up'):L('Đứng dậy','Stand up'),fn:standUp};
     {const mo=mallOption()||robOption();if(mo)return mo;}
@@ -4035,7 +4035,7 @@ function playerUpdate(dt){
   const wantBlock=!armed&&!P.car&&(K('k')||cam.rmb||tb.block);if(wantBlock&&!P.blocking)P.blockStart=time;P.blocking=wantBlock;P.H.blockHold=wantBlock;if(wantBlock)P.H.block=.1;
   if(P.blocking){const f=nearestFoe(5);if(f)P.h=lerpA(P.h,Math.atan2(f.x-P.x,f.z-P.z),1-Math.exp(-14*dt));}
   if(P.lunge>0&&!P.car){const s=Math.min(P.lunge,dt*9);P.lunge-=s;P.x+=Math.sin(P.h)*s;P.z+=Math.cos(P.h)*s;}
-  const fwd=clamp((K('w')||K('arrowup')?1:0)-(K('s')||K('arrowdown')?1:0)+joy.y,-1,1),side=clamp((K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x,-1,1);
+  const fwd=P.ride?0:clamp((K('w')||K('arrowup')?1:0)-(K('s')||K('arrowdown')?1:0)+joy.y,-1,1),side=P.ride?0:clamp((K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x,-1,1);
   const jump=K(' ')||tb.jump,sprint=K('shift')||tb.sprint;
   if(HP.on&&!P.car){hpPlayer(dt,fwd,side,sprint);return;}
   cam.yaw+=((K('q')?1:0)-(K('e')&&false?1:0))*0;
@@ -5011,11 +5011,18 @@ function mpEnts(o,dt){const w=o.d.w;if(!o.ents)o.ents={};const seen={};if(!w)ret
   for(const a of w.c||[]){const key='c'+a[0];seen[key]=1;let e=o.ents[key];if(!e){e=o.ents[key]={car:makeCar(a[1],a[2]),ct:a[1],x:a[3],z:a[4],h:a[5]};}
     e.x+=(a[3]-e.x)*k;e.z+=(a[4]-e.z)*k;e.h=lerpA(e.h,a[5],k);const far=hyp(e.x-P.x,e.z-P.z);e.car.g.visible=!inside&&far<Q.cull+20;if(e.car.g.visible)syncCar({x:e.x,z:e.z,h:e.h,mesh:e.car.g});
     // a ghost car still pushes you out of the way
-    if(!P.car&&!inside&&far<3){const dx=P.x-e.x,dz=P.z-e.z,l=Math.max(.01,Math.hypot(dx,dz));P.x+=dx/l*(3-far)*.5;P.z+=dz/l*(3-far)*.5;}}
+    if(!P.car&&!P.ride&&!inside&&far<3){const dx=P.x-e.x,dz=P.z-e.z,l=Math.max(.01,Math.hypot(dx,dz));P.x+=dx/l*(3-far)*.5;P.z+=dz/l*(3-far)*.5;}}
   for(const a of w.p||[]){const key='p'+a[0];seen[key]=1;let e=o.ents[key];if(!e){e=o.ents[key]={H:makeHuman(seedLook(a[1])),x:a[2],z:a[3],h:a[4],spd:0};resetHuman(e.H);}
     e.x+=(a[2]-e.x)*k;e.z+=(a[3]-e.z)*k;e.h=lerpA(e.h,a[4],k);e.spd+=(a[5]-e.spd)*k;const vis=!inside&&hyp(e.x-P.x,e.z-P.z)<Q.cull;e.H.root.visible=vis;
     if(vis){e.H.root.position.set(e.x,groundY(e.x,e.z)+(a[6]?.15:0),e.z);e.H.root.rotation.y=e.h;e.H.root.rotation.x=a[6]?-Math.PI/2:0;if(!a[6])animHuman(e.H,dt,e.spd,time);}}
   for(const key in o.ents)if(!seen[key]){const e=o.ents[key];if(e.car){e.car.g.visible=false;(carPool[e.ct]=carPool[e.ct]||[]).push(e.car);}if(e.H)mpGhostDel(e.H);delete o.ents[key];}}
+/* ride along: walk up to a friend who is driving and press F (or E) to sit in their car; the car stays theirs */
+function mpRideNear(){if(!MP.on||P.car||P.inside||P.ride)return null;let b=null,bd=4.5;for(const id in MP.others){const o=MP.others[id];if(!o.d.c||o.d.i||o.d.r)continue;const d=hyp(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=id;}}return b;}
+function mpRideOpt(){if(P.ride){const o=MP.others[P.ride];return{k:'F',txt:L('Xuống xe của ','Get out of ')+(o?o.d.n:'')+L('',"'s car"),fn:mpRideOff};}
+  const id=mpRideNear();if(!id)return null;const o=MP.others[id];return{k:'F',txt:L('Đi nhờ xe của ','Ride with ')+o.d.n+(Math.abs(o.d.s||0)>3?L(' (bảo bạn dừng lại)',' (ask them to stop)'):''),fn:()=>mpRideOn(id)};}
+function mpRideOn(id){const o=MP.others[id];if(!o||!o.d.c)return;if(Math.abs(o.d.s||0)>6){showPrompt(L('Xe đang chạy nhanh quá, bảo bạn dừng lại đã','The car is moving too fast, ask them to stop first'),2);return;}
+  P.ride=id;P.H.root.visible=false;if(typeof aimOff==='function')aimOff();showPrompt(L('Bạn đang đi nhờ xe của ','You are riding with ')+o.d.n+L(' · F để xuống',' · F to get out'),2.4);}
+function mpRideOff(){const o=MP.others[P.ride];P.ride=null;P.H.root.visible=true;if(o){const s=Math.sin(o.h),c=Math.cos(o.h);P.x=o.x+c*2.3;P.z=o.z-s*2.3;const r=resolve(P.x,P.z,.4);if(r){P.x+=r[0];P.z+=r[1];}P.H.root.position.set(P.x,groundY(P.x,P.z),P.z);}P.y=0;}
 function mpTick(dt){if(!MP.on||!MP.ref)return;MP.t-=dt;const now=Date.now()+MP.off;
   /* when two players are close, only one of them runs the street (the one whose id sorts first); the other hides its own
      traffic and people and shows the host's instead, so both see one city rather than two overlapping ones */
@@ -5024,16 +5031,20 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;MP.t-=dt;const now=Date.now()+MP.o
   if(MPGUEST.on){for(const c of cars.slice())if(c.kind==='traffic'&&c!==P.car&&!c.mission)removeCar(c);for(const n of npcs.slice())if(n.kind==='ped'&&!n.mission&&n.state!=='fight')removeNPC(n);}
   else if(was){for(let k=0;k<Math.min(8,Q.traffic);k++)spawnTraffic(true);for(let k=0;k<Math.min(10,Q.peds);k++)spawnPed();}
   if(MP.t<=0){MP.t=.25;const c=P.car,src=c||P;const d={n:MP.name,k:save.char||'joseph',o:save.outfit||'base',cap:save.cap?1:0,x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?0:P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
-      s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/.25))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP,w:mpWorld()};
+      s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/.25))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP,w:mpWorld()};
     MP.lx=P.x;MP.lz=P.z;mpPunch=0;MP.ref.set(d).then(()=>{MP.err=0;}).catch(e=>{MP.err=1;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
   let n=1;for(const id in MP.others){const o=MP.others[id],d=o.d;if(d.t&&now-d.t>45000){mpDrop(id);continue;}n++;
     const k=1-Math.exp(-10*dt);o.x+=(d.x-o.x)*k;o.z+=(d.z-o.z)*k;o.y+=((d.y||0)-o.y)*k;o.h=lerpA(o.h,d.h||0,k);
     const vis=(d.i||null)===(P.inside||null);
     if(d.c){if(!o.car||o.ct!==d.c){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}o.car=makeCar(d.c,d.cc||'#888888');o.ct=d.c;}
       o.car.g.visible=vis;syncCar({x:o.x,z:o.z,h:o.h,mesh:o.car.g});o.H.root.visible=false;o.tag.position.set(o.x,heightAt(o.x,o.z)+3,o.z);}
+    else if(d.r){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}o.H.root.visible=false;o.tag.position.set(o.x+.6,heightAt(o.x,o.z)+3.4,o.z);}
     else{if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}
       o.H.root.visible=vis;o.H.root.position.set(o.x,(d.i?0:groundY(o.x,o.z))+o.y,o.z);o.H.root.rotation.y=o.h;o.spd+=((d.s||0)-o.spd)*k;animHuman(o.H,dt,o.spd,time);o.tag.position.set(o.x,o.H.root.position.y+2.35,o.z);}
     o.tag.visible=vis&&hyp(o.x-P.x,o.z-P.z)<160;mpEnts(o,dt);}
+  // riding in a friend's car: stay in their seat until they stop driving or you press F
+  if(P.ride){const o=MP.others[P.ride];if(!o||!o.d.c||o.d.i){mpRideOff();showPrompt(L('Bạn đã xuống xe','You got out of the car'),1.6);}else{P.x=o.x;P.z=o.z;P.y=0;P.h=o.h;P.H.root.visible=false;P.H.root.position.set(o.x,groundY(o.x,o.z),o.z);}}
+  {let pax=[];for(const id in MP.others)if(MP.others[id].d.r===MP.uid)pax.push(MP.others[id].d.n);const s=pax.join(', ');if(s!==(MP.pax||'')){if(s&&s.length>(MP.pax||'').length)showPrompt(s+L(' đang đi cùng xe bạn',' is riding with you'),2.2);MP.pax=s;}}
   if(MP.el&&(MP.n!==n||MP.errN!==MP.err)){MP.n=n;MP.errN=MP.err;MP.el.textContent='🌐 '+L('Đang online: ','Online: ')+n+(MP.err?L(' · lỗi kết nối',' · connection error'):'');}}
 
 // free mode: collect the one-time reward of a finished story
