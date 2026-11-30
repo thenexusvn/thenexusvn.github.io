@@ -384,3 +384,6 @@ Python helper scripts used during development:
 - ownCar(c): hp getter fixed at 100 → owned cars never break.
 - Garage: building on the house driveway (SP.myGar), room 'mygarage' at x 7500 with 12 bays (GAR, garShow, garDrive, page panel if >12). Buying sends the car there + waypoint.
 - Old saves: street-car types in save.garage are migrated to the premium of the same class.
+
+## 2026-11-30 — MP ride-along
+- In multiplayer, walk up to a friend who is in a car (moving < ~22 km/h) and press F/E: P.ride = their uid. Your position follows their car (mpTick), your body hides, you send r:<uid>; their screen hides your avatar and says you're riding. F again, or them leaving the car, drops you beside it (mpRideOff). The car stays theirs (nothing changes in their garage).
