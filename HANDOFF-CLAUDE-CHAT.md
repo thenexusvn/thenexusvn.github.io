@@ -390,3 +390,6 @@ Python helper scripts used during development:
 
 ## 2026-11-30 — Premium top speeds by price
 - PKMH: drift 200, storm 215, shark 230, classic 245, volt 260, royal 275, titan 290, raptor 305, neon 325, aero 350 km/h (legend stays 500). Shop text and drive-out banner show each car's speed. All reach top in ~4–7 s.
+
+## 2026-11-30 — Car photos in Nexus Motors
+- carThumb(type,color): renders the car once in a small studio scene with the game renderer (main canvas, then drawImage crop → JPEG data URL, cached in THUMB). Shop items with `img` get .nc-carpic + button.car layout. Buying gives the colour shown (PREM.cols[0]).
