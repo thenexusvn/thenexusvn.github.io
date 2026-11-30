@@ -1743,7 +1743,9 @@ const PREM={
   p_raptor:{n:['Raptor Trophy Truck','Raptor Trophy Truck'],p:55000,ac:'#f97316',cols:['#f4f4f2','#1f2937','#365314']},
   p_neon:{n:['Neon Wedge','Neon Wedge'],p:70000,ac:'#c026d3',cols:['#9ca3af','#0b0c10','#e5e7eb']},
   p_aero:{n:['Aero Hyper One','Aero Hyper One'],p:90000,ac:'#c1f354',cols:['#c1f354','#111418','#ff4d00']}};
-for(const k in PREM){CAR_T[k].top=PTOP;CAR_T[k].max=PTOP*1.08;CAR_BODY[k]=k;}
+/* top speed climbs with the price: the cheapest 200 km/h, the most expensive 350 km/h */
+const PKMH={p_drift:200,p_storm:215,p_shark:230,p_classic:245,p_volt:260,p_royal:275,p_titan:290,p_raptor:305,p_neon:325,p_aero:350};
+for(const k in PREM){PREM[k].kmh=PKMH[k];CAR_T[k].top=PKMH[k]/3.6;CAR_T[k].max=CAR_T[k].top*1.08;CAR_T[k].acc=Math.max(CAR_T[k].acc,CAR_T[k].top*.42);CAR_BODY[k]=k;}
 CAR_T.legend.top=500/3.6;CAR_T.legend.max=500/3.6*1.08;CAR_T.legend.acc=60;CAR_T.legend.brk=64;CAR_T.legend.grip=13;
 const isPrem=t=>!!PREM[t];
 const CARC=['#c0392b','#f4f4f2','#1d3557','#2a9d8f','#e9c46a','#111418','#8d99ae','#6c757d','#3a86ff','#ff8fab','#7b2cbf','#e76f51','#264653','#d4d8dd','#ffb703'];
@@ -2411,7 +2413,7 @@ function heal(n){P.hp=Math.min(maxHp(),P.hp+n);}
 let shopOpen=null;
 function shopItems(id){const S=SHOPS[id];if(S.kind==='clothes'){const L2=[];for(const k in OUTFITS){const o=OUTFITS[k],own=save.outfits.includes(k);if(S.own&&!own)continue;L2.push({n:o.n,d:own?(save.outfit===k?L('Đang mặc','Wearing'):L('Đã có · bấm để mặc','Owned · tap to wear')):'',p:own?0:o.p,label:own?(save.outfit===k?'✓':L('Mặc','Wear')):null,dis:save.outfit===k,fn:()=>{if(!own)save.outfits.push(k);save.outfit=k;rebuildPlayer();}});}
     if(!S.own||save.capOwned)L2.push({n:L('Mũ lưỡi trai','Baseball cap'),d:save.capOwned?(save.cap?L('Đang đội · bấm để bỏ','On · tap to remove'):L('Đã có · bấm để đội','Owned · tap to wear')):'',p:save.capOwned?0:80,label:save.capOwned?(save.cap?L('Bỏ','Remove'):L('Đội','Wear')):null,fn:()=>{save.capOwned=true;save.cap=!save.cap;rebuildPlayer();}});return L2;}
-  if(S.kind==='cars'){return Object.keys(VEH).filter(k=>VEH[k].prem).map(k=>({n:VEH[k].n,d:(save.garage.some(o=>o.type===k)?L('Đã có trong garage · ','Already in your garage · '):'')+L('300 km/h · không bao giờ hư · giao về garage nhà bạn','300 km/h · never breaks · delivered to your home garage'),p:VEH[k].p,fn:()=>buyVehicle(k)}));}
+  if(S.kind==='cars'){return Object.keys(VEH).filter(k=>VEH[k].prem).map(k=>({n:VEH[k].n,d:(save.garage.some(o=>o.type===k)?L('Đã có trong garage · ','Already in your garage · '):'')+PREM[k].kmh+L(' km/h · không bao giờ hư · giao về garage nhà bạn',' km/h · never breaks · delivered to your home garage'),p:VEH[k].p,fn:()=>buyVehicle(k)}));}
   return S.items.map(it=>{if(it.w){const own=!!save.weapons[it.w];return Object.assign({},it,{dis:own,label:own?L('Đã có','Owned'):null,fn:()=>{save.weapons[it.w]=true;save.ammo[it.w]+=({pistol:36,smg:120,rifle:60})[it.w];selectWeapon(it.w);}});}
     if(it.a)return Object.assign({},it,{dis:!save.weapons[it.a],d:save.weapons[it.a]?L('Đang có ','You have ')+save.ammo[it.a]:L('Cần mua súng trước','Buy the gun first'),fn:()=>{save.ammo[it.a]+=it.q;}});
     const dis=(it.need==='car'&&!P.car)||(it.ok&&!it.ok());return Object.assign({},it,{dis,d:it.need==='car'&&!P.car?L('Cần lái xe tới đây','Drive a car here first'):it.d});});}
@@ -3531,7 +3533,7 @@ function garDrive(i){const o=garAt(i);if(!o)return;const idx=GAR.page*12+i;exitI
   setTimeout(()=>{for(const q of cars.slice())if(q.owned&&q!==P.car&&q.kind==='parked'&&SP.myGar&&hyp(q.x-SP.myGar.out.x,q.z-SP.myGar.out.z)<9)removeCar(q);
     const G=SP.myGar?SP.myGar.out:SP.garage;const q=newCar(o.type,G.x,G.z,G.h,'parked',o.color);q.driver=false;ownCar(q);q.owned=idx+1;save.gIdx=idx;
     q.kind='player';q.ai=null;q.pseat=true;if(q.m.drv)setDriverLook(q,CHARS[save.char]||CHARS.minh);P.car=q;P.H.root.visible=false;mount(q);engineOn();P.blocking=false;P.pend=null;cam.lastDrag=-1e9;
-    banner(VEH[o.type].n,(o.type==='legend'?'500':'300')+L(' km/h · xe của bạn không bao giờ hư',' km/h · your cars never break'),2.6);},520);}
+    banner(VEH[o.type].n,(o.type==='legend'?500:PREM[o.type]?PREM[o.type].kmh:Math.round(q.spec.max*3.6))+L(' km/h · xe của bạn không bao giờ hư',' km/h · your cars never break'),2.6);},520);}
 SHOPS.bmarket={n:L('Chợ đen','Black market'),items:[
   {n:L('Thẻ nhân viên Nexus Tower','Nexus Tower staff key card'),d:save.towerCard?L('Đã có','You have it'):L('Mở thang máy lên tầng 40','Opens the lifts to the 40th floor'),p:2500,ok:()=>!save.towerCard,fn:()=>{save.towerCard=true;banner(L('THẺ NHÂN VIÊN','STAFF KEY CARD'),L('Vào sảnh Nexus Tower (toà văn phòng), bấm E ở thang máy để lên tầng 40','Go to the Nexus Tower lobby (any office tower), press E at the lifts for the 40th floor'),4.2);}},
   {n:L('Xoá hồ sơ truy nã','Wipe your wanted record'),d:L('Xoá hết sao truy nã','Clears every wanted star'),p:900,ok:()=>stars>0,fn:()=>{stars=0;evadeT=0;banner(L('SẠCH HỒ SƠ','RECORD WIPED'),L('Cảnh sát không còn tìm bạn','The police stopped looking'),2.4);}},
