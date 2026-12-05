@@ -3609,7 +3609,7 @@ const HK={
   plant(x,z,big){cyl('pot',x,0,big?.6:.4,z,big?.3:.2,big?.24:.16,14);sph('leaf',x,big?1.1:.65,z,big?.55:.32,1.3);},
   rug(x0,x1,z0,z1,k){itb(k||'rug',x0,x1,0,.012,z0,z1,{ts:Math.max(2,x1-x0)});},
   chand(x,z,y){cyl('gold',x,y-.6,y,z,.02,.02,6);cyl('gold',x,y-.7,y-.6,z,.5,.3,20);for(let k=0;k<8;k++){const a=k/8*6.283;sph('white',x+Math.sin(a)*.45,y-.78,z+Math.cos(a)*.45,.07);}glow('#fff1c9',x,y-.8,z,.001,.001,0,0);},
-  win(x,z,ry,w){glow('#bcd9f2',x,1.75,z,w||1.6,1.5,ry,.85);},
+  win(x,z,ry,w){pframe(VIEW,x,1.75,z,w||1.6,1.5,ry);},
   art(x,y,z,ry,seed,w){pframe(paintingTex(seed),x,y,z,w||1.3,(w||1.3)*.66,ry);},
   stairs(x,z,w,n){for(let i=0;i<n;i++)itb('marble',x-w/2,x+w/2,0,(i+1)*.2,z-(i+1)*.34,z-i*.34,{col:1});const top=n*.2,zt=z-n*.34;itb('marble',x-w/2-1,x+w/2+1,0,top,zt-2.2,zt,{col:1});
     for(const a of[-1,1]){itb('gold',x+a*(w/2+.05)-.03,x+a*(w/2+.05)+.03,.9,.95,zt,z);}for(const a of[-1,1])cyl('gold',x+a*(w/2+.6),top,top+1,zt-1.1,.04,.04,8);itb('gold',x-w/2-1,x+w/2+1,top+.95,top+1,zt-2.2,zt-2.15);},
@@ -3647,7 +3647,7 @@ function buildMansion(R,H,x0,x1,z0,z1,cx,WL){const k=HK,UP=5.5,SZ=-2,SB=14,SW=3.
   for(const x of[cx-9,cx+9])for(const z of[1,9]){cyl('marble',x,0,10.6,z,.45,.45,24);cyl('gold',x,0,.35,z,.62,.62,24);cyl('gold',x,10.2,10.6,z,.5,.62,24);addCol({t:'c',x,z,r:.5,hl:0});}
   MAN.anim.push(['spin',manChandelier(cx-12,9.2,7,1.25),.12],['spin',manChandelier(cx+12,9.2,7,1.25),-.12],['spin',manChandelier(cx,9.6,15.2,.9),.2]);
   // tall windows, art and sconces
-  for(const z of[4,10,15]){k.win(x0+.03,z,Math.PI/2,2.2);glow('#bcd9f2',x0+.03,6.8,z,2.2,2.6,Math.PI/2,.8);k.win(x1-.03,z,-Math.PI/2,2.2);glow('#bcd9f2',x1-.03,6.8,z,2.2,2.6,-Math.PI/2,.8);}
+  for(const z of[4,10,15]){k.win(x0+.03,z,Math.PI/2,2.2);pframe(VIEW,x0+.03,6.8,z,2.2,2.6,Math.PI/2);k.win(x1-.03,z,-Math.PI/2,2.2);pframe(VIEW,x1-.03,6.8,z,2.2,2.6,-Math.PI/2);}
   k.art(cx-16,3.2,SZ+.12,0,21,3.6);k.art(cx+16,3.2,SZ+.12,0,23,3.6);for(const x of[cx-20,cx-6,cx+6,cx+20])glow('#ffd59a',x,3.6,z1-.04,.25,.4,Math.PI,1.2);
   // car showroom turntable (left front): your best car slowly turning under a spotlight
   {const tx=cx-15,tz=10.5;cyl('black',tx,0,.22,tz,3.4,3.5,40);cyl('gold',tx,.22,.25,tz,3.45,3.45,40);addCol({t:'c',x:tx,z:tz,r:3.45,hl:0});
@@ -3657,7 +3657,7 @@ function buildMansion(R,H,x0,x1,z0,z1,cx,WL){const k=HK,UP=5.5,SZ=-2,SB=14,SW=3.
     act(R,tx+3.9,tz,1.6,()=>L('Bộ sưu tập · xe đang trưng bày: ','The collection · on show: ')+(MAN.carType?VEH[MAN.carType].n:''),()=>showPrompt(L('Xe trưng bày là chiếc xịn nhất trong garage của bạn','The turntable shows the best car in your garage'),2));}
   // fountain (right front)
   {const fx=cx+15,fz=10.5;cyl('marble',fx,0,.55,fz,2.7,2.8,40);const wm=new T.MeshStandardMaterial({map:waterTexAnim(),color:0xffffff,emissive:lin('#0d5f8a'),emissiveIntensity:.35,roughness:.05,metalness:.1,transparent:true,opacity:.92});
-    const wa=new T.Mesh(new T.CircleGeometry(2.5,40).rotateX(-Math.PI/2),wm);wa.position.set(fx,.5,fz);scene.add(wa);MAN.anim.push(['uv',wm.map,.03]);
+    const wa=new T.Mesh(new T.CircleGeometry(2.5,40).rotateX(-Math.PI/2),wm);wa.position.set(fx,.57,fz);scene.add(wa);MAN.anim.push(['uv',wm.map,.03]);
     cyl('marble',fx,.5,1.8,fz,.3,.45,20);cyl('marble',fx,1.8,2.05,fz,1.2,.9,32);cyl('marble',fx,2.05,2.9,fz,.15,.22,16);cyl('gold',fx,2.9,3.2,fz,.55,.35,20);addCol({t:'c',x:fx,z:fz,r:2.8,hl:0});
     const N=90,pg=new T.BufferGeometry(),pos=new Float32Array(N*3);pg.setAttribute('position',new T.BufferAttribute(pos,3));const pts=new T.Points(pg,new T.PointsMaterial({color:lin('#dff4ff'),size:.09,transparent:true,opacity:.85}));scene.add(pts);
     const ph=[];for(let i=0;i<N;i++)ph.push({t:Math.random()*1.4,a:Math.random()*6.283,s:rnd(.8,1.1)});MAN.anim.push(['fount',pts,ph,fx,fz]);
@@ -3692,7 +3692,7 @@ function buildMansion(R,H,x0,x1,z0,z1,cx,WL){const k=HK,UP=5.5,SZ=-2,SB=14,SW=3.
   {const jx=x0+12.6,jz=-9.5;cyl('marble',jx,0,.6,jz,1.3,1.35,32);const wm=new T.MeshStandardMaterial({map:waterTexAnim(),emissive:lin('#0d5f8a'),emissiveIntensity:.35,roughness:.05,transparent:true,opacity:.9});const w=new T.Mesh(new T.CircleGeometry(1.15,32).rotateX(-Math.PI/2),wm);w.position.set(jx,UP+.56,jz);scene.add(w);MAN.anim.push(['uv',wm.map,.08]);
     const N=40,pg=new T.BufferGeometry(),pos=new Float32Array(N*3);pg.setAttribute('position',new T.BufferAttribute(pos,3));const pts=new T.Points(pg,new T.PointsMaterial({color:lin('#ffffff'),size:.06,transparent:true,opacity:.8}));scene.add(pts);const ph=[];for(let i=0;i<N;i++)ph.push({a:Math.random()*6.283,r:Math.random()*1.05,t:Math.random()});MAN.anim.push(['bub',pts,ph,jx,UP+.56,jz]);
     addCol({t:'c',x:jx,z:jz,r:1.35,hl:1});act(R,jx-1.9,jz,1.4,()=>L('Bồn sục · thư giãn (hồi đầy máu)','Jacuzzi · relax (full health)'),()=>{P.hp=maxHp();showPrompt(L('🛁 Thư giãn quá!','🛁 So relaxing!'),1.6);});}
-  for(let z=-15;z<=-8;z+=6)glow('#bcd9f2',x0+.03,2.3,z,2.4,2.8,Math.PI/2,.8);
+  for(let z=-15;z<=-8;z+=6)pframe(VIEW,x0+.03,2.3,z,2.4,2.8,Math.PI/2);
   // home cinema with a moving picture
   {const sx=cx-1,sw=8.4;itb('black',sx-sw/2-.2,sx+sw/2+.2,.8,5.2,z0,z0+.08);const cv=document.createElement('canvas');cv.width=256;cv.height=128;const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;
     const scr=new T.Mesh(new T.PlaneGeometry(sw,sw*.47),new T.MeshBasicMaterial({map:tx,toneMapped:false}));scr.position.set(sx,UP+3,z0+.1);scene.add(scr);MAN.cine={cv,tx,t:0};
@@ -3700,7 +3700,7 @@ function buildMansion(R,H,x0,x1,z0,z1,cx,WL){const k=HK,UP=5.5,SZ=-2,SB=14,SW=3.
     act(R,sx+4.4,-10,1.5,()=>L('Rạp phim · xem phim, ăn bắp (+30 máu)','Cinema · watch a film with popcorn (+30 HP)'),()=>{heal(30);showPrompt(L('🍿 Phim hay quá! +30 máu','🍿 Great film! +30 HP'),1.6);});}
   // library + office
   k.shelf(cx+10,z0,1,4.6);k.shelf(cx+15,z0,1,4.6);k.shelf(cx+20.5,z0,1,4.6);k.pc(R,cx+15,-12.6,1);sph('blue',cx+21,1.3,-10,.4);cyl('gold',cx+21,0,.9,-10,.06,.15,10);sofa(R,cx+11,-8,0,2.4,'leather');k.rug(cx+9,cx+22,-14,-6,'rugB');k.chand(cx+15,-11,UP-.2);
-  for(let z=-15;z<=-8;z+=6)glow('#bcd9f2',x1-.03,2.3,z,2.4,2.8,-Math.PI/2,.8);
+  for(let z=-15;z<=-8;z+=6)pframe(VIEW,x1-.03,2.3,z,2.4,2.8,-Math.PI/2);
   // gallery corridor
   for(const p of[[x0+1,-3],[cx-6,-3],[cx+6,-3],[x1-1,-3]])k.plant(p[0],p[1],1);
   IY=0;IHL=undefined;
