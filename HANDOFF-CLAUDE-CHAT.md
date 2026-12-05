@@ -416,3 +416,9 @@ Python helper scripts used during development:
 - Ground: luxFloor (marble + gold inlay), 3 rotating crystal chandeliers, turntable with your best car (legend > priciest premium), fountain with particles, aquarium with swimming fish, butler NPC (bows, full heal), fireplace with flickering flames + TV, velvet sofas, grand piano stage, pool with animated water, bar, gym, billiards, chef kitchen, 12-seat dining, garage door.
 - Upper (herringbone floor): master suite (velvet bed, wardrobe, safe, bath, bubbling jacuzzi), home cinema with an animated film, library/office (PC).
 - houseTick (in shopsTick) runs animations and moves the 3 room lights between floors. New ITX: luxFloor, herring, luxWall, velvetG, velvetR, leather. Windows everywhere now framed city views (pframe(VIEW)).
+
+## 2026-12-05 — Mansion estate + livelier homes
+- Mansion interior 60×40. Glass doors on its right wall → roomHop to 'hs6g', an open-air estate (room noCeil, R.open, R.doorTo back into the mansion), 120×90 at x 9200: terrace (fire pit, BBQ with smoke), infinity pool with waterfall particles, loungers/umbrellas, swim-up bar, hot tub, tennis court, helipad + helicopter (spinning rotors), formal garden (hedge rings, grand fountain with particles, statues, roses, topiary), koi pond with swimming koi + bridge, gazebo, putting green, tree avenue, pergola dinner table, palms, lamps, butterflies.
+- Shared animation runner runAnim/HANIM[roomId] (spin, spinX, uv, fire, fish, koi, fly, fount, bub, fall). Live TV channel canvas TVTEX used by every TV.
+- Other homes: ceiling fans (all), fireplaces + aquariums (townhouse, villas), herringbone / gold-inlay marble floors and panelled walls.
+- Mansion exterior: 34 m wide, 3 storeys, iron fence with gold rail + lit gate pillars, hedges, topiary, lamp avenue, flower beds, roof balustrade.
