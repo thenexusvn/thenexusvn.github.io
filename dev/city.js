@@ -4155,7 +4155,7 @@ if(SP.myGar){const G=SP.myGar,f=G.face,fz=f<0?G.z0:G.z1,bz=f<0?G.z1:G.z0,x0=G.x0
         for(let z=lt.z0+2;z<fz-5;z+=3.2){F.push({geo:new T.ConeGeometry(.7,2.4,10),pos:[cx+a*5.5,gy+1.4,z],color:'#2f6b35'},{geo:new T.CylinderGeometry(.5,.45,.5,10),pos:[cx+a*5.5,gy+.25,z],color:'#f4f4f2'});}
         for(let z=lt.z0+2.5;z<fz-4;z+=4){F.push({geo:new T.CylinderGeometry(.06,.08,3.4,8),pos:[cx+a*3.4,gy+1.7,z],color:'#1a1a1a'},{geo:new T.SphereGeometry(.22,10,8),pos:[cx+a*3.4,gy+3.5,z],color:'#fff3d0'});}
         for(let x=0;x<6;x++)F.push({geo:new T.SphereGeometry(.35,8,6),pos:[cx+a*(9+x*1.3),gy+.35,fz-1.2],color:['#e63946','#ffd166','#ffffff'][x%3]});}
-      F.push({geo:new T.BoxGeometry(cw+.4,.9,.5),pos:[cx,gy+h+.45,fz+.25],color:'#f4f4f2'});for(let x=-cw/2;x<=cw/2;x+=.6)F.push({geo:new T.CylinderGeometry(.08,.1,.7,6),pos:[cx+x,gy+h+.35,fz+.25],color:'#ffffff'});
+      F.push({geo:new T.BoxGeometry(20.4,.9,.5),pos:[cx,gy+h+.45,fz+.25],color:'#f4f4f2'});for(let x=-10;x<=10;x+=.6)F.push({geo:new T.CylinderGeometry(.08,.1,.7,6),pos:[cx+x,gy+h+.35,fz+.25],color:'#ffffff'});
       const fm=new T.Mesh(buildVC(F),EM);fm.castShadow=Q.shadows;scene.add(fm);const gl=new T.Mesh(new T.SphereGeometry(.22,10,8),new T.MeshBasicMaterial({color:lin('#fff1cf'),toneMapped:false}));for(const a of[-3.6,3.6]){const q=gl.clone();q.position.set(cx+a,gy+2.9,gz);scene.add(q);}}
     H.door={x:cx,z:fz-1.1};H.ex={x:cx,z:fz-.8,h:Math.PI};
     // for-sale board on the lawn
