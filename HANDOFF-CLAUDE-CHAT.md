@@ -409,3 +409,10 @@ Python helper scripts used during development:
 
 ## 2026-11-30 — Admin gift
 - adminGift(): free mode, once (save.adminGift). If the signed-in email is in window.NEXUS_ADMIN_EMAILS (the site admin list, 1 entry): +$10,000,000 and every premium car + legend added to save.garage. Retries every 3 s for 2 min while sign-in loads. No email is hard-coded in city.js.
+
+## 2026-12-05 — White Mansion rebuilt (hs6)
+- Room h 11, floors: ground y0, upper y5.5 over z<-2 (front half is a double-height hall). HGROUND[id] ground fn (mansionGround) + HLV; colliders/acts/seats carry hl / y (globals IY, IHL used by itb/ibox/cyl/sph/glow/chair/sofa/act). resolve/inBld skip colliders of the other floor; sitDown uses seat y.
+- Walkable 28-step grand staircase with carpet + gold rails; gallery rail upstairs.
+- Ground: luxFloor (marble + gold inlay), 3 rotating crystal chandeliers, turntable with your best car (legend > priciest premium), fountain with particles, aquarium with swimming fish, butler NPC (bows, full heal), fireplace with flickering flames + TV, velvet sofas, grand piano stage, pool with animated water, bar, gym, billiards, chef kitchen, 12-seat dining, garage door.
+- Upper (herringbone floor): master suite (velvet bed, wardrobe, safe, bath, bubbling jacuzzi), home cinema with an animated film, library/office (PC).
+- houseTick (in shopsTick) runs animations and moves the 3 room lights between floors. New ITX: luxFloor, herring, luxWall, velvetG, velvetR, leather. Windows everywhere now framed city views (pframe(VIEW)).
