@@ -3707,6 +3707,12 @@ function buildGarden(MR){const cx=GDN.cx,R=room('hs6g',cx,0,GDN.w,GDN.d,4,{wall:
   for(let z=z0+3;z<z1-10;z+=7){for(const x of[x0+1.8,x1-1.8]){cyl('walnut',x,0,5,z,.22,.3,10);for(let i=0;i<6;i++){const a=i/6*6.283;const g=new T.ConeGeometry(.35,2.4,5);g.rotateZ(Math.PI/2.3);g.rotateY(a);g.translate(x,5+IY,z);(ICY.leaf||(ICY.leaf=[])).push(g);}}}
   for(let x=x0+8;x<x1-6;x+=12)for(const z of[z1-10,z0+38]){cyl('black',x,0,3,z,.06,.08,8);sph('white',x,3.15,z,.18);glow('#ffe6a8',x,3.15,z,.001,.001,0,0);}
   {const bm=[];for(let i=0;i<16;i++){const g=new T.Group(),c=['#ffd166','#ff6b6b','#ffffff','#a0c4ff'][i%4],m=new T.MeshBasicMaterial({color:lin(c),side:T.DoubleSide});const w1=new T.Mesh(new T.PlaneGeometry(.18,.14),m),w2=w1.clone();w1.position.x=.09;w2.position.x=-.09;const p1=new T.Group(),p2=new T.Group();p1.add(w1);p2.add(w2);g.add(p1,p2);scene.add(g);bm.push({g,w1:p1,w2:p2,t:0,p:Math.random()*6,x:cx+rnd(-30,30),z:rnd(z0+8,z1-14),y:rnd(.8,1.8),r:rnd(2,6)});}A.push(['fly',bm]);}
+  // a stone path and tree avenue from the pool to the fountain, flower beds, benches, scattered shade trees, a pergola for dinner outside
+  {const zA=z0+35,zB=z1-27.5;itb('paving',cx-2,cx+2,0,.035,zA,zB,{ts:2.4});for(let z=zA+2;z<zB-1;z+=5){for(const a of[-1,1]){cyl('walnut',cx+a*5,0,3.2,z,.22,.32,10);sph('leaf',cx+a*5,4.2,z,1.9,1.1);for(let i=0;i<4;i++)sph(['red','gold','white','blue'][i%4],cx+a*(2.7+i*.35),.3,z+1.2,.22);addCol({t:'c',x:cx+a*5,z,r:.35});}}
+    for(let z=zA+4.5;z<zB-2;z+=10)for(const a of[-1,1]){itb('walnut',cx+a*3.1-.3,cx+a*3.1+.3,.42,.5,z-1,z+1,{col:1});itb('dark',cx+a*3.1-.25,cx+a*3.1+.25,0,.42,z-.9,z+.9);}}
+  for(const[x,z]of[[x0+35,z0+40],[x0+32,z0+50],[x1-36,z0+42],[x1-48,z0+37],[x1-30,z0+32],[x0+40,z0+30],[x1-12,z0+45],[x0+30,z0+8]]){cyl('walnut',x,0,3.6,z,.3,.45,10);sph('leaf',x,4.6,z,2.6,1.05);sph('leaf',x+1,5.4,z-.6,1.6);addCol({t:'c',x,z,r:.5});}
+  {const px=x1-40,pz=z1-34;for(const a of[-4,4])for(const b of[-3,3]){cyl('white',px+a,0,2.9,pz+b,.12,.12,10);addCol({t:'c',x:px+a,z:pz+b,r:.15});}for(let i=-4;i<=4;i+=.8)itb('white',px+i-.06,px+i+.06,2.9,3.05,pz-3.4,pz+3.4);for(const b of[-3,3])itb('white',px-4.3,px+4.3,2.75,2.9,pz+b-.08,pz+b+.08);
+    for(let i=0;i<14;i++)sph('leaf',px+rnd(-4,4),3.1,pz+rnd(-3,3),.5,.5);itb('paving',px-5,px+5,0,.035,pz-4,pz+4,{ts:2.4});k.table(R,px,pz,8,'walnut');}
   R.lights=[];}
 
 /* ===================== THE WHITE MANSION (hs6): two real floors, a walkable grand staircase, and things that move =====================
