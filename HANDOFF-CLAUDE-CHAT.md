@@ -422,3 +422,8 @@ Python helper scripts used during development:
 - Shared animation runner runAnim/HANIM[roomId] (spin, spinX, uv, fire, fish, koi, fly, fount, bub, fall). Live TV channel canvas TVTEX used by every TV.
 - Other homes: ceiling fans (all), fireplaces + aquariums (townhouse, villas), herringbone / gold-inlay marble floors and panelled walls.
 - Mansion exterior: 34 m wide, 3 storeys, iron fence with gold rail + lit gate pillars, hedges, topiary, lamp avenue, flower beds, roof balustrade.
+
+## 2026-12-06 — Smoother multiplayer
+- Both games: snapPush/snapAt snapshot buffer per remote (render ~100 ms in the past, interpolate between real snapshots, short extrapolation when late).
+- Nexus City: pose sent every 0.05 s (20 Hz) with ref.update(); the world ghosts (w: traffic/peds, now with a sequence q) every 0.15 s, buffered at 340 ms.
+- Last Zone: state sent every 0.05 s (was 0.1).

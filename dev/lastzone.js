@@ -928,11 +928,18 @@ function mpStart(){for(const k in MP.rem)mpDropRemote(k);MP.rem={};MP.picked=new
   for(const k in MP.players){if(k===MP.sid)continue;const H=makeHuman(mpHashLook(k));H.root.visible=false;MP.rem[k]={sid:k,name:MP.players[k].n,H,x:0,y:plane.y,z:0,h:0,tx:0,ty:plane.y,tz:0,th:0,st:'plane',crouch:false,w:null,hp:100,vest:0,helm:0,dead:false,last:mpNow(),remote:true,spd:0,pitch:0,car:-1};}
   aliveCount=Object.keys(MP.players).length;
   const B=mpBase();const sref=B.child('s/'+MP.sid);sref.onDisconnect().remove();MP.sref=sref;
-  const sr=B.child('s');const onS=(snap)=>{const k=snap.key,v=snap.val();const r=MP.rem[k];if(!r||!v)return;r.tx=v.x;r.ty=v.y;r.tz=v.z;r.th=v.h;r.pitch=v.p||0;r.st=v.st;r.crouch=!!v.c;r.hp=v.hp;r.vest=v.v|0;r.helm=v.m|0;r.car=v.cr==null?-1:v.cr;r.last=mpNow();
+  const sr=B.child('s');const onS=(snap)=>{const k=snap.key,v=snap.val();const r=MP.rem[k];if(!r||!v)return;r.tx=v.x;r.ty=v.y;r.tz=v.z;r.th=v.h;snapPush(r,v.x,v.y,v.z,v.h);r.pitch=v.p||0;r.st=v.st;r.crouch=!!v.c;r.hp=v.hp;r.vest=v.v|0;r.helm=v.m|0;r.car=v.cr==null?-1:v.cr;r.last=mpNow();
     if((v.w||null)!==r.w){r.w=v.w||null;equipGun(r.H,r.w);}r.H.vestM.visible=!!r.vest;r.H.helmM.visible=!!r.helm;if(r.car>=0&&cars[r.car]&&P.car!==cars[r.car]){const c=cars[r.car];c.x=v.cx;c.z=v.cz;c.h=v.ch;c.y=heightAt(c.x,c.z);c.spd=v.cs||0;}};
   sr.on('child_added',onS);sr.on('child_changed',onS);const onR=snap=>{const r=MP.rem[snap.key];if(r&&!r.dead)mpOut(r,null,'',true);};sr.on('child_removed',onR);
   const er=B.child('e');const onE=snap=>mpEvent(snap.val());er.on('child_added',onE);
   MP.ref.push(()=>{sr.off('child_added',onS);sr.off('child_changed',onS);sr.off('child_removed',onR);er.off('child_added',onE);});}
+
+/* smooth network motion: keep the last few snapshots of each remote thing and draw it a little in the past, interpolating
+   between two real snapshots (or extrapolating briefly if one is late) so 20 updates a second look like 60+ fps motion */
+function snapPush(o,x,y,z,h){const t=performance.now(),b=o.sb||(o.sb=[]);const l=b[b.length-1];if(l&&t-l[0]<4){l[1]=x;l[2]=y;l[3]=z;l[4]=h;return;}b.push([t,x,y,z,h]);if(b.length>24)b.shift();}
+function snapAt(o,delay){const b=o.sb;if(!b||!b.length)return null;const rt=performance.now()-delay;if(rt<=b[0][0])return b[0];
+  for(let i=b.length-1;i>0;i--){const a=b[i-1],c=b[i];if(rt>=a[0]){if(rt<=c[0]){const k=(rt-a[0])/Math.max(1,c[0]-a[0]);return[rt,a[1]+(c[1]-a[1])*k,a[2]+(c[2]-a[2])*k,a[3]+(c[3]-a[3])*k,lerpA(a[4],c[4],k)];}break;}}
+  const c=b[b.length-1],a=b.length>1?b[b.length-2]:c,gap=Math.max(1,c[0]-a[0]),k=Math.min(250,rt-c[0])/gap;if(gap>600)return c;return[rt,c[1]+(c[1]-a[1])*k,c[2]+(c[2]-a[2])*k,c[3]+(c[3]-a[3])*k,lerpA(c[4],c[4]+angD(c[4],a[4]),k)];}
 function mpDropRemote(k){const r=MP.rem[k];if(!r)return;scene.remove(r.H.root);if(r.H.chute)r.H.root.remove(r.H.chute);}
 function mpEvent(e){if(!e||!MP.on)return;const r=MP.rem[e.s];
   if(e.k==='f'){if(e.s===MP.sid||!r)return;_o.set(e.a[0],e.a[1],e.a[2]);_t.set(e.b[0],e.b[1],e.b[2]);fx(_o.x,_o.y,_o.z,'flash');addTracer(_o,_t);const d=hyp(_o.x-P.x,_o.z-P.z);sfx(d<60?e.w:'far',clamp(1.2-d/140,.12,1));if(e.hit)fx(_t.x,_t.y,_t.z,'hit');}
@@ -943,15 +950,15 @@ function mpEvent(e){if(!e||!MP.on)return;const r=MP.rem[e.s];
 function mpOut(r,bySid,byName,left){r.dead=true;r.st='dead';aliveCount--;equipGun(r.H,null);
   if(left)feedMsg(`${r.name} ${LZL('đã rời trận','left the match')}`);else{const me=bySid===MP.sid;feedMsg(`${me?(save.name||'Bạn'):byName||'Bo'} hạ ${r.name}`,me?'#c1f354':null);if(me){P.kills++;hitMark(true);sfx('ko');}}
   setTimeout(()=>{r.H.root.visible=false;},12000);if(phase==='match')checkWin();}
-/* my own state, 10 times a second */
+/* my own state, 20 times a second */
 function mpTick(dt){if(!MP.on)return;MP.sendT-=dt;
   for(const k in MP.rem){const r=MP.rem[k];if(r.dead){animHuman(r.H,dt,{dead:true});continue;}
     if(mpNow()-r.last>12000){mpOut(r,null,'',true);continue;}
-    const k2=Math.min(1,dt*12);const ox=r.x,oz=r.z;r.x+=(r.tx-r.x)*k2;r.y+=(r.ty-r.y)*k2;r.z+=(r.tz-r.z)*k2;r.h=lerpA(r.h,r.th,k2);r.spd=lerp(r.spd,hyp(r.x-ox,r.z-oz)/Math.max(dt,1e-3),Math.min(1,dt*8));
+    const k2=Math.min(1,dt*12);const ox=r.x,oz=r.z,sn=snapAt(r,100);if(sn){r.x=sn[1];r.y=sn[2];r.z=sn[3];r.h=sn[4];}else{r.x+=(r.tx-r.x)*k2;r.y+=(r.ty-r.y)*k2;r.z+=(r.tz-r.z)*k2;r.h=lerpA(r.h,r.th,k2);}r.spd=lerp(r.spd,hyp(r.x-ox,r.z-oz)/Math.max(dt,1e-3),Math.min(1,dt*8));
     const vis=r.st!=='plane'&&r.st!=='car'&&hyp(r.x-P.x,r.z-P.z)<500;r.H.root.visible=vis;if(!vis)continue;
     if(r.st==='para'&&!r.H.chute){r.H.chute=makeChute('#ad8dff');r.H.root.add(r.H.chute);}else if(r.st!=='para'&&r.H.chute){r.H.root.remove(r.H.chute);r.H.chute=null;}
     r.H.root.position.set(r.x,r.y,r.z);r.H.root.rotation.y=r.h;animHuman(r.H,dt,r.st==='fall'||r.st==='para'?{spd:0,air:r.st}:{spd:r.spd,aim:!!r.w,crouch:r.crouch,pitch:r.pitch});}
-  if(MP.sendT<=0&&MP.sref){MP.sendT=.1;const c=P.car,ci=c?cars.indexOf(c):-1;
+  if(MP.sendT<=0&&MP.sref){MP.sendT=.05;const c=P.car,ci=c?cars.indexOf(c):-1;
     MP.sref.set({x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),h:+P.h.toFixed(3),p:+clamp(cam.pitch-.12,-1,1).toFixed(2),st:P.state,c:P.crouch?1:0,w:P.cur>=0&&P.slots[P.cur]?P.slots[P.cur].w:null,hp:Math.round(P.hp),v:P.vest,m:P.helm,cr:ci,cx:c?+c.x.toFixed(2):0,cz:c?+c.z.toFixed(2):0,ch:c?+c.h.toFixed(3):0,cs:c?+c.spd.toFixed(1):0}).catch(()=>{});}}
 function mpDrop(t,x,z,q){const id='d'+MP.sid+'_'+Math.random().toString(36).slice(2,8);const it=spawnItem(t,x,z,undefined,q);it.id=id;mpSend({k:'d',i:id,t,x:+x.toFixed(2),z:+z.toFixed(2),q:it.q});}
 function mpEnd(){if(!MP.mid)return;const B=mpBase(),win=P.place===1;mpStopListen();try{if(MP.sref){MP.sref.onDisconnect().cancel();MP.sref.remove();}}catch(_){}
