@@ -5497,11 +5497,11 @@ function mpGhostDel(H){scene.remove(H.root);H.root.traverse(q=>{if(q.geometry&&q
 function mpEntsClear(o){if(!o.ents)return;for(const k in o.ents){const e=o.ents[k];if(e.car){e.car.g.visible=false;(carPool[e.ct]=carPool[e.ct]||[]).push(e.car);}if(e.H)mpGhostDel(e.H);}o.ents={};}
 function mpEnts(o,dt){const w=o.d.w;if(!o.ents)o.ents={};const seen={};if(!w)return;const k=1-Math.exp(-8*dt);const inside=!!P.inside;const fresh=w.q!==o.wq;o.wq=w.q;
   for(const a of w.c||[]){const key='c'+a[0];seen[key]=1;let e=o.ents[key];if(!e){e=o.ents[key]={car:makeCar(a[1],a[2]),ct:a[1],x:a[3],z:a[4],h:a[5]};}
-    if(fresh)snapPush(e,a[3],0,a[4],a[5]);{const sn=snapAt(e,340);if(sn){e.x=sn[1];e.z=sn[3];e.h=sn[4];}}const far=hyp(e.x-P.x,e.z-P.z);e.car.g.visible=!inside&&far<Q.cull+20;if(e.car.g.visible)syncCar({x:e.x,z:e.z,h:e.h,mesh:e.car.g});
+    if(fresh)snapPush(e,a[3],0,a[4],a[5]);{const sn=snapAt(e,90);if(sn){e.x=sn[1];e.z=sn[3];e.h=sn[4];}}const far=hyp(e.x-P.x,e.z-P.z);e.car.g.visible=!inside&&far<Q.cull+20;if(e.car.g.visible)syncCar({x:e.x,z:e.z,h:e.h,mesh:e.car.g});
     // a ghost car still pushes you out of the way
     if(!P.car&&!P.ride&&!inside&&far<3){const dx=P.x-e.x,dz=P.z-e.z,l=Math.max(.01,Math.hypot(dx,dz));P.x+=dx/l*(3-far)*.5;P.z+=dz/l*(3-far)*.5;}}
   for(const a of w.p||[]){const key='p'+a[0];seen[key]=1;let e=o.ents[key];if(!e){e=o.ents[key]={H:makeHuman(seedLook(a[1])),x:a[2],z:a[3],h:a[4],spd:0};resetHuman(e.H);}
-    if(fresh)snapPush(e,a[2],0,a[3],a[4]);{const sn=snapAt(e,340);if(sn){e.x=sn[1];e.z=sn[3];e.h=sn[4];}}e.spd+=(a[5]-e.spd)*k;const vis=!inside&&hyp(e.x-P.x,e.z-P.z)<Q.cull;e.H.root.visible=vis;
+    if(fresh)snapPush(e,a[2],0,a[3],a[4]);{const sn=snapAt(e,90);if(sn){e.x=sn[1];e.z=sn[3];e.h=sn[4];}}e.spd+=(a[5]-e.spd)*k;const vis=!inside&&hyp(e.x-P.x,e.z-P.z)<Q.cull;e.H.root.visible=vis;
     if(vis){e.H.root.position.set(e.x,groundY(e.x,e.z)+(a[6]?.15:0),e.z);e.H.root.rotation.y=e.h;e.H.root.rotation.x=a[6]?-Math.PI/2:0;if(!a[6])animHuman(e.H,dt,e.spd,time);}}
   for(const key in o.ents)if(!seen[key]){const e=o.ents[key];if(e.car){e.car.g.visible=false;(carPool[e.ct]=carPool[e.ct]||[]).push(e.car);}if(e.H)mpGhostDel(e.H);delete o.ents[key];}}
 /* ride along: walk up to a friend who is driving and press F (or E) to sit in their car; the car stays theirs */
@@ -5518,11 +5518,11 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;MP.t-=dt;const now=Date.now()+MP.o
   const was=MPGUEST.on;MPGUEST.on=!!host;
   if(MPGUEST.on){for(const c of cars.slice())if(c.kind==='traffic'&&c!==P.car&&!c.mission)removeCar(c);for(const n of npcs.slice())if(n.kind==='ped'&&!n.mission&&n.state!=='fight')removeNPC(n);}
   else if(was){for(let k=0;k<Math.min(8,Q.traffic);k++)spawnTraffic(true);for(let k=0;k<Math.min(10,Q.peds);k++)spawnPed();}
-  if(MP.t<=0){MP.t=.05;MP.wt=(MP.wt||0)-1;const c=P.car,src=c||P;const d={n:MP.name,k:save.char||'joseph',o:save.outfit||'base',cap:save.cap?1:0,x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?0:P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
-      s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/.05))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,hs:save.houses.join(','),p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP};if(MP.wt<=0||!MP.sent){MP.wt=3;d.w=mpWorld();}
+  if(MP.t<=0){MP.t=.04;const c=P.car,src=c||P;const d={n:MP.name,k:save.char||'joseph',o:save.outfit||'base',cap:save.cap?1:0,x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?0:P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
+      s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/.04))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,hs:save.houses.join(','),p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP};d.w=mpWorld();
     MP.lx=P.x;MP.lz=P.z;mpPunch=0;(MP.sent?MP.ref.update(d):MP.ref.set(d)).then(()=>{MP.err=0;MP.sent=1;}).catch(e=>{MP.err=1;MP.sent=0;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
   let n=1;for(const id in MP.others){const o=MP.others[id],d=o.d;if(d.t&&now-d.t>45000){mpDrop(id);continue;}n++;
-    const k=1-Math.exp(-10*dt),sn=snapAt(o,110);if(sn){o.x=sn[1];o.y=sn[2];o.z=sn[3];o.h=sn[4];}else{o.x+=(d.x-o.x)*k;o.z+=(d.z-o.z)*k;o.y+=((d.y||0)-o.y)*k;o.h=lerpA(o.h,d.h||0,k);}
+    const k=1-Math.exp(-10*dt),sn=snapAt(o,90);if(sn){o.x=sn[1];o.y=sn[2];o.z=sn[3];o.h=sn[4];}else{o.x+=(d.x-o.x)*k;o.z+=(d.z-o.z)*k;o.y+=((d.y||0)-o.y)*k;o.h=lerpA(o.h,d.h||0,k);}
     const vis=(d.i||null)===(P.inside||null);
     if(d.c){if(!o.car||o.ct!==d.c){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}o.car=makeCar(d.c,d.cc||'#888888');o.ct=d.c;}
       o.car.g.visible=vis;syncCar({x:o.x,z:o.z,h:o.h,mesh:o.car.g});o.H.root.visible=false;o.tag.position.set(o.x,heightAt(o.x,o.z)+3,o.z);}

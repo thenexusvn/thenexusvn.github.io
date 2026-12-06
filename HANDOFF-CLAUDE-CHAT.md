@@ -427,3 +427,6 @@ Python helper scripts used during development:
 - Both games: snapPush/snapAt snapshot buffer per remote (render ~100 ms in the past, interpolate between real snapshots, short extrapolation when late).
 - Nexus City: pose sent every 0.05 s (20 Hz) with ref.update(); the world ghosts (w: traffic/peds, now with a sequence q) every 0.15 s, buffered at 340 ms.
 - Last Zone: state sent every 0.05 s (was 0.1).
+
+## 2026-12-06 — 25 Hz everywhere
+- Nexus City: pose + world ghosts every 0.04 s (world sent with every update); render delay 90 ms. Last Zone: 0.04 s, 90 ms.

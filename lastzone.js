@@ -950,15 +950,15 @@ function mpEvent(e){if(!e||!MP.on)return;const r=MP.rem[e.s];
 function mpOut(r,bySid,byName,left){r.dead=true;r.st='dead';aliveCount--;equipGun(r.H,null);
   if(left)feedMsg(`${r.name} ${LZL('đã rời trận','left the match')}`);else{const me=bySid===MP.sid;feedMsg(`${me?(save.name||'Bạn'):byName||'Bo'} hạ ${r.name}`,me?'#c1f354':null);if(me){P.kills++;hitMark(true);sfx('ko');}}
   setTimeout(()=>{r.H.root.visible=false;},12000);if(phase==='match')checkWin();}
-/* my own state, 20 times a second */
+/* my own state, 25 times a second */
 function mpTick(dt){if(!MP.on)return;MP.sendT-=dt;
   for(const k in MP.rem){const r=MP.rem[k];if(r.dead){animHuman(r.H,dt,{dead:true});continue;}
     if(mpNow()-r.last>12000){mpOut(r,null,'',true);continue;}
-    const k2=Math.min(1,dt*12);const ox=r.x,oz=r.z,sn=snapAt(r,100);if(sn){r.x=sn[1];r.y=sn[2];r.z=sn[3];r.h=sn[4];}else{r.x+=(r.tx-r.x)*k2;r.y+=(r.ty-r.y)*k2;r.z+=(r.tz-r.z)*k2;r.h=lerpA(r.h,r.th,k2);}r.spd=lerp(r.spd,hyp(r.x-ox,r.z-oz)/Math.max(dt,1e-3),Math.min(1,dt*8));
+    const k2=Math.min(1,dt*12);const ox=r.x,oz=r.z,sn=snapAt(r,90);if(sn){r.x=sn[1];r.y=sn[2];r.z=sn[3];r.h=sn[4];}else{r.x+=(r.tx-r.x)*k2;r.y+=(r.ty-r.y)*k2;r.z+=(r.tz-r.z)*k2;r.h=lerpA(r.h,r.th,k2);}r.spd=lerp(r.spd,hyp(r.x-ox,r.z-oz)/Math.max(dt,1e-3),Math.min(1,dt*8));
     const vis=r.st!=='plane'&&r.st!=='car'&&hyp(r.x-P.x,r.z-P.z)<500;r.H.root.visible=vis;if(!vis)continue;
     if(r.st==='para'&&!r.H.chute){r.H.chute=makeChute('#ad8dff');r.H.root.add(r.H.chute);}else if(r.st!=='para'&&r.H.chute){r.H.root.remove(r.H.chute);r.H.chute=null;}
     r.H.root.position.set(r.x,r.y,r.z);r.H.root.rotation.y=r.h;animHuman(r.H,dt,r.st==='fall'||r.st==='para'?{spd:0,air:r.st}:{spd:r.spd,aim:!!r.w,crouch:r.crouch,pitch:r.pitch});}
-  if(MP.sendT<=0&&MP.sref){MP.sendT=.05;const c=P.car,ci=c?cars.indexOf(c):-1;
+  if(MP.sendT<=0&&MP.sref){MP.sendT=.04;const c=P.car,ci=c?cars.indexOf(c):-1;
     MP.sref.set({x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),h:+P.h.toFixed(3),p:+clamp(cam.pitch-.12,-1,1).toFixed(2),st:P.state,c:P.crouch?1:0,w:P.cur>=0&&P.slots[P.cur]?P.slots[P.cur].w:null,hp:Math.round(P.hp),v:P.vest,m:P.helm,cr:ci,cx:c?+c.x.toFixed(2):0,cz:c?+c.z.toFixed(2):0,ch:c?+c.h.toFixed(3):0,cs:c?+c.spd.toFixed(1):0}).catch(()=>{});}}
 function mpDrop(t,x,z,q){const id='d'+MP.sid+'_'+Math.random().toString(36).slice(2,8);const it=spawnItem(t,x,z,undefined,q);it.id=id;mpSend({k:'d',i:id,t,x:+x.toFixed(2),z:+z.toFixed(2),q:it.q});}
 function mpEnd(){if(!MP.mid)return;const B=mpBase(),win=P.place===1;mpStopListen();try{if(MP.sref){MP.sref.onDisconnect().cancel();MP.sref.remove();}}catch(_){}

@@ -1,1 +1,1 @@
-{"build": "20261206214208", "note": "Multiplayer mượt hơn: Nexus City và Last Zone gửi vị trí 20 lần/giây, nội suy mượt", "note_en": "Smoother multiplayer: Nexus City and Last Zone send positions 20×/s with smooth interpolation"}
+{"build": "20261206214554", "note": "Multiplayer 25 lần/giây cho cả Nexus City và Last Zone", "note_en": "Multiplayer at 25 updates per second in Nexus City and Last Zone"}
