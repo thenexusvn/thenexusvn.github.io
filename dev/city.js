@@ -4740,7 +4740,7 @@ function parkedPhysics(c,dt){if(Math.abs(c.vx)+Math.abs(c.vz)<.05){c.vx=c.vz=0;r
 /* ---------- camera ---------- */
 const camPos=new T.Vector3();
 function camUpdate(dt){
-  const FP=P.tour?AIR.tour:P.plane;const t=FP?{x:FP.x,y:FP.y+(P.tour?5:2.6),z:FP.z}:P.car?{x:P.car.x,y:1.5+heightAt(P.car.x,P.car.z),z:P.car.z}:{x:P.x,y:1.55+P.y,z:P.z};
+  const FP=P.tour?AIR.tour:P.plane;const t=FP?{x:FP.x,y:FP.y+(P.tour?5:2.6),z:FP.z}:P.car?{x:P.car.x,y:1.5+(P.car.y>.25?P.car.y:heightAt(P.car.x,P.car.z)),z:P.car.z}:{x:P.x,y:1.55+P.y,z:P.z};
   if(FP&&performance.now()-cam.lastDrag>1400&&(FP.spd>2||P.tour))cam.yaw=lerpA(cam.yaw,FP.h,1-Math.exp(-2.4*dt));
   cam.yaw+=((K('q')?1:0)-(K('e')&&P.car?1:0))*2.2*dt;
   if(P.car&&performance.now()-cam.lastDrag>1400&&Math.abs(P.car.vf)>2){const tgt=P.car.vf<-1?P.car.h+Math.PI:P.car.h;cam.yaw=lerpA(cam.yaw,tgt,1-Math.exp(-2.6*dt));}
