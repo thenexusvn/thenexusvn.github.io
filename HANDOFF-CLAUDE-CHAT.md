@@ -441,3 +441,9 @@ Python helper scripts used during development:
 
 ## 2026-12-07 — Elevated expressway
 - Analytic ring (hwyAt/ringS/hwySD). Ground ring stays; above it a 4-lane viaduct at HWY.Y=9.5 on single columns with hammerhead caps (colliders hl 0). 16 ramps (2 zones per side, each carriageway: 1 on + 1 off); in a zone the outer lane of the deck peels down to the ground road. hwySurf(x,z,y) gives deck/ramp/ground height; player car keeps c.y, walker uses it via the ground line; HLV outdoors = height>4.5 (deck rails hl 1, ground rails hl 0, ramp rails/separators always). syncCar draws c.y>.25 cars at height with pitch; camera target uses car y; car-car / car-ped hits ignore other levels. Highway traffic: inner lanes, 60% on the deck. MP sends car y.
+
+## 2026-12-07 — Expressway widened, fewer glitches
+- Ring moved to D=HALF+20 (corner R 46), half-width HWY.W=12: 3 lanes each way (centres 2.5 / 6.1 / 9.7), on the deck and on the ground.
+- Ramps are 2 lanes wide (band HWY.RB=4.35 → 12), 150 m long with an eased profile (smoothstep blend) so the foot meets the ground road with no step; hwySurf snaps up from 0.12 m.
+- Terrain flattened in a ~35 m corridor around the ring (HGRID + wild grid, factor clamp((|hwySD|-17)/18)); hill pines skipped within 18 m; parked cars cleared within 13.5 m; river-bank colliders split at HALF+5.5 / HALF+33; beach/sea thresholds 14 / 15.5.
+- Bigger hammerhead caps (18 m), gantries span the 6 lanes, crossing gaps detect at 16 m. Tested: lane + corner sweeps clean, terrain ≤ .04 under the road, a car climbs the ramp to 9.5 and comes down the off-ramp.
