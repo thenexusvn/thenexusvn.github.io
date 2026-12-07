@@ -4394,7 +4394,7 @@ function buildRoadWear(){RFH=new Map();let rs=20261207;const R0=()=>{rs=(rs*1680
   for(let i=0;i<=N;i++)for(let j=0;j<N;j++){if(j===RIVER_J)continue;const z0=road(j)+RW/2,z1=road(j+1)-RW/2;segs.push({x:road(i),z:(z0+z1)/2,tx:0,tz:1,len:z1-z0,d:[i>0?BK(i-1,j).d:'',i<N?BK(i,j).d:'']});}
   for(const s of segs){const has=k=>s.d.includes(k),calm=has('school')||has('hospital')||has('res')||has('tube')||has('park'),rough=has('industrial')||has('tube')||has('beach'),lim=s.len/2-7,mine=[];
     const free=(u,v,r)=>mine.every(m=>hyp(m[0]-u,m[1]-v)>m[2]+r+1);
-    if(has('school')||has('hospital')||(calm&&R0()<.55)){const u=RR(-8,8);mine.push([u,0,7]);const[x,z]=W(s,u,0);humps.push(rfAdd({t:'hump',x,z,tx:s.tx,tz:s.tz,a:.5,b:6.9,h:.085,lv:0,y:.02}));}
+    if(has('school')||has('hospital')||(calm&&R0()<.35)){const u=RR(-8,8);mine.push([u,0,7]);const[x,z]=W(s,u,0);humps.push(rfAdd({t:'hump',x,z,tx:s.tx,tz:s.tz,a:.5,b:6.9,h:.1,lv:0,y:.02}));}
     if(R0()<(rough?.7:.38)){const n=1+Math.floor(R0()*3),side=R0()<.5?-1:1;let u0=RR(-lim,lim),v0=side*RR(1.6,5.6);
       for(let k=0;k<n;k++){const u=clamp(u0+(k?RR(-2.5,2.5):0),-lim,lim),v=clamp(v0+(k?RR(-1.2,1.2):0),-6,6),r=RR(.32,.72);if(Math.abs(v)<.9||!free(u,v,r))continue;mine.push([u,v,r]);const[x,z]=W(s,u,v);
         rfAdd({t:'pot',x,z,r,d:RR(.05,.1),sd:RR(0,6.28),wet:R0()<.28,lv:0,y:.03});}}
@@ -4459,7 +4459,7 @@ function susStep(c,dt,vf,yaw){const m=c.m;if(!m||!m.bg||dt<=0)return 0;const s=c
   sp.on=true;const yc=c.y||0,lv=yc>.25?(yc>HWY.Y-.6?1:-1):0,hw=bike?0:s.w/2-.13,wz=s.wz,ch=Math.cos(c.h),sh=Math.sin(c.h);
   const WH=bike?[[0,1],[0,-1]]:[[-1,1],[1,1],[-1,-1],[1,-1]],nW=WH.length;
   const x1=c.x,z1=c.z,x0=x1-(c.vx||0)*dt,z0=z1-(c.vz||0)*dt,dist=Math.hypot(x1-x0,z1-z0),n=clamp(Math.ceil(Math.max(dt*90,dist/.18)),1,c===P.car?24:6),h=dt/n;
-  const K=bike?110:170,C=bike?8:7.5,KB=2600,TR=.09,EX=.17,IP=.8,pT=clamp(-acc*.006,-.07,.07),rT=bike?clamp(c.steer*Math.min(1,Math.abs(vf)/8)*1.2,-.6,.6):clamp(-vf*yaw*.012,-.075,.075);
+  const K=bike?110:170,C=bike?7:6.2,KB=2600,TR=.09,EX=.17,IP=.8,pT=clamp(-acc*.006,-.07,.07),rT=bike?clamp(c.steer*Math.min(1,Math.abs(vf)/8)*1.2,-.6,.6):clamp(-vf*yaw*.012,-.075,.075);
   let imp=0,deep=0;const g=sp.g;
   for(let k=1;k<=n;k++){const f=k/n,px=x0+(x1-x0)*f,pz=z0+(z1-z0)*f;let fy=0,fp=0,fr=0;
     for(let i=0;i<nW;i++){const sx=WH[i][0],sz=WH[i][1],lx=sx*hw,lz=sz*wz,wx=px+lx*ch+lz*sh,wzz=pz-lx*sh+lz*ch;
@@ -4490,10 +4490,10 @@ function accGeo(){if(ACCG)return ACCG;const cone=buildVC([{geo:new T.ConeGeometr
 function accPos(s,o){const p=hwyAt(s),x=p.x+p.nx*o,z=p.z+p.nz*o;return{x,z,y:ACC.lv?HWY.Y:Math.max(0,heightAt(x,z)),h:Math.atan2(p.tx*ACC.dir,p.tz*ACC.dir),p};}
 function accHuman(look,s,o,face,pose){const q=accPos(s,o),H=makeHuman(look);H.root.position.set(q.x,q.y+.06,q.z);H.root.rotation.y=q.h+face;H.armL.rotation.x=H.armR.rotation.x=-.08;H.elL.rotation.x=H.elR.rotation.x=-.2;ACC.hum.push({H,pose:pose||'',ph:Math.random()*6});return H;}
 function accObj(o){scene.add(o);ACC.objs.push(o);return o;}
-function accSpot(nearS){const n=HWY.pts.length;for(let k=0;k<16;k++){const dir=Math.random()<.5?1:-1,s=((nearS+(Math.random()<.5?1:-1)*rnd(230,380))%HWY.len+HWY.len)%HWY.len,sd=((dir>0)===HWY.posOuter)?1:-1;let ok=true;
-    for(let q=-110;q<=110;q+=10){const sq=((s+q)%HWY.len+HWY.len)%HWY.len;if(rampAt(sq,sd*8)){ok=false;break;}const pi=HWY.pts[(Math.round((s+q)/2)%n+n)%n];if(pi&&pi.gap){ok=false;break;}}if(ok)return{s,dir,sd};}return null;}
-function accStart(){const t=P.car||P,nr=hwyNear(t.x,t.z),sp=accSpot(nr.s);if(!sp)return false;
-  Object.assign(ACC,{on:true,s:sp.s,dir:sp.dir,sd:sp.sd,lv:(t.y||0)>4.5?1:(Math.random()<.55?1:0),t:0,phase:'crash',told:false,objs:[],hum:[],cones:[],veh:[],wrecks:[],sirT:{},leaveT:0,flash:0,copsGone:false,lt:0});
+function accSpot(nearS,lv){const n=HWY.pts.length;for(let k=0;k<60;k++){const dir=Math.random()<.5?1:-1,s=((nearS+(Math.random()<.5?1:-1)*rnd(230,380))%HWY.len+HWY.len)%HWY.len,sd=((dir>0)===HWY.posOuter)?1:-1;let ok=true;
+    for(let q=-80;q<=80;q+=8){const sq=((s+q)%HWY.len+HWY.len)%HWY.len;if(rampAt(sq,sd*8)){ok=false;break;}const pi=HWY.pts[(Math.round((s+q)/2)%n+n)%n];if(!lv&&Math.abs(q)<50&&pi&&pi.gap){ok=false;break;}}if(ok)return{s,dir,sd};}return null;}
+function accStart(){const t=P.car||P,nr=hwyNear(t.x,t.z),lv0=(t.y||0)>4.5?1:(Math.random()<.55?1:0);let lv=lv0,sp=accSpot(nr.s,lv);if(!sp&&!lv){lv=1;sp=accSpot(nr.s,1);}if(!sp)return false;
+  Object.assign(ACC,{on:true,s:sp.s,dir:sp.dir,sd:sp.sd,lv,t:0,phase:'crash',told:false,objs:[],hum:[],cones:[],veh:[],wrecks:[],sirT:{},leaveT:0,flash:0,copsGone:false,lt:0});
   const{s:S,dir,sd}=ACC,G=accGeo();
   for(const[ds,o,yaw,type]of[[0,sd*9.4,.55,pick(['sedan','hatch','suv','coupe','minivan'])],[dir*5.8,sd*7.3,-2.5,pick(['sedan','pickup','van','taxi','hatch'])]]){const q=accPos(S+ds,o),c=newCar(type,q.x,q.z,q.h+yaw*dir,'wreck');c.y=q.y;c.hp=22;c.noEnter=true;c.driver=false;c.m.bg.rotation.z=.035*sd;syncCar(c);ACC.wrecks.push(c);}
   const q0=accPos(S+dir*2.6,sd*8.6),deb=[];for(let k=0;k<34;k++){const a=rnd(0,6.28),r=rnd(.3,4.5),gl=k%3===0;deb.push({geo:new T.BoxGeometry(gl?rnd(.04,.1):rnd(.12,.5),gl?.015:rnd(.03,.1),gl?rnd(.04,.1):rnd(.1,.4)).rotateY(rnd(0,3)),pos:[Math.cos(a)*r,.03,Math.sin(a)*r],color:gl?'#bfe3ef':pick(['#1b1d21','#2b2e33','#55585e','#8b9096',ACC.wrecks[k%2].color||'#777'])});}
