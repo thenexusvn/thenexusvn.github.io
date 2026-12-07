@@ -14,7 +14,7 @@ const lin=c=>new T.Color(c).convertSRGBToLinear();
 
 /* ---------- city layout constants ---------- */
 const CELL=64,N=14,HALF=N*CELL/2,RW=14,LANE=3.5,SW=4;
-let HLV=0,IY=0,IHL;const HGROUND={};
+let HLV=0,IY=0,IHL;const HGROUND={},ROADX=[];
 const road=i=>i*CELL-HALF;
 const SAND0=HALF+RW/2,WATER=HALF+72;
 const EXT={x0:-HALF-26,x1:WATER-3,z0:-HALF-26,z1:HALF+26};
@@ -651,7 +651,7 @@ function inst(geo,m,list,fn,cast){if(!list.length)return null;const im=new T.Ins
   const raw=[];for(let k=0;k<CP.length-1;k++){const p0=CP[Math.max(0,k-1)],p1=CP[k],p2=CP[k+1],p3=CP[Math.min(CP.length-1,k+2)];
     for(let t=0;t<1;t+=1/40){const t2=t*t,t3=t2*t;raw.push([.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);}}
   raw.push(CP[CP.length-1]);
-  const RP=[raw[0]];let acc=0;for(let k=1;k<raw.length;k++){const a=raw[k-1],b=raw[k],l=hyp(b[0]-a[0],b[1]-a[1]);acc+=l;if(acc>=2){RP.push(b);acc=0;}}
+  const RP=[raw[0]];let acc=0;for(let k=1;k<raw.length;k++){const a=raw[k-1],b=raw[k],l=hyp(b[0]-a[0],b[1]-a[1]);acc+=l;if(acc>=2){RP.push(b);acc=0;}}ROADX.push(RP);
   const n=RP.length,DS=2;
   /* road heights follow the hill, smoothed, with a 9 % grade limit; flat where it meets the city */
   /* road climbs evenly from the city to the summit: at most about 9 % in the steepest part */
@@ -4169,6 +4169,68 @@ if(SP.myGar){const G=SP.myGar,f=G.face,fz=f<0?G.z0:G.z1,bz=f<0?G.z1:G.z0,x0=G.x0
     const post=new T.Mesh(new T.BoxGeometry(.08,1.2,.08),EM);post.position.set(sg.position.x,gy+.6,sg.position.z+.03);scene.add(post);H.salePost=post;}
   houseSigns();}
 
+/* ===================== NEXUS EXPRESSWAY: a 4-lane ring highway just outside the city's edge road =====================
+   a rounded square 16.5 m outside the edge road; inner carriageway one way, outer the other, a concrete median with lamps,
+   guard rails with gaps where city streets meet it, green overhead signs, and its own fast traffic */
+const HWY={D:HALF+16.5,R:44,pts:[],len:0};
+{const D=HWY.D,Rc=HWY.R,P2=[],seg=(ax,az,bx,bz)=>{const n=Math.max(1,Math.round(hyp(bx-ax,bz-az)/2));for(let i=0;i<n;i++)P2.push([ax+(bx-ax)*i/n,az+(bz-az)*i/n]);},arc=(cx,cz,a0,a1)=>{const n=Math.round(Math.abs(a1-a0)*Rc/2);for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n;P2.push([cx+Math.cos(a)*Rc,cz+Math.sin(a)*Rc]);}};
+  seg(-D+Rc,-D,D-Rc,-D);arc(D-Rc,-D+Rc,-Math.PI/2,0);seg(D,-D+Rc,D,D-Rc);arc(D-Rc,D-Rc,0,Math.PI/2);seg(D-Rc,D,-D+Rc,D);arc(-D+Rc,D-Rc,Math.PI/2,Math.PI);seg(-D,D-Rc,-D,-D+Rc);arc(-D+Rc,-D+Rc,Math.PI,Math.PI*1.5);
+  let s=0;for(let i=0;i<P2.length;i++){const a=P2[i],b=P2[(i+1)%P2.length],tx=b[0]-a[0],tz=b[1]-a[1],l=hyp(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(nx*a[0]+nz*a[1]<0){nx=-nx;nz=-nz;}
+    HWY.pts.push({x:a[0],z:a[1],s,tx:tx/l,tz:tz/l,nx,nz});s+=l;}HWY.len=s;
+  // which carriageway is on the right of +s travel (right of forward f is (-fz,fx))
+  const p=HWY.pts[0];HWY.posOuter=(-p.tz*p.nx+p.tx*p.nz)>0;}
+function hwyAt(s){const L=HWY.len,P2=HWY.pts;s=((s%L)+L)%L;let lo=0,hi=P2.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(P2[m].s<=s)lo=m;else hi=m-1;}const a=P2[lo],b=P2[(lo+1)%P2.length],seg=(b.s>a.s?b.s:L)-a.s,k=(s-a.s)/(seg||1);
+  return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,tx:a.tx,tz:a.tz,nx:a.nx,nz:a.nz};}
+function hwyNear(x,z){let best=1e9,bs=0;for(const p of HWY.pts){const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<best){best=d;bs=p.s;}}return{d:Math.sqrt(best),s:bs};}
+function buildHighway(){const XR=[...ROADX];if(WILD.roads)for(const r of WILD.roads)XR.push(r.P);{const cw=[];for(let z=430;z<540;z+=2)cw.push([0,z]);XR.push(cw);}
+  for(const p of HWY.pts){p.gap=false;for(const R of XR){for(let i=0;i<R.length;i+=1){const q=R[i];if(Math.abs(q[0]-p.x)<14&&Math.abs(q[1]-p.z)<14&&hyp(q[0]-p.x,q[1]-p.z)<13){p.gap=true;break;}}if(p.gap)break;}}
+  const P2=HWY.pts,n=P2.length,RD=new GB(),LW=new GB(),LY=new GB(),BR=new GB(),RL=new GB(),y0=i=>Math.max(0,heightAt(P2[i].x,P2[i].z));
+  const off=(i,o)=>[P2[i].x+P2[i].nx*o,P2[i].z+P2[i].nz*o];
+  const strip=(gb,o0,o1,dy,ts,every,dash)=>{for(let i=0;i<n;i++){const j=(i+1)%n;if(every&&Math.floor(P2[i].s/every)%2)continue;const a0=off(i,o0),a1=off(i,o1),b0=off(j,o0),b1=off(j,o1),ya=y0(i)+dy,yb=y0(j)+dy;
+      const v=[[a0[0],ya,a0[1]],[a1[0],ya,a1[1]],[b1[0],yb,b1[1]],[b0[0],yb,b0[1]]];const cr=(v[1][0]-v[0][0])*(v[3][2]-v[0][2])-(v[1][2]-v[0][2])*(v[3][0]-v[0][0]);const q=cr<0?v:[v[0],v[3],v[2],v[1]];
+      const s0=P2[i].s/ts,s1=s0+2/ts;gb.quad(q[0],q[1],q[2],q[3],[0,1,0],cr<0?[[0,s0],[1,s0],[1,s1],[0,s1]]:[[0,s0],[0,s1],[1,s1],[1,s0]]);}};
+  strip(RD,-9,-.7,.06,10);strip(RD,.7,9,.06,10);strip(RD,-.7,.7,.05,10);
+  for(const o of[-7.7,-1,1,7.7])strip(LW,o-.08,o+.08,.075,4);for(const o of[-4.3,4.3])strip(LW,o-.07,o+.07,.075,4,6);
+  // median: a concrete jersey barrier (two sloped faces and a top) and lamp posts
+  const wall=(gb,o,h,w)=>{for(let i=0;i<n;i++){if(P2[i].gap)continue;const j=(i+1)%n;const a=off(i,o),b=off(j,o),ya=y0(i),yb=y0(j);for(const sd of[-1,1]){const pa=[a[0]+P2[i].nx*sd*w,ya,a[1]+P2[i].nz*sd*w],pb=[b[0]+P2[j].nx*sd*w,yb,b[1]+P2[j].nz*sd*w],qa=[a[0]+P2[i].nx*sd*w*.35,ya+h,a[1]+P2[i].nz*sd*w*.35],qb=[b[0]+P2[j].nx*sd*w*.35,yb+h,b[1]+P2[j].nz*sd*w*.35];
+        gb.quad(pa,pb,qb,qa,[P2[i].nx*sd,.4,P2[i].nz*sd],[[0,0],[1,0],[1,1],[0,1]]);gb.quad(pb,pa,qa,qb,[P2[i].nx*sd,.4,P2[i].nz*sd],[[0,0],[1,0],[1,1],[0,1]]);}
+      const ta=[a[0]-P2[i].nx*w*.35,ya+h,a[1]-P2[i].nz*w*.35],tb=[b[0]-P2[j].nx*w*.35,yb+h,b[1]-P2[j].nz*w*.35],tc=[b[0]+P2[j].nx*w*.35,yb+h,b[1]+P2[j].nz*w*.35],td=[a[0]+P2[i].nx*w*.35,ya+h,a[1]+P2[i].nz*w*.35];gb.quad(ta,tb,tc,td,[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);gb.quad(td,tc,tb,ta,[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);}};
+  wall(BR,0,.95,.32);
+  // street ends that meet the ring: gaps in the inner rail so you can drive straight on
+  const exits=[];for(let i=1;i<N;i+=2)exits.push(-HALF+i*CELL);const isGap=p=>{const ax=Math.abs(p.x)>Math.abs(p.z);const v=ax?p.z:p.x;return exits.some(e=>Math.abs(v-e)<11)&&Math.abs(Math.abs(ax?p.x:p.z)-HWY.D)<2;};
+  const rail=(o,gap)=>{for(let i=0;i<n;i++){if(P2[i].gap||(gap&&isGap(P2[i])))continue;const j=(i+1)%n;const a=off(i,o),b=off(j,o),ya=y0(i),yb=y0(j);const p0=[a[0],ya+.5,a[1]],p1=[b[0],yb+.5,b[1]],p2=[b[0],yb+.78,b[1]],p3=[a[0],ya+.78,a[1]];RL.quad(p0,p1,p2,p3,[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);RL.quad(p1,p0,p3,p2,[-P2[i].nx,0,-P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);
+      if(i%2===0){RL.quad([a[0]-.06,ya,a[1]],[a[0]+.06,ya,a[1]],[a[0]+.06,ya+.8,a[1]],[a[0]-.06,ya+.8,a[1]],[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);addCol({t:'c',x:a[0],z:a[1],r:.28});}}};
+  rail(9.35,false);rail(-9.35,true);
+  for(let i=0;i<n;i+=1){if(P2[i].gap)continue;const a=off(i,0);addCol({t:'c',x:a[0],z:a[1],r:.36});}
+  const add=(g,m,sh)=>{const me=new T.Mesh(g,m);me.receiveShadow=true;me.castShadow=!!sh&&Q.shadows;scene.add(me);return me;};
+  add(RD.geo(),ASPH);add(LW.geo(),mat('#f2f0ea',.6));add(BR.geo(),new T.MeshStandardMaterial({color:lin('#c9c5bc'),roughness:.85,side:T.DoubleSide}),1);add(RL.geo(),new T.MeshStandardMaterial({color:lin('#c3c8ce'),roughness:.35,metalness:.85,side:T.DoubleSide}),1);
+  // median lamp posts with two arms, every 36 m
+  {const parts=[],heads=[];for(let s=0;s<HWY.len;s+=36){const p=hwyAt(s),y=Math.max(0,heightAt(p.x,p.z));parts.push({geo:new T.CylinderGeometry(.1,.14,9,8),pos:[p.x,y+5.4,p.z],color:'#8d949b'});
+      for(const sd of[-1,1]){const g=new T.BoxGeometry(.1,.1,3.4);g.rotateY(Math.atan2(p.nx,p.nz));parts.push({geo:g,pos:[p.x+p.nx*sd*1.6,y+9.8,p.z+p.nz*sd*1.6],color:'#8d949b'});heads.push([p.x+p.nx*sd*3.2,y+9.65,p.z+p.nz*sd*3.2]);}}
+    const pm=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.6}));pm.castShadow=Q.shadows;scene.add(pm);
+    const hg=new T.BoxGeometry(.7,.14,.35),hm=new T.MeshBasicMaterial({color:lin('#ffe2a8'),toneMapped:false});const im=new T.InstancedMesh(hg,hm,heads.length),o3=new T.Object3D();heads.forEach((h,i)=>{o3.position.set(h[0],h[1],h[2]);o3.updateMatrix();im.setMatrixAt(i,o3.matrix);});scene.add(im);HWY.heads=im;}
+  // overhead gantries with green signs
+  const DEST=[[L('SÂN BAY','AIRPORT'),'↓'],[L('CẢNG BẮC','NORTH HARBOR'),'↑'],[L('ĐỒI MÂY','CLOUD HILLS'),'←'],[L('BÃI BIỂN','BEACH'),'→'],[L('TRUNG TÂM','DOWNTOWN'),'•']];
+  for(let k=0,s=60;s<HWY.len;s+=210,k++){const p=hwyAt(s),y=Math.max(0,heightAt(p.x,p.z)),ry=Math.atan2(p.tx,p.tz);const parts=[];
+    for(const o of[-9.7,9.7])parts.push({geo:new T.BoxGeometry(.35,7.2,.35),pos:[p.x+p.nx*o,y+3.6,p.z+p.nz*o],color:'#7b838b'});{const g=new T.BoxGeometry(19.6,.5,.4);g.rotateY(Math.atan2(p.nx,p.nz)-Math.PI/2);parts.push({geo:g,pos:[p.x,y+7,p.z],color:'#7b838b'});}
+    const gm=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.6}));scene.add(gm);const d=DEST[k%DEST.length];
+    for(const dir of[1,-1]){const fx=p.tx*dir,fz=p.tz*dir,face=Math.atan2(-fx,-fz);for(const[o,t]of[[-4.5,'NEXUS EXPRESSWAY'],[4.5,d[1]+' '+d[0]]]){const oo=o*dir;sign(t,p.x+p.nx*oo-fx*.25,y+6.1,p.z+p.nz*oo-fz*.25,face,7.6,1.5,{fg:'#ffffff',bg:'#0d6b3a',size:56,w:1024,h:200});}
+      sign('120',p.x+p.nx*(dir>0?8.6:-8.6)*(HWY.posOuter?1:-1)-fx*30,y+2.4,p.z+p.nz*(dir>0?8.6:-8.6)*(HWY.posOuter?1:-1)-fz*30,face,1.1,1.1,{fg:'#111',bg:'#ffffff',size:84,w:256,h:256});}}
+  HWY.built=true;}
+/* highway traffic: they keep their lane and speed, brake for anything ahead, never leave the ring */
+function hwyLaneOff(dir,lane){const outer=(dir>0)===HWY.posOuter;return(outer?1:-1)*(lane?6:2.6);}
+function hwySpawn(nearS){const dir=Math.random()<.5?1:-1,lane=Math.random()<.5?0:1,s=nearS+rnd(70,Q.cull-10)*(Math.random()<.5?1:-1),p=hwyAt(s),o=hwyLaneOff(dir,lane),x=p.x+p.nx*o,z=p.z+p.nz*o;
+  if(cars.some(c=>hyp(c.x-x,c.z-z)<12))return;const c=newCar(pick(['sedan','hatch','suv','sports','coupe','van','pickup','super','muscle','taxi']),x,z,Math.atan2(p.tx*dir,p.tz*dir),'traffic');c.hwy={s,dir,lane,v:rnd(26,34),cv:0};c.cv=c.hwy.v;}
+function hwyAI(c,dt){const H=c.hwy;let want=H.v;
+  for(const o of cars){if(o===c)continue;const dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>900)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),ahead=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<26&&lat<2.2)want=Math.min(want,o.hwy&&o.hwy.dir===H.dir?Math.max(0,o.hwy.cv-2+(ahead-10)*.6):Math.max(0,(ahead-8)*1.2));}
+  if(!P.car){const dx=P.x-c.x,dz=P.z-c.z,fx=Math.sin(c.h),fz=Math.cos(c.h),ahead=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<24&&lat<2)want=Math.min(want,Math.max(0,(ahead-6)*1.2));}
+  H.cv+=(want-H.cv)*Math.min(1,dt*(want<H.cv?3:.8));H.s+=H.cv*dt*H.dir;const p=hwyAt(H.s),o=hwyLaneOff(H.dir,H.lane);c.x=p.x+p.nx*o;c.z=p.z+p.nz*o;c.h=Math.atan2(p.tx*H.dir,p.tz*H.dir);c.vf=H.cv;c.vx=Math.sin(c.h)*H.cv;c.vz=Math.cos(c.h)*H.cv;
+  for(const w of c.wheels||[])w.rotation.x+=H.cv*dt/.34;syncCar(c);}
+function hwyTick(dt){if(!HWY.built)return;const t=P.car||P,nr=hwyNear(t.x,t.z);HWY.nearD=nr.d;if(MPGUEST.on||P.inside)return;
+  const cnt=cars.filter(c=>c.hwy&&c.kind==='traffic').length,want=nr.d<Q.cull?Math.round(Q.traffic*.7):0;if(cnt<want&&Math.random()<dt*4)hwySpawn(nr.s);
+  if(nr.d<30){if(!HWY.toldT||time-HWY.toldT>120){HWY.toldT=time;banner(L('Cao tốc Nexus','Nexus Expressway'),L('4 làn · 120 km/h · vòng quanh thành phố','4 lanes · 120 km/h · rings the whole city'),2.2);}}}
+
+buildHighway();for(const q of cars.slice())if(q.kind==='parked'&&hwyNear(q.x,q.z).d<10.5)removeCar(q);
 for(const H of HOUSES)if(H.lot)for(const q of cars.slice())if(q.kind==='parked'&&q.x>H.lot.x0-1&&q.x<H.lot.x1+1&&q.z>H.lot.z0&&q.z<H.lot.z1)removeCar(q);
 
 for(const c of cars)c.driver=false;
@@ -4275,6 +4337,7 @@ const mapBg=document.createElement('canvas');mapBg.width=Math.ceil((MAPX1-MAPX0)
 {const g=mapBg.getContext('2d'),X=x=>(x-MAPX0)*MK1,Z=z=>(z-MAPZ0)*MK1;g.fillStyle='#55683f';g.fillRect(0,0,mapBg.width,mapBg.height);g.fillStyle='#3b3a40';g.fillRect(X(-HALF-RW/2-3),Z(-HALF-RW/2-3),(2*HALF+RW+6)*MK1,(2*HALF+RW+6)*MK1);
   g.fillStyle='#d9c08c';g.fillRect(X(SAND0),0,mapBg.width,mapBg.height);g.fillRect(0,Z(road(N)+RW/2),mapBg.width,mapBg.height);
   g.fillStyle='#2b86a3';g.beginPath();g.moveTo(X(shoreE(MAPZ0)-8),0);for(let z=MAPZ0;z<=MAPZ1;z+=4)g.lineTo(X(shoreE(z)-8),Z(z));for(let x=shoreE(MAPZ1)-8;x>=MAPX0;x-=4)g.lineTo(X(x),Z(Math.min(MAPZ1,shoreS(x)-8)));g.lineTo(0,mapBg.height);g.lineTo(mapBg.width,mapBg.height);g.lineTo(mapBg.width,0);g.closePath();g.fill();
+  {g.save();g.strokeStyle='#e8a33d';g.lineWidth=Math.max(3,18*MK1);g.lineJoin='round';g.beginPath();HWY.pts.forEach((p,k)=>k?g.lineTo(X(p.x),Z(p.z)):g.moveTo(X(p.x),Z(p.z)));g.closePath();g.stroke();g.strokeStyle='#fff3d6';g.lineWidth=Math.max(1,1.2*MK1);g.stroke();g.restore();}
   for(const b of blocks){g.fillStyle=b.d==='river'?'#2b86a3':b.d==='park'||b.d==='stadium'?'#5f9442':b.d==='res'?'#6f9a52':'#a39d94';g.fillRect(X(b.x0),Z(b.z0),(b.x1-b.x0)*MK1,(b.z1-b.z0)*MK1);}
   g.fillStyle='#2b86a3';g.fillRect(0,Z(RZ0),X(road(0)-RW/2),(RZ1-RZ0)*MK1);g.fillRect(X(SAND0),Z(RZ0),mapBg.width,(RZ1-RZ0)*MK1);
   for(const c of blds){g.fillStyle=c.h>40?'#57545e':'#6f6b74';g.fillRect(X(c.x0),Z(c.z0),(c.x1-c.x0)*MK1,(c.z1-c.z0)*MK1);}
@@ -4679,13 +4742,14 @@ let raf=0,last=0,paused=true,dead=false;
 function step(dt){
   time+=dt;
   playerUpdate(dt);
-  for(const c of cars.slice()){if(c===P.car)continue;if(c.kind==='traffic')trafficAI(c,dt);else if(c.kind==='police'&&c.ai)policeAI(c,dt);else parkedPhysics(c,dt);
+  for(const c of cars.slice()){if(c===P.car)continue;if(c.kind==='traffic'){if(c.hwy)hwyAI(c,dt);else trafficAI(c,dt);}else if(c.kind==='police'&&c.ai)policeAI(c,dt);else parkedPhysics(c,dt);
     const d=hyp(c.x-P.x,c.z-P.z);c.mesh.visible=d<Q.cull+30;if(c.kind==='traffic'&&d>Q.cull+50)removeCar(c);}
   carPairs();
   for(const n of npcs.slice())npcUpdate(n,dt);
   wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
   tod.hour=(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);
-  if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic').length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
+  hwyTick(dt);
+  if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic'&&!c.hwy).length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
   if(npcs.filter(n=>n.kind==='ped').length<Q.peds&&Math.random()<dt*3)spawnPed();}
   lightT-=dt;if(lightT<=0){paintLights(time);lightT=.25;}
   const on=Math.floor(time*5)%2===0;BAR.r.emissiveIntensity=on?4:.2;BAR.b.emissiveIntensity=on?.2:4;

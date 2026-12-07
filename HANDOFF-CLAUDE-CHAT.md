@@ -430,3 +430,6 @@ Python helper scripts used during development:
 
 ## 2026-12-06 — 25 Hz everywhere
 - Nexus City: pose + world ghosts every 0.04 s (world sent with every update); render delay 90 ms. Last Zone: 0.04 s, 90 ms.
+
+## 2026-12-07 — Nexus Expressway
+- HWY: rounded-square ring 16.5 m outside the edge road (D=HALF+16.5, corner R 44), 2 lanes each way, jersey median with lamps, guard rails (inner rail has gaps at odd city streets), openings where other roads cross (ROADX hill road, WILD.roads, causeway), green gantries every 210 m, 120 signs. Own traffic (c.hwy: lane, dir, speed 94–122 km/h, brakes for anything ahead) spawned near you by hwyTick; drawn on the map in orange.
