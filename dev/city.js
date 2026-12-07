@@ -4142,20 +4142,20 @@ function sjFly(){fade(()=>{P.inside=null;curDoor=null;P.sit=null;P.x=SJ.x;P.z=SJ
     itb('ffb'+i,x1-1.2,x1-.4,0,1.0,z1-1.4,z1-.7,{col:1});itb('steel',x1-1.25,x1-.35,1.0,1.04,z1-1.45,z1-.65);glow(textTex(L('CẢM ƠN','THANK YOU'),{fg:'#ffffff',size:44,w:256,h:64}),x1-.8,.6,z1-1.41,.7,.18,Math.PI,1);
     plant(x0+.7,z1-.8,1.1);
     // each chain's signature piece
-    if(i===0){const g=new T.Group();g.position.set(cx,2.55,z0+3.75);const add=(geo,c,y)=>{const m=new T.Mesh(geo,M(c));m.position.y=y;g.add(m);};
+    if(i===0){const g=new T.Group();g.position.set(cx+4.3,1.55,z0+3.75);const add=(geo,c,y)=>{const m=new T.Mesh(geo,M(c));m.position.y=y;g.add(m);};
       add(new T.CylinderGeometry(.42,.4,.14,24),'#d9a441',0);add(new T.CylinderGeometry(.45,.45,.12,24),'#5a2e1a',.13);add(new T.BoxGeometry(.78,.03,.78),'#f2c200',.2);add(new T.CylinderGeometry(.47,.47,.04,24),'#5fbf3a',.24);
       const tp=new T.Mesh(new T.SphereGeometry(.44,24,12,0,Math.PI*2,0,Math.PI/2),M('#e0a84e'));tp.scale.y=.6;tp.position.y=.26;g.add(tp);scene.add(g);anim(id,['spin',g,.9]);
-      cyl('steel',cx,1.1,2.4,z0+3.75,.025,.025,6);}
-    if(i===1){const g=new T.Group();g.position.set(cx,2.45,z0+3.75);const b=new T.Mesh(new T.CylinderGeometry(.42,.32,.6,20,1,true),new T.MeshStandardMaterial({map:makeTex(256,64,(c,w,hh)=>{for(let q=0;q<8;q++){c.fillStyle=q%2?'#ffffff':'#e85d04';c.fillRect(q*w/8,0,w/8,hh);}},{repeat:true}),side:T.DoubleSide,roughness:.6}));g.add(b);
+      cyl('steel',cx+4.3,1.1,1.5,z0+3.75,.025,.025,6);}
+    if(i===1){const g=new T.Group();g.position.set(cx+4.3,1.5,z0+3.75);const b=new T.Mesh(new T.CylinderGeometry(.42,.32,.6,20,1,true),new T.MeshStandardMaterial({map:makeTex(256,64,(c,w,hh)=>{for(let q=0;q<8;q++){c.fillStyle=q%2?'#ffffff':'#e85d04';c.fillRect(q*w/8,0,w/8,hh);}},{repeat:true}),side:T.DoubleSide,roughness:.6}));g.add(b);
       for(let q=0;q<6;q++){const a=q/6*6.283,d=new T.Mesh(new T.SphereGeometry(.13,10,8),M('#c46a1c'));d.scale.set(1,1.4,1);d.position.set(Math.cos(a)*.22,.36,Math.sin(a)*.22);g.add(d);}scene.add(g);anim(id,['spin',g,.8]);
-      cyl('steel',cx,1.1,2.15,z0+3.75,.025,.025,6);}
+      cyl('steel',cx+4.3,1.1,1.25,z0+3.75,.025,.025,6);}
     if(i===2){sph('red',x1-2.2,.95,z0+1.9,1.05,.75);itb('steel',x1-3.4,x1-1.0,0,.95,z0+.9,z0+2.9,{col:1});glow('#ff7b1c',x1-2.2,1.25,z0+2.98,.8,.4,0,1.6);
       const fl=[];for(let q=0;q<3;q++){const m=new T.Mesh(new T.ConeGeometry(.12,.35,8),new T.MeshBasicMaterial({color:lin('#ffb347'),toneMapped:false}));m.position.set(x1-2.5+q*.3,1.18,z0+2.7);scene.add(m);fl.push(m);}anim(id,['fire',fl]);
       for(let q=0;q<5;q++)pframe(paintingTex(q),x0+.04,2.1,z0+4.8+q*2,1.0,.75,Math.PI/2);}
     if(i===3){itb('steel',cx-4.8,cx-3.2,1.1,1.2,z1-12.2+0,z1-12.2+.5);for(let q=0;q<6;q++){const r=new T.Group();r.position.set(cx-4.7+q*.28,1.26,z1-11.95);const s=new T.Mesh(new T.CylinderGeometry(.045,.045,.5,10),M('#a63a1a'));s.rotation.x=Math.PI/2;r.add(s);scene.add(r);anim(id,['spinX',r,3+q*.2]);}
       for(let q=0;q<10;q++){const t=q/9;glow(q%2?'#ffd23f':'#4dabf7',x0+1+t*(W-2),h-.2,z0+11,.001,.001,0,0);sph('gold',x0+1+t*(W-2),h-.22,z0+11,.04);}}
     for(let x=x0+2.5;x<x1-1;x+=3.5)for(let z=z0+2.5;z<z1-1;z+=3.5)IE.push([x,R.h-.04,z]);
-    R.lights=[[cx,h-.3,z0+4,1.1,'#fff4e0',14],[cx,h-.3,z1-4,1.1,'#fff4e0',13]];});
+    R.lights=[[cx,h-.3,z0+4,1.3,'#fff4e0',15],[cx,h-.3,z1-4,1.3,'#fff4e0',14]];R.bright=true;});
   // the street side: tube-house doors around the city become the fast-food shops
   const doors=GDOORS.filter(d=>d.room==='flat'&&Math.abs(d.x)<HALF-6&&Math.abs(d.z)<HALF-6&&(d.h===0||Math.abs(d.h-Math.PI)<.01));const used=[];SP.fastfood=[];
   const far=(d,r)=>!(SP.cafes||[]).some(c=>hyp(c.x-d.x,c.z-d.z)<r)&&!used.some(u=>hyp(u.x-d.x,u.z-d.z)<r*1.5);
@@ -4166,7 +4166,7 @@ function sjFly(){fade(()=>{P.inside=null;curDoor=null;P.sit=null;P.x=SJ.x;P.z=SJ
     sign(C.ic,Fx+fx*.06+tx*1.4,2.2,Fz+fz*.06+tz*1.4,best.h,.6,.6,{fg:C.fg,bg:C.bg,size:96,w:128,h:128});
     const parts=[];
     // striped awning over the door
-    for(let q=0;q<8;q++){const a=(q-3.5)*.55;parts.push({geo:new T.BoxGeometry(.55,.06,1.3).rotateY(best.h),pos:[Fx+fx*2.25+tx*a,2.78,Fz+fz*2.25+tz*a],color:q%2?C.bg:'#ffffff'});}
+    for(let q=0;q<8;q++){const a=(q-3.5)*.55;parts.push({geo:new T.BoxGeometry(.55,.14,1.3).rotateZ(0).rotateX(-.25).rotateY(best.h),pos:[Fx+fx*2.25+tx*a,2.78,Fz+fz*2.25+tz*a],color:q%2?C.bg:'#ffffff'});}
     // pole sign at the kerb with the chain's icon
     const px=Fx+fx*4.2+tx*2.6,pz=Fz+fz*4.2+tz*2.6;parts.push({geo:new T.CylinderGeometry(.09,.11,5.2,10),pos:[px,2.6,pz],color:'#9aa3ad'});addCol({t:'c',x:px,z:pz,r:.15});
     sign(C.ic,px+fx*.02,5.6,pz+fz*.02,best.h,1.3,1.3,{fg:C.fg,bg:C.bg,size:96,w:128,h:128});sign(C.ic,px-fx*.02,5.6,pz-fz*.02,best.h+Math.PI,1.3,1.3,{fg:C.fg,bg:C.bg,size:96,w:128,h:128});
