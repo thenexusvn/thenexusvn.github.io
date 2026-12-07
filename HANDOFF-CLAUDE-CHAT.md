@@ -433,3 +433,8 @@ Python helper scripts used during development:
 
 ## 2026-12-07 — Nexus Expressway
 - HWY: rounded-square ring 16.5 m outside the edge road (D=HALF+16.5, corner R 44), 2 lanes each way, jersey median with lamps, guard rails (inner rail has gaps at odd city streets), openings where other roads cross (ROADX hill road, WILD.roads, causeway), green gantries every 210 m, 120 signs. Own traffic (c.hwy: lane, dir, speed 94–122 km/h, brakes for anything ahead) spawned near you by hwyTick; drawn on the map in orange.
+
+## 2026-12-07 — Expressway fixes
+- The river-bank walls outside the city were blocking it: split around the highway band. Any other collider on the carriageway is switched off after build (all 4 lane lines sweep clean with resolve()).
+- beachH flattens sand under the ring (hwySD rounded-square distance) and the sea mask skips the band, so it is asphalt everywhere (no sand / water over it).
+- Inner rail opens at every city street (14 per side). Rails taller, bright with yellow reflector bands; median white with a yellow top.
