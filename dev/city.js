@@ -1968,7 +1968,8 @@ function rideBikePose(H){H.hips.position.y=.88;H.legL.rotation.x=H.legR.rotation
 const cars=[],npcs=[];
 let time=0;
 function newCar(type,x,z,h,kind,color){if(!color)color=type==='limo'?pick(['#111418','#111418','#f4f4f2']):type==='bus'?pick(['#f2b705','#2a9d8f','#d62828','#3a86ff']):pick(CARC);const m=makeCar(type,color);if(m.rider)m.rider.root.visible=kind==='traffic';const c={type,x,z,h,color,vx:0,vz:0,vf:0,steer:0,kind,m,mesh:m.g,wheels:m.wheels,steerW:m.steer,spec:m.spec,mass:m.spec.mass,driver:kind==='traffic'||kind==='police',ai:null,stuck:0,hp:100,doorA:0,doorT:0};cars.push(c);if(c.driver&&m.drv){c.look=randomLook(kind==='police'?'cop':'ped');setDriverLook(c,c.look);}syncCar(c);return c;}
-function syncCar(c){if(!inHills(c.x,c.z)){c.mesh.position.set(c.x,0,c.z);c.mesh.rotation.set(0,c.h,0);return;}const fx=Math.sin(c.h),fz=Math.cos(c.h);
+function syncCar(c){if(c.y>.25){const fx=Math.sin(c.h),fz=Math.cos(c.h),f=hwySurf(c.x+fx*1.4,c.z+fz*1.4,c.y),b=hwySurf(c.x-fx*1.4,c.z-fz*1.4,c.y),yf=f==null?c.y:f,yb=b==null?c.y:b;c.mesh.rotation.order='YXZ';c.mesh.position.set(c.x,c.y+.02,c.z);c.mesh.rotation.set(Math.atan2(yb-yf,2.8),c.h,0);return;}
+  if(!inHills(c.x,c.z)){c.mesh.position.set(c.x,0,c.z);c.mesh.rotation.set(0,c.h,0);return;}const fx=Math.sin(c.h),fz=Math.cos(c.h);
   const hf=heightAt(c.x+fx*1.4,c.z+fz*1.4),hb=heightAt(c.x-fx*1.4,c.z-fz*1.4),hr=heightAt(c.x+fz*.9,c.z-fx*.9),hl=heightAt(c.x-fz*.9,c.z+fx*.9);
   c.mesh.rotation.order='YXZ';c.mesh.position.set(c.x,(hf+hb+hr+hl)/4+.08,c.z);c.mesh.rotation.set(Math.atan2(hb-hf,2.8),c.h,Math.atan2(hr-hl,1.8));}
 function removeCar(c){c.mesh.visible=false;(carPool[c.type]=carPool[c.type]||[]).push(c.m);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}
@@ -2055,7 +2056,7 @@ function npcUpdate(n,dt){
   else if(n.kd>0){n.kd-=dt;H.guard=0;if(n.kd<=0){H.ko=0;n.stag=.75;}}
   else{
     // car threats & hits
-    for(const c of cars){const sp=Math.abs(c.vf);if(sp<3)continue;const dx=n.x-c.x,dz=n.z-c.z;if(dx*dx+dz*dz>64)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),lz=dx*fx+dz*fz,lx=dx*-fz+dz*fx;
+    for(const c of cars){const sp=Math.abs(c.vf);if(sp<3||(c.y||0)>2.5)continue;const dx=n.x-c.x,dz=n.z-c.z;if(dx*dx+dz*dz>64)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),lz=dx*fx+dz*fz,lx=dx*-fz+dz*fx;
       if(Math.abs(lx)<1.25&&Math.abs(lz)<2.55){if(sp>5){const s=Math.sign(c.vf);n.x+=fx*s*2.2;n.z+=fz*s*2.2;n.hp-=sp*3.2;koNPC(n,null);n.t=Math.max(n.t,10);if(c===P.car)crime(n.kind==='cop'?2:1,n.kind==='cop');c.vx*=.9;c.vz*=.9;return;}else{n.x+=dx>0?.1:-.1;}}
       else if(lz*Math.sign(c.vf)<0&&Math.abs(lx)<3&&n.state==='walk'&&sp>7){n.state='flee';n.t=3;}}
     if(n.state==='walk'){
@@ -2203,7 +2204,7 @@ function muzzlePos(H,out){if(H===P.H&&weaponMesh){weaponMesh.updateWorldMatrix(t
 function rayHit(o,d,range,ignore){let best=range,hit=null,kind=null;
   for(const n of npcs){if(n===ignore||n.state==='down'||n.H.root.visible===false)continue;const dx=n.x-o.x,dz=n.z-o.z,hh=d.x*d.x+d.z*d.z;if(hh<1e-6)continue;const t=(dx*d.x+dz*d.z)/hh;if(t<0||t>best)continue;const px=o.x+d.x*t-n.x,pz=o.z+d.z*t-n.z,y=o.y+d.y*t;if(px*px+pz*pz<.16&&y>.1&&y<1.85){best=t;hit=n;kind='npc';}}
   if(ignore!==P&&!P.car&&!P.inside){const dx=P.x-o.x,dz=P.z-o.z,hh=d.x*d.x+d.z*d.z,t=(dx*d.x+dz*d.z)/hh;if(t>0&&t<best){const px=o.x+d.x*t-P.x,pz=o.z+d.z*t-P.z,y=o.y+d.y*t;if(px*px+pz*pz<.16&&y>.1&&y<1.85){best=t;hit=P;kind='player';}}}
-  for(const c of cars){if(c===P.car&&ignore===P)continue;const r=c.type==='bike'?.8:1.7;_m.set(c.x-o.x,.9-o.y,c.z-o.z);const t=_m.dot(d);if(t<0||t>best)continue;const q=_m.lengthSq()-t*t;if(q<r*r){best=t-Math.sqrt(r*r-q);hit=c;kind='car';}}
+  for(const c of cars){if(c===P.car&&ignore===P)continue;const r=c.type==='bike'?.8:1.7;_m.set(c.x-o.x,(c.y||0)+.9-o.y,c.z-o.z);const t=_m.dot(d);if(t<0||t>best)continue;const q=_m.lengthSq()-t*t;if(q<r*r){best=t-Math.sqrt(r*r-q);hit=c;kind='car';}}
   if(d.y<-1e-3){const t=-o.y/d.y;if(t<best){best=t;hit=null;kind='ground';}}
   for(let t=1;t<best;t+=1){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(inBld(x,z,y)&&y<60){best=t;hit=null;kind='wall';break;}}
   return{t:best,hit,kind};}
@@ -2311,7 +2312,7 @@ function startExit(c){const D=c.m.D,o=L2W(c,c.spec.w/2+.6,D.zc-.25);if(resolve(o
   c.vx=c.vz=c.vf=0;radioStop();engineOff();P.seq={k:'out',c,ph:'open',t:0};c.doorT=DOOR_OPEN;sfx('door');return true;}
 function finishEnter(c){c.kind='player';c.ai=null;c.driver=false;c.pseat=true;setDriverLook(c,CHARS[save.char]||CHARS.minh);P.car=c;P.H.root.visible=false;mount(c);engineOn();P.blocking=false;P.pend=null;cam.lastDrag=-1e9;tutEvent('enter');
   if(radio.idx>=0&&radioPlay())showPrompt('Radio: '+radioNames()[radio.idx]+' · R đổi bài',1.8);}
-function finishExit(q){const c=q.c;P.seq=null;dismount();c.kind='parked';c.driver=false;c.pseat=false;P.car=null;P.H.root.visible=true;c.slam=1;c.doorT=0;radioStop();engineOff();tutEvent('exit');}
+function finishExit(q){const c=q.c;P.seq=null;P.y=c.y||0;dismount();c.kind='parked';c.driver=false;c.pseat=false;P.car=null;P.H.root.visible=true;c.slam=1;c.doorT=0;radioStop();engineOff();tutEvent('exit');}
 function pullDriver(c){const a=L2W(c,c.spec.w/2+.25,c.m.D.zc-.1),pol=c.kind==='police'||c.type==='police'||(P.seq&&P.seq.kind0==='police');
   const n=newNPC(pol?'cop':'ped',a[0],a[1],{look:c.look||randomLook(pol?'cop':'ped'),state:'down',t:99,onRoad:true});n.h=c.h-Math.PI/2;n.b=null;c.driver=false;
   if(pol){crime(2,true);}else{crime(1,false);if(Math.random()<.3){n.fighter=true;}}return n;}
@@ -2343,7 +2344,7 @@ function toggleCar(){if(MP.on&&(P.ride||mpRideNear())){const o=mpRideOpt();if(o)
   if(P.car){const c=P.car;if(Math.abs(c.vf)>6){showPrompt('Giảm tốc để xuống xe',1.2);return;}
     if(c.m.door&&Math.abs(c.vf)<4.5&&!P.inside&&startExit(c))return;
     const lx=Math.cos(c.h),lz=-Math.sin(c.h);let ok=false;for(const s of[1.9,-1.9]){const x=c.x+lx*s,z=c.z+lz*s;if(!resolve(x,z,.4)){P.x=x;P.z=z;ok=true;break;}}if(!ok){P.x=c.x+Math.sin(c.h)*3.2;P.z=c.z+Math.cos(c.h)*3.2;}
-    dismount();engineOff();c.kind='parked';c.driver=false;c.pseat=false;P.car=null;P.H.root.visible=true;P.h=c.h;radioStop();tutEvent('exit');return;}
+    dismount();engineOff();c.kind='parked';c.driver=false;c.pseat=false;P.car=null;P.H.root.visible=true;P.h=c.h;P.y=c.y||0;radioStop();tutEvent('exit');return;}
   let best=null,bd=4.5;for(const c of cars){const d=hyp(c.x-P.x,c.z-P.z);if(d<bd){bd=d;best=c;}}
   if(!best)return;
   if(best.m.door&&best.hp>0&&startEnter(best)){if(best.type==='police'&&!best.driver)crime(1,true);return;}
@@ -3810,7 +3811,7 @@ function buildMansion(R,H,x0,x1,z0,z1,cx,WL){const k=HK,UP=5.5,SZ=-2,SB=14,SW=3.
 function newButler(x,z,h){const H=makeHuman(Object.assign(randomLook('guard'),{jacket:'#111214',shirt:'#f4f4f2',pants:'#111214',hat:null,cap:false}));H.root.position.set(x,0,z);H.root.rotation.y=h;return H;}
 /* every frame inside the mansion: animations and the three room lights follow you between floors */
 function houseTick(dt){const t=time,id=P.inside;if(id&&/^hs\d/.test(id)){if(HANIM[id])runAnim(HANIM[id],dt,t);if(id!=='hs6g')tvDraw(dt);}
-  if(id!=='hs6'){MAN.on=false;if(!id||!HGROUND[id])HLV=0;return;}MAN.on=true;
+  if(id!=='hs6'){MAN.on=false;if(!id)HLV=((P.car?P.car.y:P.y)||0)>4.5?1:0;else if(!HGROUND[id])HLV=0;return;}MAN.on=true;
   for(const a of MAN.anim){if(a[0]==='spin')a[1].rotation.y+=dt*a[2];else if(a[0]==='uv'){a[1].offset.x+=dt*a[2];a[1].offset.y+=dt*a[2]*.6;}
     else if(a[0]==='fire'){a[1].forEach((m,i)=>{const s=.8+Math.sin(t*14+i*2.1)*.15+Math.random()*.15;m.scale.set(s,s*(1+Math.random()*.3),s);});}
     else if(a[0]==='fish'){for(const f of a[1]){f.g.position.x+=f.v*dt;if(f.g.position.x>f.x1||f.g.position.x<f.x0)f.v=-f.v;f.g.rotation.y=f.v>0?0:Math.PI;f.g.position.y=f.y+Math.sin(t*1.3+f.p)*.12;}}
@@ -4170,69 +4171,110 @@ if(SP.myGar){const G=SP.myGar,f=G.face,fz=f<0?G.z0:G.z1,bz=f<0?G.z1:G.z0,x0=G.x0
     const post=new T.Mesh(new T.BoxGeometry(.08,1.2,.08),EM);post.position.set(sg.position.x,gy+.6,sg.position.z+.03);scene.add(post);H.salePost=post;}
   houseSigns();}
 
-/* ===================== NEXUS EXPRESSWAY: a 4-lane ring highway just outside the city's edge road =====================
-   a rounded square 16.5 m outside the edge road; inner carriageway one way, outer the other, a concrete median with lamps,
-   guard rails with gaps where city streets meet it, green overhead signs, and its own fast traffic */
-const HWY={D:HALF+16.5,R:44,pts:[],len:0};
-{const D=HWY.D,Rc=HWY.R,P2=[],seg=(ax,az,bx,bz)=>{const n=Math.max(1,Math.round(hyp(bx-ax,bz-az)/2));for(let i=0;i<n;i++)P2.push([ax+(bx-ax)*i/n,az+(bz-az)*i/n]);},arc=(cx,cz,a0,a1)=>{const n=Math.round(Math.abs(a1-a0)*Rc/2);for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n;P2.push([cx+Math.cos(a)*Rc,cz+Math.sin(a)*Rc]);}};
-  seg(-D+Rc,-D,D-Rc,-D);arc(D-Rc,-D+Rc,-Math.PI/2,0);seg(D,-D+Rc,D,D-Rc);arc(D-Rc,D-Rc,0,Math.PI/2);seg(D-Rc,D,-D+Rc,D);arc(-D+Rc,D-Rc,Math.PI/2,Math.PI);seg(-D,D-Rc,-D,-D+Rc);arc(-D+Rc,-D+Rc,Math.PI,Math.PI*1.5);
-  let s=0;for(let i=0;i<P2.length;i++){const a=P2[i],b=P2[(i+1)%P2.length],tx=b[0]-a[0],tz=b[1]-a[1],l=hyp(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(nx*a[0]+nz*a[1]<0){nx=-nx;nz=-nz;}
-    HWY.pts.push({x:a[0],z:a[1],s,tx:tx/l,tz:tz/l,nx,nz});s+=l;}HWY.len=s;
-  // which carriageway is on the right of +s travel (right of forward f is (-fz,fx))
-  const p=HWY.pts[0];HWY.posOuter=(-p.tz*p.nx+p.tx*p.nz)>0;}
-function hwyAt(s){const L=HWY.len,P2=HWY.pts;s=((s%L)+L)%L;let lo=0,hi=P2.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(P2[m].s<=s)lo=m;else hi=m-1;}const a=P2[lo],b=P2[(lo+1)%P2.length],seg=(b.s>a.s?b.s:L)-a.s,k=(s-a.s)/(seg||1);
-  return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,tx:a.tx,tz:a.tz,nx:a.nx,nz:a.nz};}
-function hwyNear(x,z){let best=1e9,bs=0;for(const p of HWY.pts){const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<best){best=d;bs=p.s;}}return{d:Math.sqrt(best),s:bs};}
+/* ===================== NEXUS EXPRESSWAY: an elevated ring road over the ground ring, like Hanoi's Ring Road 3 =====================
+   ground level: a 4-lane ring 16.5 m outside the city edge road. Above it, on single columns with hammerhead caps,
+   a 4-lane viaduct 9.5 m up. Each side has two ramp zones; in a zone the outer lane of each carriageway peels off
+   as a ramp between the ground road and the deck (one on-ramp and one off-ramp per direction per side). */
+const HWY={D:HALF+16.5,R:44,Y:9.5,pts:[],len:0,ramps:[]};
+HWY.E=HWY.D-HWY.R;HWY.L1=2*HWY.E;HWY.A=Math.PI/2*HWY.R;HWY.len=4*HWY.L1+4*HWY.A;
+function hwyAt(s){const{D,R,E,L1,A}=HWY;s=((s%HWY.len)+HWY.len)%HWY.len;let k=0;const SL=[L1,A,L1,A,L1,A,L1,A];while(s>SL[k]&&k<7){s-=SL[k];k++;}
+  if(k===0)return{x:-E+s,z:-D,tx:1,tz:0,nx:0,nz:-1};if(k===2)return{x:D,z:-E+s,tx:0,tz:1,nx:1,nz:0};if(k===4)return{x:E-s,z:D,tx:-1,tz:0,nx:0,nz:1};if(k===6)return{x:-D,z:E-s,tx:0,tz:-1,nx:-1,nz:0};
+  const C=[[E,-E,-Math.PI/2],[E,E,0],[-E,E,Math.PI/2],[-E,-E,Math.PI]][(k-1)/2],f=C[2]+s/R,c=Math.cos(f),sn=Math.sin(f);return{x:C[0]+c*R,z:C[1]+sn*R,tx:-sn,tz:c,nx:c,nz:sn};}
+function ringS(x,z){const{E,L1,A,R}=HWY,ax=Math.abs(x),az=Math.abs(z);
+  const top=()=>x+E,bot=()=>2*L1+2*A+(E-x),rgt=()=>L1+A+(z+E),lft=()=>3*L1+3*A+(E-z);
+  if(ax<=E&&az<=E)return az>=ax?(z<0?top():bot()):(x>0?rgt():lft());if(ax<=E)return z<0?top():bot();if(az<=E)return x>0?rgt():lft();
+  const f=Math.atan2(z-Math.sign(z)*E,x-Math.sign(x)*E);if(x>0&&z<0)return L1+(f+Math.PI/2)*R;if(x>0)return 2*L1+A+f*R;if(z>0)return 3*L1+2*A+(f-Math.PI/2)*R;return 4*L1+3*A+((f<0?f+2*Math.PI:f)-Math.PI)*R;}
+{for(let s=0;s<HWY.len;s+=2){const p=hwyAt(s);p.s=s;HWY.pts.push(p);}
+  const p=HWY.pts[0];HWY.posOuter=(-p.tz*p.nx+p.tx*p.nz)>0;
+  // ramps: zone near the start and near the end of each straight side, on both carriageways
+  for(let k=0;k<4;k++){const sk=k*(HWY.L1+HWY.A);for(const[z0,up]of[[sk+120,true],[sk+HWY.L1-240,false]])for(const sd of[1,-1])HWY.ramps.push({s0:z0,s1:z0+120,sd,up:sd>0?up:!up});}}
+function rampAt(s,o){if(Math.abs(o)<4.4)return null;for(const r of HWY.ramps)if(s>=r.s0&&s<=r.s1&&Math.sign(o)===r.sd)return r;return null;}
+const rampY=(r,s)=>{const k=clamp((s-r.s0)/(r.s1-r.s0),0,1);return HWY.Y*(r.up?k:1-k);};
+/* the surface under something at (x,z) that is at height y: the deck / a ramp if it is near enough above, else the ground */
+function hwySurf(x,z,y){const o=hwySD(x,z);if(Math.abs(o)>9.7)return null;const g=Math.max(0,heightAt(x,z)),s=ringS(x,z),r=rampAt(s,o),up=r?rampY(r,s):HWY.Y;
+  if(y+1.15>=up&&up>g+.3)return up;return g;}
+function hwyNear(x,z){return{d:Math.abs(hwySD(x,z)),s:ringS(x,z)};}
 function buildHighway(){const XR=[...ROADX];if(WILD.roads)for(const r of WILD.roads)XR.push(r.P);{const cw=[];for(let z=430;z<540;z+=2)cw.push([0,z]);XR.push(cw);}
   for(const p of HWY.pts){p.gap=false;for(const R of XR){for(let i=0;i<R.length;i+=1){const q=R[i];if(Math.abs(q[0]-p.x)<14&&Math.abs(q[1]-p.z)<14&&hyp(q[0]-p.x,q[1]-p.z)<13){p.gap=true;break;}}if(p.gap)break;}}
-  const P2=HWY.pts,n=P2.length,RD=new GB(),LW=new GB(),LY=new GB(),BR=new GB(),RL=new GB(),RY=new GB(),BY=new GB(),y0=i=>Math.max(0,heightAt(P2[i].x,P2[i].z));
-  const off=(i,o)=>[P2[i].x+P2[i].nx*o,P2[i].z+P2[i].nz*o];
-  const strip=(gb,o0,o1,dy,ts,every,dash)=>{for(let i=0;i<n;i++){const j=(i+1)%n;if(every&&Math.floor(P2[i].s/every)%2)continue;const a0=off(i,o0),a1=off(i,o1),b0=off(j,o0),b1=off(j,o1),ya=y0(i)+dy,yb=y0(j)+dy;
-      const v=[[a0[0],ya,a0[1]],[a1[0],ya,a1[1]],[b1[0],yb,b1[1]],[b0[0],yb,b0[1]]];const cr=(v[1][0]-v[0][0])*(v[3][2]-v[0][2])-(v[1][2]-v[0][2])*(v[3][0]-v[0][0]);const q=cr<0?v:[v[0],v[3],v[2],v[1]];
+  const P2=HWY.pts,n=P2.length,Y=HWY.Y,y0=i=>Math.max(0,heightAt(P2[i].x,P2[i].z)),off=(i,o)=>[P2[i].x+P2[i].nx*o,P2[i].z+P2[i].nz*o];
+  const inRamp=(i,sd)=>HWY.ramps.find(r=>r.sd===sd&&P2[i].s>=r.s0-.01&&P2[i].s<=r.s1+.01);
+  const G={rd:new GB(),dk:new GB(),ln:new GB(),br:new GB(),by:new GB(),rl:new GB(),ry:new GB(),cn:new GB()};
+  // a horizontal strip between offsets o0..o1 at height fy(i,o) (function) — skip(i) leaves holes
+  const strip=(gb,o0,o1,fy,ts,every,skip)=>{for(let i=0;i<n;i++){const j=(i+1)%n;if(every&&Math.floor(P2[i].s/every)%2)continue;if(skip&&skip(i))continue;const a0=off(i,o0),a1=off(i,o1),b0=off(j,o0),b1=off(j,o1);
+      const v=[[a0[0],fy(i,o0),a0[1]],[a1[0],fy(i,o1),a1[1]],[b1[0],fy(j,o1),b1[1]],[b0[0],fy(j,o0),b0[1]]];const cr=(v[1][0]-v[0][0])*(v[3][2]-v[0][2])-(v[1][2]-v[0][2])*(v[3][0]-v[0][0]);const q=cr<0?v:[v[0],v[3],v[2],v[1]];
       const s0=P2[i].s/ts,s1=s0+2/ts;gb.quad(q[0],q[1],q[2],q[3],[0,1,0],cr<0?[[0,s0],[1,s0],[1,s1],[0,s1]]:[[0,s0],[0,s1],[1,s1],[1,s0]]);}};
-  strip(RD,-9,-.7,.06,10);strip(RD,.7,9,.06,10);strip(RD,-.7,.7,.05,10);
-  for(const o of[-7.7,-1,1,7.7])strip(LW,o-.08,o+.08,.075,4);for(const o of[-4.3,4.3])strip(LW,o-.07,o+.07,.075,4,6);
-  // median: a concrete jersey barrier (two sloped faces and a top) and lamp posts
-  const wall=(gb,o,h,w)=>{for(let i=0;i<n;i++){if(P2[i].gap)continue;const j=(i+1)%n;const a=off(i,o),b=off(j,o),ya=y0(i),yb=y0(j);for(const sd of[-1,1]){const pa=[a[0]+P2[i].nx*sd*w,ya,a[1]+P2[i].nz*sd*w],pb=[b[0]+P2[j].nx*sd*w,yb,b[1]+P2[j].nz*sd*w],qa=[a[0]+P2[i].nx*sd*w*.35,ya+h,a[1]+P2[i].nz*sd*w*.35],qb=[b[0]+P2[j].nx*sd*w*.35,yb+h,b[1]+P2[j].nz*sd*w*.35];
-        gb.quad(pa,pb,qb,qa,[P2[i].nx*sd,.4,P2[i].nz*sd],[[0,0],[1,0],[1,1],[0,1]]);gb.quad(pb,pa,qa,qb,[P2[i].nx*sd,.4,P2[i].nz*sd],[[0,0],[1,0],[1,1],[0,1]]);}
-      const ta=[a[0]-P2[i].nx*w*.35,ya+h,a[1]-P2[i].nz*w*.35],tb=[b[0]-P2[j].nx*w*.35,yb+h,b[1]-P2[j].nz*w*.35],tc=[b[0]+P2[j].nx*w*.35,yb+h,b[1]+P2[j].nz*w*.35],td=[a[0]+P2[i].nx*w*.35,ya+h,a[1]+P2[i].nz*w*.35];gb.quad(ta,tb,tc,td,[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);gb.quad(td,tc,tb,ta,[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);}};
-  wall(BR,0,.95,.32);for(let i=0;i<n;i++){if(P2[i].gap)continue;const j=(i+1)%n,a=off(i,0),b=off(j,0),ya=y0(i)+.96,yb=y0(j)+.96,w=.13;BY.quad([a[0]-P2[i].nx*w,ya,a[1]-P2[i].nz*w],[b[0]-P2[j].nx*w,yb,b[1]-P2[j].nz*w],[b[0]+P2[j].nx*w,yb,b[1]+P2[j].nz*w],[a[0]+P2[i].nx*w,ya,a[1]+P2[i].nz*w],[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);}
-  // street ends that meet the ring: gaps in the inner rail so you can drive straight on
-  const exits=[];for(let i=1;i<N;i++)exits.push(-HALF+i*CELL);const isGap=p=>{const ax=Math.abs(p.x)>Math.abs(p.z);const v=ax?p.z:p.x;return exits.some(e=>Math.abs(v-e)<11)&&Math.abs(Math.abs(ax?p.x:p.z)-HWY.D)<2;};
-  const rail=(o,gap)=>{for(let i=0;i<n;i++){if(P2[i].gap||(gap&&isGap(P2[i])))continue;const j=(i+1)%n;const a=off(i,o),b=off(j,o),ya=y0(i),yb=y0(j);const p0=[a[0],ya+.55,a[1]],p1=[b[0],yb+.55,b[1]],p2=[b[0],yb+.95,b[1]],p3=[a[0],ya+.95,a[1]];RL.quad(p0,p1,p2,p3,[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);RL.quad(p1,p0,p3,p2,[-P2[i].nx,0,-P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);
-      if(Math.floor(P2[i].s/4)%2===0){const q0=[a[0],ya+.7,a[1]],q1=[b[0],yb+.7,b[1]],q2=[b[0],yb+.8,b[1]],q3=[a[0],ya+.8,a[1]],sx=P2[i].nx*.03,sz=P2[i].nz*.03;for(const sd of[1,-1])RY.quad([q0[0]+sx*sd,q0[1],q0[2]+sz*sd],[q1[0]+sx*sd,q1[1],q1[2]+sz*sd],[q2[0]+sx*sd,q2[1],q2[2]+sz*sd],[q3[0]+sx*sd,q3[1],q3[2]+sz*sd],[P2[i].nx*sd,0,P2[i].nz*sd],[[0,0],[1,0],[1,1],[0,1]]);}
-      if(i%2===0){RL.quad([a[0]-.08,ya,a[1]],[a[0]+.08,ya,a[1]],[a[0]+.08,ya+1,a[1]],[a[0]-.08,ya+1,a[1]],[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);RL.quad([a[0],ya,a[1]-.08],[a[0],ya,a[1]+.08],[a[0],ya+1,a[1]+.08],[a[0],ya+1,a[1]-.08],[1,0,0],[[0,0],[1,0],[1,1],[0,1]]);addCol({t:'c',x:a[0],z:a[1],r:.28,hwy:1});}}};
-  rail(9.35,false);rail(-9.35,true);
-  for(let i=0;i<n;i+=1){if(P2[i].gap)continue;const a=off(i,0);addCol({t:'c',x:a[0],z:a[1],r:.36,hwy:1});}
-  const add=(g,m,sh)=>{const me=new T.Mesh(g,m);me.receiveShadow=true;me.castShadow=!!sh&&Q.shadows;scene.add(me);return me;};
-  add(RD.geo(),ASPH);add(LW.geo(),mat('#f2f0ea',.6));add(BR.geo(),new T.MeshStandardMaterial({color:lin('#eceae4'),roughness:.8,side:T.DoubleSide}),1);add(BY.geo(),new T.MeshBasicMaterial({color:lin('#f2c230'),side:T.DoubleSide}));add(RL.geo(),new T.MeshStandardMaterial({color:lin('#e6eaee'),roughness:.25,metalness:.7,side:T.DoubleSide}),1);add(RY.geo(),new T.MeshBasicMaterial({color:lin('#ffcc00'),side:T.DoubleSide,toneMapped:false}));
-  // anything else standing on the carriageway (fences, trees, props) stops blocking it
+  // a vertical band along offset o from fyB to fyT (both sides drawn)
+  const band=(gb,o,fyB,fyT,skip,nrm)=>{for(let i=0;i<n;i++){if(skip&&skip(i))continue;const j=(i+1)%n,a=off(i,o),b=off(j,o);const p0=[a[0],fyB(i),a[1]],p1=[b[0],fyB(j),b[1]],p2=[b[0],fyT(j),b[1]],p3=[a[0],fyT(i),a[1]];
+      gb.quad(p0,p1,p2,p3,[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);gb.quad(p1,p0,p3,p2,[-P2[i].nx,0,-P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);}};
+  const gY=(i)=>y0(i)+.06;
+  // deck / ramp height at point i and offset o
+  const dY=(i,o)=>{const r=Math.abs(o)>=4.42?inRamp(i,Math.sign(o)):null;return r?Math.max(y0(i),rampY(r,P2[i].s))+.06:Y+.06;};
+  // ---------- ground road ----------
+  strip(G.rd,-9,9,(i)=>gY(i),10);for(const o of[-7.7,-1,1,7.7])strip(G.ln,o-.08,o+.08,i=>gY(i)+.015,4);for(const o of[-4.3,4.3])strip(G.ln,o-.07,o+.07,i=>gY(i)+.015,4,6,i=>!!inRamp(i,Math.sign(o)));
+  // ---------- deck: slab top, edges, box girder, columns with hammerhead caps ----------
+  const deckSkip=sd=>i=>!!inRamp(i,sd);
+  strip(G.dk,-4.42,4.42,()=>Y+.06,10);strip(G.dk,-9.4,-4.42,dY,10,0,i=>{const r=inRamp(i,-1);return r&&rampY(r,P2[i].s)<.35;});strip(G.dk,4.42,9.4,dY,10,0,i=>{const r=inRamp(i,1);return r&&rampY(r,P2[i].s)<.35;});
+  for(const o of[-7.7,-1,1,7.7])strip(G.ln,o-.08,o+.08,(i,oo)=>dY(i,oo)+.012,4,0,Math.abs(o)>4?i=>{const r=inRamp(i,Math.sign(o));return r&&rampY(r,P2[i].s)<.35;}:null);
+  for(const o of[-4.3,4.3])strip(G.ln,o-.07,o+.07,(i,oo)=>dY(i,oo)+.012,4,6,i=>!!inRamp(i,Math.sign(o)));
+  // underside: concrete soffit + side fascias that follow the deck / ramps
+  strip(G.cn,-4.42,4.42,()=>Y-.45,10);strip(G.cn,-9.4,-4.42,(i,o)=>dY(i,o)-.45,10);strip(G.cn,4.42,9.4,(i,o)=>dY(i,o)-.45,10);band(G.cn,-9.4,i=>dY(i,-9)-.45,i=>dY(i,-9)+.02,i=>{const r=inRamp(i,-1);return r&&rampY(r,P2[i].s)<.35;});band(G.cn,9.4,i=>dY(i,9)-.45,i=>dY(i,9)+.02,i=>{const r=inRamp(i,1);return r&&rampY(r,P2[i].s)<.35;});
+  for(const sd of[-1,1])band(G.cn,sd*4.45,i=>Y-.45,i=>Y+.06,i=>!inRamp(i,sd));
+  {const parts=[];for(let s=15;s<HWY.len;s+=30){const p=hwyAt(s),gy=Math.max(0,heightAt(p.x,p.z)),i=Math.round(s/2)%n;if(P2[i].gap)continue;const ry=Math.atan2(p.tx,p.tz);
+      const col=new T.CylinderGeometry(.85,1,Y-1.6-gy,16);col.scale(1,1,1.6);col.rotateY(ry);parts.push({geo:col,pos:[p.x,gy+(Y-1.6-gy)/2,p.z],color:'#bdb8ae'});
+      const cap=new T.BoxGeometry(13,1.2,2.4);cap.rotateY(ry+Math.PI/2);parts.push({geo:cap,pos:[p.x,Y-1.05,p.z],color:'#c9c4ba'});addCol({t:'c',x:p.x,z:p.z,r:.95,hl:0,hwy:1});
+      for(const sd of[-1,1]){const r=HWY.ramps.find(r=>r.sd===sd&&s>=r.s0&&s<=r.s1);if(!r)continue;const ry2=rampY(r,s);if(ry2<2.4)continue;const q=[p.x+p.nx*sd*6.9,p.z+p.nz*sd*6.9],pc=new T.CylinderGeometry(.45,.55,ry2-.5-gy,12);parts.push({geo:pc,pos:[q[0],gy+(ry2-.5-gy)/2,q[1]],color:'#bdb8ae'});}}
+    const pm=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.85}));pm.castShadow=Q.shadows;pm.receiveShadow=true;scene.add(pm);}
+  // ---------- barriers ----------
+  const jersey=(o,fy,skip,coll)=>{band(G.br,o-.3,i=>fy(i),i=>fy(i)+.95,skip);band(G.br,o+.3,i=>fy(i),i=>fy(i)+.95,skip);strip(G.br,o-.3,o+.3,(i)=>fy(i)+.95,4,0,skip);strip(G.by,o-.12,o+.12,(i)=>fy(i)+.965,4,0,skip);
+    if(coll)for(let i=0;i<n;i++){if(skip&&skip(i))continue;const a=off(i,o);addCol(Object.assign({t:'c',x:a[0],z:a[1],r:.36,hwy:1},coll));}};
+  jersey(0,i=>gY(i),i=>P2[i].gap,{hl:0});jersey(0,i=>Y+.06,null,{hl:1});
+  // guard rails: metal beam with yellow reflector strips on posts
+  const rail=(o,fy,skip,coll)=>{band(G.rl,o,i=>fy(i)+.55,i=>fy(i)+.95,skip);band(G.ry,o+.035,i=>fy(i)+.7,i=>fy(i)+.8,i=>(skip&&skip(i))||Math.floor(P2[i].s/4)%2);band(G.ry,o-.035,i=>fy(i)+.7,i=>fy(i)+.8,i=>(skip&&skip(i))||Math.floor(P2[i].s/4)%2);
+    for(let i=0;i<n;i+=2){if(skip&&skip(i))continue;const a=off(i,o),y=fy(i);G.rl.quad([a[0]-.08,y,a[1]],[a[0]+.08,y,a[1]],[a[0]+.08,y+1,a[1]],[a[0]-.08,y+1,a[1]],[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);G.rl.quad([a[0],y,a[1]-.08],[a[0],y,a[1]+.08],[a[0],y+1,a[1]+.08],[a[0],y+1,a[1]-.08],[1,0,0],[[0,0],[1,0],[1,1],[0,1]]);if(coll)addCol(Object.assign({t:'c',x:a[0],z:a[1],r:.3,hwy:1},coll));}};
+  const exits=[];for(let i=1;i<N;i++)exits.push(-HALF+i*CELL);const isExit=p=>{const ax=Math.abs(p.x)>Math.abs(p.z);const v=ax?p.z:p.x;return exits.some(e=>Math.abs(v-e)<11)&&Math.abs(Math.abs(ax?p.x:p.z)-HWY.D)<2;};
+  const rmp=sd=>i=>!!inRamp(i,sd);
+  // ground rails (with openings at streets and crossings), deck rails (continuous, also along ramps), separators beside ramps
+  rail(9.35,i=>gY(i),i=>P2[i].gap||rmp(1)(i),{hl:0});rail(-9.35,i=>gY(i),i=>P2[i].gap||isExit(P2[i])||rmp(-1)(i),{hl:0});
+  for(const sd of[1,-1]){rail(sd*9.35,i=>dY(i,sd*9),i=>{const r=inRamp(i,sd);return r?rampY(r,P2[i].s)<.35:false;},null);
+    for(let i=0;i<n;i+=2){const a=off(i,sd*9.35),r=inRamp(i,sd);if(r){if(rampY(r,P2[i].s)<.35)continue;addCol({t:'c',x:a[0],z:a[1],r:.3,hwy:1});}else addCol({t:'c',x:a[0],z:a[1],r:.3,hl:1,hwy:1});}
+    // separator between the ramp and the through lanes, open at the bottom (ground) and top (deck) ends so you can merge
+    const sep=i=>{const r=inRamp(i,sd);if(!r)return true;const k=(P2[i].s-r.s0)/(r.s1-r.s0);return k<.2||k>.8;};
+    rail(sd*4.45,i=>{const r=inRamp(i,sd);return r?Math.min(Y,rampY(r,P2[i].s))+.06:0;},sep,null);band(G.rl,sd*4.45,i=>gY(i),i=>gY(i)+.95,sep);
+    for(let i=0;i<n;i+=1){if(sep(i))continue;const a=off(i,sd*4.45);addCol({t:'c',x:a[0],z:a[1],r:.32,hwy:1});}}
+  const add=(gb,m,sh)=>{const me=new T.Mesh(gb.geo(),m);me.receiveShadow=true;me.castShadow=!!sh&&Q.shadows;scene.add(me);return me;};
+  add(G.rd,ASPH);add(G.dk,ASPH,1);add(G.ln,mat('#f2f0ea',.6));add(G.cn,new T.MeshStandardMaterial({color:lin('#c3beb4'),roughness:.9,side:T.DoubleSide}),1);
+  add(G.br,new T.MeshStandardMaterial({color:lin('#eceae4'),roughness:.8,side:T.DoubleSide}),1);add(G.by,new T.MeshBasicMaterial({color:lin('#f2c230'),side:T.DoubleSide}));
+  add(G.rl,new T.MeshStandardMaterial({color:lin('#e6eaee'),roughness:.25,metalness:.7,side:T.DoubleSide}),1);add(G.ry,new T.MeshBasicMaterial({color:lin('#ffcc00'),side:T.DoubleSide,toneMapped:false}));
+  // anything else standing on the ground carriageway stops blocking it
   for(let i=0;i<n;i+=2)for(let o=-8.6;o<=8.6;o+=2.15){const a=off(i,o);query(a[0],a[1],1.2,cl=>{if(cl.hwy||(cl.t==='b'&&(cl.x1-cl.x0)*(cl.z1-cl.z0)>600))return;const hit=cl.t==='c'?hyp(cl.x-a[0],cl.z-a[1])<(cl.r||0)+1.1:a[0]>cl.x0-1.1&&a[0]<cl.x1+1.1&&a[1]>cl.z0-1.1&&a[1]<cl.z1+1.1;if(hit)cl.off=true;});}
-  // median lamp posts with two arms, every 36 m
-  {const parts=[],heads=[];for(let s=0;s<HWY.len;s+=36){const p=hwyAt(s),y=Math.max(0,heightAt(p.x,p.z));parts.push({geo:new T.CylinderGeometry(.1,.14,9,8),pos:[p.x,y+5.4,p.z],color:'#8d949b'});
+  // deck lamps on the median, every 36 m
+  {const parts=[],heads=[];for(let s=0;s<HWY.len;s+=36){const p=hwyAt(s),y=Y+.06;parts.push({geo:new T.CylinderGeometry(.1,.14,9,8),pos:[p.x,y+5.4,p.z],color:'#8d949b'});
       for(const sd of[-1,1]){const g=new T.BoxGeometry(.1,.1,3.4);g.rotateY(Math.atan2(p.nx,p.nz));parts.push({geo:g,pos:[p.x+p.nx*sd*1.6,y+9.8,p.z+p.nz*sd*1.6],color:'#8d949b'});heads.push([p.x+p.nx*sd*3.2,y+9.65,p.z+p.nz*sd*3.2]);}}
     const pm=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.6}));pm.castShadow=Q.shadows;scene.add(pm);
-    const hg=new T.BoxGeometry(.7,.14,.35),hm=new T.MeshBasicMaterial({color:lin('#ffe2a8'),toneMapped:false});const im=new T.InstancedMesh(hg,hm,heads.length),o3=new T.Object3D();heads.forEach((h,i)=>{o3.position.set(h[0],h[1],h[2]);o3.updateMatrix();im.setMatrixAt(i,o3.matrix);});scene.add(im);HWY.heads=im;}
-  // overhead gantries with green signs
+    const hg=new T.BoxGeometry(.7,.14,.35),hm=new T.MeshBasicMaterial({color:lin('#ffe2a8'),toneMapped:false});const im=new T.InstancedMesh(hg,hm,heads.length),o3=new T.Object3D();heads.forEach((h,i)=>{o3.position.set(h[0],h[1],h[2]);o3.updateMatrix();im.setMatrixAt(i,o3.matrix);});scene.add(im);}
+  // gantries on the deck, and ramp signs
   const DEST=[[L('SÂN BAY','AIRPORT'),'↓'],[L('CẢNG BẮC','NORTH HARBOR'),'↑'],[L('ĐỒI MÂY','CLOUD HILLS'),'←'],[L('BÃI BIỂN','BEACH'),'→'],[L('TRUNG TÂM','DOWNTOWN'),'•']];
-  for(let k=0,s=60;s<HWY.len;s+=210,k++){const p=hwyAt(s),y=Math.max(0,heightAt(p.x,p.z)),ry=Math.atan2(p.tx,p.tz);const parts=[];
+  for(let k=0,s=60;s<HWY.len;s+=210,k++){const p=hwyAt(s),y=Y+.06;const parts=[];
     for(const o of[-9.7,9.7])parts.push({geo:new T.BoxGeometry(.35,7.2,.35),pos:[p.x+p.nx*o,y+3.6,p.z+p.nz*o],color:'#7b838b'});{const g=new T.BoxGeometry(19.6,.5,.4);g.rotateY(Math.atan2(p.nx,p.nz)-Math.PI/2);parts.push({geo:g,pos:[p.x,y+7,p.z],color:'#7b838b'});}
-    const gm=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.6}));scene.add(gm);const d=DEST[k%DEST.length];
-    for(const dir of[1,-1]){const fx=p.tx*dir,fz=p.tz*dir,face=Math.atan2(-fx,-fz);for(const[o,t]of[[-4.5,'NEXUS EXPRESSWAY'],[4.5,d[1]+' '+d[0]]]){const oo=o*dir;sign(t,p.x+p.nx*oo-fx*.25,y+6.1,p.z+p.nz*oo-fz*.25,face,7.6,1.5,{fg:'#ffffff',bg:'#0d6b3a',size:56,w:1024,h:200});}
-      sign('120',p.x+p.nx*(dir>0?8.6:-8.6)*(HWY.posOuter?1:-1)-fx*30,y+2.4,p.z+p.nz*(dir>0?8.6:-8.6)*(HWY.posOuter?1:-1)-fz*30,face,1.1,1.1,{fg:'#111',bg:'#ffffff',size:84,w:256,h:256});}}
+    scene.add(new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.6})));const d=DEST[k%DEST.length];
+    for(const dir of[1,-1]){const fx=p.tx*dir,fz=p.tz*dir,face=Math.atan2(-fx,-fz);for(const[o,t]of[[-4.5,'NEXUS EXPRESSWAY'],[4.5,d[1]+' '+d[0]]]){const oo=o*dir;sign(t,p.x+p.nx*oo-fx*.25,y+6.1,p.z+p.nz*oo-fz*.25,face,7.6,1.5,{fg:'#ffffff',bg:'#0d6b3a',size:56,w:1024,h:200});}}}
+  for(const r of HWY.ramps){const sm=(r.s0+r.s1)/2,p=hwyAt(r.up?r.s0-10:r.s1+10),dir=(r.sd>0)===HWY.posOuter?1:-1,rises=(r.up&&dir>0)||(!r.up&&dir<0);const sAt=rises?(dir>0?r.s0-14:r.s1+14):(dir>0?r.s0-14:r.s1+14),q=hwyAt(sAt),face=Math.atan2(-q.tx*dir,-q.tz*dir),yy=rises?0:Y;
+    sign(rises?L('↗ LÊN CAO TỐC','↗ ONTO THE EXPRESSWAY'):L('↘ LỐI RA','↘ EXIT'),q.x+q.nx*r.sd*9.9,yy+2.9,q.z+q.nz*r.sd*9.9,face,4.2,.9,{fg:'#ffffff',bg:'#0d6b3a',size:52,w:768,h:160});}
   HWY.built=true;}
-/* highway traffic: they keep their lane and speed, brake for anything ahead, never leave the ring */
+/* highway traffic: ground cars and deck cars on the inner lanes, brake for anything ahead on the same level */
 function hwyLaneOff(dir,lane){const outer=(dir>0)===HWY.posOuter;return(outer?1:-1)*(lane?6:2.6);}
-function hwySpawn(nearS){const dir=Math.random()<.5?1:-1,lane=Math.random()<.5?0:1,s=nearS+rnd(70,Q.cull-10)*(Math.random()<.5?1:-1),p=hwyAt(s),o=hwyLaneOff(dir,lane),x=p.x+p.nx*o,z=p.z+p.nz*o;
-  if(cars.some(c=>hyp(c.x-x,c.z-z)<12))return;const c=newCar(pick(['sedan','hatch','suv','sports','coupe','van','pickup','super','muscle','taxi']),x,z,Math.atan2(p.tx*dir,p.tz*dir),'traffic');c.hwy={s,dir,lane,v:rnd(26,34),cv:0};c.cv=c.hwy.v;}
-function hwyAI(c,dt){const H=c.hwy;let want=H.v;
-  for(const o of cars){if(o===c)continue;const dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>900)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),ahead=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<26&&lat<2.2)want=Math.min(want,o.hwy&&o.hwy.dir===H.dir?Math.max(0,o.hwy.cv-2+(ahead-10)*.6):Math.max(0,(ahead-8)*1.2));}
-  if(!P.car){const dx=P.x-c.x,dz=P.z-c.z,fx=Math.sin(c.h),fz=Math.cos(c.h),ahead=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<24&&lat<2)want=Math.min(want,Math.max(0,(ahead-6)*1.2));}
+function hwySpawn(nearS){const dir=Math.random()<.5?1:-1,deck=Math.random()<.6,s=nearS+rnd(70,Q.cull-10)*(Math.random()<.5?1:-1),p=hwyAt(s),o=hwyLaneOff(dir,0),x=p.x+p.nx*o,z=p.z+p.nz*o,y=deck?HWY.Y:Math.max(0,heightAt(x,z));
+  if(cars.some(c=>hyp(c.x-x,c.z-z)<12&&Math.abs((c.y||0)-y)<3))return;const c=newCar(pick(['sedan','hatch','suv','sports','coupe','van','pickup','super','muscle','taxi']),x,z,Math.atan2(p.tx*dir,p.tz*dir),'traffic');c.y=y;c.hwy={s,dir,lane:0,deck,v:rnd(26,34),cv:0};c.hwy.cv=c.hwy.v;syncCar(c);}
+function hwyAI(c,dt){const H=c.hwy;let want=H.v;const cy=c.y||0;
+  for(const o of cars){if(o===c||Math.abs((o.y||0)-cy)>3)continue;const dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>900)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),ahead=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<26&&lat<2.2)want=Math.min(want,o.hwy&&o.hwy.dir===H.dir?Math.max(0,o.hwy.cv-2+(ahead-10)*.6):Math.max(0,(ahead-8)*1.2));}
+  if(!P.car&&Math.abs((P.y||0)-cy)<3){const dx=P.x-c.x,dz=P.z-c.z,fx=Math.sin(c.h),fz=Math.cos(c.h),ahead=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<24&&lat<2)want=Math.min(want,Math.max(0,(ahead-6)*1.2));}
   H.cv+=(want-H.cv)*Math.min(1,dt*(want<H.cv?3:.8));H.s+=H.cv*dt*H.dir;const p=hwyAt(H.s),o=hwyLaneOff(H.dir,H.lane);c.x=p.x+p.nx*o;c.z=p.z+p.nz*o;c.h=Math.atan2(p.tx*H.dir,p.tz*H.dir);c.vf=H.cv;c.vx=Math.sin(c.h)*H.cv;c.vz=Math.cos(c.h)*H.cv;
-  for(const w of c.wheels||[])w.rotation.x+=H.cv*dt/.34;syncCar(c);}
+  c.y=H.deck?HWY.Y:Math.max(0,heightAt(c.x,c.z));for(const w of c.wheels||[])w.rotation.x+=H.cv*dt/.34;syncCar(c);}
 function hwyTick(dt){if(!HWY.built)return;const t=P.car||P,nr=hwyNear(t.x,t.z);HWY.nearD=nr.d;if(MPGUEST.on||P.inside)return;
-  const cnt=cars.filter(c=>c.hwy&&c.kind==='traffic').length,want=nr.d<Q.cull?Math.round(Q.traffic*.7):0;if(cnt<want&&Math.random()<dt*4)hwySpawn(nr.s);
-  if(nr.d<30){if(!HWY.toldT||time-HWY.toldT>120){HWY.toldT=time;banner(L('Cao tốc Nexus','Nexus Expressway'),L('4 làn · 120 km/h · vòng quanh thành phố','4 lanes · 120 km/h · rings the whole city'),2.2);}}}
+  const cnt=cars.filter(c=>c.hwy&&c.kind==='traffic').length,want=nr.d<Q.cull?Math.round(Q.traffic*.8):0;if(cnt<want&&Math.random()<dt*4)hwySpawn(nr.s);
+  if(nr.d<30){if(!HWY.toldT||time-HWY.toldT>120){HWY.toldT=time;banner(L('Cao tốc Nexus trên cao','Nexus Elevated Expressway'),L('Đường trên cao 9,5 m · 4 làn · lên/xuống bằng các nhánh rẽ','Elevated 9.5 m · 4 lanes · ramps on every side'),2.6);}}}
+/* the height a car or a walker should stand at; the deck and ramps only count if you are already up there */
+function carY(c){const s=hwySurf(c.x,c.z,c.y||0);return s==null?null:s;}
 
 buildHighway();for(const q of cars.slice())if(q.kind==='parked'&&hwyNear(q.x,q.z).d<10.5)removeCar(q);
 for(const H of HOUSES)if(H.lot)for(const q of cars.slice())if(q.kind==='parked'&&q.x>H.lot.x0-1&&q.x<H.lot.x1+1&&q.z>H.lot.z0&&q.z<H.lot.z1)removeCar(q);
@@ -4538,7 +4580,7 @@ function playerUpdate(dt){
   cam.yaw+=((K('q')?1:0)-(K('e')&&false?1:0))*0;
   if(P.car){const c=P.car,dead=c.hp<=0;if(dead&&!c.deadSaid){c.deadSaid=1;showPrompt(L('Xe hỏng máy · xuống xe hoặc tới garage','The engine is dead · get out or visit a garage'),2.4);}
     const rv=revCar(c);if(rv)revTick(c,dt,jump&&!dead);
-    {const ns=Math.min(6,Math.max(1,Math.ceil(Math.abs(c.vf)*dt/1.6)));for(let si=0;si<ns;si++)carStep(c,dt/ns,dead?0:Math.max(0,fwd),dead?.3:Math.max(0,-fwd),side,rv?false:jump);}P.x=c.x;P.z=c.z;P.moving=Math.abs(c.vf);if(tut.on&&TUT[tut.step].t==='Lái xe');return;}
+    {const ns=Math.min(6,Math.max(1,Math.ceil(Math.abs(c.vf)*dt/1.6)));for(let si=0;si<ns;si++){carStep(c,dt/ns,dead?0:Math.max(0,fwd),dead?.3:Math.max(0,-fwd),side,rv?false:jump);const hy=carY(c);c.y=hy==null?0:hy;}}P.x=c.x;P.z=c.z;P.moving=Math.abs(c.vf);if(tut.on&&TUT[tut.step].t==='Lái xe');return;}
   const y=cam.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);let mx=fx*fwd+rx*side,mz=fz*fwd+rz*side;const n=hyp(mx,mz);let spd=0;
   const busy=P.punchCD>0&&time-P.lastPunch<.25;
   if(n>.05){spd=(P.blocking?1.8:P.aiming?(AIM.on&&!busy?(sprint?7.2:4.4):2.4):busy?1.2:sprint?9.5*(1+.15*(save.up.run|0))*(P.boostT>0?1.15:1):4.6)*Math.min(1,n);mx/=n;mz/=n;P.x+=mx*spd*dt;P.z+=mz*spd*dt;if(!P.blocking&&!busy&&!P.aiming)P.h=lerpA(P.h,Math.atan2(mx,mz),1-Math.exp(-12*dt));tut.moved+=spd*dt;if(sprint)tut.sprint+=dt;}
@@ -4546,7 +4588,7 @@ function playerUpdate(dt){
   const p=resolve(P.x,P.z,.38);if(p){P.x+=p[0];P.z+=p[1];}
   for(const c of cars){const dx=P.x-c.x,dz=P.z-c.z;if(dx*dx+dz*dz>16)continue;const fx2=Math.sin(c.h),fz2=Math.cos(c.h),lz=dx*fx2+dz*fz2,lx=dx*-fz2+dz*fx2;if(Math.abs(lx)<1.35&&Math.abs(lz)<2.6){const sp=Math.abs(c.vf);if(sp>6&&c!==P.car){hurtPlayer(sp*2.4,c);if(P.hp>0){P.koT=1.4;P.H.ko=1;setTimeout(()=>{P.H.ko=0;},1100);}P.x+=fx2*Math.sign(c.vf)*2;P.z+=fz2*Math.sign(c.vf)*2;}else{const ox=1.35-Math.abs(lx),oz=2.6-Math.abs(lz);if(ox<oz){P.x+=-fz2*Math.sign(lx)*ox;P.z+=fx2*Math.sign(lx)*ox;}else{P.x+=fx2*Math.sign(lz)*oz;P.z+=fz2*Math.sign(lz)*oz;}}}}
   for(const n2 of npcs){if(n2.state==='down')continue;const dx=P.x-n2.x,dz=P.z-n2.z,d=hyp(dx,dz);if(d<.7&&d>0){P.x+=dx/d*(.7-d)*.5;P.z+=dz/d*(.7-d)*.5;n2.x-=dx/d*(.7-d)*.5;n2.z-=dz/d*(.7-d)*.5;}}
-  const ground=MALLS[P.inside]?mallGround(P.x,P.z,P.y):HGROUND[P.inside]?HGROUND[P.inside](P.x,P.z,P.y):(()=>{const b=blockAt(P.x,P.z);return b&&P.x>b.x0&&P.x<b.x1&&P.z>b.z0&&P.z<b.z1&&!inCut(b,P.x,P.z)?.25:heightAt(P.x,P.z);})();
+  const hws=!P.inside&&HWY.built?hwySurf(P.x,P.z,P.y):null;const ground=MALLS[P.inside]?mallGround(P.x,P.z,P.y):HGROUND[P.inside]?HGROUND[P.inside](P.x,P.z,P.y):hws!=null?hws:(()=>{const b=blockAt(P.x,P.z);return b&&P.x>b.x0&&P.x<b.x1&&P.z>b.z0&&P.z<b.z1&&!inCut(b,P.x,P.z)?.25:heightAt(P.x,P.z);})();
   if(jump&&P.y<=ground+.001)P.vy=6.5;P.vy-=20*dt;P.y+=P.vy*dt;if(P.y<ground){P.y=ground;P.vy=0;}
   const near=npcs.some(n2=>n2.state==='fight'&&hyp(n2.x-P.x,n2.z-P.z)<4);P.H.guard=near||time-P.lastPunch<1.2?1:0;
   P.H.root.position.set(P.x,P.y,P.z);P.H.root.rotation.y=P.h;animHuman(P.H,dt,spd,time);trayUpdate();
@@ -4685,7 +4727,7 @@ function airUpdate(dt){const nk=1-tod.day,blink=Math.floor(time*1.3)%2===0;
 /* ---------- car-car collisions ---------- */
 function onCrash(c,imp){if(c.sus){c.sus.pv+=imp*.015;c.sus.yv+=imp*.02;}if(c===P.car)sfx('crash');if(c===P.car){cam.shake=Math.min(.5,imp/40);P.car.hp-=imp*.6;}}
 function carPairs(){const L=cars.filter(c=>Math.abs(c.x-P.x)<90&&Math.abs(c.z-P.z)<90);
-  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];const ddx=b.x-a.x,ddz=b.z-a.z;const lim=(a.spec.len||4.6)/2+(b.spec.len||4.6)/2+1.5;if(ddx*ddx+ddz*ddz>lim*lim)continue;
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];const ddx=b.x-a.x,ddz=b.z-a.z;const lim=(a.spec.len||4.6)/2+(b.spec.len||4.6)/2+1.5;if(ddx*ddx+ddz*ddz>lim*lim||Math.abs((a.y||0)-(b.y||0))>2.5)continue;
     const ca=a.spec.co||1.2,cb=b.spec.co||1.2,RS=(a.spec.cr||1.12)+(b.spec.cr||1.12);for(const ia of(a.spec.offs||[-ca,ca]))for(const ib of(b.spec.offs||[-cb,cb])){const ax=a.x+Math.sin(a.h)*ia,az=a.z+Math.cos(a.h)*ia,bx=b.x+Math.sin(b.h)*ib,bz=b.z+Math.cos(b.h)*ib;const dx=bx-ax,dz=bz-az,d=hyp(dx,dz);if(d>=RS||d<1e-4)continue;
       const nx=dx/d,nz=dz/d,pen=RS-d,ma=a.kind==='parked'?a.mass*1.5:a.mass,mb=b.kind==='parked'?b.mass*1.5:b.mass,wa=mb/(ma+mb),wb=ma/(ma+mb);
       a.x-=nx*pen*wa;a.z-=nz*pen*wa;b.x+=nx*pen*wb;b.z+=nz*pen*wb;
@@ -5558,14 +5600,14 @@ let mpPunch=0;
 /* the shared world: every player simulates the traffic and people around them and sends them along with their own state;
    everyone else draws those cars and people as ghosts, so two players standing together see the same street */
 function mpWorld(){const cs=[],ps=[];for(const c of cars){if(c.kind!=='traffic'&&c.kind!=='police'||c===P.car)continue;if(hyp(c.x-P.x,c.z-P.z)>Q.cull)continue;if(!c.mpid)c.mpid=MPID++;
-    if(MPGUEST.on)break;cs.push([c.mpid,c.type,c.color||'#888888',Math.round(c.x*10)/10,Math.round(c.z*10)/10,Math.round(c.h*100)/100,Math.round(Math.abs(c.vf||0)*10)/10,c.kind==='police'?1:0]);if(cs.length>=40)break;}
+    if(MPGUEST.on)break;cs.push([c.mpid,c.type,c.color||'#888888',Math.round(c.x*10)/10,Math.round(c.z*10)/10,Math.round(c.h*100)/100,Math.round(Math.abs(c.vf||0)*10)/10,c.kind==='police'?1:0,Math.round((c.y||0)*10)/10]);if(cs.length>=40)break;}
   for(const n of npcs){if(n.kind!=='ped'||!n.ls||n.mission)continue;if(hyp(n.x-P.x,n.z-P.z)>Q.cull)continue;if(MPGUEST.on)break;ps.push([n.mpid,n.ls,Math.round(n.x*10)/10,Math.round(n.z*10)/10,Math.round(n.h*100)/100,Math.round((n.spd||0)*10)/10,n.state==='down'?1:0]);if(ps.length>=40)break;}
   return{c:cs,p:ps,q:MP.wq=(MP.wq||0)+1};}
 function mpGhostDel(H){scene.remove(H.root);H.root.traverse(q=>{if(q.geometry&&q.material===HUMAT)q.geometry.dispose();});}
 function mpEntsClear(o){if(!o.ents)return;for(const k in o.ents){const e=o.ents[k];if(e.car){e.car.g.visible=false;(carPool[e.ct]=carPool[e.ct]||[]).push(e.car);}if(e.H)mpGhostDel(e.H);}o.ents={};}
 function mpEnts(o,dt){const w=o.d.w;if(!o.ents)o.ents={};const seen={};if(!w)return;const k=1-Math.exp(-8*dt);const inside=!!P.inside;const fresh=w.q!==o.wq;o.wq=w.q;
   for(const a of w.c||[]){const key='c'+a[0];seen[key]=1;let e=o.ents[key];if(!e){e=o.ents[key]={car:makeCar(a[1],a[2]),ct:a[1],x:a[3],z:a[4],h:a[5]};}
-    if(fresh)snapPush(e,a[3],0,a[4],a[5]);{const sn=snapAt(e,90);if(sn){e.x=sn[1];e.z=sn[3];e.h=sn[4];}}const far=hyp(e.x-P.x,e.z-P.z);e.car.g.visible=!inside&&far<Q.cull+20;if(e.car.g.visible)syncCar({x:e.x,z:e.z,h:e.h,mesh:e.car.g});
+    if(fresh)snapPush(e,a[3],a[8]||0,a[4],a[5]);{const sn=snapAt(e,90);if(sn){e.x=sn[1];e.y=sn[2];e.z=sn[3];e.h=sn[4];}}const far=hyp(e.x-P.x,e.z-P.z);e.car.g.visible=!inside&&far<Q.cull+20;if(e.car.g.visible)syncCar({x:e.x,z:e.z,h:e.h,y:e.y,mesh:e.car.g});
     // a ghost car still pushes you out of the way
     if(!P.car&&!P.ride&&!inside&&far<3){const dx=P.x-e.x,dz=P.z-e.z,l=Math.max(.01,Math.hypot(dx,dz));P.x+=dx/l*(3-far)*.5;P.z+=dz/l*(3-far)*.5;}}
   for(const a of w.p||[]){const key='p'+a[0];seen[key]=1;let e=o.ents[key];if(!e){e=o.ents[key]={H:makeHuman(seedLook(a[1])),x:a[2],z:a[3],h:a[4],spd:0};resetHuman(e.H);}
@@ -5586,14 +5628,14 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;MP.t-=dt;const now=Date.now()+MP.o
   const was=MPGUEST.on;MPGUEST.on=!!host;
   if(MPGUEST.on){for(const c of cars.slice())if(c.kind==='traffic'&&c!==P.car&&!c.mission)removeCar(c);for(const n of npcs.slice())if(n.kind==='ped'&&!n.mission&&n.state!=='fight')removeNPC(n);}
   else if(was){for(let k=0;k<Math.min(8,Q.traffic);k++)spawnTraffic(true);for(let k=0;k<Math.min(10,Q.peds);k++)spawnPed();}
-  if(MP.t<=0){MP.t=.04;const c=P.car,src=c||P;const d={n:MP.name,k:save.char||'joseph',o:save.outfit||'base',cap:save.cap?1:0,x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?0:P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
+  if(MP.t<=0){MP.t=.04;const c=P.car,src=c||P;const d={n:MP.name,k:save.char||'joseph',o:save.outfit||'base',cap:save.cap?1:0,x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
       s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/.04))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,hs:save.houses.join(','),p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP};d.w=mpWorld();
     MP.lx=P.x;MP.lz=P.z;mpPunch=0;(MP.sent?MP.ref.update(d):MP.ref.set(d)).then(()=>{MP.err=0;MP.sent=1;}).catch(e=>{MP.err=1;MP.sent=0;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
   let n=1;for(const id in MP.others){const o=MP.others[id],d=o.d;if(d.t&&now-d.t>45000){mpDrop(id);continue;}n++;
     const k=1-Math.exp(-10*dt),sn=snapAt(o,90);if(sn){o.x=sn[1];o.y=sn[2];o.z=sn[3];o.h=sn[4];}else{o.x+=(d.x-o.x)*k;o.z+=(d.z-o.z)*k;o.y+=((d.y||0)-o.y)*k;o.h=lerpA(o.h,d.h||0,k);}
     const vis=(d.i||null)===(P.inside||null);
     if(d.c){if(!o.car||o.ct!==d.c){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}o.car=makeCar(d.c,d.cc||'#888888');o.ct=d.c;}
-      o.car.g.visible=vis;syncCar({x:o.x,z:o.z,h:o.h,mesh:o.car.g});o.H.root.visible=false;o.tag.position.set(o.x,heightAt(o.x,o.z)+3,o.z);}
+      o.car.g.visible=vis;syncCar({x:o.x,z:o.z,h:o.h,y:o.y,mesh:o.car.g});o.H.root.visible=false;o.tag.position.set(o.x,heightAt(o.x,o.z)+3,o.z);}
     else if(d.r){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}o.H.root.visible=false;o.tag.position.set(o.x+.6,heightAt(o.x,o.z)+3.4,o.z);}
     else{if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}
       o.H.root.visible=vis;o.H.root.position.set(o.x,(d.i?0:groundY(o.x,o.z))+o.y,o.z);o.H.root.rotation.y=o.h;o.spd+=((d.s||0)-o.spd)*k;animHuman(o.H,dt,o.spd,time);o.tag.position.set(o.x,o.H.root.position.y+2.35,o.z);}
