@@ -559,7 +559,7 @@ for(const b of blocks){
   for(let i=0;i<=N;i++)for(let s=0;s<N;s++)R.flat(road(i)-RW/2,road(i)+RW/2,0,road(s)+RW/2,road(s+1)-RW/2,14);
   for(const b of blocks)if(b.d!=='river')for(const[ax,az]of[[b.x0,b.z0],[b.x1-CRAD,b.z0],[b.x0,b.z1-CRAD],[b.x1-CRAD,b.z1-CRAD]])R.flat(ax,ax+CRAD,0,az,az+CRAD,14);
   addMesh(R.geo(),ASPH=new T.MeshStandardMaterial({map:TX.asphalt,roughness:.92}),false);
-  addCol({t:'b',x0:EXT.x0-5,x1:cx0+.4,z0:RZ0,z1:RZ1,h:.3});addCol({t:'b',x0:SAND0-.4,x1:EXT.x1+5,z0:RZ0,z1:RZ1,h:.3});}
+  addCol({t:'b',x0:EXT.x0-5,x1:-HALF-26.5,z0:RZ0,z1:RZ1,h:.3});addCol({t:'b',x0:-HALF-6.5,x1:cx0+.4,z0:RZ0,z1:RZ1,h:.3});addCol({t:'b',x0:SAND0-.4,x1:HALF+6.5,z0:RZ0,z1:RZ1,h:.3});addCol({t:'b',x0:HALF+26.5,x1:EXT.x1+5,z0:RZ0,z1:RZ1,h:.3});}
 // meshes for static city
 function addMesh(geo,m,cast){const me=new T.Mesh(geo,m);me.castShadow=!!cast&&Q.shadows;me.receiveShadow=Q.shadows;scene.add(me);return me;}
 /* ---------- the sea (east and south) and curved beaches ---------- */
@@ -567,8 +567,9 @@ const shoreE=z=>WATER+8+16*Math.sin(z*.011+.7)+8*Math.sin(z*.029+2.1)+28*Math.ex
 const shoreS=x=>HALF+64+14*Math.sin(x*.012+1.3)+7*Math.sin(x*.033);
 const CZ1=road(N)+RW/2;
 /* sand height: dry and level near the city, sloping under the water past the shore */
+function hwySD(x,z){const D=HALF+16.5,R=44,qx=Math.abs(x)-(D-R),qz=Math.abs(z)-(D-R);return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-R;}
 function beachH(x,z){const dE=x-shoreE(z),dS=x<SAND0+30?z-shoreS(x):-1e9,d=Math.max(dE,dS);
-  const rE=x>=SAND0?clamp((x-SAND0)/6,0,1):0,rS=z>=CZ1?clamp((z-CZ1)/6,0,1):0,dry=.02+.23*Math.max(rE,rS);return Math.max(-3,dry-Math.max(0,d+10)*.055);}
+  const rE=x>=SAND0?clamp((x-SAND0)/6,0,1):0,rS=z>=CZ1?clamp((z-CZ1)/6,0,1):0,hb=clamp((Math.abs(hwySD(x,z))-10.5)/5,0,1),dry=.02+.23*Math.max(rE,rS)*hb;return Math.max(-3,dry-Math.max(0,d+10)*.055);}
 /* one water grid shaped like an L: everything east of the beach plus everything south of the city */
 const WST=MOBILE?48:24,WX0=-1600,WX1=WATER+1400,WZ0=-1700,WZ1=2000,WNX=Math.round((WX1-WX0)/WST)+1,WNZ=Math.round((WZ1-WZ0)/WST)+1;
 const waterG=new T.BufferGeometry();
@@ -4184,7 +4185,7 @@ function hwyAt(s){const L=HWY.len,P2=HWY.pts;s=((s%L)+L)%L;let lo=0,hi=P2.length
 function hwyNear(x,z){let best=1e9,bs=0;for(const p of HWY.pts){const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<best){best=d;bs=p.s;}}return{d:Math.sqrt(best),s:bs};}
 function buildHighway(){const XR=[...ROADX];if(WILD.roads)for(const r of WILD.roads)XR.push(r.P);{const cw=[];for(let z=430;z<540;z+=2)cw.push([0,z]);XR.push(cw);}
   for(const p of HWY.pts){p.gap=false;for(const R of XR){for(let i=0;i<R.length;i+=1){const q=R[i];if(Math.abs(q[0]-p.x)<14&&Math.abs(q[1]-p.z)<14&&hyp(q[0]-p.x,q[1]-p.z)<13){p.gap=true;break;}}if(p.gap)break;}}
-  const P2=HWY.pts,n=P2.length,RD=new GB(),LW=new GB(),LY=new GB(),BR=new GB(),RL=new GB(),y0=i=>Math.max(0,heightAt(P2[i].x,P2[i].z));
+  const P2=HWY.pts,n=P2.length,RD=new GB(),LW=new GB(),LY=new GB(),BR=new GB(),RL=new GB(),RY=new GB(),BY=new GB(),y0=i=>Math.max(0,heightAt(P2[i].x,P2[i].z));
   const off=(i,o)=>[P2[i].x+P2[i].nx*o,P2[i].z+P2[i].nz*o];
   const strip=(gb,o0,o1,dy,ts,every,dash)=>{for(let i=0;i<n;i++){const j=(i+1)%n;if(every&&Math.floor(P2[i].s/every)%2)continue;const a0=off(i,o0),a1=off(i,o1),b0=off(j,o0),b1=off(j,o1),ya=y0(i)+dy,yb=y0(j)+dy;
       const v=[[a0[0],ya,a0[1]],[a1[0],ya,a1[1]],[b1[0],yb,b1[1]],[b0[0],yb,b0[1]]];const cr=(v[1][0]-v[0][0])*(v[3][2]-v[0][2])-(v[1][2]-v[0][2])*(v[3][0]-v[0][0]);const q=cr<0?v:[v[0],v[3],v[2],v[1]];
@@ -4195,15 +4196,18 @@ function buildHighway(){const XR=[...ROADX];if(WILD.roads)for(const r of WILD.ro
   const wall=(gb,o,h,w)=>{for(let i=0;i<n;i++){if(P2[i].gap)continue;const j=(i+1)%n;const a=off(i,o),b=off(j,o),ya=y0(i),yb=y0(j);for(const sd of[-1,1]){const pa=[a[0]+P2[i].nx*sd*w,ya,a[1]+P2[i].nz*sd*w],pb=[b[0]+P2[j].nx*sd*w,yb,b[1]+P2[j].nz*sd*w],qa=[a[0]+P2[i].nx*sd*w*.35,ya+h,a[1]+P2[i].nz*sd*w*.35],qb=[b[0]+P2[j].nx*sd*w*.35,yb+h,b[1]+P2[j].nz*sd*w*.35];
         gb.quad(pa,pb,qb,qa,[P2[i].nx*sd,.4,P2[i].nz*sd],[[0,0],[1,0],[1,1],[0,1]]);gb.quad(pb,pa,qa,qb,[P2[i].nx*sd,.4,P2[i].nz*sd],[[0,0],[1,0],[1,1],[0,1]]);}
       const ta=[a[0]-P2[i].nx*w*.35,ya+h,a[1]-P2[i].nz*w*.35],tb=[b[0]-P2[j].nx*w*.35,yb+h,b[1]-P2[j].nz*w*.35],tc=[b[0]+P2[j].nx*w*.35,yb+h,b[1]+P2[j].nz*w*.35],td=[a[0]+P2[i].nx*w*.35,ya+h,a[1]+P2[i].nz*w*.35];gb.quad(ta,tb,tc,td,[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);gb.quad(td,tc,tb,ta,[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);}};
-  wall(BR,0,.95,.32);
+  wall(BR,0,.95,.32);for(let i=0;i<n;i++){if(P2[i].gap)continue;const j=(i+1)%n,a=off(i,0),b=off(j,0),ya=y0(i)+.96,yb=y0(j)+.96,w=.13;BY.quad([a[0]-P2[i].nx*w,ya,a[1]-P2[i].nz*w],[b[0]-P2[j].nx*w,yb,b[1]-P2[j].nz*w],[b[0]+P2[j].nx*w,yb,b[1]+P2[j].nz*w],[a[0]+P2[i].nx*w,ya,a[1]+P2[i].nz*w],[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);}
   // street ends that meet the ring: gaps in the inner rail so you can drive straight on
-  const exits=[];for(let i=1;i<N;i+=2)exits.push(-HALF+i*CELL);const isGap=p=>{const ax=Math.abs(p.x)>Math.abs(p.z);const v=ax?p.z:p.x;return exits.some(e=>Math.abs(v-e)<11)&&Math.abs(Math.abs(ax?p.x:p.z)-HWY.D)<2;};
-  const rail=(o,gap)=>{for(let i=0;i<n;i++){if(P2[i].gap||(gap&&isGap(P2[i])))continue;const j=(i+1)%n;const a=off(i,o),b=off(j,o),ya=y0(i),yb=y0(j);const p0=[a[0],ya+.5,a[1]],p1=[b[0],yb+.5,b[1]],p2=[b[0],yb+.78,b[1]],p3=[a[0],ya+.78,a[1]];RL.quad(p0,p1,p2,p3,[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);RL.quad(p1,p0,p3,p2,[-P2[i].nx,0,-P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);
-      if(i%2===0){RL.quad([a[0]-.06,ya,a[1]],[a[0]+.06,ya,a[1]],[a[0]+.06,ya+.8,a[1]],[a[0]-.06,ya+.8,a[1]],[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);addCol({t:'c',x:a[0],z:a[1],r:.28});}}};
+  const exits=[];for(let i=1;i<N;i++)exits.push(-HALF+i*CELL);const isGap=p=>{const ax=Math.abs(p.x)>Math.abs(p.z);const v=ax?p.z:p.x;return exits.some(e=>Math.abs(v-e)<11)&&Math.abs(Math.abs(ax?p.x:p.z)-HWY.D)<2;};
+  const rail=(o,gap)=>{for(let i=0;i<n;i++){if(P2[i].gap||(gap&&isGap(P2[i])))continue;const j=(i+1)%n;const a=off(i,o),b=off(j,o),ya=y0(i),yb=y0(j);const p0=[a[0],ya+.55,a[1]],p1=[b[0],yb+.55,b[1]],p2=[b[0],yb+.95,b[1]],p3=[a[0],ya+.95,a[1]];RL.quad(p0,p1,p2,p3,[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);RL.quad(p1,p0,p3,p2,[-P2[i].nx,0,-P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);
+      if(Math.floor(P2[i].s/4)%2===0){const q0=[a[0],ya+.7,a[1]],q1=[b[0],yb+.7,b[1]],q2=[b[0],yb+.8,b[1]],q3=[a[0],ya+.8,a[1]],sx=P2[i].nx*.03,sz=P2[i].nz*.03;for(const sd of[1,-1])RY.quad([q0[0]+sx*sd,q0[1],q0[2]+sz*sd],[q1[0]+sx*sd,q1[1],q1[2]+sz*sd],[q2[0]+sx*sd,q2[1],q2[2]+sz*sd],[q3[0]+sx*sd,q3[1],q3[2]+sz*sd],[P2[i].nx*sd,0,P2[i].nz*sd],[[0,0],[1,0],[1,1],[0,1]]);}
+      if(i%2===0){RL.quad([a[0]-.08,ya,a[1]],[a[0]+.08,ya,a[1]],[a[0]+.08,ya+1,a[1]],[a[0]-.08,ya+1,a[1]],[P2[i].nx,0,P2[i].nz],[[0,0],[1,0],[1,1],[0,1]]);RL.quad([a[0],ya,a[1]-.08],[a[0],ya,a[1]+.08],[a[0],ya+1,a[1]+.08],[a[0],ya+1,a[1]-.08],[1,0,0],[[0,0],[1,0],[1,1],[0,1]]);addCol({t:'c',x:a[0],z:a[1],r:.28,hwy:1});}}};
   rail(9.35,false);rail(-9.35,true);
-  for(let i=0;i<n;i+=1){if(P2[i].gap)continue;const a=off(i,0);addCol({t:'c',x:a[0],z:a[1],r:.36});}
+  for(let i=0;i<n;i+=1){if(P2[i].gap)continue;const a=off(i,0);addCol({t:'c',x:a[0],z:a[1],r:.36,hwy:1});}
   const add=(g,m,sh)=>{const me=new T.Mesh(g,m);me.receiveShadow=true;me.castShadow=!!sh&&Q.shadows;scene.add(me);return me;};
-  add(RD.geo(),ASPH);add(LW.geo(),mat('#f2f0ea',.6));add(BR.geo(),new T.MeshStandardMaterial({color:lin('#c9c5bc'),roughness:.85,side:T.DoubleSide}),1);add(RL.geo(),new T.MeshStandardMaterial({color:lin('#c3c8ce'),roughness:.35,metalness:.85,side:T.DoubleSide}),1);
+  add(RD.geo(),ASPH);add(LW.geo(),mat('#f2f0ea',.6));add(BR.geo(),new T.MeshStandardMaterial({color:lin('#eceae4'),roughness:.8,side:T.DoubleSide}),1);add(BY.geo(),new T.MeshBasicMaterial({color:lin('#f2c230'),side:T.DoubleSide}));add(RL.geo(),new T.MeshStandardMaterial({color:lin('#e6eaee'),roughness:.25,metalness:.7,side:T.DoubleSide}),1);add(RY.geo(),new T.MeshBasicMaterial({color:lin('#ffcc00'),side:T.DoubleSide,toneMapped:false}));
+  // anything else standing on the carriageway (fences, trees, props) stops blocking it
+  for(let i=0;i<n;i+=2)for(let o=-8.6;o<=8.6;o+=2.15){const a=off(i,o);query(a[0],a[1],1.2,cl=>{if(cl.hwy||(cl.t==='b'&&(cl.x1-cl.x0)*(cl.z1-cl.z0)>600))return;const hit=cl.t==='c'?hyp(cl.x-a[0],cl.z-a[1])<(cl.r||0)+1.1:a[0]>cl.x0-1.1&&a[0]<cl.x1+1.1&&a[1]>cl.z0-1.1&&a[1]<cl.z1+1.1;if(hit)cl.off=true;});}
   // median lamp posts with two arms, every 36 m
   {const parts=[],heads=[];for(let s=0;s<HWY.len;s+=36){const p=hwyAt(s),y=Math.max(0,heightAt(p.x,p.z));parts.push({geo:new T.CylinderGeometry(.1,.14,9,8),pos:[p.x,y+5.4,p.z],color:'#8d949b'});
       for(const sd of[-1,1]){const g=new T.BoxGeometry(.1,.1,3.4);g.rotateY(Math.atan2(p.nx,p.nz));parts.push({geo:g,pos:[p.x+p.nx*sd*1.6,y+9.8,p.z+p.nz*sd*1.6],color:'#8d949b'});heads.push([p.x+p.nx*sd*3.2,y+9.65,p.z+p.nz*sd*3.2]);}}
