@@ -4028,12 +4028,12 @@ function sjFly(){fade(()=>{P.inside=null;curDoor=null;P.sit=null;P.x=SJ.x;P.z=SJ
     SHOPS[id]={n:C.n,items:C.menu.map(m=>food(m[0],m[1],m[2],m[3],m[4],m[5]))};
     // the bar along the back: counter, espresso machine, grinder, cups, cake case, menu board, barista
     itb(C.tb,cx-3.6,cx+3.6,0,1.02,z0+2.3,z0+3.0,{col:1});itb(i===1?'copper':'marbleTop',cx-3.7,cx+3.7,1.02,1.07,z0+2.2,z0+3.1,{bot:1});
-    itb('chrome',cx-2.6,cx-1.3,1.07,1.55,z0+2.35,z0+2.85);itb('black',cx-2.5,cx-1.4,1.25,1.3,z0+2.86,z0+2.9);for(const gx of[-2.3,-1.6])cyl('black',cx+gx,1.12,1.22,z0+2.95,.04,.04,8);
+    itb('steel',cx-2.6,cx-1.3,1.07,1.55,z0+2.35,z0+2.85);itb('red',cx-2.6,cx-1.3,1.5,1.55,z0+2.35,z0+2.85);itb('black',cx-2.5,cx-1.4,1.25,1.3,z0+2.86,z0+2.9);for(const gx of[-2.3,-1.6])cyl('black',cx+gx,1.12,1.22,z0+2.95,.04,.04,8);
     cyl('black',cx-.7,1.07,1.35,z0+2.6,.1,.12,12);cyl('mglass',cx-.7,1.35,1.6,z0+2.6,.1,.06,12);
     for(let k=0;k<6;k++)cyl('white',cx+.1+k*.18,1.07,1.15,z0+2.5+(k%2)*.15,.045,.04,10);
     itb('mglass',cx+1.4,cx+3.4,1.07,1.5,z0+2.3,z0+2.95);for(let k=0;k<6;k++)sph(['red','gold','offwhite','brass','green','red'][k],cx+1.65+k*.32,1.15,z0+2.62,.1,.6);
-    for(const y of[1.55,2.05])itb(C.tb,x0+1,x1-1,y,y+.04,z0+.05,z0+.4);for(let k=0;k<16;k++)cyl(['brass','white','green','red','black'][k%5],x0+1.4+k*.68,1.59+(k%2)*.5,1.59+(k%2)*.5+.22,z0+.22,.07,.06,10);
-    glow(menuTex(C.sn,C.menu.map(m=>[L(m[0],m[1]),m[3]]),C.bg,C.fg,C.fg),cx,2.55,z0+.06,2.8,1.64,0,1);
+    for(const y of[1.55,2.05])for(const[a,b]of[[x0+.8,cx-1.7],[cx+1.7,x1-.8]])itb(C.tb,a,b,y,y+.04,z0+.05,z0+.4);for(let k=0;k<16;k++){const bx=x0+1.1+k*.7;if(Math.abs(bx-cx)<1.9)continue;cyl(['brass','white','green','red','black'][k%5],bx,1.59+(k%2)*.5,1.59+(k%2)*.5+.22,z0+.22,.07,.06,10);}
+    glow(menuTex(C.sn,C.menu.map(m=>[L(m[0],m[1]),m[3]]),C.bg,C.fg,C.fg),cx,h-1.05,z0+.06,2.8,1.64,0,1);
     extra(look({shirt:C.bg,jacket:null,cap:null}),cx-.3,z0+1.55,0);
     act(R,cx,z0+3.8,2.4,()=>P.tray?L('Bạn đang cầm đồ uống · tới ghế trống để ngồi','You are holding a drink · walk to a free seat'):L('Gọi đồ ở ','Order at ')+C.n,()=>{if(!P.tray)openShop(id);});
     // tables: two rows of four, a regular or two at some of them
@@ -4495,7 +4495,7 @@ function accSpot(nearS,lv){const n=HWY.pts.length;for(let k=0;k<60;k++){const di
 function accStart(){const t=P.car||P,nr=hwyNear(t.x,t.z),lv0=(t.y||0)>4.5?1:(Math.random()<.55?1:0);let lv=lv0,sp=accSpot(nr.s,lv);if(!sp&&!lv){lv=1;sp=accSpot(nr.s,1);}if(!sp)return false;
   Object.assign(ACC,{on:true,s:sp.s,dir:sp.dir,sd:sp.sd,lv,t:0,phase:'crash',told:false,objs:[],hum:[],cones:[],veh:[],wrecks:[],sirT:{},leaveT:0,flash:0,copsGone:false,lt:0});
   const{s:S,dir,sd}=ACC,G=accGeo();
-  for(const[ds,o,yaw,type]of[[0,sd*9.4,.55,pick(['sedan','hatch','suv','coupe','minivan'])],[dir*5.8,sd*7.3,-2.5,pick(['sedan','pickup','van','taxi','hatch'])]]){const q=accPos(S+ds,o),c=newCar(type,q.x,q.z,q.h+yaw*dir,'wreck');c.y=q.y;c.hp=22;c.noEnter=true;c.driver=false;c.m.bg.rotation.z=.035*sd;syncCar(c);ACC.wrecks.push(c);}
+  for(const[ds,o,yaw,type]of[[0,sd*9.4,.85,pick(['sedan','hatch','suv','coupe','minivan'])],[dir*5.8,sd*7.3,-2.5,pick(['sedan','pickup','van','taxi','hatch'])]]){const q=accPos(S+ds,o),c=newCar(type,q.x,q.z,q.h+yaw*dir,'wreck');c.y=q.y;c.hp=22;c.noEnter=true;c.driver=false;c.m.bg.rotation.z=.035*sd;syncCar(c);ACC.wrecks.push(c);}
   const q0=accPos(S+dir*2.6,sd*8.6),deb=[];for(let k=0;k<34;k++){const a=rnd(0,6.28),r=rnd(.3,4.5),gl=k%3===0;deb.push({geo:new T.BoxGeometry(gl?rnd(.04,.1):rnd(.12,.5),gl?.015:rnd(.03,.1),gl?rnd(.04,.1):rnd(.1,.4)).rotateY(rnd(0,3)),pos:[Math.cos(a)*r,.03,Math.sin(a)*r],color:gl?'#bfe3ef':pick(['#1b1d21','#2b2e33','#55585e','#8b9096',ACC.wrecks[k%2].color||'#777'])});}
   const dm=accObj(new T.Mesh(buildVC(deb),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.3})));dm.position.set(q0.x,q0.y+.04,q0.z);
   for(const[ds,o,r]of[[dir*1.5,sd*8.4,1.4],[dir*5,sd*7.6,.9]]){const q=accPos(S+ds,o),me=accObj(new T.Mesh(new T.PlaneGeometry(r*2,r*1.5).rotateX(-Math.PI/2),G.oil));me.position.set(q.x,q.y+.075,q.z);me.rotation.y=rnd(0,3);}
