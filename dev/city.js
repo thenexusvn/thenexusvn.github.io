@@ -4082,6 +4082,101 @@ function sjFly(){fade(()=>{P.inside=null;curDoor=null;P.sit=null;P.x=SJ.x;P.z=SJ
     const me=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.55}));me.castShadow=Q.shadows;scene.add(me);});
   IY=SIY;IHL=SIHL;}
 
+/* ===================== FAST FOOD: four fast-food chains in tube houses around the city =====================
+   each one has a bright sign, an awning and a pole sign outside, its own interior (ff1..ff4, rooms at x 10400+60i),
+   a counter with light-box menus, staff in uniform, order kiosks, booths and tables where you eat what you order */
+{const SIY=IY,SIHL=IHL;IY=0;IHL=undefined;
+  ITX.ffCheck={map:makeTex(ITS,ITS,(g,w,h)=>{const n=8,s=w/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle=(i+j)%2?'#1b1d21':'#f4f4f2';g.fillRect(i*s,j*s,s,s);}grain(g,w,h,1400,.04);}),r:.22};
+  ITX.ffTile={map:tileTex('#fbfbf8','#cfd4d8',4,4),r:.25};
+  ITX.ceilT=ITX.ceilT||{c:'#f1f1ef',r:.95};
+  const FF=[
+    {n:L('Burger Bùng Nổ','Boom Burger'),sn:L('BURGER BÙNG NỔ','BOOM BURGER'),ic:'🍔',bg:'#d62828',fg:'#ffd23f',wall:'#f7d046',floor:'ffCheck',
+      menu:[['Burger bò phô mai','Cheeseburger',45,8,'#c98b4a'],['Burger gà giòn','Crispy chicken burger',40,7,'#e9c46a'],['Khoai tây chiên','French fries',20,4,'#f2c200'],['Nước ngọt có ga','Soda',10,3,'#5a2e1a',1],['Combo Bùng Nổ','Boom combo',200,15,'#d62828',1]]},
+    {n:L('Gà Giòn Nexus','Nexus Crispy Chicken'),sn:L('GÀ GIÒN NEXUS','NEXUS CRISPY CHICKEN'),ic:'🍗',bg:'#e85d04',fg:'#ffffff',wall:'#ffe8d1',floor:'ffTile',
+      menu:[['Gà rán 2 miếng','2-piece fried chicken',50,9,'#c46a1c'],['Cánh gà cay','Spicy wings',35,7,'#b3202a'],['Cơm gà sốt','Chicken rice bowl',60,9,'#e9c46a'],['Trà đào','Peach tea',10,3,'#f4a261',1],['Xô gà gia đình','Family bucket',200,18,'#e85d04']]},
+    {n:L('Pizza Mặt Trăng','Moon Pizza'),sn:L('PIZZA MẶT TRĂNG','MOON PIZZA'),ic:'🍕',bg:'#1d6b3a',fg:'#fff3d6',wall:'#f3e3c3',floor:'herring',
+      menu:[['Pizza phô mai','Cheese pizza (slice)',35,6,'#f2c200'],['Pizza hải sản','Seafood pizza (slice)',45,8,'#e76f51'],['Mì Ý sốt bò','Spaghetti bolognese',55,9,'#b3202a'],['Nước chanh','Lemonade',10,3,'#f1faee',1],['Pizza cả bánh','Whole pizza',200,16,'#e9c46a']]},
+    {n:L('Hotdog Tia Chớp','Lightning Hot Dog'),sn:L('HOTDOG TIA CHỚP','LIGHTNING HOT DOG'),ic:'🌭',bg:'#1d3557',fg:'#ffd23f',wall:'#d8e6f3',floor:'ffTile',
+      menu:[['Hotdog cổ điển','Classic hot dog',35,6,'#c0392b'],['Hotdog phô mai','Cheese hot dog',40,7,'#f2c200'],['Xúc xích nướng','Grilled sausage',25,5,'#8a3a1a'],['Sữa lắc','Milkshake',15,4,'#f7c6d0',1],['Combo Tia Chớp','Lightning combo',200,14,'#1d3557',1]]}];
+  const menuTex=(C)=>makeTex(768,360,(g,w,h)=>{g.fillStyle='#111214';g.fillRect(0,0,w,h);g.fillStyle=C.bg;g.fillRect(0,0,w,76);g.fillStyle=C.fg;g.textAlign='center';g.font='700 44px "Space Grotesk",Inter,sans-serif';g.fillText(C.ic+' '+C.sn,w/2,54);
+    g.font='28px Inter,sans-serif';C.menu.forEach((m,k)=>{const y=124+k*50;g.textAlign='left';g.fillStyle='#ffffff';g.fillText(L(m[0],m[1]),40,y);g.textAlign='right';g.fillStyle=C.fg==='#ffffff'?'#ffd23f':C.fg;g.fillText('$'+m[3],w-40,y);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(40,y+14,w-80,1);});},{repeat:false});
+  const promoTex=(C,big,line)=>makeTex(360,360,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h*.42,10,w/2,h*.42,w*.7);gr.addColorStop(0,C.fg==='#ffffff'?'#ffb35a':C.fg);gr.addColorStop(1,C.bg);g.fillStyle=gr;g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.font='170px sans-serif';g.fillText(big,w/2,h*.42);
+    g.fillStyle='#ffffff';g.font='700 34px "Space Grotesk",Inter,sans-serif';g.fillText(line,w/2,h*.86);},{repeat:false});
+  const look=o=>Object.assign(randomLook('ped'),o||{});
+  const anim=(id,a)=>(HANIM[id]=HANIM[id]||[]).push(a);
+  const M=c=>new T.MeshStandardMaterial({color:lin(c),roughness:.6});
+  FF.forEach((C,i)=>{const id='ff'+(i+1),cx=10400+i*60,W=16,D=16,h=3.6;
+    ITX['ffw'+i]={map:plasterTex(C.wall),r:.8};ITX['ffb'+i]={c:C.bg,r:.45};ITX['fff'+i]={map:fabricTex(C.bg),r:.7};
+    const R=room(id,cx,0,W,D,h,{wall:'ffw'+i,floor:C.floor,fts:i===2?1.4:2,wts:1.6,ceil:'plasterW',cts:1.4,skirt:'dark',wain:'ffb'+i,wainH:.9,rail:'steel'}),x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1;R.seats=[];R.cafe=C;
+    SHOPS[id]={n:C.n,items:C.menu.map(m=>food(m[0],m[1],m[2],m[3],m[4],m[5]))};
+    // counter across the back, steel top, registers, light-box menus, kitchen behind
+    itb('ffb'+i,cx-5,cx+5,0,1.05,z0+3.4,z0+4.1,{col:1});itb('steel',cx-5.1,cx+5.1,1.05,1.1,z0+3.3,z0+4.2,{bot:1});
+    for(const rx of[-3,0,3]){itb('black',cx+rx-.25,cx+rx+.25,1.1,1.2,z0+3.6,z0+3.95);itb('dark',cx+rx-.2,cx+rx+.2,1.2,1.48,z0+3.75,z0+3.8);glow('#8fd3ff',cx+rx,1.34,z0+3.81,.36,.22,0,1);}
+    for(const tx of[-1.5,1.5]){itb('red',cx+tx-.22,cx+tx+.22,1.1,1.13,z0+3.95,z0+4.15);sph('gold',cx+tx-.06,1.17,z0+4.05,.07,.6);itb('white',cx+tx+.02,cx+tx+.16,1.13,1.25,z0+4.0,z0+4.1);}
+    glow(menuTex(C),cx,h-1.0,z0+.06,4.2,1.97,0,1);
+    glow(promoTex(C,C.ic,L('Ngon nhanh!','Fast & tasty!')),cx-4.6,h-1.0,z0+.06,1.7,1.7,0,1);
+    glow(promoTex(C,'🥤',L('Combo · $'+C.menu[4][3],'Combo · $'+C.menu[4][3])),cx+4.6,h-1.0,z0+.06,1.7,1.7,0,1);
+    // kitchen line: fryer, grill, drinks fountain, heat-lamp shelf with wrapped food
+    itb('steel',x0+.5,x1-.5,0,.95,z0+.4,z0+1.3,{col:1});
+    itb('black',cx-4.6,cx-3.2,.95,1.0,z0+.5,z0+1.2);for(const bx of[-4.25,-3.55]){itb('steel',cx+bx-.25,cx+bx+.25,1.0,1.18,z0+.6,z0+1.1);itb('black',cx+bx-.03,cx+bx+.03,1.18,1.4,z0+1.05,z0+1.1);}
+    itb('dark',cx-2.6,cx-.6,.95,1.0,z0+.5,z0+1.2);for(let q=0;q<4;q++)cyl('ffb'+i,cx-2.35+q*.45,1.0,1.04,z0+.85,.14,.14,14);
+    itb('steel',cx+.4,cx+2.2,.95,1.75,z0+.45,z0+.95);for(let q=0;q<4;q++){itb(['red','ffb'+i,'green','gold'][q],cx+.6+q*.42,cx+.9+q*.42,1.3,1.6,z0+.95,z0+.98);cyl('black',cx+.75+q*.42,1.18,1.3,z0+1.05,.03,.03,6);}
+    itb('steel',cx+2.8,cx+4.8,1.4,1.44,z0+.5,z0+1.2);for(let q=0;q<8;q++)ibox(cx+2.9+q*.23,cx+3.08+q*.23,1.44,1.54,z0+.65+(q%2)*.25,z0+.85+(q%2)*.25,q%2?C.fg:C.bg);glow('#ff9a3c',cx+3.8,1.9,z0+.85,1.8,.05,0,1.4);
+    extra(look({shirt:C.bg,jacket:null,cap:C.bg,skirt:false}),cx-3,z0+2.9,0);extra(look({shirt:C.bg,jacket:null,cap:C.bg,skirt:false}),cx+3,z0+2.9,0);extra(look({shirt:C.bg,jacket:null,cap:C.bg,skirt:false}),cx-1.6,z0+1.8,Math.PI);
+    act(R,cx,z0+4.9,2.6,()=>P.tray?L('Bạn đang cầm khay · tới ghế trống để ngồi ăn','You are holding a tray · walk to a free seat'):L('Gọi món ở ','Order at ')+C.n,()=>{if(!P.tray)openShop(id);});
+    // self-order kiosks by the door
+    for(const kx of[x0+1.2,x1-1.2]){itb('black',kx-.3,kx+.3,0,1.7,z1-3.2,z1-2.9,{col:1});glow(promoTex(C,C.ic,L('Chạm để gọi','Tap to order')),kx,1.25,z1-2.89,.48,.6,0,1);
+      act(R,kx,z1-2.4,1.1,()=>P.tray?L('Bạn đang cầm khay · tới ghế trống','You are holding a tray · find a seat'):L('Máy gọi món ','Order kiosk · ')+C.n,()=>{if(!P.tray)openShop(id);});}
+    // booths along both side walls, small tables in between
+    for(const s of[-1,1]){const bx=s<0?x0+.5:x1-.5,hh=s<0?Math.PI/2:-Math.PI/2;
+      for(const bz of[z0+6.2,z0+9.4]){sofa(R,bx,bz-1.05,hh,1.6,'fff'+i);sofa(R,bx,bz+1.05,hh,1.6,'fff'+i);
+        itb('ffb'+i,s<0?x0+.15:x1-1.35,s<0?x0+1.35:x1-.15,.72,.76,bz-.35,bz+.35,{col:1});itb('dark',s<0?x0+.7:x1-.8,s<0?x0+.8:x1-.7,0,.72,bz-.05,bz+.05);
+        cyl('white',bx-s*.1,.76,.9,bz,.05,.04,10);}}
+    // free-standing tables in the middle
+    let k=0;for(const tz of[z0+6.6,z0+9.8])for(const tx of[cx-2.2,cx+2.2]){itb('ffb'+i,tx-.55,tx+.55,.74,.78,tz-.45,tz+.45,{col:1});itb('steel',tx-.04,tx+.04,0,.74,tz-.04,tz+.04);
+      const t1=k%2===0,t2=k===3;chair(R,tx,tz-.8,0,'ffb'+i,t1);chair(R,tx,tz+.8,Math.PI,'ffb'+i,t2);if(t1)extra(look(),tx,tz-.8,0,true);if(t2)extra(look(),tx,tz+.8,Math.PI,true);
+      ibox(tx-.18,tx+.18,.78,.8,tz-.12,tz+.12,'#c9a227');k++;}
+    // a couple of regulars in the booths
+    extra(look(),x0+.55,z0+6.2-1.05,Math.PI/2,true);extra(look(),x1-.55,z0+9.4+1.05,-Math.PI/2,true);
+    // bin with tray shelf, plants
+    itb('ffb'+i,x1-1.2,x1-.4,0,1.0,z1-1.4,z1-.7,{col:1});itb('steel',x1-1.25,x1-.35,1.0,1.04,z1-1.45,z1-.65);glow(textTex(L('CẢM ƠN','THANK YOU'),{fg:'#ffffff',size:44,w:256,h:64}),x1-.8,.6,z1-1.41,.7,.18,Math.PI,1);
+    plant(x0+.7,z1-.8,1.1);
+    // each chain's signature piece
+    if(i===0){const g=new T.Group();g.position.set(cx,2.55,z0+3.75);const add=(geo,c,y)=>{const m=new T.Mesh(geo,M(c));m.position.y=y;g.add(m);};
+      add(new T.CylinderGeometry(.42,.4,.14,24),'#d9a441',0);add(new T.CylinderGeometry(.45,.45,.12,24),'#5a2e1a',.13);add(new T.BoxGeometry(.78,.03,.78),'#f2c200',.2);add(new T.CylinderGeometry(.47,.47,.04,24),'#5fbf3a',.24);
+      const tp=new T.Mesh(new T.SphereGeometry(.44,24,12,0,Math.PI*2,0,Math.PI/2),M('#e0a84e'));tp.scale.y=.6;tp.position.y=.26;g.add(tp);scene.add(g);anim(id,['spin',g,.9]);
+      cyl('steel',cx,1.1,2.4,z0+3.75,.025,.025,6);}
+    if(i===1){const g=new T.Group();g.position.set(cx,2.45,z0+3.75);const b=new T.Mesh(new T.CylinderGeometry(.42,.32,.6,20,1,true),new T.MeshStandardMaterial({map:makeTex(256,64,(c,w,hh)=>{for(let q=0;q<8;q++){c.fillStyle=q%2?'#ffffff':'#e85d04';c.fillRect(q*w/8,0,w/8,hh);}},{repeat:true}),side:T.DoubleSide,roughness:.6}));g.add(b);
+      for(let q=0;q<6;q++){const a=q/6*6.283,d=new T.Mesh(new T.SphereGeometry(.13,10,8),M('#c46a1c'));d.scale.set(1,1.4,1);d.position.set(Math.cos(a)*.22,.36,Math.sin(a)*.22);g.add(d);}scene.add(g);anim(id,['spin',g,.8]);
+      cyl('steel',cx,1.1,2.15,z0+3.75,.025,.025,6);}
+    if(i===2){sph('red',x1-2.2,.95,z0+1.9,1.05,.75);itb('steel',x1-3.4,x1-1.0,0,.95,z0+.9,z0+2.9,{col:1});glow('#ff7b1c',x1-2.2,1.25,z0+2.98,.8,.4,0,1.6);
+      const fl=[];for(let q=0;q<3;q++){const m=new T.Mesh(new T.ConeGeometry(.12,.35,8),new T.MeshBasicMaterial({color:lin('#ffb347'),toneMapped:false}));m.position.set(x1-2.5+q*.3,1.18,z0+2.7);scene.add(m);fl.push(m);}anim(id,['fire',fl]);
+      for(let q=0;q<5;q++)pframe(paintingTex(q),x0+.04,2.1,z0+4.8+q*2,1.0,.75,Math.PI/2);}
+    if(i===3){itb('steel',cx-4.8,cx-3.2,1.1,1.2,z1-12.2+0,z1-12.2+.5);for(let q=0;q<6;q++){const r=new T.Group();r.position.set(cx-4.7+q*.28,1.26,z1-11.95);const s=new T.Mesh(new T.CylinderGeometry(.045,.045,.5,10),M('#a63a1a'));s.rotation.x=Math.PI/2;r.add(s);scene.add(r);anim(id,['spinX',r,3+q*.2]);}
+      for(let q=0;q<10;q++){const t=q/9;glow(q%2?'#ffd23f':'#4dabf7',x0+1+t*(W-2),h-.2,z0+11,.001,.001,0,0);sph('gold',x0+1+t*(W-2),h-.22,z0+11,.04);}}
+    for(let x=x0+2.5;x<x1-1;x+=3.5)for(let z=z0+2.5;z<z1-1;z+=3.5)IE.push([x,R.h-.04,z]);
+    R.lights=[[cx,h-.3,z0+4,1.1,'#fff4e0',14],[cx,h-.3,z1-4,1.1,'#fff4e0',13]];});
+  // the street side: tube-house doors around the city become the fast-food shops
+  const doors=GDOORS.filter(d=>d.room==='flat'&&Math.abs(d.x)<HALF-6&&Math.abs(d.z)<HALF-6&&(d.h===0||Math.abs(d.h-Math.PI)<.01));const used=[];SP.fastfood=[];
+  const far=(d,r)=>!(SP.cafes||[]).some(c=>hyp(c.x-d.x,c.z-d.z)<r)&&!used.some(u=>hyp(u.x-d.x,u.z-d.z)<r*1.5);
+  [[110,-250],[-300,60],[60,170],[320,30]].forEach((tg,i)=>{let best=null,bd=1e9;for(const d of doors){if(used.includes(d)||!far(d,70))continue;const dd=hyp(d.x-tg[0],d.z-tg[1]);if(dd<bd){bd=dd;best=d;}}if(!best)return;used.push(best);
+    const C=FF[i],id='ff'+(i+1),fx=Math.sin(best.h),fz=Math.cos(best.h),Fx=best.x-fx*1.3,Fz=best.z-fz*1.3,tx=Math.cos(best.h),tz=-Math.sin(best.h);
+    best.room=id;best.txt=()=>L('Vào ','Enter ')+C.n;SP.fastfood.push({n:C.n,ic:C.ic,x:best.x,z:best.z});
+    sign(C.sn,Fx+fx*1.64,3.32,Fz+fz*1.64,best.h,4.2,.68,{fg:C.fg,bg:C.bg,size:58,w:820,h:132,font:'"Space Grotesk",Inter,system-ui,sans-serif',glow:C.fg});
+    sign(C.ic,Fx+fx*.06+tx*1.4,2.2,Fz+fz*.06+tz*1.4,best.h,.6,.6,{fg:C.fg,bg:C.bg,size:96,w:128,h:128});
+    const parts=[];
+    // striped awning over the door
+    for(let q=0;q<8;q++){const a=(q-3.5)*.55;parts.push({geo:new T.BoxGeometry(.55,.06,1.3).rotateY(best.h),pos:[Fx+fx*2.25+tx*a,2.78,Fz+fz*2.25+tz*a],color:q%2?C.bg:'#ffffff'});}
+    // pole sign at the kerb with the chain's icon
+    const px=Fx+fx*4.2+tx*2.6,pz=Fz+fz*4.2+tz*2.6;parts.push({geo:new T.CylinderGeometry(.09,.11,5.2,10),pos:[px,2.6,pz],color:'#9aa3ad'});addCol({t:'c',x:px,z:pz,r:.15});
+    sign(C.ic,px+fx*.02,5.6,pz+fz*.02,best.h,1.3,1.3,{fg:C.fg,bg:C.bg,size:96,w:128,h:128});sign(C.ic,px-fx*.02,5.6,pz-fz*.02,best.h+Math.PI,1.3,1.3,{fg:C.fg,bg:C.bg,size:96,w:128,h:128});
+    // two outdoor tables with umbrellas
+    for(const side of[-1,1]){const ax=Fx+fx*1.4+tx*side*2.6,az=Fz+fz*1.4+tz*side*2.6;
+      parts.push({geo:new T.CylinderGeometry(.4,.4,.04,16),pos:[ax,.75,az],color:'#f4f4f2'},{geo:new T.CylinderGeometry(.04,.04,2.3,8),pos:[ax,1.15,az],color:'#9aa3ad'},{geo:new T.ConeGeometry(1.1,.45,8),pos:[ax,2.3,az],color:C.bg});
+      addCol({t:'c',x:ax,z:az,r:.45});const sx=ax+tx*.75*side,sz=az+tz*.75*side;parts.push({geo:new T.BoxGeometry(.42,.45,.42),pos:[sx,.225,sz],color:C.bg});extra(look(),sx,sz,best.h+Math.PI/2*side*-1,true);}
+    const me=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.55}));me.castShadow=Q.shadows;scene.add(me);});
+  IY=SIY;IHL=SIHL;}
+
 for(const C of COURTS)buildParkCourts(C);
 function z1_(R){return R.z1;}
 /* build the meshes: one per textured material, cylinders per material, coloured props, glowing planes */
@@ -4146,6 +4241,7 @@ function poiList(){const L=[{n:'Nhà an toàn',x:SP.house.door.x,z:SP.house.door
   const SC={food:'#ffb703',mart:'#e63946',clothes:'#ad8dff',guns:'#8f1a20',cars:'#c1f354',gym:'#2d6a4f',garage:'#ffd166'};const seen={};for(const sh of SP.shops){if(sh.id==='mart'&&seen.mart)continue;seen[sh.id]=1;L.push({n:sh.id==='clothes'?'Nexus Plaza':SHOPS[sh.id].n,x:sh.x,z:sh.z,i:SC[sh.id]||'#fff'});}
   if(SP.mall)L.push({n:'Nexus Mall',x:SP.mall.x,z:SP.mall.z,i:'#c1f354'});if(SP.tower)L.push({n:'Nexus Tower',x:SP.tower.x,z:SP.tower.z,i:'#4d7cff'});if(SP.bmarket)L.push({n:LL('Chợ đen','Black market'),x:SP.bmarket.x,z:SP.bmarket.z,i:'#ff2bd6'});if(SP.secretHangar)L.push({n:save.hangarOpen?'Nexus One':LL('Khu vực bị khoá','Restricted area'),x:SP.secretHangar.x,z:SP.secretHangar.z,i:save.hangarOpen?'#c9a24a':'#6b7280'});for(const s of SHOP2POI.filter((s,i,a)=>a.findIndex(o=>o.n===s.n)===i))L.push(s);
   if(SP.cafes)for(const cf of SP.cafes)L.push({n:'☕ '+cf.n,x:cf.x,z:cf.z,i:'#a0522d'});
+  if(SP.fastfood)for(const ff of SP.fastfood)L.push({n:ff.ic+' '+ff.n,x:ff.x,z:ff.z,i:'#ff7b1c'});
   for(const H of HOUSES)if(H.door)L.push({n:LL(H.n[0],H.n[1])+(save.houses&&save.houses.includes(H.id)?LL(' (của bạn)',' (yours)'):' · '+fmt$(H.p)),x:H.door.x,z:H.door.z,i:save.houses&&save.houses.includes(H.id)?'#7ef9a0':'#ffd166'});
   if(SP.school)L.push({n:'Trường THPT Nexus',x:SP.school.x,z:SP.school.z,i:'#f1faee'});if(SP.stadium)L.push({n:'Sân vận động',x:SP.stadium.x,z:SP.stadium.z,i:'#9aa3ad'});if(SP.apt)L.push({n:save.apt?'Căn hộ của bạn':'Căn hộ ven biển (bán)',x:SP.apt.x,z:SP.apt.z,i:'#2a9d8f'});if(SP.bigBridge)L.push({n:'Cầu dây văng',x:SP.bigBridge.x,z:SP.bigBridge.z-40,i:'#e9edf2'});
   if(!mis)for(const k in GIVERS)if(giverPos[k])L.push({n:GIVERS[k].name,x:giverPos[k].x,z:giverPos[k].z,i:GIVERS[k].css});
