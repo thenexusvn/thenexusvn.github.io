@@ -4459,20 +4459,27 @@ function susStep(c,dt,vf,yaw){const m=c.m;if(!m||!m.bg||dt<=0)return 0;const s=c
   sp.on=true;const yc=c.y||0,lv=yc>.25?(yc>HWY.Y-.6?1:-1):0,hw=bike?0:s.w/2-.13,wz=s.wz,ch=Math.cos(c.h),sh=Math.sin(c.h);
   const WH=bike?[[0,1],[0,-1]]:[[-1,1],[1,1],[-1,-1],[1,-1]],nW=WH.length;
   const x1=c.x,z1=c.z,x0=x1-(c.vx||0)*dt,z0=z1-(c.vz||0)*dt,dist=Math.hypot(x1-x0,z1-z0),n=clamp(Math.ceil(Math.max(dt*90,dist/.18)),1,c===P.car?24:6),h=dt/n;
-  const K=bike?110:170,C=bike?7:6.2,KB=2600,TR=.09,EX=.17,IP=.8,pT=clamp(-acc*.006,-.07,.07),rT=bike?clamp(c.steer*Math.min(1,Math.abs(vf)/8)*1.2,-.6,.6):clamp(-vf*yaw*.012,-.075,.075);
-  let imp=0,deep=0;const g=sp.g;
+  // soft, well-damped springs (about 1.6 Hz, damping ratio ~0.55); when a wheel runs out of travel the body is lifted with it (no launch)
+  const K=bike?90:105,C=bike?9:11,TR=.07,EX=.14,IP=.8,pT=clamp(-acc*.0022,-.03,.035),rT=bike?clamp(c.steer*Math.min(1,Math.abs(vf)/8)*1.2,-.6,.6):clamp(-vf*yaw*.006,-.04,.04);
+  let imp=0,deep=0;const g=sp.g,gv=[0,0,0,0];
   for(let k=1;k<=n;k++){const f=k/n,px=x0+(x1-x0)*f,pz=z0+(z1-z0)*f;let fy=0,fp=0,fr=0;
     for(let i=0;i<nW;i++){const sx=WH[i][0],sz=WH[i][1],lx=sx*hw,lz=sz*wz,wx=px+lx*ch+lz*sh,wzz=pz-lx*sh+lz*ch;
-      const gn=lv<0?0:roadOff(wx,wzz,lv),gv=clamp((gn-g[i])/h,-5,5);g[i]=gn;if(gn<-.12)deep++;
-      const a=-sz*wz,b=sx*hw,cy=sp.y+a*sp.p+b*sp.r,cv=sp.yv+a*sp.pv+b*sp.rv,comp=gn-cy;let F;
-      if(comp<-EX)F=-9.8;else{F=K*comp+C*(gv-cv);if(comp>TR){F+=KB*(comp-TR);if(gv-cv>0)F+=30*(gv-cv);if(gv-cv>1.2)imp=Math.max(imp,gv-cv);}}
-      fy+=F;fp+=F*a;fr+=F*b;}
-    const yA=fy/nW,pA=fp/(nW*wz*wz*IP)+K/IP*pT;sp.yv+=yA*h;sp.y+=sp.yv*h;sp.pv+=pA*h;sp.p+=sp.pv*h;
-    if(bike){sp.rv+=((rT-sp.r)*40-sp.rv*12)*h;sp.r+=sp.rv*h;}else{const rA=fr/(nW*hw*hw*IP)+K/IP*rT;sp.rv+=rA*h;sp.r+=sp.rv*h;}}
-  sp.y=clamp(sp.y,-.35,.7);sp.p=clamp(sp.p,-.3,.3);sp.r=bike?sp.r:clamp(sp.r,-.3,.3);
+      const gn=lv<0?0:roadOff(wx,wzz,lv);gv[i]=clamp((gn-g[i])/h,-3,3);g[i]=gn;if(gn<-.12)deep++;
+      const a=-sz*wz,b=sx*hw,cy=sp.y+a*sp.p+b*sp.r,cv=sp.yv+a*sp.pv+b*sp.rv,comp=gn-cy;
+      const F=comp<-EX?-9.8:K*comp+C*(gv[i]-cv);fy+=F;fp+=F*a;fr+=F*b;}
+    const yA=fy/nW,pA=fp/(nW*wz*wz*IP)+K/IP*pT;sp.yv+=yA*h;sp.pv+=pA*h;
+    if(bike)sp.rv+=((rT-sp.r)*40-sp.rv*12)*h;else sp.rv+=(fr/(nW*hw*hw*IP)+K/IP*rT)*h;
+    sp.yv=clamp(sp.yv,-2.5,2.5);sp.pv=clamp(sp.pv,-1.2,1.2);if(!bike)sp.rv=clamp(sp.rv,-1.2,1.2);
+    sp.y+=sp.yv*h;sp.p+=sp.pv*h;sp.r+=sp.rv*h;
+    // travel limit: a corner may not sink more than TR below its wheel; lift it there and take away the closing speed
+    for(let pass=0;pass<2;pass++)for(let i=0;i<nW;i++){const sx=WH[i][0],sz=WH[i][1],a=-sz*wz,b=bike?0:sx*hw,cy=sp.y+a*sp.p+b*sp.r,d=g[i]-cy-TR;if(d<=0)continue;
+      const W2=1+1/IP+(bike?0:1/IP),cv=sp.yv+a*sp.pv+b*sp.rv,rel=Math.max(0,gv[i]-cv);if(rel>1)imp=Math.max(imp,rel);
+      sp.y+=d/W2;sp.p+=a/(wz*wz*IP)*d/W2;if(!bike)sp.r+=b/(hw*hw*IP)*d/W2;
+      sp.yv+=rel/W2*.9;sp.pv+=a/(wz*wz*IP)*rel/W2*.9;if(!bike)sp.rv+=b/(hw*hw*IP)*rel/W2*.9;}}
+  sp.y=clamp(sp.y,-.15,.4);sp.p=clamp(sp.p,-.1,.1);sp.r=bike?sp.r:clamp(sp.r,-.08,.08);
   m.bg.position.y=sp.y;m.bg.rotation.x=sp.p;m.bg.rotation.z=sp.r;
   if(!bike)for(let i=0;i<4;i++){const w=c.wheels[i];if(!w||!w.parent)continue;const a=-WH[i][1]*wz,b=WH[i][0]*hw,cy=sp.y+a*sp.p+b*sp.r;w.parent.position.y=s.wr+Math.max(g[i],cy-EX);}
-  if(c===P.car&&imp>1.1&&time-sp.hitT>.14){sp.hitT=time;sfx(imp>3?'clunk':'thump');cam.shake=Math.max(cam.shake,Math.min(.24,imp*.035));}
+  if(c===P.car&&imp>1&&time-sp.hitT>.14){sp.hitT=time;sfx(imp>2.4?'clunk':'thump');cam.shake=Math.max(cam.shake,Math.min(.12,imp*.025));}
   return deep;}
 
 /* ===================== EXPRESSWAY ACCIDENTS =====================
@@ -4999,7 +5006,7 @@ function airUpdate(dt){const nk=1-tod.day,blink=Math.floor(time*1.3)%2===0;
   else if(tr.st==='takeoff'){tr.spd=Math.min(82,tr.spd+3*dt);tr.x+=tr.spd*dt;if(tr.spd>58){tr.p+=(.13-tr.p)*Math.min(1,dt);tr.y+=Math.sin(tr.p)*tr.spd*dt;}if(tr.x>2900){tr.st='wait';tr.t=50;tr.g.visible=false;}}
   if(tr.st!=='wait'){poseP(tr);tr.strobe.visible=blink;}}
 /* ---------- car-car collisions ---------- */
-function onCrash(c,imp){if(c.sus){c.sus.pv+=imp*.015;c.sus.yv+=imp*.02;}if(c===P.car)sfx('crash');if(c===P.car){cam.shake=Math.min(.5,imp/40);P.car.hp-=imp*.6;}}
+function onCrash(c,imp){if(c.sus){c.sus.pv+=Math.min(.4,imp*.008);c.sus.yv+=Math.min(.5,imp*.01);}if(c===P.car)sfx('crash');if(c===P.car){cam.shake=Math.min(.5,imp/40);P.car.hp-=imp*.6;}}
 function carPairs(){const L=cars.filter(c=>Math.abs(c.x-P.x)<90&&Math.abs(c.z-P.z)<90);
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];const ddx=b.x-a.x,ddz=b.z-a.z;const lim=(a.spec.len||4.6)/2+(b.spec.len||4.6)/2+1.5;if(ddx*ddx+ddz*ddz>lim*lim||Math.abs((a.y||0)-(b.y||0))>2.5)continue;
     const ca=a.spec.co||1.2,cb=b.spec.co||1.2,RS=(a.spec.cr||1.12)+(b.spec.cr||1.12);for(const ia of(a.spec.offs||[-ca,ca]))for(const ib of(b.spec.offs||[-cb,cb])){const ax=a.x+Math.sin(a.h)*ia,az=a.z+Math.cos(a.h)*ia,bx=b.x+Math.sin(b.h)*ib,bz=b.z+Math.cos(b.h)*ib;const dx=bx-ax,dz=bz-az,d=hyp(dx,dz);if(d>=RS||d<1e-4)continue;
