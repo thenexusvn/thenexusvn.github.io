@@ -438,3 +438,6 @@ Python helper scripts used during development:
 - The river-bank walls outside the city were blocking it: split around the highway band. Any other collider on the carriageway is switched off after build (all 4 lane lines sweep clean with resolve()).
 - beachH flattens sand under the ring (hwySD rounded-square distance) and the sea mask skips the band, so it is asphalt everywhere (no sand / water over it).
 - Inner rail opens at every city street (14 per side). Rails taller, bright with yellow reflector bands; median white with a yellow top.
+
+## 2026-12-07 — Elevated expressway
+- Analytic ring (hwyAt/ringS/hwySD). Ground ring stays; above it a 4-lane viaduct at HWY.Y=9.5 on single columns with hammerhead caps (colliders hl 0). 16 ramps (2 zones per side, each carriageway: 1 on + 1 off); in a zone the outer lane of the deck peels down to the ground road. hwySurf(x,z,y) gives deck/ramp/ground height; player car keeps c.y, walker uses it via the ground line; HLV outdoors = height>4.5 (deck rails hl 1, ground rails hl 0, ramp rails/separators always). syncCar draws c.y>.25 cars at height with pitch; camera target uses car y; car-car / car-ped hits ignore other levels. Highway traffic: inner lanes, 60% on the deck. MP sends car y.
