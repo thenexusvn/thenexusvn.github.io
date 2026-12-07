@@ -457,3 +457,7 @@ Python helper scripts used during development:
 
 ## 2026-12-07 — Suspension calmed down
 - susStep: K 105, C 11 (~1.6 Hz, ζ≈0.55), accel pitch -acc*.0022 (max ~2°), roll .006 (max .04). No bump-stop spring any more: a corner may not sink more than 7 cm below its wheel — it is lifted kinematically and gets the ground's closing speed ×0.9 (no launch). Velocity and angle clamps (y −.15….4, pitch ±.1, roll ±.08). Offline check: hump at 90 km/h → body +10 cm, pitch .05; kerb .25 → settles at .25.
+
+## 2026-12-07 — Fast-food shops
+- Block `FAST FOOD: four fast-food chains` right after the cafés block in city.js. Rooms ff1..ff4 at x 10400+60i (16×16, R.bright): Boom Burger (spinning burger), Nexus Crispy Chicken (spinning bucket), Moon Pizza (pizza oven with fire anim), Lightning Hot Dog (roller grill spinX). Each: counter with registers, light-box menu (menuTex) + promo boards (promoTex), kitchen line, 3 staff in brand caps, 2 order kiosks by the door (act → openShop), booths (sofa) + tables (chair) for eating, menus `SHOPS.ffN` (5 items, last = full heal combo).
+- Street side takes over 'flat' doors away from cafés (targets [110,-250],[-300,60],[60,170],[320,30]): glowing sign, striped awning, pole sign with icon, 2 umbrella tables with customers. Listed on the map via `SP.fastfood` in poiList. Invented names only.
