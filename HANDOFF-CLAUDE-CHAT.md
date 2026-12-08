@@ -470,3 +470,9 @@ Python helper scripts used during development:
 
 ## 2026-12-08 — Multiplayer 45 Hz (for ~20 players)
 - Owner asked for room for 20 players: pose cap lowered 128 → 45 Hz in both games (`+1/45` in city.js mpTick and lastzone.js `MP.sendT`). 20 × 45 = 900 writes/s, under the RTDB ~1,000/s guideline. World ghosts still 25 Hz, render delay 60 ms.
+
+## 2026-12-08 — Multiplayer: shared sky, better shared traffic
+- Owner: rain/sun differed between players, and a car one player saw was missing for the other.
+- Time and weather in mode 'multi' come from the server clock (`MPOFF` = `.info/serverTimeOffset`, `wNow()`): `mpHour()` = (s/30+17)%24 (same 12-min day), `mpWeather()` = 110 s slots, target from `wHash(slot)` (0 / .35 / 1, same odds as before), ramp .04/s from the previous slot's target. Lightning is a hash per half second. `weatherUpdate` and the `tod.hour` line in `step` branch on `MPMODE`. Sleeping does not skip time in multiplayer.
+- `mpWorld` sends the nearest cars/people first (was the first 40 in array order, so with expressway traffic the car next to you was often cut). Up to 56 cars, 40 peds; accident cars (kind 'acc') included.
+- Guests send `g:1`; a guest is never picked as someone's host (fixes chains A-B-C where C saw no traffic). Becoming a guest clears its own expressway accident (`accClear`).
