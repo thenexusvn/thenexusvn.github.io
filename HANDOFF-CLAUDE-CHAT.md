@@ -467,3 +467,6 @@ Python helper scripts used during development:
 - Last Zone: `MP.sendT` same 128 Hz cap.
 - Both: remote render delay 90 → 60 ms (snapAt), snapshot buffer 24 → 40.
 - Real rate = the screen's frame rate (60 on most, 120/144 → 120/128). Firebase RTDB guideline ~1,000 writes/s per database: about 8 players at 128 Hz.
+
+## 2026-12-08 — Multiplayer 45 Hz (for ~20 players)
+- Owner asked for room for 20 players: pose cap lowered 128 → 45 Hz in both games (`+1/45` in city.js mpTick and lastzone.js `MP.sendT`). 20 × 45 = 900 writes/s, under the RTDB ~1,000/s guideline. World ghosts still 25 Hz, render delay 60 ms.
