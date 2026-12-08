@@ -1575,10 +1575,19 @@ for(let i=0;i<RAINN;i++){const x=rnd(-35,35),y=rnd(0,30),z=rnd(-35,35);rainPos.s
 rainG.setAttribute('position',new T.BufferAttribute(rainPos,3));
 const rainMat=new T.LineBasicMaterial({color:lin('#b8c4d4'),transparent:true,opacity:0,depthWrite:false});const rain=new T.LineSegments(rainG,rainMat);rain.frustumCulled=false;scene.add(rain);
 const FOG_RAIN=new T.Color('#7d8590');
-function weatherUpdate(dt){weather.hold-=dt;if(weather.hold<=0){const r=Math.random();weather.target=r<.5?0:r<.72?.35:1;weather.hold=rnd(60,160);if(weather.target===1)showPrompt(L('Trời bắt đầu mưa','It is starting to rain'),2);}
-  weather.w+=clamp(weather.target-weather.w,-dt*.04,dt*.04);const w=weather.w;
+/* multiplayer: everyone shares one sky. Time of day and weather are worked out from the server clock, so all players
+   see the same hour, the same rain and the same lightning at the same moment */
+const wNow=()=>(Date.now()+MPOFF)/1000;
+const wHash=x=>{const v=Math.sin(x*127.1+311.7)*43758.5453;return v-Math.floor(v);};
+const wTgt=k=>{const r=wHash(k);return r<.5?0:r<.72?.35:1;};
+function mpHour(){return(wNow()/30+17)%24;}
+function mpWeather(){const s=wNow(),k=Math.floor(s/110),a=wTgt(k-1),b=wTgt(k),e=s-k*110;return{s,target:b,w:a+clamp(b-a,-e*.04,e*.04)};}
+function weatherUpdate(dt){if(MPMODE){const r=mpWeather();if(r.target===1&&weather.target!==1&&weather.mpOn)showPrompt(L('Trời bắt đầu mưa','It is starting to rain'),2);weather.target=r.target;weather.w=r.w;weather.mpOn=1;
+    const j=Math.floor(r.s*2);if(j!==weather.fj){weather.fj=j;if(r.w>.85&&!P.inside&&wHash(j*.731+5)<1/28){weather.flash=.25;setTimeout(()=>sfx('thunder'),300+wHash(j*.37)*1500);}}}
+  else{weather.hold-=dt;if(weather.hold<=0){const r=Math.random();weather.target=r<.5?0:r<.72?.35:1;weather.hold=rnd(60,160);if(weather.target===1)showPrompt(L('Trời bắt đầu mưa','It is starting to rain'),2);}
+  weather.w+=clamp(weather.target-weather.w,-dt*.04,dt*.04);}const w=weather.w;
   const show=w>.4&&!P.inside;rain.visible=show;if(show){const cp=camera.position,fall=26*dt;rainMat.opacity=Math.min(.55,(w-.4)*1.2);for(let i=0;i<RAINN;i++){const o=i*6;let y=rainPos[o+1]-fall;if(y<0)y+=30;rainPos[o+1]=y;rainPos[o+4]=y+.7;}rainG.attributes.position.needsUpdate=true;rain.position.set(Math.round(cp.x),cp.y-12,Math.round(cp.z));}
-  if(w>.85&&!P.inside&&Math.random()<dt/14){weather.flash=.25;setTimeout(()=>sfx('thunder'),rnd(300,1800));}
+  if(!MPMODE&&w>.85&&!P.inside&&Math.random()<dt/14){weather.flash=.25;setTimeout(()=>sfx('thunder'),rnd(300,1800));}
   if(weather.flash>0)weather.flash-=dt;}
 function weatherApply(){const w=weather.w,U=skyMat.uniforms;U.cover.value=Math.min(1,w*1.1);
   for(const k of['top','mid','hor','low'])U[k].value.lerp(FOG_RAIN,w*.55).multiplyScalar(1-w*.25*(1-tod.day*.5));
@@ -2037,7 +2046,7 @@ function trafficAI(c,dt){
 function perim(b,s){const x0=b.x0+2,x1=b.x1-2,z0=b.z0+2,z1=b.z1-2,w=x1-x0,d=z1-z0,L=2*(w+d);s=((s%L)+L)%L;if(s<w)return[x0+s,z0,1,0];s-=w;if(s<d)return[x1,z0+s,0,1];s-=d;if(s<w)return[x1-s,z1,-1,0];s-=w;return[x0,z1-s,0,-1];}
 function perimS(b,x,z){const x0=b.x0+2,x1=b.x1-2,z0=b.z0+2,z1=b.z1-2,w=x1-x0,d=z1-z0;const cx=clamp(x,x0,x1),cz=clamp(z,z0,z1);const dl=[Math.abs(cz-z0),Math.abs(cx-x1),Math.abs(cz-z1),Math.abs(cx-x0)];const m=dl.indexOf(Math.min(...dl));return m===0?cx-x0:m===1?w+cz-z0:m===2?w+d+x1-cx:2*w+d+z1-cz;}
 function blockAt(x,z){const i=Math.floor((x+HALF)/CELL),j=Math.floor((z+HALF)/CELL);return i>=0&&j>=0&&i<N&&j<N?BK(i,j):null;}
-const MPMODE=opt.mode==='multi'&&!!(opt.mp&&opt.mp.db);let MPID=1;const MPGUEST={on:false};
+const MPMODE=opt.mode==='multi'&&!!(opt.mp&&opt.mp.db);let MPID=1;let MPOFF=0;const MPGUEST={on:false};
 function seedLook(s){const r0=Math.random;let a=s>>>0;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};try{return randomLook('ped');}finally{Math.random=r0;}}
 function newNPC(kind,x,z,o){let H,ls=0;if(MPMODE&&kind==='ped'&&!(o&&o.look)){ls=1+Math.floor(Math.random()*2e9);o=Object.assign(o||{},{look:seedLook(ls)});}if(o&&o.look){H=makeHuman(o.look);delete o.look;}else if(kind==='ped'&&humanPool.length){H=humanPool.pop();resetHuman(H);}else H=makeHuman(randomLook(kind));const n=Object.assign({kind,x,z,h:rnd(0,6.28),H,hp:kind==='cop'?90:kind==='guard'?90:kind==='fighter'?110:60,state:'walk',spd:0,t:0,cd:rnd(.3,1),dir:Math.random()<.5?1:-1,walkSpd:rnd(1.2,1.7),b:null,s:0,vx:0,vz:0,kvx:0,kvz:0,stag:0,kd:0,windT:0,pend:0,atkK:'punch'},o||{});n.maxHp=n.hp;n.ls=ls;n.mpid=MPID++;npcs.push(n);if(kind==='cop'||kind==='guard')giveCopGun(n);n.H.root.position.set(x,0,z);return n;}
 function removeNPC(n){if(n.kind==='ped'&&!n.mission&&!MPMODE){n.H.root.visible=false;humanPool.push(n.H);}else{scene.remove(n.H.root);n.H.root.traverse(o=>{if(o.geometry&&o.material===HUMAT)o.geometry.dispose();});}const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);}
@@ -5170,7 +5179,7 @@ function step(dt){
   carPairs();
   for(const n of npcs.slice())npcUpdate(n,dt);
   wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
-  tod.hour=(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);
+  tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);
   hwyTick(dt);
   if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic'&&!c.hwy).length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
   if(npcs.filter(n=>n.kind==='ped').length<Q.peds&&Math.random()<dt*3)spawnPed();}
@@ -5969,16 +5978,19 @@ function mpSet(id,d){if(!d||id===MP.uid)return;let o=MP.others[id];
   else{if(d.n!==o.name){scene.remove(o.tag);o.tag=mpTag(String(d.n||'Player').slice(0,18));o.name=d.n;}if(d.k!==o.d.k||d.o!==o.d.o||d.cap!==o.d.cap){scene.remove(o.H.root);o.H=makeHuman(lookFor(d.k,d.o,d.cap));resetHuman(o.H);}o.d=d;}
   snapPush(o,d.x,d.y||0,d.z,d.h||0);if(d.p&&o.H)o.H.punchT=.32;}
 function mpStart(){if(!MP.on)return;try{MP.ref=MP.db.ref('mp/players/'+MP.uid);MP.ref.onDisconnect().remove();MP.list=MP.db.ref('mp/players');
-    MP.db.ref('.info/serverTimeOffset').on('value',s=>{MP.off=s.val()||0;});MP.list.on('child_added',s=>mpSet(s.key,s.val()));MP.list.on('child_changed',s=>mpSet(s.key,s.val()));MP.list.on('child_removed',s=>mpDrop(s.key));}catch(e){console.warn('mp',e);MP.on=false;return;}
+    MP.db.ref('.info/serverTimeOffset').on('value',s=>{MP.off=MPOFF=s.val()||0;});MP.list.on('child_added',s=>mpSet(s.key,s.val()));MP.list.on('child_changed',s=>mpSet(s.key,s.val()));MP.list.on('child_removed',s=>mpDrop(s.key));}catch(e){console.warn('mp',e);MP.on=false;return;}
   MP.el=document.createElement('div');MP.el.className='nc-mp';MP.el.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:30;background:rgba(10,12,20,.72);color:#c1f354;font:800 13px Inter,system-ui,sans-serif;padding:6px 14px;border-radius:999px;border:1px solid rgba(193,243,84,.4);pointer-events:none';
   root.appendChild(MP.el);window.addEventListener('beforeunload',mpStop);}
 function mpStop(){if(!MP.ref)return;try{MP.ref.remove();}catch(_){}}
 let mpPunch=0;
 /* the shared world: every player simulates the traffic and people around them and sends them along with their own state;
    everyone else draws those cars and people as ghosts, so two players standing together see the same street */
-function mpWorld(){const cs=[],ps=[];for(const c of cars){if(c.kind!=='traffic'&&c.kind!=='police'||c===P.car)continue;if(hyp(c.x-P.x,c.z-P.z)>Q.cull)continue;if(!c.mpid)c.mpid=MPID++;
-    if(MPGUEST.on)break;cs.push([c.mpid,c.type,c.color||'#888888',Math.round(c.x*10)/10,Math.round(c.z*10)/10,Math.round(c.h*100)/100,Math.round(Math.abs(c.vf||0)*10)/10,c.kind==='police'?1:0,Math.round((c.y||0)*10)/10]);if(cs.length>=40)break;}
-  for(const n of npcs){if(n.kind!=='ped'||!n.ls||n.mission)continue;if(hyp(n.x-P.x,n.z-P.z)>Q.cull)continue;if(MPGUEST.on)break;ps.push([n.mpid,n.ls,Math.round(n.x*10)/10,Math.round(n.z*10)/10,Math.round(n.h*100)/100,Math.round((n.spd||0)*10)/10,n.state==='down'?1:0]);if(ps.length>=40)break;}
+function mpWorld(){const cs=[],ps=[];if(MPGUEST.on)return{c:cs,p:ps,q:MP.wq=(MP.wq||0)+1};
+  /* nearest first, so the cars right next to you always make it into the list even when the expressway is busy */
+  const cc=[],pc=[];for(const c of cars){if(c.kind!=='traffic'&&c.kind!=='police'&&c.kind!=='acc'||c===P.car)continue;const d=hyp(c.x-P.x,c.z-P.z);if(d>Q.cull)continue;if(!c.mpid)c.mpid=MPID++;cc.push([d,c]);}
+  cc.sort((a,b)=>a[0]-b[0]);for(let i=0;i<cc.length&&i<56;i++){const c=cc[i][1];cs.push([c.mpid,c.type,c.color||'#888888',Math.round(c.x*10)/10,Math.round(c.z*10)/10,Math.round(c.h*100)/100,Math.round(Math.abs(c.vf||0)*10)/10,c.kind==='police'?1:0,Math.round((c.y||0)*10)/10]);}
+  for(const n of npcs){if(n.kind!=='ped'||!n.ls||n.mission)continue;const d=hyp(n.x-P.x,n.z-P.z);if(d>Q.cull)continue;pc.push([d,n]);}
+  pc.sort((a,b)=>a[0]-b[0]);for(let i=0;i<pc.length&&i<40;i++){const n=pc[i][1];ps.push([n.mpid,n.ls,Math.round(n.x*10)/10,Math.round(n.z*10)/10,Math.round(n.h*100)/100,Math.round((n.spd||0)*10)/10,n.state==='down'?1:0]);}
   return{c:cs,p:ps,q:MP.wq=(MP.wq||0)+1};}
 function mpGhostDel(H){scene.remove(H.root);H.root.traverse(q=>{if(q.geometry&&q.material===HUMAT)q.geometry.dispose();});}
 function mpEntsClear(o){if(!o.ents)return;for(const k in o.ents){const e=o.ents[k];if(e.car){e.car.g.visible=false;(carPool[e.ct]=carPool[e.ct]||[]).push(e.car);}if(e.H)mpGhostDel(e.H);}o.ents={};}
@@ -6001,12 +6013,12 @@ function mpRideOff(){const o=MP.others[P.ride];P.ride=null;P.H.root.visible=true
 function mpTick(dt){if(!MP.on||!MP.ref)return;MP.t-=dt;const now=Date.now()+MP.off;
   /* when two players are close, only one of them runs the street (the one whose id sorts first); the other hides its own
      traffic and people and shows the host's instead, so both see one city rather than two overlapping ones */
-  let host=null;if(!P.inside)for(const id in MP.others){const o=MP.others[id];if(id<MP.uid&&!o.d.i&&hyp(o.x-P.x,o.z-P.z)<Q.cull*.8&&!(o.d.t&&now-o.d.t>45000)){host=o;break;}}
+  let host=null;if(!P.inside)for(const id in MP.others){const o=MP.others[id];if(id<MP.uid&&!o.d.i&&!o.d.g&&hyp(o.x-P.x,o.z-P.z)<Q.cull*.8&&!(o.d.t&&now-o.d.t>45000)){host=o;break;}}
   const was=MPGUEST.on;MPGUEST.on=!!host;
-  if(MPGUEST.on){for(const c of cars.slice())if(c.kind==='traffic'&&c!==P.car&&!c.mission)removeCar(c);for(const n of npcs.slice())if(n.kind==='ped'&&!n.mission&&n.state!=='fight')removeNPC(n);}
+  if(MPGUEST.on){if(!was&&ACC.on)accClear();for(const c of cars.slice())if(c.kind==='traffic'&&c!==P.car&&!c.mission)removeCar(c);for(const n of npcs.slice())if(n.kind==='ped'&&!n.mission&&n.state!=='fight')removeNPC(n);}
   else if(was){for(let k=0;k<Math.min(8,Q.traffic);k++)spawnTraffic(true);for(let k=0;k<Math.min(10,Q.peds);k++)spawnPed();}
   if(MP.t<=0){MP.t=Math.max(-.02,MP.t)+1/45;const c=P.car,src=c||P,tn=performance.now(),el=Math.max(.004,(tn-(MP.lt||tn-40))/1000);MP.lt=tn;MP.wt=(MP.wt||0)-el;MP.st=(MP.st||0)-el;const d={x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
-      s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP};
+      s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,g:MPGUEST.on?1:0,p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP};
     /* pose up to 45 Hz (once per frame); traffic/people ghosts stay 25 Hz, name/look/houses every 0.5 s */
     if(!MP.sent||MP.st<=0){MP.st=.5;d.n=MP.name;d.k=save.char||'joseph';d.o=save.outfit||'base';d.cap=save.cap?1:0;d.hs=save.houses.join(',');}if(!MP.sent||MP.wt<=0){MP.wt=.04;d.w=mpWorld();}
     MP.lx=P.x;MP.lz=P.z;mpPunch=0;(MP.sent?MP.ref.update(d):MP.ref.set(d)).then(()=>{MP.err=0;MP.sent=1;}).catch(e=>{MP.err=1;MP.sent=0;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
