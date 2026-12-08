@@ -936,7 +936,7 @@ function mpStart(){for(const k in MP.rem)mpDropRemote(k);MP.rem={};MP.picked=new
 
 /* smooth network motion: keep the last few snapshots of each remote thing and draw it a little in the past, interpolating
    between two real snapshots (or extrapolating briefly if one is late) so 20 updates a second look like 60+ fps motion */
-function snapPush(o,x,y,z,h){const t=performance.now(),b=o.sb||(o.sb=[]);const l=b[b.length-1];if(l&&t-l[0]<4){l[1]=x;l[2]=y;l[3]=z;l[4]=h;return;}b.push([t,x,y,z,h]);if(b.length>24)b.shift();}
+function snapPush(o,x,y,z,h){const t=performance.now(),b=o.sb||(o.sb=[]);const l=b[b.length-1];if(l&&t-l[0]<4){l[1]=x;l[2]=y;l[3]=z;l[4]=h;return;}b.push([t,x,y,z,h]);if(b.length>40)b.shift();}
 function snapAt(o,delay){const b=o.sb;if(!b||!b.length)return null;const rt=performance.now()-delay;if(rt<=b[0][0])return b[0];
   for(let i=b.length-1;i>0;i--){const a=b[i-1],c=b[i];if(rt>=a[0]){if(rt<=c[0]){const k=(rt-a[0])/Math.max(1,c[0]-a[0]);return[rt,a[1]+(c[1]-a[1])*k,a[2]+(c[2]-a[2])*k,a[3]+(c[3]-a[3])*k,lerpA(a[4],c[4],k)];}break;}}
   const c=b[b.length-1],a=b.length>1?b[b.length-2]:c,gap=Math.max(1,c[0]-a[0]),k=Math.min(250,rt-c[0])/gap;if(gap>600)return c;return[rt,c[1]+(c[1]-a[1])*k,c[2]+(c[2]-a[2])*k,c[3]+(c[3]-a[3])*k,lerpA(c[4],c[4]+angD(c[4],a[4]),k)];}
@@ -954,11 +954,11 @@ function mpOut(r,bySid,byName,left){r.dead=true;r.st='dead';aliveCount--;equipGu
 function mpTick(dt){if(!MP.on)return;MP.sendT-=dt;
   for(const k in MP.rem){const r=MP.rem[k];if(r.dead){animHuman(r.H,dt,{dead:true});continue;}
     if(mpNow()-r.last>12000){mpOut(r,null,'',true);continue;}
-    const k2=Math.min(1,dt*12);const ox=r.x,oz=r.z,sn=snapAt(r,90);if(sn){r.x=sn[1];r.y=sn[2];r.z=sn[3];r.h=sn[4];}else{r.x+=(r.tx-r.x)*k2;r.y+=(r.ty-r.y)*k2;r.z+=(r.tz-r.z)*k2;r.h=lerpA(r.h,r.th,k2);}r.spd=lerp(r.spd,hyp(r.x-ox,r.z-oz)/Math.max(dt,1e-3),Math.min(1,dt*8));
+    const k2=Math.min(1,dt*12);const ox=r.x,oz=r.z,sn=snapAt(r,60);if(sn){r.x=sn[1];r.y=sn[2];r.z=sn[3];r.h=sn[4];}else{r.x+=(r.tx-r.x)*k2;r.y+=(r.ty-r.y)*k2;r.z+=(r.tz-r.z)*k2;r.h=lerpA(r.h,r.th,k2);}r.spd=lerp(r.spd,hyp(r.x-ox,r.z-oz)/Math.max(dt,1e-3),Math.min(1,dt*8));
     const vis=r.st!=='plane'&&r.st!=='car'&&hyp(r.x-P.x,r.z-P.z)<500;r.H.root.visible=vis;if(!vis)continue;
     if(r.st==='para'&&!r.H.chute){r.H.chute=makeChute('#ad8dff');r.H.root.add(r.H.chute);}else if(r.st!=='para'&&r.H.chute){r.H.root.remove(r.H.chute);r.H.chute=null;}
     r.H.root.position.set(r.x,r.y,r.z);r.H.root.rotation.y=r.h;animHuman(r.H,dt,r.st==='fall'||r.st==='para'?{spd:0,air:r.st}:{spd:r.spd,aim:!!r.w,crouch:r.crouch,pitch:r.pitch});}
-  if(MP.sendT<=0&&MP.sref){MP.sendT=.04;const c=P.car,ci=c?cars.indexOf(c):-1;
+  if(MP.sendT<=0&&MP.sref){MP.sendT=1/128;const c=P.car,ci=c?cars.indexOf(c):-1;
     MP.sref.set({x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),h:+P.h.toFixed(3),p:+clamp(cam.pitch-.12,-1,1).toFixed(2),st:P.state,c:P.crouch?1:0,w:P.cur>=0&&P.slots[P.cur]?P.slots[P.cur].w:null,hp:Math.round(P.hp),v:P.vest,m:P.helm,cr:ci,cx:c?+c.x.toFixed(2):0,cz:c?+c.z.toFixed(2):0,ch:c?+c.h.toFixed(3):0,cs:c?+c.spd.toFixed(1):0}).catch(()=>{});}}
 function mpDrop(t,x,z,q){const id='d'+MP.sid+'_'+Math.random().toString(36).slice(2,8);const it=spawnItem(t,x,z,undefined,q);it.id=id;mpSend({k:'d',i:id,t,x:+x.toFixed(2),z:+z.toFixed(2),q:it.q});}
 function mpEnd(){if(!MP.mid)return;const B=mpBase(),win=P.place===1;mpStopListen();try{if(MP.sref){MP.sref.onDisconnect().cancel();MP.sref.remove();}}catch(_){}
