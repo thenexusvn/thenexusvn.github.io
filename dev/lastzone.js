@@ -958,7 +958,7 @@ function mpTick(dt){if(!MP.on)return;MP.sendT-=dt;
     const vis=r.st!=='plane'&&r.st!=='car'&&hyp(r.x-P.x,r.z-P.z)<500;r.H.root.visible=vis;if(!vis)continue;
     if(r.st==='para'&&!r.H.chute){r.H.chute=makeChute('#ad8dff');r.H.root.add(r.H.chute);}else if(r.st!=='para'&&r.H.chute){r.H.root.remove(r.H.chute);r.H.chute=null;}
     r.H.root.position.set(r.x,r.y,r.z);r.H.root.rotation.y=r.h;animHuman(r.H,dt,r.st==='fall'||r.st==='para'?{spd:0,air:r.st}:{spd:r.spd,aim:!!r.w,crouch:r.crouch,pitch:r.pitch});}
-  if(MP.sendT<=0&&MP.sref){MP.sendT=1/128;const c=P.car,ci=c?cars.indexOf(c):-1;
+  if(MP.sendT<=0&&MP.sref){MP.sendT=Math.max(-.02,MP.sendT)+1/128;const c=P.car,ci=c?cars.indexOf(c):-1;
     MP.sref.set({x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),h:+P.h.toFixed(3),p:+clamp(cam.pitch-.12,-1,1).toFixed(2),st:P.state,c:P.crouch?1:0,w:P.cur>=0&&P.slots[P.cur]?P.slots[P.cur].w:null,hp:Math.round(P.hp),v:P.vest,m:P.helm,cr:ci,cx:c?+c.x.toFixed(2):0,cz:c?+c.z.toFixed(2):0,ch:c?+c.h.toFixed(3):0,cs:c?+c.spd.toFixed(1):0}).catch(()=>{});}}
 function mpDrop(t,x,z,q){const id='d'+MP.sid+'_'+Math.random().toString(36).slice(2,8);const it=spawnItem(t,x,z,undefined,q);it.id=id;mpSend({k:'d',i:id,t,x:+x.toFixed(2),z:+z.toFixed(2),q:it.q});}
 function mpEnd(){if(!MP.mid)return;const B=mpBase(),win=P.place===1;mpStopListen();try{if(MP.sref){MP.sref.onDisconnect().cancel();MP.sref.remove();}}catch(_){}

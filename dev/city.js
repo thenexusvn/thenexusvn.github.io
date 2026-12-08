@@ -6005,7 +6005,7 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;MP.t-=dt;const now=Date.now()+MP.o
   const was=MPGUEST.on;MPGUEST.on=!!host;
   if(MPGUEST.on){for(const c of cars.slice())if(c.kind==='traffic'&&c!==P.car&&!c.mission)removeCar(c);for(const n of npcs.slice())if(n.kind==='ped'&&!n.mission&&n.state!=='fight')removeNPC(n);}
   else if(was){for(let k=0;k<Math.min(8,Q.traffic);k++)spawnTraffic(true);for(let k=0;k<Math.min(10,Q.peds);k++)spawnPed();}
-  if(MP.t<=0){MP.t=1/128;const c=P.car,src=c||P,tn=performance.now(),el=Math.max(.004,(tn-(MP.lt||tn-40))/1000);MP.lt=tn;MP.wt=(MP.wt||0)-el;MP.st=(MP.st||0)-el;const d={x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
+  if(MP.t<=0){MP.t=Math.max(-.02,MP.t)+1/128;const c=P.car,src=c||P,tn=performance.now(),el=Math.max(.004,(tn-(MP.lt||tn-40))/1000);MP.lt=tn;MP.wt=(MP.wt||0)-el;MP.st=(MP.st||0)-el;const d={x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
       s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP};
     /* pose up to 128 Hz (once per frame); traffic/people ghosts stay 25 Hz, name/look/houses every 0.5 s */
     if(!MP.sent||MP.st<=0){MP.st=.5;d.n=MP.name;d.k=save.char||'joseph';d.o=save.outfit||'base';d.cap=save.cap?1:0;d.hs=save.houses.join(',');}if(!MP.sent||MP.wt<=0){MP.wt=.04;d.w=mpWorld();}

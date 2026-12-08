@@ -461,3 +461,9 @@ Python helper scripts used during development:
 ## 2026-12-07 — Fast-food shops
 - Block `FAST FOOD: four fast-food chains` right after the cafés block in city.js. Rooms ff1..ff4 at x 10400+60i (16×16, R.bright): Boom Burger (spinning burger), Nexus Crispy Chicken (spinning bucket), Moon Pizza (pizza oven with fire anim), Lightning Hot Dog (roller grill spinX). Each: counter with registers, light-box menu (menuTex) + promo boards (promoTex), kitchen line, 3 staff in brand caps, 2 order kiosks by the door (act → openShop), booths (sofa) + tables (chair) for eating, menus `SHOPS.ffN` (5 items, last = full heal combo).
 - Street side takes over 'flat' doors away from cafés (targets [110,-250],[-300,60],[60,170],[320,30]): glowing sign, striped awning, pole sign with icon, 2 umbrella tables with customers. Listed on the map via `SP.fastfood` in poiList. Invented names only.
+
+## 2026-12-08 — Multiplayer up to 128 Hz
+- Nexus City (mpTick): pose sent once per frame, capped at 128 Hz (`MP.t=Math.max(-.02,MP.t)+1/128`, so 144 fps screens still get ~128). Speed `s` uses the real elapsed time. Traffic/people ghosts (`w`, mpWorld) stay 25 Hz (`MP.wt`), name/look/houses (n,k,o,cap,hs) every 0.5 s (`MP.st`), all fields on the first `set`. Receivers keep the full child via child_changed, so nothing is lost.
+- Last Zone: `MP.sendT` same 128 Hz cap.
+- Both: remote render delay 90 → 60 ms (snapAt), snapshot buffer 24 → 40.
+- Real rate = the screen's frame rate (60 on most, 120/144 → 120/128). Firebase RTDB guideline ~1,000 writes/s per database: about 8 players at 128 Hz.
