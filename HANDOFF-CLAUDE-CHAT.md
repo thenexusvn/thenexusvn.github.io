@@ -476,3 +476,13 @@ Python helper scripts used during development:
 - Time and weather in mode 'multi' come from the server clock (`MPOFF` = `.info/serverTimeOffset`, `wNow()`): `mpHour()` = (s/30+17)%24 (same 12-min day), `mpWeather()` = 110 s slots, target from `wHash(slot)` (0 / .35 / 1, same odds as before), ramp .04/s from the previous slot's target. Lightning is a hash per half second. `weatherUpdate` and the `tod.hour` line in `step` branch on `MPMODE`. Sleeping does not skip time in multiplayer.
 - `mpWorld` sends the nearest cars/people first (was the first 40 in array order, so with expressway traffic the car next to you was often cut). Up to 56 cars, 40 peds; accident cars (kind 'acc') included.
 - Guests send `g:1`; a guest is never picked as someone's host (fixes chains A-B-C where C saw no traffic). Becoming a guest clears its own expressway accident (`accClear`).
+
+## 2026-12-08 — Expressway rebuilt with exit / ramp / merge lanes
+- Owner's screenshot: old ramps made the deck's outer lanes drop in place, leaving a near-vertical asphalt slab and a 9.5 m cliff. Rebuilt.
+- Ring moved out to D=HALF+26 (`HWY_D0`, also used by `hwySD`). Deck and ground each keep 3 through lanes per direction (half-width W 12, lanes 2.5/6.1/9.7).
+- Zones (`hwyZones`, placed in buildHighway after crossing gaps are known; a crossing may only pass under a zone where its lane is ≥5.5 m up): 2 per side, 290 m each = 70 m end lane + 150 m ramp + 70 m end lane, as a 4th lane at offset 12.4..`zoneW` (HWY.AW 16.4, 40 m tapers). Per side in travel order: off-ramp (exit lane on deck → ramp → merge lane on ground), then on-ramp (exit lane on ground → ramp → merge lane on deck). Ramp record: {a,b,s0,s1,sd,dir,on,up}; `hwyZone(s,sd)`, `rampAt(s,o)`, `rampY` (whole zone), `hwySurf`.
+- Rails: edge rails open where the zone lane is level with them; zone outer rail along the whole zone, inner rail along the ramp; colliders every 2 m (cars burst through 4 m post gaps at speed). Slim columns under the zone lane (colliders only above 5.4 m).
+- Paved links from city streets to the ground ring on the inner side. Signs: LỐI RA 300 M, LỐI RA, LÊN CAO TỐC, LÀN NHẬP · NHƯỜNG ĐƯỜNG. Gantries skipped inside zones.
+- Highway AI uses all 3 lanes; outer-lane cars take a ramp about half the time (`H.z`), switching deck/ground at the end.
+- Other: terrain/beach/pine/parked-car/river-collider bands widened for the wider road; west river collider now ends at -HWY_D0-22. `_dbg` exposes HWY, hwySurf, hwyAt, hwyZone, rampY, hwySD, ringS.
+- Tested headless + dev: lane sweeps clean on both levels and along every zone lane; a car drives up an on-ramp and down an off-ramp; AI cars use ramps.
