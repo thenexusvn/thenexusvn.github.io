@@ -514,3 +514,6 @@ Python helper scripts used during development:
 - Parachute: "Dù nhảy / Parachute" $2,500 at Long Range Guns (`save.para`, reusable). Key 3 = `paraKey()`: opens it while falling; inside a flying plane it jumps out and opens it; on the ground it only shows a prompt. F in a flying plane also jumps out when you own one. Mobile: the jump button or the weapon icon opens it.
 - Keys changed to the owner's layout: 1 bare hands, 2 = `gunKey()` (hold a gun, press again to cycle owned guns), 3 parachute. Key 4 does nothing now.
 - Test hooks `_dbg.sky` {skyCollide, bailOut, paraKey, enterPlane, SJ, BOOM, gunKey, fall}.
+
+## Diving fix (9 Dec 2026)
+- Owner could not dive. While swimming, `yachtOption` now shows a permanent hint "Giữ C để lặn · Space để nổi · sâu N m" (phone: hold Block). The camera drops to body level once you are 0.9 m under (`cy=Math.min(cy,t.y+.9)` in camUpdate). Ctrl no longer dives (Ctrl+W closes the browser tab). Map point "Tàu đắm · rương kho báu" at `SEA.wreck`. city.js `?v=20261209dive`.
