@@ -506,3 +506,11 @@ Python helper scripts used during development:
 ## 9 Dec 2026: Nexus One cabin wider and taller
 - Owner said the jet cabin was too low to see anything. `room('sjcabin',…)` is now 7.2 wide, 20 long, 3.4 high (was 4.4 × 17 × 2.3), so the interior camera (clamped below `R.h`) has room.
 - Bulkhead now has a real doorway, club seats moved to cx±2.2 with side tables, a third seat pair at z0+15.2, bigger windows, taller front view, gold ceiling strips at `R.h`, lights follow `R.h`.
+
+## 9 Dec 2026: mid-air collisions, freefall and the parachute
+- `SKY CRASH` block (before `crumple damage`): `AIR.bots` = 5 low bot planes (cessna/jet) circling the city at 140–320 m, plus `AIR.sky` and `AIR.traffic` count as bots. `skyCollide(pl)` runs from the plane branch of `playerUpdate` while airborne (radii `SKYR`).
+- A hit calls `boom()` (fireball + smoke sprites + `BOOM.dm` instanced debris that bounces and rests 12 s) and `skyDown(p)`: the plane tumbles down trailing smoke and blows up on the ground. Bots respawn after 45–50 s (`p.gone`); free hangar planes get `wreck=30` and go home through the old wreck logic. NEXUS ONE has `SJ.keep` and is put straight back in its hangar (`skyHome`).
+- The player is thrown out: `bailOut(pl,auto,hit)` sets `P.fall` and `fallStep` runs it (gravity to 55 m/s, steer with WASD, roofs count as ground). Hitting the ground without a canopy calls `wasted()` (hospital). With the canopy (< 15 m/s) it is a safe landing.
+- Parachute: "Dù nhảy / Parachute" $2,500 at Long Range Guns (`save.para`, reusable). Key 3 = `paraKey()`: opens it while falling; inside a flying plane it jumps out and opens it; on the ground it only shows a prompt. F in a flying plane also jumps out when you own one. Mobile: the jump button or the weapon icon opens it.
+- Keys changed to the owner's layout: 1 bare hands, 2 = `gunKey()` (hold a gun, press again to cycle owned guns), 3 parachute. Key 4 does nothing now.
+- Test hooks `_dbg.sky` {skyCollide, bailOut, paraKey, enterPlane, SJ, BOOM, gunKey, fall}.
