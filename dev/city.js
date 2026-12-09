@@ -1578,7 +1578,7 @@ function knockLamp(i,dx,dz,byPlayer){const L=LAMPS[i];if(!L||L.down)return;L.dow
   if(LAMPGLOW){const a=LAMPGLOW.attributes.position;a.setY(i,-200);a.needsUpdate=true;}poolShow(i,false);
   if(byPlayer){sfx('crash');cam.shake=Math.max(cam.shake,.2);}fx3(L.x+dx*.4,1.1,L.z+dz*.4,false);}
 function lampHits(c){const sp=hyp(c.vx,c.vz);if(sp<4.5)return;const sc=c.spec||{},CO=sc.co||1.25,CR=(sc.cr||1.15)+.3,fx=Math.sin(c.h),fz=Math.cos(c.h);
-  query(c.x,c.z,CO+CR+.6,col=>{if((col.lamp==null&&!col.smash)||col.off)return;for(const o of[CO,0,-CO]){if(hyp(c.x+fx*o-col.x,c.z+fz*o-col.z)<CR){if(col.lamp!=null){knockLamp(col.lamp,c.vx/sp,c.vz/sp,c===P.car);c.vx*=.78;c.vz*=.78;}else{smashProp(col,c.vx/sp,c.vz/sp,sp,c===P.car);const k=col.smash.k==='tl'?.82:.93;c.vx*=k;c.vz*=k;}break;}}});}
+  query(c.x,c.z,CO+CR+.6,col=>{if((col.lamp==null&&!col.smash)||col.off)return;for(const o of[CO,0,-CO]){if(hyp(c.x+fx*o-col.x,c.z+fz*o-col.z)<CR){if(sp>8)dentCar(c,col.x,col.z,sp*(col.lamp!=null?.8:.45));if(col.lamp!=null){knockLamp(col.lamp,c.vx/sp,c.vz/sp,c===P.car);c.vx*=.78;c.vz*=.78;}else{smashProp(col,c.vx/sp,c.vz/sp,sp,c===P.car);const k=col.smash.k==='tl'?.82:.93;c.vx*=k;c.vz*=k;}break;}}});}
 /* small street props fly off, traffic lights topple, hydrants burst into a fountain */
 const SMF=[],JETS=[];const jetMat=new T.MeshBasicMaterial({color:'#d9f0ff',transparent:true,opacity:.55,depthWrite:false});
 {const jg=new T.CylinderGeometry(.08,.55,5.5,10,1,true);jg.translate(0,2.75,0);const sg=new T.CircleGeometry(1.6,16);sg.rotateX(-Math.PI/2);
@@ -1714,6 +1714,26 @@ const HG2=(()=>{const V=(x,y)=>new T.Vector2(x,y);
     hairCap:new T.SphereGeometry(.126,24,12,0,Math.PI*2,0,Math.PI*.36),hairBack:new T.SphereGeometry(.124,20,10,Math.PI*.85,Math.PI*1.3,Math.PI*.3,Math.PI*.33),pony,longH,bun,
     bust:new T.SphereGeometry(.068,14,10),panel:new T.BoxGeometry(.12,.38,.016),collar:new T.TorusGeometry(.085,.016,6,20,Math.PI),
     hand:new T.SphereGeometry(.048,12,10),thumb,shoe:new T.SphereGeometry(.07,14,10),sole:new T.BoxGeometry(.118,.03,.275),glasses:new T.TorusGeometry(.024,.004,6,14),cap:HG.cap,brim:HG.brim,skirt:HG.skirt,shadow:HG.shadow};})();
+/* hair spikes, sunglasses, baseball cap, eyelids and lips (Dec 2026 look pass) */
+const SUNM=new T.MeshStandardMaterial({vertexColors:true,roughness:.14,metalness:.65});
+(()=>{const G=HG2,C=[0,.018,-.008],R=[.1285,.141,.1386],rq=new T.Quaternion(),up=new T.Vector3(0,1,0),M4=new T.Matrix4();
+  const tuft=(pts,len,rad,dirF,flat,sink)=>{const A=[],B=[];pts.forEach(([th,ph],i)=>{const n=new T.Vector3(Math.sin(th)*Math.sin(ph),Math.cos(th),Math.sin(th)*Math.cos(ph)),p=new T.Vector3(C[0]+R[0]*n.x,C[1]+R[1]*n.y,C[2]+R[2]*n.z),nn=new T.Vector3(n.x/R[0],n.y/R[1],n.z/R[2]).normalize(),d=dirF(nn,ph).normalize();
+    const L=len*(.72+((i*37)%11)/22),g=new T.ConeGeometry(rad*(.85+((i*13)%5)/12),L,5,1,true);g.translate(0,L/2,0);if(flat)g.scale(1,1,flat);rq.setFromUnitVectors(up,d);g.applyMatrix4(M4.makeRotationFromQuaternion(rq));const sk=sink||.014;g.translate(p.x-d.x*sk,p.y-d.y*sk,p.z-d.z*sk);(i%2?B:A).push({geo:g});});
+    return[buildVC(A),buildVC(B)];};
+  const crown=[[.05,0]];for(const[th,n,o]of[[.36,7,.2],[.68,11,.1],[.98,14,.25]])for(let k=0;k<n;k++)crown.push([th,o+k*Math.PI*2/n]);
+  const back=v=>new T.Vector3(0,.32,-.5).add(v);
+  G.spk=tuft(crown,.055,.023,v=>new T.Vector3(0,.15,-.75).add(v),.7);G.spkTall=tuft(crown,.095,.026,back);
+  const dense=[[.05,0]];for(const[th,n,o]of[[.3,8,0],[.58,13,.2],[.86,17,.1],[1.06,19,.3]])for(let k=0;k<n;k++)dense.push([th,o+k*Math.PI*2/n]);
+  G.spkBuzz=tuft(dense,.026,.016,v=>v.clone());
+  const fr=[];for(let k=0;k<11;k++)fr.push([1.02+(k%2)*.05,-1.15+k*.23]);
+  G.fringe=tuft(fr,.058,.026,(v,ph)=>new T.Vector3(Math.sin(ph)*.35,-1,.25).add(v.clone().multiplyScalar(.35)),.45);
+  const top=[];for(const[th,n,o]of[[.3,6,0],[.62,10,.3],[.9,14,0]])for(let k=0;k<n;k++)top.push([th,o+k*Math.PI*2/n]);
+  G.strands=tuft(top,.05,.03,v=>new T.Vector3(0,-.6,-1).add(v.clone().multiplyScalar(.5)),.3,.02);
+  G.lensL=new T.SphereGeometry(.034,18,12).scale(1.1,.78,.3).rotateY(-.22);G.lensR=new T.SphereGeometry(.034,18,12).scale(1.1,.78,.3).rotateY(.22);
+  G.bridge=new T.BoxGeometry(.024,.007,.008);G.hinge=new T.BoxGeometry(.034,.009,.009);G.temple=new T.BoxGeometry(.007,.009,.118);
+  G.crown=new T.SphereGeometry(.136,22,10,0,Math.PI*2,0,Math.PI*.5);G.band=new T.TorusGeometry(.137,.007,6,28).rotateX(Math.PI/2);G.button=new T.SphereGeometry(.014,8,6);
+  G.peak=new T.CylinderGeometry(.125,.125,.012,22,1,false,-Math.PI*.5,Math.PI).rotateX(.14);G.seam=new T.BoxGeometry(.004,.004,.004);
+  G.delt=new T.SphereGeometry(.068,14,10);G.lid=new T.SphereGeometry(.0205,12,6,0,Math.PI*2,0,Math.PI*.42);G.lash=new T.BoxGeometry(.04,.005,.01);G.lip=new T.SphereGeometry(.024,14,8);G.blush=new T.SphereGeometry(.024,10,8);})();
 const mixHex=(a,b,k)=>{const A=new T.Color(a),B=new T.Color(b);return '#'+A.lerp(B,k).getHexString();};
 function makeHuman(o){
   const mk=(parts,parent,pos)=>{const me=new T.Mesh(buildVC(parts),HUMAT);me.castShadow=Q.shadows;if(pos)me.position.set(...pos);parent.add(me);return me;};
@@ -1728,17 +1748,23 @@ function makeHuman(o){
   const head=new T.Group();head.position.y=.775;spine.add(head);
   const sk=o.skin,dk=mixHex(sk,'#000000',.18),hd=[{geo:G.head,color:sk,scale:[.95,1.1,1.04]},{geo:G.jaw,color:o.beard?mixHex(sk,o.hair,.55):sk,pos:[0,-.062,.022],scale:[F?.86:.96,.74,.95]},
     {geo:G.ear,color:dk,pos:[-.112,-.005,0],scale:[.5,1,.8]},{geo:G.ear,color:dk,pos:[.112,-.005,0],scale:[.5,1,.8]},{geo:G.nose,color:sk,pos:[0,-.018,.118],scale:[.8,1.35,1.1]},
-    {geo:G.mouth,color:F?'#b4505c':'#8f4a46',pos:[0,-.07,.104]}];
+    {geo:G.mouth,color:'#5a2b2a',pos:[0,-.069,.1035],scale:[.95,.6,1]}];
+  const lipC=F?'#b4505c':mixHex(sk,'#8f4a46',.55);hd.push({geo:G.lip,color:mixHex(lipC,'#000000',.12),pos:[0,-.064,.1],scale:[.95,.26,.42]},{geo:G.lip,color:lipC,pos:[0,-.075,.099],scale:[.85,.34,.46]});
+  for(const s of[-1,1]){hd.push({geo:G.lid,color:mixHex(sk,'#000000',.1),pos:[s*.041,.0175,.097],scale:[1.08,.9,.86]});if(F)hd.push({geo:G.lash,color:'#1a1210',pos:[s*.042,.029,.11]},{geo:G.blush,color:mixHex(sk,'#e07a7a',.22),pos:[s*.058,-.028,.094],scale:[.9,.6,.3]});}
   for(const s of[-1,1])hd.push({geo:G.eye,color:'#f3efe8',pos:[s*.041,.016,.097],scale:[1,.8,.8]},{geo:G.iris,color:'#2a1c12',pos:[s*.041,.016,.111]},{geo:G.brow,color:o.hair,pos:[s*.042,.05,.106]});
-  if(o.glasses)for(const s of[-1,1])hd.push({geo:G.glasses,color:'#1a1a1a',pos:[s*.041,.016,.118]});
+  if(o.glasses){const fr='#0d0d0f',gl=[{geo:G.lensL,color:'#060607',pos:[-.043,.017,.12]},{geo:G.lensR,color:'#060607',pos:[.043,.017,.12]},{geo:G.bridge,color:fr,pos:[0,.025,.126]}];
+    for(const s of[-1,1])gl.push({geo:G.hinge,color:fr,pos:[s*.087,.028,.111]},{geo:G.temple,color:fr,pos:[s*.105,.028,.054]});const gm=new T.Mesh(buildVC(gl),SUNM);head.add(gm);}
   if(style!=='bald'){hd.push({geo:G.hairCap,color:o.hair,pos:[0,.018,-.008],scale:style==='buzz'?[.98,1.02,1.02]:[1.02,1.12,1.1]},{geo:G.hairBack,color:o.hair,pos:[0,.0,-.006],scale:[1.02,1.12,1.1]});
     if(style==='pony')hd.push({geo:G.pony,color:o.hair,pos:[0,.03,-.115]},{geo:G.bun,color:o.hair,pos:[0,.035,-.118],scale:[.7,.7,.7]});
     if(style==='long')hd.push({geo:G.longH,color:o.hair,pos:[0,-.0,-.012],scale:[1,1.05,1.05]});
-    if(style==='bun')hd.push({geo:G.bun,color:o.hair,pos:[0,.1,-.09]});}
-  if(o.cap)hd.push({geo:G.cap,color:o.cap,pos:[0,.1,0]},{geo:G.brim,color:o.cap,pos:[0,.07,.13]});
+    if(style==='bun')hd.push({geo:G.bun,color:o.hair,pos:[0,.1,-.09]});
+    const hl=mixHex(o.hair,'#ffffff',.14),hd2=mixHex(o.hair,'#000000',.25);
+    if(!o.cap){const sp=style==='spiky'?G.spkTall:style==='short'?G.spk:style==='buzz'?G.spkBuzz:G.strands;hd.push({geo:sp[0],color:o.hair},{geo:sp[1],color:style==='buzz'?hd2:hl});}
+    if(F&&!o.cap)hd.push({geo:G.fringe[0],color:o.hair},{geo:G.fringe[1],color:hl});}
+  if(o.cap){const cd=mixHex(o.cap,'#000000',.22);hd.push({geo:G.crown,color:o.cap,pos:[0,.03,-.004],scale:[.99,1,1.07]},{geo:G.band,color:cd,pos:[0,.034,-.004],scale:[.99,1,1.07]},{geo:G.button,color:cd,pos:[0,.166,-.004],scale:[1,.5,1]},{geo:G.peak,color:cd,pos:[0,.038,.072],scale:[.95,1,1.05]});}
   mk(hd,head);
   const arm={},el={},wrs={},ank={},sleeve=o.sleeve===false?o.skin:top,fore=o.longSleeve||o.jacket?top:o.skin;
-  for(const s of[-1,1]){const sh=new T.Group();sh.position.set(s*(F?.2:.222),.5,0);sh.rotation.z=s*.07;spine.add(sh);mk([{geo:G.upper,color:sleeve,scale:F?[.9,1,.9]:[1,1,1]}],sh);const e=new T.Group();e.position.y=-.3;sh.add(e);
+  for(const s of[-1,1]){const sh=new T.Group();sh.position.set(s*(F?.2:.222),.5,0);sh.rotation.z=s*.07;spine.add(sh);mk([{geo:G.upper,color:sleeve,scale:F?[.9,1,.9]:[1,1,1]},{geo:G.delt,color:sleeve,pos:[0,-.006,0],scale:F?[.78,.7,.78]:[.86,.74,.86]}],sh);const e=new T.Group();e.position.y=-.3;sh.add(e);
     mk([{geo:G.fore,color:fore,scale:F?[.9,1,.9]:[1,1,1]}],e);const wr=new T.Group();wr.position.y=-.285;e.add(wr);mk([{geo:G.hand,color:o.skin,pos:[0,-.015,.005],scale:[.72,1,.42]},{geo:G.thumb,color:o.skin,pos:[-s*.03,.005,.018]}],wr);arm[s]=sh;el[s]=e;wrs[s]=wr;}
   const leg={},kn={},legC=o.skirt?o.skin:o.pants;
   for(const s of[-1,1]){const hpG=new T.Group();hpG.position.set(s*(F?.095:.09),-.04,0);hips.add(hpG);mk([{geo:G.thigh,color:legC,scale:F?[1.04,1,1]:[1,1,1]}],hpG);const k=new T.Group();k.position.y=-.46;hpG.add(k);
@@ -1748,7 +1774,7 @@ function makeHuman(o){
   return{root,hips,spine,head,armL:arm[-1],armR:arm[1],elL:el[-1],elR:el[1],legL:leg[-1],legR:leg[1],knL:kn[-1],knR:kn[1],anL:ank[-1],anR:ank[1],wrL:wrs[-1],wrR:wrs[1],ph:Math.random()*6,punchT:0,side:1,guard:0,ko:0,koK:0,hitT:0};
 }
 function resetHuman(H){H.ko=0;H.koK=0;H.guard=0;H.punchT=0;H.hitT=0;H.kickT=0;H.windT=0;H.block=0;H.blockHold=false;H.root.rotation.set(0,0,0);H.root.visible=true;}
-function randomLook(kind){const f=Math.random()<.45;const o={female:f,skin:pick(SKIN),hair:pick(HAIR),shirt:pick(SHIRT),pants:pick(PANTS),shoes:pick(SHOES),hairStyle:f?pick(['long','long','pony','bun']):pick(['short','short','buzz','bald']),beard:!f&&Math.random()<.3,glasses:Math.random()<.15,jacket:Math.random()<.25?pick(['#3d5677','#2b2b2b','#6b4a32','#4a5d3a','#7a1f2b']):null,skirt:f&&Math.random()<.3,sleeve:Math.random()<.6};
+function randomLook(kind){const f=Math.random()<.45;const o={female:f,skin:pick(SKIN),hair:pick(HAIR),shirt:pick(SHIRT),pants:pick(PANTS),shoes:pick(SHOES),hairStyle:f?pick(['long','long','pony','bun']):pick(['short','short','spiky','buzz','bald']),beard:!f&&Math.random()<.3,glasses:Math.random()<.15,jacket:Math.random()<.25?pick(['#3d5677','#2b2b2b','#6b4a32','#4a5d3a','#7a1f2b']):null,skirt:f&&Math.random()<.3,sleeve:Math.random()<.6};
   if(kind==='cop')Object.assign(o,{shirt:'#1f2d4d',pants:'#18203a',shoes:'#111111',cap:'#16203a',longSleeve:false,skirt:false,longHair:false,jacket:null,hairStyle:o.female?'bun':'buzz'});
   if(kind==='guard')Object.assign(o,{shirt:'#5b6470',pants:'#25292f',shoes:'#111111',cap:'#2a2e35',skirt:false,jacket:null});
   if(kind==='fighter')Object.assign(o,{female:false,shirt:pick(['#b3261e','#151515','#f1c40f']),sleeve:false,pants:pick(['#1f1f1f','#2b2f3a']),longHair:false,skirt:false,hairStyle:pick(['buzz','bald','short']),jacket:null});
@@ -1953,11 +1979,12 @@ function bustGeo(b,o){const S=doorGeo(b).seat,sc=S.sc,x=S.x,z=S.z,y=S.hip;
   return buildVC([{geo:HG.torso,color:o.shirt,pos:[x,y+.32*sc,z],scale:[sc*(o.female?.9:1),sc,.66*sc]},{geo:HG.neck,color:o.skin,pos:[x,y+.66*sc,z]},
     {geo:HG.head,color:o.skin,pos:[x,y+.88*sc,z],scale:[sc,1.12*sc,1.05*sc]},{geo:HG.hair,color:o.hair,pos:[x,y+.9*sc,z],scale:[1.03*sc,1.04*sc,1.1*sc]},
     {geo:ARMG,color:o.sleeve===false?o.skin:o.shirt,pos:[x-.2*sc,y+.56*sc,z]},{geo:ARMG,color:o.sleeve===false?o.skin:o.shirt,pos:[x+.2*sc,y+.56*sc,z]},
-    {geo:WHEELG,color:'#18191c',pos:[x,y+.5*sc,z+.5]}]);}
+    {geo:WHEELG,color:'#18191c',pos:[x,y+.5*sc,z+.5]}].concat(o.glasses?[{geo:HG2.lensL,color:'#060607',pos:[x-.047*sc,y+.9*sc,z+.133*sc],scale:[sc,sc,sc]},{geo:HG2.lensR,color:'#060607',pos:[x+.047*sc,y+.9*sc,z+.133*sc],scale:[sc,sc,sc]}]:[],
+    o.cap?[{geo:HG2.crown,color:o.cap,pos:[x,y+.93*sc,z],scale:[1.12*sc,1.05*sc,1.15*sc]},{geo:HG2.peak,color:mixHex(o.cap,'#000000',.22),pos:[x,y+.94*sc,z+.08*sc],scale:[1.1*sc,sc,1.15*sc]}]:[]));}
 function setDriverLook(c,o){const m=c.m;if(!m.drv)return;if(m.drv.geometry)m.drv.geometry.dispose();m.drv.geometry=bustGeo(m.body,o);}
 const carPool={};
 function makeCar(type,color){
-  const pl=carPool[type];if(pl&&pl.length){const m=pl.pop();m.g.visible=true;if(m.door){m.door.visible=m.hole.visible=false;m.door.rotation.y=0;m.drv.visible=false;}m.bg.rotation.set(0,0,0);m.bg.position.y=0;if(m.rider)m.rider.root.visible=false;if(type!=='police'&&type!=='taxi')m.paint.color.copy(lin(color));for(const w of m.wheels)w.rotation.x=0;return m;}
+  const pl=carPool[type];if(pl&&pl.length){const m=pl.pop();dentFix(m);m.g.visible=true;if(m.door){m.door.visible=m.hole.visible=false;m.door.rotation.y=0;m.drv.visible=false;}m.bg.rotation.set(0,0,0);m.bg.position.y=0;if(m.rider)m.rider.root.visible=false;if(type!=='police'&&type!=='taxi')m.paint.color.copy(lin(color));for(const w of m.wheels)w.rotation.x=0;return m;}
   if(type==='bike')return makeBike(color);
   const b=CAR_BODY[type],s=CAR_T[b],M=carMeshes(b),g=new T.Group(),bg=new T.Group();g.add(bg);
   const pc={color:lin(type==='police'?'#14171d':type==='taxi'?'#f5c518':color),roughness:ENV_OK?.3:.35,metalness:ENV_OK?.5:.15};const paint=!MOBILE&&(ENV_OK||HDR.on)?new T.MeshPhysicalMaterial(Object.assign(pc,{clearcoat:.8,clearcoatRoughness:.04,envMapIntensity:.5,roughness:.42,metalness:.12})):new T.MeshStandardMaterial(pc);if(paint.isMeshPhysicalMaterial){paint.userData.envBase=.5;hdrReg(paint);}
@@ -2079,7 +2106,7 @@ function carStep(c,dt,thr,brk,st,hb){
   c.vx=nfx*vf+nrx*vl;c.vz=nfz*vf+nrz*vl;c.vf=vf;
   c.x+=c.vx*dt;c.z+=c.vz*dt;
   // static collision with two circles
-  lampHits(c);if(inHills(c.x,c.z)){const fx=Math.sin(c.h),fz=Math.cos(c.h),sl=(heightAt(c.x-fx*1.4,c.z-fz*1.4)-heightAt(c.x+fx*1.4,c.z+fz*1.4))/2.8;c.vx+=fx*9.8*sl*dt*.7;c.vz+=fz*9.8*sl*dt*.7;}const CO=s.co||1.25,CR=s.cr||1.15;for(const o of(s.offs||[CO,-CO])){const cx=c.x+nfx*o,cz=c.z+nfz*o,p=resolve(cx,cz,CR);if(p){c.x+=p[0];c.z+=p[1];const l=hyp(p[0],p[1])||1,nx=p[0]/l,nz=p[1]/l,vn=c.vx*nx+c.vz*nz;if(vn<0){c.vx-=nx*vn*1.35;c.vz-=nz*vn*1.35;if(-vn>9)onCrash(c,-vn);}}}
+  lampHits(c);if(inHills(c.x,c.z)){const fx=Math.sin(c.h),fz=Math.cos(c.h),sl=(heightAt(c.x-fx*1.4,c.z-fz*1.4)-heightAt(c.x+fx*1.4,c.z+fz*1.4))/2.8;c.vx+=fx*9.8*sl*dt*.7;c.vz+=fz*9.8*sl*dt*.7;}const CO=s.co||1.25,CR=s.cr||1.15;for(const o of(s.offs||[CO,-CO])){const cx=c.x+nfx*o,cz=c.z+nfz*o,p=resolve(cx,cz,CR);if(p){c.x+=p[0];c.z+=p[1];const l=hyp(p[0],p[1])||1,nx=p[0]/l,nz=p[1]/l,vn=c.vx*nx+c.vz*nz;if(vn<0){c.vx-=nx*vn*1.35;c.vz-=nz*vn*1.35;if(-vn>6)dentCar(c,cx-nx*CR,cz-nz*CR,-vn);if(-vn>9)onCrash(c,-vn);}}}
   for(const w of c.wheels)w.rotation.x+=vf*dt/c.spec.wr;for(const p of c.steerW)p.rotation.y=-c.steer;
   {const dp=susStep(c,dt,vf,yaw);if(dp&&Math.abs(vf)>6){const k=Math.pow(.992,dp);c.vx*=k;c.vz*=k;c.vf*=k;if(c===P.car)c.h+=rnd(-1,1)*.004*dp;}}
   syncCar(c);
@@ -3476,7 +3503,7 @@ Object.assign(SHOPS,{
   watch:{n:L('Đồng Hồ Thời Gian','Time Watches'),items:[gift('Đồng hồ thể thao','Sports watch','Đồ sưu tầm','Collectible',180),gift('Đồng hồ cơ','Mechanical watch','Đồ sưu tầm','Collectible',1500),gift('Đồng hồ vàng','Gold watch','Đồ sưu tầm','Collectible',9000)]},
   optic:{n:L('Kính Mắt Sáng','Bright Optics'),items:[{n:L('Kính râm','Sunglasses'),d:save.glasses?L('Đang đeo · bấm để tháo','Wearing · tap to remove'):L('Đeo ngay','Wear them now'),p:80,fn:()=>{save.glasses=!save.glasses;rebuildPlayer();}},gift('Kính áp tròng','Contact lenses','Đồ sưu tầm','Collectible',30)]},
   bags:{n:L('Túi Xinh','Pretty Bags'),items:[gift('Túi tote','Tote bag','Đồ sưu tầm','Collectible',45),gift('Ba lô du lịch','Travel backpack','Đồ sưu tầm','Collectible',110),gift('Túi da cao cấp','Designer handbag','Đồ sưu tầm','Collectible',2400)]},
-  barber:{n:L('Tóc Đẹp Barber','Good Hair Barber'),items:[hairItem('Tóc ngắn gọn','Short cut','short',25),hairItem('Đầu đinh','Buzz cut','buzz',20),hairItem('Cạo trọc','Shaved','bald',15),hairItem('Tóc dài','Long hair','long',60),hairItem('Buộc đuôi ngựa','Ponytail','pony',40),hairItem('Búi tóc','Bun','bun',40),
+  barber:{n:L('Tóc Đẹp Barber','Good Hair Barber'),items:[hairItem('Tóc ngắn gọn','Short cut','short',25),hairItem('Đầu đinh','Buzz cut','buzz',20),hairItem('Tóc dựng gai','Spiky','spiky',35),hairItem('Cạo trọc','Shaved','bald',15),hairItem('Tóc dài','Long hair','long',60),hairItem('Buộc đuôi ngựa','Ponytail','pony',40),hairItem('Búi tóc','Bun','bun',40),
     hairCol('Nhuộm đen','Black dye','#151515',30),hairCol('Nhuộm nâu hạt dẻ','Chestnut dye','#7a5230',35),hairCol('Nhuộm vàng','Blonde dye','#e0c070',45),hairCol('Nhuộm bạch kim','Platinum dye','#e8e8e8',60),hairCol('Nhuộm đỏ','Red dye','#b3202a',50),hairCol('Nhuộm xanh','Blue dye','#2a5ca8',50),
     {n:L('Cạo râu / để râu','Shave / grow a beard'),d:L('Đổi qua lại','Toggle'),p:15,fn:()=>{save.beard=!(save.beard===undefined?(CHARS[save.char]||{}).beard:save.beard);rebuildPlayer();}}]},
   nails:{n:L('Nail Hồng','Pink Nails'),items:[{n:L('Sơn gel','Gel polish'),d:'+30'+L(' máu',' HP'),p:20,fn:()=>{heal(30);banner(L('Móng xinh!','Nice nails!'),L('Thư giãn, hồi 30 máu','Relaxed, +30 HP'));}},{n:L('Đắp bột','Acrylic set'),d:'+60'+L(' máu',' HP'),p:45,fn:()=>{heal(60);banner(L('Móng xinh!','Nice nails!'),L('Hồi 60 máu','+60 HP'));}},{n:L('Massage tay chân','Hand and foot massage'),d:L('Hồi đầy máu, chạy nhanh 60 giây','Full health, run faster for 60 s'),p:80,fn:()=>{heal(999);P.boostT=60;banner(L('Thư giãn','Relaxed'),L('Hồi đầy máu','Full health'));}}]},
@@ -4823,7 +4850,7 @@ function accSpot(nearS,lv){const n=HWY.pts.length;for(let k=0;k<60;k++){const di
 function accStart(){const t=P.car||P,nr=hwyNear(t.x,t.z),lv0=(t.y||0)>4.5?1:(Math.random()<.55?1:0);let lv=lv0,sp=accSpot(nr.s,lv);if(!sp&&!lv){lv=1;sp=accSpot(nr.s,1);}if(!sp)return false;
   Object.assign(ACC,{on:true,s:sp.s,dir:sp.dir,sd:sp.sd,lv,t:0,phase:'crash',told:false,objs:[],hum:[],cones:[],veh:[],wrecks:[],sirT:{},leaveT:0,flash:0,copsGone:false,lt:0});
   const{s:S,dir,sd}=ACC,G=accGeo();
-  for(const[ds,o,yaw,type]of[[0,sd*9.4,.85,pick(['sedan','hatch','suv','coupe','minivan'])],[dir*5.8,sd*7.3,-2.5,pick(['sedan','pickup','van','taxi','hatch'])]]){const q=accPos(S+ds,o),c=newCar(type,q.x,q.z,q.h+yaw*dir,'wreck');c.y=q.y;c.hp=22;c.noEnter=true;c.driver=false;c.m.bg.rotation.z=.035*sd;syncCar(c);ACC.wrecks.push(c);}
+  for(const[ds,o,yaw,type]of[[0,sd*9.4,.85,pick(['sedan','hatch','suv','coupe','minivan'])],[dir*5.8,sd*7.3,-2.5,pick(['sedan','pickup','van','taxi','hatch'])]]){const q=accPos(S+ds,o),c=newCar(type,q.x,q.z,q.h+yaw*dir,'wreck');c.y=q.y;c.hp=22;c.noEnter=true;c.driver=false;c.m.bg.rotation.z=.035*sd;syncCar(c);{const f=ACC.wrecks.length?-1:1,hx=Math.sin(c.h),hz=Math.cos(c.h),L2=(c.spec.len||4.5)/2;dentCar(c,c.x+hx*L2*f+hz*.5,c.z+hz*L2*f-hx*.5,22);dentCar(c,c.x+hx*L2*f*.8-hz*.4,c.z+hz*L2*f*.8+hx*.4,16);}ACC.wrecks.push(c);}
   const q0=accPos(S+dir*2.6,sd*8.6),deb=[];for(let k=0;k<34;k++){const a=rnd(0,6.28),r=rnd(.3,4.5),gl=k%3===0;deb.push({geo:new T.BoxGeometry(gl?rnd(.04,.1):rnd(.12,.5),gl?.015:rnd(.03,.1),gl?rnd(.04,.1):rnd(.1,.4)).rotateY(rnd(0,3)),pos:[Math.cos(a)*r,.03,Math.sin(a)*r],color:gl?'#bfe3ef':pick(['#1b1d21','#2b2e33','#55585e','#8b9096',ACC.wrecks[k%2].color||'#777'])});}
   const dm=accObj(new T.Mesh(buildVC(deb),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.3})));dm.position.set(q0.x,q0.y+.04,q0.z);
   for(const[ds,o,r]of[[dir*1.5,sd*8.4,1.4],[dir*5,sd*7.6,.9]]){const q=accPos(S+ds,o),me=accObj(new T.Mesh(new T.PlaneGeometry(r*2,r*1.5).rotateX(-Math.PI/2),G.oil));me.position.set(q.x,q.y+.075,q.z);me.rotation.y=rnd(0,3);}
@@ -5531,6 +5558,27 @@ function airUpdate(dt){const nk=1-tod.day,blink=Math.floor(time*1.3)%2===0;
   else if(tr.st==='pivot'){tr.h=-Math.PI/2+Math.PI*(1-Math.max(0,tr.t)/9);if(tr.t<=0){tr.st='takeoff';tr.spd=0;tr.h=Math.PI/2;}}
   else if(tr.st==='takeoff'){tr.spd=Math.min(82,tr.spd+3*dt);tr.x+=tr.spd*dt;if(tr.spd>58){tr.p+=(.13-tr.p)*Math.min(1,dt);tr.y+=Math.sin(tr.p)*tr.spd*dt;}if(tr.x>2900){tr.st='wait';tr.t=50;tr.g.visible=false;}}
   if(tr.st!=='wait'){poseP(tr);tr.strobe.visible=blink;}}
+/* ---------- crumple damage: the body caves in where the car is hit ----------
+   dentCar(c,wx,wz,imp): world hit point + impact speed. Each car mesh gets its own copy of the shared geometry
+   on the first dent (dentFix restores the shared one when the car goes back to the pool). Owned cars never dent. */
+const DENT={max:.42,hid:0};
+function dentHash(x,y,z){const v=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return v-Math.floor(v);}
+function dentFix(m){if(!m.dents)return;for(const d of m.dents){d.mesh.geometry.dispose();d.mesh.geometry=d.orig;}m.dents=null;}
+function dentCar(c,wx,wz,imp,wy){if(!c||c.owned||c.type==='bike'||!c.m||!c.m.bg||imp<5)return;const m=c.m,s=c.spec||{},hw=(s.w||1.9)/2,hl=(s.len||4.5)/2;
+  const dx=wx-c.x,dz=wz-c.z,ch=Math.cos(c.h),sh=Math.sin(c.h);let lx=dx*ch-dz*sh,lz=dx*sh+dz*ch;lx=Math.max(-hw,Math.min(hw,lx));lz=Math.max(-hl,Math.min(hl,lz));
+  const side=Math.abs(lx)/hw>Math.abs(lz)/hl,ux=side?-Math.sign(lx):-lx/hl*.25,uz=side?-lz/hl*.15:-Math.sign(lz),ul=Math.hypot(ux,uz)||1,px=ux/ul,pz=uz/ul,ly=wy==null?.62:wy;
+  const depth=Math.min(.3,(imp-4)*.02),Rr=.55+Math.min(.65,imp*.028),seed=++DENT.hid;
+  if(!m.dents){m.dents=[];for(const me of m.bg.children){if(!me.isMesh||me===m.drv||me===m.hole||!me.geometry||!me.geometry.attributes.position)continue;const o=me.geometry;me.geometry=o.clone();m.dents.push({mesh:me,orig:o});}}
+  for(const d of m.dents){const g=d.mesh.geometry,P=g.attributes.position,a=P.array,o=d.orig.attributes.position.array,N=g.attributes.normal,ix=g.index;let hit=false;const tri=ix?null:new Uint8Array(P.count/3|0);
+    for(let i=0;i<P.count;i++){const k=i*3,ox=o[k],oy=o[k+1],oz=o[k+2],ex=ox-lx,ey=(oy-ly)*1.3,ez=oz-lz,dd=Math.sqrt(ex*ex+ey*ey+ez*ez);if(dd>=Rr)continue;
+      const f=1-dd/Rr,w=f*f*(3-2*f),r1=dentHash(ox+seed,oy,oz),r2=dentHash(oz,ox-seed,oy),r3=dentHash(oy,oz,ox+seed*.7),push=depth*w*(.55+r1*.9);
+      let nx=a[k]+px*push+(r2-.5)*depth*w*.5,ny=a[k+1]-(r3*.6)*depth*w*.45,nz=a[k+2]+pz*push+(r3-.5)*depth*w*.5;
+      const tx=nx-ox,ty=ny-oy,tz=nz-oz,tl=Math.sqrt(tx*tx+ty*ty+tz*tz);if(tl>DENT.max){const q=DENT.max/tl;nx=ox+tx*q;ny=oy+ty*q;nz=oz+tz*q;}
+      a[k]=nx;a[k+1]=ny;a[k+2]=nz;hit=true;if(tri)tri[i/3|0]=1;}
+    if(!hit)continue;P.needsUpdate=true;
+    if(ix||!N)g.computeVertexNormals();else{const n=N.array;for(let t=0;t<tri.length;t++){if(!tri[t])continue;const b=t*9;_v1.set(a[b+3]-a[b],a[b+4]-a[b+1],a[b+5]-a[b+2]);_v2.set(a[b+6]-a[b],a[b+7]-a[b+1],a[b+8]-a[b+2]);_v1.cross(_v2).normalize();for(let j=0;j<3;j++){n[b+j*3]=_v1.x;n[b+j*3+1]=_v1.y;n[b+j*3+2]=_v1.z;}}N.needsUpdate=true;}
+    g.computeBoundingSphere();}
+  c.dented=(c.dented||0)+1;}
 /* ---------- car-car collisions ---------- */
 function onCrash(c,imp){if(c.sus){c.sus.pv+=Math.min(.4,imp*.008);c.sus.yv+=Math.min(.5,imp*.01);}if(c===P.car)sfx('crash');if(c===P.car){cam.shake=Math.min(.5,imp/40);P.car.hp-=imp*.6;}}
 function carPairs(){const L=cars.filter(c=>Math.abs(c.x-P.x)<90&&Math.abs(c.z-P.z)<90);
@@ -5539,7 +5587,7 @@ function carPairs(){const L=cars.filter(c=>Math.abs(c.x-P.x)<90&&Math.abs(c.z-P.
       const nx=dx/d,nz=dz/d,pen=RS-d,ma=a.kind==='parked'?a.mass*1.5:a.mass,mb=b.kind==='parked'?b.mass*1.5:b.mass,wa=mb/(ma+mb),wb=ma/(ma+mb);
       a.x-=nx*pen*wa;a.z-=nz*pen*wa;b.x+=nx*pen*wb;b.z+=nz*pen*wb;
       const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(rv<0){const J=-1.25*rv/(1/ma+1/mb);a.vx-=J*nx/ma;a.vz-=J*nz/ma;b.vx+=J*nx/mb;b.vz+=J*nz/mb;
-        const imp=-rv;if(imp>3){const pc=a===P.car?a:b===P.car?b:null;if(pc){const o=pc===a?b:a;cam.shake=Math.min(.45,imp/35);if(o.kind==='police'&&imp>6)crime(1,true);
+        const imp=-rv;if(imp>6){const ra=a.spec.cr||1.12,rb=b.spec.cr||1.12;dentCar(a,ax+nx*ra,az+nz*ra,imp);dentCar(b,bx-nx*rb,bz-nz*rb,imp);}if(imp>3){const pc=a===P.car?a:b===P.car?b:null;if(pc){const o=pc===a?b:a;cam.shake=Math.min(.45,imp/35);if(o.kind==='police'&&imp>6)crime(1,true);
           if(o.kind==='traffic'&&imp>11&&Math.random()<.35){o.kind='parked';o.ai=null;o.driver=false;o.slam=1;o.doorA=DOOR_OPEN*.9;o.doorT=0;const lx=Math.cos(o.h),lz=-Math.sin(o.h);const n=newNPC('ped',o.x+lx*2,o.z+lz*2,{state:'fight',t:20,fighter:true,look:o.look});showPrompt('Tài xế nổi giận xuống xe',1.4);}}}}
       syncCar(a);syncCar(b);}}}
 function parkedPhysics(c,dt){if(Math.abs(c.vx)+Math.abs(c.vz)<.05){c.vx=c.vz=0;return;}carStep(c,dt,0,.6,0,false);}
@@ -6508,7 +6556,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
