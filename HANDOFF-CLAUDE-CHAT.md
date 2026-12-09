@@ -521,3 +521,8 @@ Python helper scripts used during development:
 ## 9 Dec 2026 · Price cut on houses and the Nexus Royale
 - `const HOUSES` in city.js: hs1 20,000 · hs2 64,000 · hs3 160,000 · hs4 440,000 · hs5 960,000 (all −20%); hs6 The White Mansion 3,000,000 → 1,900,000 (owner said "biệt thự giảm còn 1.9 triệu"; the only house above 1.9M is the mansion).
 - `YT` y5 Nexus Royale superyacht 1,000,000 → 950,000. Signs and shop menus read the price from these, so nothing else changed.
+
+## Beach crossings and longer dives (9 Dec 2026)
+- Air under water lasts 150 s (`P.o2-=dt/150`), refills in 1.5 s at the surface.
+- `buildHighway`: beach crossings on the east and south straights every 140 m away from existing gaps (`HWY.beachS` = ring s, `HWY.beachX` = points). They set `p.gap` (opens both ground rails and the median) before `hwyZones` runs, so zones keep crossings only where the deck lane is high. Zebra stripes and "🏖 LỐI RA BIỂN" signs both sides.
+- Ground highway traffic stops for a walker on a crossing: `seaTick` sets `HWY.xing` (crossing s) when the player is on foot within 9 m of one; `hwyAI` brakes to stop 13 m before it.

@@ -4603,6 +4603,14 @@ function hwySurf(x,z,y){const o=hwySD(x,z),ao=Math.abs(o);if(ao>HWY.AW+.6)return
 function hwyNear(x,z){return{d:Math.abs(hwySD(x,z)),s:ringS(x,z)};}
 function buildHighway(){const XR=[...ROADX];if(WILD.roads)for(const r of WILD.roads)XR.push(r.P);{const cw=[];for(let z=430;z<540;z+=2)cw.push([0,z]);XR.push(cw);}
   for(const p of HWY.pts){p.gap=false;for(const R of XR){for(let i=0;i<R.length;i+=1){const q=R[i];if(Math.abs(q[0]-p.x)<17&&Math.abs(q[1]-p.z)<17&&hyp(q[0]-p.x,q[1]-p.z)<16){p.gap=true;break;}}if(p.gap)break;}}
+  /* beach crossings: openings in both ground rails and the median on the east and south straights, away from the ramp zones, with zebra stripes and a sign */
+  {const free=s=>!HWY.ramps.some(r=>s>r.a-25&&s<r.b+25),cs=[];for(let s=0;s<HWY.len;s+=4){const q=hwyAt(s);if(!(q.x>HALF||q.z>HALF))continue;if(Math.abs(q.tx)>.01&&Math.abs(q.tz)>.01)continue;if(!free(s)||HWY.pts.some(p=>p.gap&&Math.abs(p.s-s)<30))continue;if(cs.length&&s-cs[cs.length-1]<140)continue;cs.push(s);}
+    for(const p of HWY.pts)if(cs.some(c=>Math.abs(p.s-c)<8))p.gap=true;HWY.beachX=[];HWY.beachS=cs;const parts=[];
+    for(const c of cs){const q=hwyAt(c);HWY.beachX.push({x:q.x,z:q.z});for(let o=-HWY.AW+.8;o<HWY.AW-.5;o+=1.3)parts.push({geo:new T.BoxGeometry(Math.abs(q.tx)>.5?4:.6,.03,Math.abs(q.tx)>.5?.6:4),pos:[q.x+q.nx*o,.05,q.z+q.nz*o],color:'#f4f4f2'});
+      const sx=q.x+q.nx*(HWY.AW+3)+q.tx*4.5,sz=q.z+q.nz*(HWY.AW+3)+q.tz*4.5,h=Math.atan2(-q.nx,-q.nz);parts.push({geo:new T.CylinderGeometry(.06,.06,2.6,8),pos:[sx,1.3,sz],color:'#8a939c'});
+      sign(L('🏖 LỐI RA BIỂN','🏖 TO THE BEACH'),sx-q.nx*.08,2.5,sz-q.nz*.08,h,2.4,.5,{fg:'#ffffff',bg:'#1d7fd1',size:52,w:600,h:120});
+      const si=q.x-q.nx*(HWY.AW+3)-q.tx*4.5,sj=q.z-q.nz*(HWY.AW+3)-q.tz*4.5;parts.push({geo:new T.CylinderGeometry(.06,.06,2.6,8),pos:[si,1.3,sj],color:'#8a939c'});sign(L('🏖 LỐI RA BIỂN','🏖 TO THE BEACH'),si+q.nx*.08,2.5,sj+q.nz*.08,h+Math.PI,2.4,.5,{fg:'#ffffff',bg:'#1d7fd1',size:52,w:600,h:120});}
+    if(parts.length){const m=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.6}));m.receiveShadow=Q.shadows;scene.add(m);}}
   hwyZones(s=>HWY.pts[((Math.round(s/2))%HWY.pts.length+HWY.pts.length)%HWY.pts.length].gap);
   const P2=HWY.pts,n=P2.length,Y=HWY.Y,W=HWY.W,WE=W+.4,y0=i=>Math.max(0,heightAt(P2[i].x,P2[i].z)),off=(i,o)=>[P2[i].x+P2[i].nx*o,P2[i].z+P2[i].nz*o];
   const G={rd:new GB(),dk:new GB(),ln:new GB(),lny:new GB(),br:new GB(),by:new GB(),rl:new GB(),ry:new GB(),cn:new GB()};
@@ -4707,6 +4715,7 @@ function hwyAI(c,dt){const H=c.hwy;let want=H.v;const cy=c.y||0,sd=hwyLaneOff(H.
   if(!H.z&&H.lane===2){const r=hwyZone(H.s,sd);if(r&&r!==H.zSeen){H.zSeen=r;const u=r.dir>0?H.s-r.a:r.b-H.s;if(u<12&&(r.on?!H.deck:H.deck)&&Math.random()<.55)H.z=r;}}
   let ou=null;if(H.z){const r=H.z,u=r.dir>0?H.s-r.a:r.b-H.s;if(u>=2*HWY.ZA+HWY.ZR){H.deck=r.on;H.z=null;}else{const e=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};ou=9.7+4.7*e(u/45)-4.7*e((u-(2*HWY.ZA+HWY.ZR-45))/45);if(u>HWY.ZA-15&&u<HWY.ZA+HWY.ZR+15)want=Math.min(want,22);}}
   for(const o of cars){if(o===c||Math.abs((o.y||0)-cy)>3)continue;const dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>900)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),ahead=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<26&&lat<2.2)want=Math.min(want,o.hwy&&o.hwy.dir===H.dir?Math.max(0,o.hwy.cv-2+(ahead-10)*.6):Math.max(0,(ahead-8)*1.2));}
+  if(HWY.xing!=null&&!H.deck&&!H.z){let ds=((HWY.xing-H.s)*H.dir)%HWY.len;if(ds<0)ds+=HWY.len;if(ds<110)want=Math.min(want,Math.max(0,(ds-13)*.55));}
   if(!P.car&&Math.abs((P.y||0)-cy)<3){const dx=P.x-c.x,dz=P.z-c.z,fx=Math.sin(c.h),fz=Math.cos(c.h),ahead=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<24&&lat<2)want=Math.min(want,Math.max(0,(ahead-6)*1.2));}
   H.cv+=(want-H.cv)*Math.min(1,dt*(want<H.cv?3:.8));H.s+=H.cv*dt*H.dir;H.s=((H.s%HWY.len)+HWY.len)%HWY.len;const p=hwyAt(H.s),o=ou!=null?sd*ou:hwyLaneOff(H.dir,H.lane);c.x=p.x+p.nx*o;c.z=p.z+p.nz*o;c.h=Math.atan2(p.tx*H.dir,p.tz*H.dir);c.vf=H.cv;c.vx=Math.sin(c.h)*H.cv;c.vz=Math.cos(c.h)*H.cv;
   const g=Math.max(0,heightAt(c.x,c.z));c.y=H.z?Math.max(g,rampY(H.z,H.s)):H.deck?HWY.Y:g;for(const w of c.wheels||[])w.rotation.x+=H.cv*dt/.34;syncCar(c);susStep(c,dt,H.cv,0);}
@@ -5403,7 +5412,7 @@ function swimStep(dt,fwd,side,up,sprint){const f=seaFloorAt(P.x,P.z),deep=f!=nul
   for(const b of YB){const[lx,lz]=boatLocal(b,P.x,P.z),ex=b.Y.w/2+.4-Math.abs(lx),ez=b.Y.len/2+.3-Math.abs(lz);if(ex>0&&ez>0){if(ex<ez){const[wx,wz]=boatWorld(b,Math.sign(lx||1)*(b.Y.w/2+.4),lz);P.x=wx;P.z=wz;}else{const[wx,wz]=boatWorld(b,lx,Math.sign(lz||1)*(b.Y.len/2+.3));P.x=wx;P.z=wz;}}}
   P.moving=spd;const tp=up?1.0:down?2.05:1.42;P.swP+=(tp-P.swP)*Math.min(1,dt*4);
   const s=Math.sin(P.swP)*.85;P.H.root.rotation.order='YXZ';P.H.root.position.set(P.x-Math.sin(P.h)*s,P.y,P.z-Math.cos(P.h)*s);P.H.root.rotation.set(P.swP,P.h,0);animHuman(P.H,dt,spd>0?spd*1.5:1.4,time);
-  if(under){P.o2-=dt/40;if(P.o2<.25&&Math.floor(time*2)%4===0)showPrompt(MOBILE?L('Sắp hết dưỡng khí! Bấm nhảy để nổi lên','Low on air! Tap jump to swim up'):L('Sắp hết dưỡng khí! Giữ Space để nổi lên','Low on air! Hold Space to swim up'),.6);}else P.o2=Math.min(1,P.o2+dt/2.5);
+  if(under){P.o2-=dt/150;if(P.o2<.25&&Math.floor(time*2)%4===0)showPrompt(MOBILE?L('Sắp hết dưỡng khí! Bấm nhảy để nổi lên','Low on air! Tap jump to swim up'):L('Sắp hết dưỡng khí! Giữ Space để nổi lên','Low on air! Hold Space to swim up'),.6);}else P.o2=Math.min(1,P.o2+dt/1.5);
   if(P.o2<=0){P.o2=0;P.hp-=12*dt;flashT=.2;if(P.hp<=0){P.o2=1;swimEnd();wasted();return true;}}
   if(!P.swimTip){P.swimTip=1;banner(L('Đang bơi','Swimming'),MOBILE?L('Nút nhảy: nổi lên · nút đỡ: lặn xuống · coi chừng dưỡng khí','Jump: swim up · Block: dive · watch your air'):L('Giữ C: lặn xuống · Space: nổi lên · Shift: bơi nhanh · coi chừng dưỡng khí','Hold C: dive · Space: swim up · Shift: swim fast · watch your air'),3.2);}
   return true;}
@@ -5427,7 +5436,8 @@ function seaCamFx(){const cp=camera.position,sf=P.inside?null:seaFloorAt(cp.x,cp
 function seaHud(){if(!hudEl)return;if(!SEA.o2){const d=document.createElement('div');d.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);width:170px;padding:4px 8px;border-radius:10px;background:rgba(6,30,48,.62);color:#dff6ff;font:600 12px Inter,system-ui,sans-serif;text-align:center;pointer-events:none;display:none;z-index:5';
     d.innerHTML='<div></div><div style="height:6px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:3px;overflow:hidden"><i style="display:block;height:100%;width:100%;background:#4fc3f7;border-radius:4px"></i></div>';hudEl.appendChild(d);SEA.o2=d;SEA.o2i=d.querySelector('i');SEA.o2t=d.firstChild;}
   const show=P.swim&&P.o2<.999;SEA.o2.style.display=show?'block':'none';if(show){SEA.o2t.textContent=L('Dưỡng khí','Air')+' '+Math.round(P.o2*100)+'%';SEA.o2i.style.width=Math.round(P.o2*100)+'%';SEA.o2i.style.background=P.o2<.25?'#ef4444':'#4fc3f7';}}
-function seaTick(dt){seaLifeTick(dt);if(P.inside&&/^yt/.test(P.inside)){if(HANIM[P.inside])runAnim(HANIM[P.inside],dt,time);tvDraw(dt);}
+function seaTick(dt){HWY.xing=null;if(!P.car&&!P.boat&&!P.inside&&HWY.beachS&&(P.y||0)<4){const sd=Math.abs(hwySD(P.x,P.z));if(sd<HWY.AW+6){const rs=ringS(P.x,P.z);for(const c of HWY.beachS)if(Math.abs(rs-c)<9)HWY.xing=c;}}
+seaLifeTick(dt);if(P.inside&&/^yt/.test(P.inside)){if(HANIM[P.inside])runAnim(HANIM[P.inside],dt,time);tvDraw(dt);}
   for(const b of YB){if(b===P.boat)continue;if(hyp(b.x-P.x,b.z-P.z)>Q.cull+150){b.g.visible=false;continue;}b.g.visible=true;if(Math.abs(b.v)>.05)boatStep(b,dt,0,0,0);else boatPose(b,dt);}
   const wm=WAKE.m;let any=false;for(let i=0;i<WAKE.n;i++){const q=WAKE.L[i];q.t+=dt;if(q.t>3.2){dummy.position.set(0,-999,0);dummy.scale.setScalar(.001);}else{any=true;const a=q.t/3.2;dummy.position.set(q.x,seaWave(q.x,q.z)+.06,q.z);dummy.rotation.set(0,q.h,0);dummy.scale.set(q.w*(1+a*2.6),1,1+a*.6);dummy.scale.multiplyScalar(Math.max(.05,(1-a)*q.k+.2));}dummy.updateMatrix();wm.setMatrixAt(i,dummy.matrix);}
   wm.instanceMatrix.needsUpdate=true;wm.visible=any;
