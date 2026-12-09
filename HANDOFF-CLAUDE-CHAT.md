@@ -540,3 +540,7 @@ Python helper scripts used during development:
 - Slogan: "Every day is a new sunrise" / "Mỗi ngày là một bình minh mới" (dictionary entry). The cover art in `drawArtHD` (k==='city') now draws SOLARIA + EVERY DAY IS A NEW SUNRISE.
 - Logo drafts: project files `solaria-logo/`.
 - Update same day: owner switched to logo option 2 ("the O is a sun"). Inline SVG `sol-wm2` inside `h2.sol-h` (white S·LARIA, O = sunrise half-circle with skyline, gradient underline), slogan in `.sol-slogan` (italic). Gradient ids `solGA/solGB`, clip `solCA/solCB`. The cover art draws the same mark with canvas code in place of `title(...)`; the NEXUS FM billboard moved to W*.62 so it does not overlap.
+
+## Fix: freeze when arriving at a GPS destination (9 Dec 2026)
+- Owner: game froze near Nexus Plaza "and other places". Cause: `gpsUpdate` declared a local `let L=0` (route length) further down, so the arrival line `showPrompt(L('Đã tới ',...))` (made bilingual in the Clothing 2.0 commit) hit the TDZ and threw "Cannot access 'L' before initialization" every frame once within 9 m of the waypoint. `step` threw before render, so the screen froze.
+- Fix: renamed the local to `rl`. Checked on /dev/ by arriving at 12 map points. Watch out: never name a local `L` in city.js.
