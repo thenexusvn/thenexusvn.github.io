@@ -4692,7 +4692,7 @@ function gpsUpdate(dt){arrowTex.offset.x-=dt*1.4;gps.t-=dt;const tg=gpsTarget(),
   if(gps.wp&&hyp(gps.wp.x-me.x,gps.wp.z-me.z)<9){showPrompt(L('Đã tới ','Arrived: ')+gps.wp.name,2);clearWaypoint(false);return;}
   if(!tg){if(gps.pts){gps.pts=null;buildRouteMesh(null);}return;}
   if(gps.t>0&&gps.pts)return;gps.t=.4;
-  const pts=planRoute(me.x,me.z,tg.x,tg.z);let L=0;for(let k=0;k<pts.length-1;k++)L+=hyp(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]);gps.len=L;gps.name=tg.name;gps.col=tg.col;
+  const pts=planRoute(me.x,me.z,tg.x,tg.z);let rl=0;for(let k=0;k<pts.length-1;k++)rl+=hyp(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]);gps.len=rl;gps.name=tg.name;gps.col=tg.col;
   const key=pts.slice(2,-2).map(p=>p.join(',')).join('|')+tg.col+Math.round(me.x/4)+','+Math.round(me.z/4);gps.pts=pts;if(key!==gps.key){gps.key=key;buildRouteMesh(pts,tg.col);}}
 function setWaypoint(x,z,name){gps.wp={x,z,name:name||'Điểm đánh dấu'};gps.t=0;gps.key='';showPrompt(L('Đã đặt điểm đến: ','Destination set: ')+gps.wp.name+L(' · G để huỷ',' · G to cancel'),2);}
 function clearWaypoint(say){if(!gps.wp)return;gps.wp=null;gps.t=0;gps.key='';if(say)showPrompt('Đã huỷ chỉ đường',1.2);}
