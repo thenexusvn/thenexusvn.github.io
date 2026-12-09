@@ -551,3 +551,8 @@ Python helper scripts used during development:
 - `engStart(pr)`: starter sound when getting in (called by `engineOn`); the loop stays silent until `ENG.ready`. Supercars pop after catching, the bus hisses its air brakes, the Volt chimes.
 - Planes: `planeEngineOn(p)` from `enterPlane`. Cessna uses the `prop` voice through the car chain. Jets (jet, sjet, and the sightseeing airliner `P.tour`, muffled) use `jw/jw2` turbine whine plus `jr` roar and `jh` hiss, following `ENG.spool` (spools up from zero with igniter ticks via `jetStart`, spools down after leaving). Secret jet adds an afterburner rumble above 92 % throttle.
 - Test hook: `_dbg.aud` (ENG, LOOPS, ac, evo, engStart).
+
+## Inventory (I key) and calmer mall lighting (9 Dec 2026)
+- Owner asked: press I to open an inventory (guns, clothes on the body, cards…), and Nexus Plaza mall was blindingly bright.
+- Inventory: snippet before `function onKey`: `invOpen`, `invBuild` (own `.nc-inv` overlay + style), `invItems` (sections: weapons + armour/parachute, worn clothes with `CLW.thumb`/`nailThumb`, cards & keys: bank card, `towerCard`, `secretKey`, story key cards `stKeys()`, house keys, apartment; bag `save.items` + diamonds/gems; garage cars via `carThumb` + yachts), `renderInv`, `openInv`/`closeInv`/`toggleInv`. Tapping a gun calls `selectWeapon`. I / E / Esc / Backspace closes. Mobile button `data-b="inv"` ("Túi đồ", dictionary entry "Inventory" in index.html).
+- Mall glare: cause was the sky environment map (photo HDR on high/ultra) lighting the white halls. `interiorLights` now nulls `scene.environment` inside `MALLS` rooms (`mallEnvHold`, restored on exit), mall hemi cap .26, `mallAmb` .12, skylight colour `#7f95a8`, entrance window glow .6. Brightness test: 176 → 129 average.
