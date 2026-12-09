@@ -517,3 +517,7 @@ Python helper scripts used during development:
 
 ## Diving fix (9 Dec 2026)
 - Owner could not dive. While swimming, `yachtOption` now shows a permanent hint "Giữ C để lặn · Space để nổi · sâu N m" (phone: hold Block). The camera drops to body level once you are 0.9 m under (`cy=Math.min(cy,t.y+.9)` in camUpdate). Ctrl no longer dives (Ctrl+W closes the browser tab). Map point "Tàu đắm · rương kho báu" at `SEA.wreck`. city.js `?v=20261209dive`.
+
+## 9 Dec 2026 · Price cut on houses and the Nexus Royale
+- `const HOUSES` in city.js: hs1 20,000 · hs2 64,000 · hs3 160,000 · hs4 440,000 · hs5 960,000 (all −20%); hs6 The White Mansion 3,000,000 → 1,900,000 (owner said "biệt thự giảm còn 1.9 triệu"; the only house above 1.9M is the mansion).
+- `YT` y5 Nexus Royale superyacht 1,000,000 → 950,000. Signs and shop menus read the price from these, so nothing else changed.
