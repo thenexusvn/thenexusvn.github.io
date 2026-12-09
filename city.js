@@ -2324,7 +2324,7 @@ function syncCar(c){if(c.y>.25){const fx=Math.sin(c.h),fz=Math.cos(c.h),f=hwySur
   const hf=heightAt(c.x+fx*1.4,c.z+fz*1.4),hb=heightAt(c.x-fx*1.4,c.z-fz*1.4),hr=heightAt(c.x+fz*.9,c.z-fx*.9),hl=heightAt(c.x-fz*.9,c.z+fx*.9);
   c.mesh.rotation.order='YXZ';c.mesh.position.set(c.x,(hf+hb+hr+hl)/4+.08,c.z);c.mesh.rotation.set(Math.atan2(hb-hf,2.8),c.h,Math.atan2(hr-hl,1.8));}
 function removeCar(c){c.mesh.visible=false;(carPool[c.type]=carPool[c.type]||[]).push(c.m);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}
-function carStep(c,dt,thr,brk,st,hb){
+function carStep(c,dt,thr,brk,st,hb){c.tIn=thr;
   const s=c.spec,fx=Math.sin(c.h),fz=Math.cos(c.h),rx=-fz,rz=fx;
   let vf=c.vx*fx+c.vz*fz,vl=c.vx*rx+c.vz*rz;
   if(thr>0){if(vf<-.5)vf+=s.brk*thr*dt;else vf+=s.acc*thr*dt*Math.max(0,1-vf/s.max);}if(s.top&&vf>s.top)vf=s.top;
@@ -2508,9 +2508,9 @@ function sfx(k){const a=sfxAC;if(!a||!active)return;if(a.state==='suspended')a.r
 /* continuous sounds: engine, tyre screech, siren, rain, city ambience */
 let LOOPS=null;
 function loopsInit(){const a=sfxAC;if(!a||LOOPS)return;const mk=(type,f)=>{const s=a.createBufferSource();s.buffer=a.nb;s.loop=true;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=a.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(a.out);s.start();return{g,fl};};
-  const eo=a.createOscillator();eo.type='sawtooth';const eo2=a.createOscillator();eo2.type='square';const ef=a.createBiquadFilter();ef.type='lowpass';ef.frequency.value=500;const eg=a.createGain();eg.gain.value=0;eo.connect(ef);eo2.connect(ef);ef.connect(eg);eg.connect(a.out);eo.start();eo2.start();
+  const eo=a.createOscillator();eo.type='sawtooth';const eo2=a.createOscillator();eo2.type='square';const e2g=a.createGain();e2g.gain.value=.8;const ef=a.createBiquadFilter();ef.type='lowpass';ef.frequency.value=500;const am=a.createGain();am.gain.value=1;const elfo=a.createOscillator();elfo.frequency.value=15;const lfg=a.createGain();lfg.gain.value=0;elfo.connect(lfg);lfg.connect(am.gain);const eg=a.createGain();eg.gain.value=0;eo.connect(ef);eo2.connect(e2g);e2g.connect(ef);ef.connect(am);const ens=a.createBufferSource();ens.buffer=a.nb;ens.loop=true;const enf=a.createBiquadFilter();enf.type='bandpass';enf.Q.value=1.2;enf.frequency.value=200;const eng=a.createGain();eng.gain.value=0;ens.connect(enf);enf.connect(eng);eng.connect(am);am.connect(eg);eg.connect(a.out);eo.start();eo2.start();elfo.start();ens.start();const wo=a.createOscillator();wo.type='sine';const wg=a.createGain();wg.gain.value=0;wo.connect(wg);wg.connect(a.out);wo.start();const jw=a.createOscillator();jw.type='sine';const jw2=a.createOscillator();jw2.type='triangle';const jwg=a.createGain();jwg.gain.value=0;jw.connect(jwg);jw2.connect(jwg);jwg.connect(a.out);jw.start();jw2.start();
   const so=a.createOscillator();so.type='square';const lfo=a.createOscillator();lfo.frequency.value=1.6;const lg=a.createGain();lg.gain.value=260;lfo.connect(lg);lg.connect(so.frequency);so.frequency.value=900;const sf=a.createBiquadFilter();sf.type='lowpass';sf.frequency.value=1800;const sg=a.createGain();sg.gain.value=0;so.connect(sf);sf.connect(sg);sg.connect(a.out);so.start();lfo.start();
-  LOOPS={eo,eo2,ef,eg,sg,screech:mk('bandpass',2200),rain:mk('lowpass',2400),amb:mk('lowpass',380),surf:mk('lowpass',600)};}
+  LOOPS={eo,eo2,ef,eg,sg,e2g,am,elfo,lfg,enf,eng,wo,wg,jw,jw2,jwg,jr:mk('lowpass',300),jh:mk('highpass',2600),screech:mk('bandpass',2200),rain:mk('lowpass',2400),amb:mk('lowpass',380),surf:mk('lowpass',600)};}
 /* rev: Space on cars that top out at 300 km/h or more (and the Legend) blips the engine, spits flames and pops */
 const REV={t:0,car:null,pop:0};const revCar=c=>!!(c&&c.spec&&c.spec.top&&c.spec.top*3.6>=300);
 const FLM=new T.MeshBasicMaterial({color:lin('#ff8a2a'),transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
@@ -2521,11 +2521,59 @@ function revTick(c,dt,on){if(REV.car!==c){REV.car=c;REV.t=0;if(!c.revHint){c.rev
   if(!on&&was>.45&&REV.pop<=0){REV.pop=rnd(.07,.16);if(Math.random()<.7){sfx('pop');fl=1.4;}}
   c.flm.visible=fl>0;if(fl>0)for(const f of c.flm.children)f.scale.set(.7+fl*.5,.7+fl*.5,.5+fl*1.1);
   c.m.bg.rotation.z=Math.sin(time*70)*.012*REV.t;}
-let engineRun=false;function engineOn(){engineRun=true;}function engineOff(){engineRun=false;}
+/* engine voices: every car type has its own exhaust note, starter and idle; planes get jet turbines or a prop */
+const EVO={
+  sedan:{i:36,m:3.3,w:'sawtooth',w2:'square',r2:.5,lp:5,q:1,am:.16,af:.5,nz:.18,v:1,g:5,st:'crank',cr:.75},
+  taxi:{i:34,m:3,w:'sawtooth',w2:'square',r2:.5,lp:4.5,q:1,am:.2,af:.5,nz:.2,v:.95,g:5,st:'crank',cr:.9},
+  police:{i:33,m:3.6,w:'sawtooth',w2:'square',r2:.5,lp:5,q:2,am:.3,af:.5,nz:.3,v:1.1,g:5,st:'crank',cr:.6},
+  hatch:{i:46,m:3.6,w:'sawtooth',w2:'sawtooth',r2:1.5,lp:6.5,q:1.5,am:.12,af:.5,nz:.22,v:.85,g:5,st:'crank',cr:.55},
+  coupe:{i:40,m:3.8,w:'sawtooth',w2:'square',r2:.5,lp:6,q:2,am:.14,af:.75,nz:.25,v:1,g:6,st:'crank',cr:.6,tb:.6},
+  sports:{i:48,m:4.4,w:'sawtooth',w2:'sawtooth',r2:1.01,lp:7,q:3,am:.1,af:.5,nz:.3,v:1.1,g:6,st:'super',cr:.5,tb:1},
+  super:{i:44,m:4.8,w:'sawtooth',w2:'square',r2:.5,lp:7.5,q:4,am:.22,af:.5,nz:.35,v:1.25,g:7,st:'super',cr:.45},
+  hyper:{i:50,m:5.2,w:'sawtooth',w2:'sawtooth',r2:2,lp:8,q:5,am:.08,af:.5,nz:.3,v:1.25,g:7,st:'super',cr:.4,tb:.7},
+  legend:{i:42,m:5.6,w:'sawtooth',w2:'square',r2:.5,lp:8,q:6,am:.25,af:.5,nz:.4,v:1.35,g:8,st:'super',cr:.4},
+  muscle:{i:27,m:3.4,w:'sawtooth',w2:'square',r2:.5,lp:4,q:2,am:.6,af:.5,nz:.45,v:1.35,g:4,st:'super',cr:.8},
+  suv:{i:30,m:3,w:'sawtooth',w2:'square',r2:.5,lp:4,q:1,am:.3,af:.5,nz:.25,v:1.1,g:6,st:'crank',cr:.8},
+  jeep:{i:28,m:2.9,w:'square',w2:'sawtooth',r2:.5,lp:3.8,q:1.5,am:.45,af:.5,nz:.3,v:1.15,g:5,st:'crank',cr:.95},
+  pickup:{i:26,m:2.9,w:'sawtooth',w2:'square',r2:.5,lp:3.6,q:1.5,am:.5,af:.5,nz:.35,v:1.2,g:5,st:'crank',cr:.9},
+  van:{i:24,m:2.6,w:'square',w2:'sawtooth',r2:2,lp:3.4,q:1,am:.4,af:1,nz:.5,v:1.1,g:5,st:'diesel',cr:1.1},
+  minivan:{i:32,m:3,w:'sawtooth',w2:'square',r2:.5,lp:4.4,q:1,am:.15,af:.5,nz:.2,v:.9,g:5,st:'crank',cr:.8},
+  ambulance:{i:25,m:2.7,w:'square',w2:'sawtooth',r2:2,lp:3.5,q:1,am:.4,af:1,nz:.5,v:1.1,g:5,st:'diesel',cr:1},
+  bus:{i:20,m:2.4,w:'square',w2:'sawtooth',r2:2,lp:3,q:1,am:.5,af:1,nz:.6,v:1.25,g:5,st:'diesel',cr:1.4,air:1},
+  limo:{i:34,m:3,w:'sawtooth',w2:'sine',r2:.5,lp:3.5,q:.7,am:.05,af:.5,nz:.1,v:.75,g:6,st:'crank',cr:.6},
+  bike:{i:58,m:4.6,w:'square',w2:'sawtooth',r2:.5,lp:6,q:3,am:.5,af:.5,nz:.4,v:1.05,g:5,st:'bike',cr:.35},
+  p_drift:{i:52,m:4.6,w:'sawtooth',w2:'sawtooth',r2:1.5,lp:7,q:4,am:.15,af:.5,nz:.4,v:1.2,g:6,st:'super',cr:.45,tb:1.4},
+  p_storm:{i:48,m:4.4,w:'square',w2:'sawtooth',r2:.5,lp:6.5,q:3,am:.3,af:.5,nz:.45,v:1.2,g:6,st:'super',cr:.5,tb:1.6},
+  p_shark:{i:38,m:4,w:'sawtooth',w2:'square',r2:.8,lp:5.5,q:2,am:.35,af:.4,nz:.3,v:1.1,g:6,st:'crank',cr:.6},
+  p_classic:{i:30,m:3.4,w:'sawtooth',w2:'square',r2:.5,lp:4,q:1.5,am:.55,af:.5,nz:.4,v:1.2,g:4,st:'crank',cr:1.2},
+  p_volt:{ev:1,i:0,m:1,v:1,g:1,st:'ev',cr:.35},
+  p_royal:{i:35,m:3.6,w:'sawtooth',w2:'sine',r2:.5,lp:4,q:.8,am:.04,af:.5,nz:.12,v:.85,g:8,st:'crank',cr:.5},
+  p_titan:{i:28,m:3.2,w:'sawtooth',w2:'square',r2:.5,lp:3.8,q:1.5,am:.4,af:.5,nz:.3,v:1.2,g:8,st:'crank',cr:.85,tb:.5},
+  p_raptor:{i:25,m:3.8,w:'square',w2:'sawtooth',r2:.5,lp:3.8,q:2.5,am:.6,af:.5,nz:.5,v:1.4,g:6,st:'super',cr:.9},
+  p_neon:{i:46,m:5,w:'sawtooth',w2:'sawtooth',r2:2,lp:8,q:6,am:.12,af:.5,nz:.35,v:1.3,g:7,st:'super',cr:.4},
+  p_aero:{i:54,m:5.4,w:'sawtooth',w2:'sawtooth',r2:1.5,lp:8.5,q:7,am:.08,af:.5,nz:.3,v:1.35,g:8,st:'super',cr:.35,tb:1},
+  prop:{i:24,m:2.6,w:'sawtooth',w2:'square',r2:.5,lp:3.2,q:1.5,am:.55,af:.5,nz:.35,v:1.3,g:1,st:'prop',cr:1.4}};
+const evo=c=>EVO[c.type]||EVO[CAR_BODY[c.type]]||EVO.sedan;
+const ENG={ready:0,blip:0,pr:null,gear:0,spool:0,jt:null,jign:0};
+/* starter: cranking pulses, then the engine catches with a blip; each kind sounds different */
+function engStart(pr){const a=sfxAC;ENG.pr=pr;ENG.gear=0;if(!a||!active){ENG.ready=0;return;}if(a.state==='suspended')a.resume();
+  const t=a.currentTime,cr=pr.cr*(.85+Math.random()*.35),o=a.out;
+  const tone=(type,f0,f1,t0,dur,v,lp)=>{const s=a.createOscillator(),g=a.createGain();s.type=type;s.frequency.setValueAtTime(f0,t0);s.frequency.exponentialRampToValueAtTime(f1,t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.02);g.gain.setValueAtTime(v,t0+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);let n=s;if(lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;s.connect(f);n=f;}n.connect(g);g.connect(o);s.start(t0);s.stop(t0+dur+.03);};
+  const puff=(t0,dur,f,v)=>{const s=a.createBufferSource();s.buffer=a.nb;const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;const g=a.createGain();g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl);fl.connect(g);g.connect(o);s.start(t0,Math.random()*.2);s.stop(t0+dur+.02);};
+  if(pr.st==='ev'){tone('sine',660,660,t,.18,.12);tone('sine',990,990,t+.16,.28,.1);tone('sine',120,900,t+.25,.6,.05);ENG.ready=t+cr;return;}
+  if(pr.st==='prop'){tone('square',140,200,t,cr,.05,700);for(let x=.12;x<cr;x+=.21)puff(t+x,.1,300,.45);for(const x of[.15,.38,.55])puff(t+cr+x,.12,500,.7);ENG.ready=t+cr+.6;return;}
+  const rate=pr.st==='diesel'?5.5:pr.st==='bike'?14:pr.st==='super'?11:9;
+  tone('square',pr.st==='diesel'?110:170,pr.st==='diesel'?150:230,t,cr,pr.st==='diesel'?.04:.05,900);
+  for(let x=0;x<cr;x+=1/rate){puff(t+x,.09,pr.st==='diesel'?220:400,.5);tone('sine',95,55,t+x,.08,.22);}
+  ENG.ready=t+cr;
+  if(pr.st==='super')setTimeout(()=>{if(P.car&&engineRun&&ENG.pr===pr&&Math.random()<.8)sfx('pop');},(cr+.55)*1000);
+  if(pr.air)puff(t+cr+.9,.7,6000,.35);}
+/* jet turbine: igniter ticks while the spool winds up; the whine, roar and hiss follow the spool */
+function jetStart(p){ENG.jt=p.type;ENG.jign=2.2;const a=sfxAC;if(!a)return;const t=a.currentTime;for(let x=.1;x<2.2;x+=.45){const s=a.createBufferSource();s.buffer=a.nb;const fl=a.createBiquadFilter();fl.type='highpass';fl.frequency.value=3500;const g=a.createGain();g.gain.setValueAtTime(.35,t+x);g.gain.exponentialRampToValueAtTime(.001,t+x+.05);s.connect(fl);fl.connect(g);g.connect(a.out);s.start(t+x);s.stop(t+x+.07);}}
+function planeEngineOn(p){if(p.type==='cessna'){ENG.jt=null;engStart(EVO.prop);}else{ENG.spool=0;jetStart(p);}}
+let engineRun=false;function engineOn(){engineRun=true;ENG.on=false;ENG.blip=0;if(P.car)engStart(evo(P.car));}function engineOff(){engineRun=false;ENG.pr=null;ENG.on=false;}
 function audioUpdate(dt){if(REV.car&&P.car!==REV.car){if(REV.car.flm)REV.car.flm.visible=false;REV.car.m.bg.rotation.z=0;REV.car=null;REV.t=0;}if(!sfxAC)return;loopsInit();const Lp=LOOPS,t=sfxAC.currentTime,k=.08,on=active&&!paused;
-  const c=P.car;let eg=0,ef=60,sc=0;if(on&&c&&engineRun){const v=Math.abs(c.vf),gear=Math.min(4,Math.floor(v/9)),r=(v-gear*9)/9;ef=(c.type==='bike'?70:45)+gear*12+r*55;eg=c.hp>0?.06+Math.min(.06,v*.002):0;if(REV.car===c&&REV.t>0){ef+=REV.t*240;eg+=REV.t*.12;}
-    const rx=-Math.cos(c.h),rz=Math.sin(c.h),vl=Math.abs(c.vx*rx+c.vz*rz);sc=vl>3.5&&v>6?Math.min(.35,(vl-3.5)*.06):0;}
-  Lp.eo.frequency.setTargetAtTime(ef,t,k);Lp.eo2.frequency.setTargetAtTime(ef*.5,t,k);Lp.ef.frequency.setTargetAtTime(300+ef*6,t,k);Lp.eg.gain.setTargetAtTime(eg,t,k);Lp.screech.g.gain.setTargetAtTime(sc,t,.05);
+  const c=P.car,pl=P.plane;let eg=0,ef=40,sc=0,pr=null,rpm=0,wf=200,wv=0,live=false;if(on&&c&&engineRun){pr=ENG.pr||(ENG.pr=evo(c));const s=c.spec,v=Math.abs(c.vf),top=Math.max(15,s.top||s.max||40),span=top*1.05/pr.g,gear=Math.min(pr.g-1,Math.floor(v/span)),r=(v-gear*span)/span;if(gear>ENG.gear&&pr.am>.4&&ENG.on&&Math.random()<.35)sfx('pop');ENG.gear=gear;rpm=v<.6?0:gear===0?Math.min(1,r):.4+.6*Math.min(1.08,r);if(c.tIn>0&&v<3)rpm=Math.max(rpm,.3);if(REV.car===c&&REV.t>0)rpm+=REV.t*.9;rpm+=ENG.blip*.55;live=t>=ENG.ready&&c.hp>0;if(pr.ev){wf=140+Math.min(1.2,v/top)*1700+REV.t*300*(REV.car===c?1:0);wv=live?.012+.03*Math.min(1,v/top)+(c.tIn>0?.01:0):0;}else{ef=pr.i*(1+rpm*(pr.m-1));eg=live?(.055+.05*Math.min(1,rpm)+(c.tIn>0?.012:0))*pr.v:0;if(pr.tb){wf=1500+rpm*2600;wv=live?pr.tb*.006*Math.max(0,rpm-.35)*(c.tIn>0?1:.3):0;}}const rx=-Math.cos(c.h),rz=Math.sin(c.h),vl=Math.abs(c.vx*rx+c.vz*rz);sc=vl>3.5&&v>6?Math.min(.35,(vl-3.5)*.06):0;}else if(on&&pl&&pl.type==='cessna'){pr=EVO.prop;rpm=.15+.85*(pl.thr||0)+ENG.blip*.4;live=t>=ENG.ready;ef=pr.i*(1+rpm*(pr.m-1));eg=live?(.06+.06*rpm)*pr.v:0;}if(live&&!ENG.on)ENG.blip=pr&&pr.st==='super'?1:.6;ENG.on=live;ENG.blip=Math.max(0,ENG.blip-dt*1.5);const P2=pr||EVO.sedan;if(!P2.ev){if(Lp.eo.type!==P2.w)Lp.eo.type=P2.w;if(Lp.eo2.type!==P2.w2)Lp.eo2.type=P2.w2;}Lp.eo.frequency.setTargetAtTime(ef,t,k);Lp.eo2.frequency.setTargetAtTime(ef*(P2.r2||.5),t,k);Lp.ef.frequency.setTargetAtTime(200+ef*(P2.lp||6),t,k);Lp.ef.Q.setTargetAtTime(P2.q||1,t,.2);Lp.elfo.frequency.setTargetAtTime(Math.max(4,ef*(P2.af||.5)),t,k);Lp.lfg.gain.setTargetAtTime((P2.am||0)*(1-.55*Math.min(1,rpm)),t,.1);Lp.enf.frequency.setTargetAtTime(ef*3+100,t,k);Lp.eng.gain.setTargetAtTime((P2.nz||0)*(.8+rpm*1.5),t,k);Lp.wo.frequency.setTargetAtTime(wf,t,.1);Lp.wg.gain.setTargetAtTime(wv,t,.1);Lp.screech.g.gain.setTargetAtTime(sc,t,.05);Lp.eg.gain.setTargetAtTime(eg,t,k);const jt=on&&pl&&pl.type!=='cessna'?pl.type:on&&P.tour?'jet':null;if(jt)ENG.jt=jt;const jtg=jt?(P.tour?.5+.4*Math.min(1,(P.tour.v||0)/60):.22+.78*(pl.thr||0)):0;ENG.spool+=(jtg-ENG.spool)*Math.min(1,dt*(jtg>ENG.spool?(ENG.spool<.22?.45:.6):.35));const sp=ENG.spool,J=ENG.jt==='sjet'?1.25:1,cab=P.tour?.5:1,ab=ENG.jt==='sjet'&&pl&&pl.thr>.92?.3:0;Lp.jw.frequency.setTargetAtTime((240+sp*2400)*J,t,.1);Lp.jw2.frequency.setTargetAtTime((240+sp*2400)*J*1.51,t,.1);Lp.jwg.gain.setTargetAtTime(on?Math.min(.05,sp*.06)*cab:0,t,.15);Lp.jr.fl.frequency.setTargetAtTime(150+sp*sp*1500*J+ab*800,t,.2);Lp.jr.g.gain.setTargetAtTime(on?Math.pow(sp,1.6)*.55*cab+ab:0,t,.25);Lp.jh.g.gain.setTargetAtTime(on?sp*.05*cab:0,t,.2);if(sp<.01&&!jt)ENG.jt=null;
   let sd=1e9;if(on&&stars>0&&!P.inside)for(const p of cars)if(p.kind==='police'){const d=hyp(p.x-P.x,p.z-P.z);if(d<sd)sd=d;}Lp.sg.gain.setTargetAtTime(sd<120?.05*(1-sd/120):0,t,.2);
   const out=on&&!P.inside;Lp.rain.g.gain.setTargetAtTime(out?weather.w*.22:(on?weather.w*.05:0),t,.5);Lp.amb.g.gain.setTargetAtTime(out?.05+.05*tod.day:0,t,.5);
   Lp.surf.g.gain.setTargetAtTime(out&&P.x>SAND0-30?Math.min(.18,(P.x-SAND0+30)*.004):0,t,.5);}
@@ -5761,7 +5809,7 @@ function planeGround(x,z){const b=blockAt(x,z);if(b&&x>b.x0&&x<b.x1&&z>b.z0&&z<b
   const land=!inLake&&AREAS.some(a=>x>=a.x0&&x<=a.x1&&z>=a.z0&&z<=a.z1);return{y:inLake?LK.y:land?heightAt(x,z):0,land};}
 function poseP(p){p.g.position.set(p.x,p.y,p.z);p.g.rotation.set(-p.p,p.h,p.r);}
 function nearPlane(){let best=null,bd=1e9;for(const p of AIR.planes){if(p.wreck>0||p.air||p===P.plane||p.locked)continue;const d=hyp(P.x-p.x,P.z-p.z),r=p.type==='jet'||p.type==='sjet'?9:6;if(d<r&&d<bd){bd=d;best=p;}}return best;}
-function enterPlane(p){P.plane=p;p.thr=0;p.spd=0;P.H.root.visible=false;P.aiming=false;radioStop();cam.lastDrag=-1e9;
+function enterPlane(p){P.plane=p;p.thr=0;p.spd=0;planeEngineOn(p);P.H.root.visible=false;P.aiming=false;radioStop();cam.lastDrag=-1e9;
   showPrompt(MOBILE?L('Cần gạt: ngóc/chúi mũi, lượn · Chạy: tăng ga · Phanh: giảm ga','Stick: pitch and turn · Run: throttle up · Brake: throttle down'):L('W/S: ga · ↑/↓: ngóc/chúi mũi · A/D: lượn · F: xuống khi đã dừng','W/S: throttle · ↑/↓: nose up/down · A/D: turn · F: get out when stopped'),6);}
 function exitPlane(){const p=P.plane;if(!p)return;if(p.air||p.spd>4){if(p.air&&save.para){bailOut(p,false,false);return;}showPrompt(p.air?L('Hạ cánh rồi mới xuống được · hoặc mua dù ở Súng Tầm Xa để nhảy dù','Land before getting out · or buy a parachute at Long Range Guns to jump'):L('Hạ cánh và dừng hẳn rồi mới xuống được','Land and stop before getting out'),2.2);return;}
   const s=PT[p.type].side;for(const d of[s,-s]){const x=p.x+Math.cos(p.h)*d,z=p.z-Math.sin(p.h)*d;if(!resolve(x,z,.4)){P.x=x;P.z=z;break;}}P.plane=null;p.thr=0;P.H.root.visible=true;P.y=planeGround(P.x,P.z).y;P.h=p.h;}
@@ -6928,7 +6976,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{CLW,sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }

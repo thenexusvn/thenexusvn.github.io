@@ -544,3 +544,10 @@ Python helper scripts used during development:
 ## Fix: freeze when arriving at a GPS destination (9 Dec 2026)
 - Owner: game froze near Nexus Plaza "and other places". Cause: `gpsUpdate` declared a local `let L=0` (route length) further down, so the arrival line `showPrompt(L('Đã tới ',...))` (made bilingual in the Clothing 2.0 commit) hit the TDZ and threw "Cannot access 'L' before initialization" every frame once within 9 m of the waypoint. `step` threw before render, so the screen froze.
 - Fix: renamed the local to `rl`. Checked on /dev/ by arriving at 12 map points. Watch out: never name a local `L` in city.js.
+
+## Engine sounds per car, starters, jet turbines (9 Dec 2026)
+- `EVO` (next to `engineOn`): one voice profile per car type and per premium car (idle pitch, redline, wave shapes, filter, burble `am`, exhaust noise `nz`, gears `g`, turbo whistle `tb`, electric `ev`, starter kind `st` crank/super/diesel/bike/ev/prop, crank time `cr`). `evo(c)` picks it (type, then CAR_BODY, then sedan).
+- Engine loop (`loopsInit`): two oscillators → lowpass → burble gain (`am` + LFO `elfo`) + band-passed exhaust noise; `wo/wg` whine for EV and turbo. `audioUpdate` computes rpm with per-car gear spans, gear-change drop, throttle (`c.tIn`, set in `carStep`), REV and a start blip (`ENG.blip`). Muscle-type cars pop on upshift.
+- `engStart(pr)`: starter sound when getting in (called by `engineOn`); the loop stays silent until `ENG.ready`. Supercars pop after catching, the bus hisses its air brakes, the Volt chimes.
+- Planes: `planeEngineOn(p)` from `enterPlane`. Cessna uses the `prop` voice through the car chain. Jets (jet, sjet, and the sightseeing airliner `P.tour`, muffled) use `jw/jw2` turbine whine plus `jr` roar and `jh` hiss, following `ENG.spool` (spools up from zero with igniter ticks via `jetStart`, spools down after leaving). Secret jet adds an afterburner rumble above 92 % throttle.
+- Test hook: `_dbg.aud` (ENG, LOOPS, ac, evo, engStart).
