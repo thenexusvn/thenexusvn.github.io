@@ -4695,8 +4695,11 @@ function z1_(R){return R.z1;}
   const pg=new T.BoxGeometry(1.2,.05,1.2);inst(pg,emat('#fff6e0',1.4),IE,(p,d)=>d.position.set(p[0],p[1],p[2]),false);}
 /* indoor lights: a fixed number of point lights moved into the room the player is in */
 const ILIGHTS=[];for(let k=0;k<(MOBILE?1:3);k++){const l=new T.PointLight(0xffffff,0,14,2);scene.add(l);ILIGHTS.push(l);}
+let mallEnvHold=null;
 function interiorLights(){const R=P.inside&&ROOMS[P.inside];
-  if(R&&!R.open){sun.intensity*=.12;hemi.intensity=R.bright?.75:Math.min(hemi.intensity,MALLS[P.inside]?.2:.32);}
+  if(R&&!R.open){sun.intensity*=.12;hemi.intensity=R.bright?.75:Math.min(hemi.intensity,MALLS[P.inside]?.26:.32);}
+  // malls: the outdoor sky (photo HDR on high graphics) lit the big white halls far too brightly, so it is switched off indoors
+  if(R&&MALLS[P.inside]){if(scene.environment){mallEnvHold=scene.environment;scene.environment=null;}}else if(mallEnvHold){if(!scene.environment)scene.environment=mallEnvHold;mallEnvHold=null;}
   rain.visible=!R||!!R.open;
   ILIGHTS.forEach((l,i)=>{const s=R&&R.lights[i];if(s){l.position.set(s[0],s[1],s[2]);l.intensity=s[3]*(MOBILE?1.6:1);l.color.set(s[4]).convertSRGBToLinear();l.distance=s[5]||14;}else l.intensity=0;});}
 function fade(fn){const f=hud.fade;f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),120);},260);}
