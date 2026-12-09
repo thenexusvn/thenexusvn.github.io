@@ -689,7 +689,7 @@ const D={
 "Bản dựng lại chưa có hệ thống tài khoản. Không có dữ liệu nào được gửi.":"This rebuild has no account system yet. No data was sent.",
 "Bản dựng lại này chưa có hệ thống tài khoản, nên form không gửi dữ liệu đi đâu.":"This rebuild has no account system yet, so the form does not send data anywhere.",
 "Bản dựng lại này chưa nối cổng thanh toán.":"This rebuild is not connected to a payment gateway.","Bản xem trước minh hoạ. Tài liệu gốc nằm trên máy chủ Nexus.":"Sample preview. The original document lives on the Nexus server.",
-"Bản đồ":"Map","Bảo vệ":"Guard","BẤT TỈNH":"KNOCKED OUT",
+"Bản đồ":"Map","Túi đồ":"Inventory","Bảo vệ":"Guard","BẤT TỈNH":"KNOCKED OUT",
 "Bấm E ở cửa để vào nhà. Tới giường và bấm E để ngủ: lưu game, hồi máu, cất tiền.":"Press E at the door to go inside. Walk to the bed and press E to sleep: save, heal and stash cash.",
 "Bấm J hoặc click trái để đánh. Bấm liền 3 lần ra combo: đấm trái, đấm phải, đá. Giữ K hoặc chuột phải để đỡ. Đánh bao cát 3 lần.":"Press J or left-click to attack. Press 3 times in a row for a combo: left jab, right cross, kick. Hold K or right mouse to block. Hit the punching bag 3 times.",
 "Bấm M (hoặc nút Bản đồ) để mở bản đồ. Bấm vào một địa điểm để được chỉ đường, mũi tên sẽ hiện trên mặt đường.":"Press M (or the Map button) to open the map. Tap a place to get directions; arrows appear on the road.",
@@ -2822,7 +2822,7 @@ const wrap=$('#city');let game=null,loading=false,char='joseph';
 function recText(sv){const r=$('#cityRec');if(r&&sv){r.textContent='Tiền của bạn: $'+Math.round(sv.money).toLocaleString('vi-VN')+(sv.heists?` · ${sv.heists} vụ cướp ngân hàng`:'');r.classList.remove('none');}}
 try{const sv=JSON.parse(localStorage.getItem('nexus-city2-save')||'null');if(sv){if(sv.char)char=sv.char;recText(sv);}}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusCity2)await load('city.js?v=20261209h');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusCity2)await load('city.js?v=20261209i');}
 let gfx=localStorage.getItem('nexus-city-gfx')||(matchMedia('(pointer:coarse)').matches?'low':'mid');if(gfx==='high')gfx='mid';
 let gfxDirty=false,gfxBuilt=null;function setGfx(v){if(game&&gfxBuilt&&v!==gfxBuilt)gfxDirty=true;gfx=v;try{localStorage.setItem('nexus-city-gfx',v);}catch(_){}document.querySelectorAll('[data-gfx]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gfx===v)));if(game&&game.setGfx)game.setGfx(v);}
 document.querySelectorAll('[data-gfx]').forEach(b=>b.addEventListener('click',()=>setGfx(b.dataset.gfx)));setGfx(gfx);

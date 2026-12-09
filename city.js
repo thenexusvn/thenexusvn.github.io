@@ -3848,8 +3848,8 @@ function buildMall(id,MX,MZ,TITLE,LT,tint){const M={id,X:MX,Z:MZ,lv:0,ramp:null,
     const cy=y===Y[2]?17.96:y+5.66;for(let x=-30;x<=30;x+=6)for(const z of[-12,12])if(Math.abs(x)>1||z>0)IE.push([X(x),cy,Z(z)]);for(const x of[-18,18])for(const z of[-4,4])IE.push([X(x),cy,Z(z)]);}
   for(let x=-30;x<=30;x+=6)for(const z of[-12,12,20])IE.push([X(x),Y[1]-.35,Z(z)]);for(const x of[-18,18])for(const z of[-4,4])IE.push([X(x),Y[1]-.35,Z(z)]);
   // skylight over the atrium and a big window wall over the entrance
-  {const sk=new T.Mesh(new T.PlaneGeometry(24,16),new T.MeshBasicMaterial({color:lin('#dcefff'),toneMapped:false}));sk.rotation.x=Math.PI/2;sk.position.set(MX,17.94,MZ);scene.add(sk);
-    for(let k=-2;k<=2;k++)itb('dark',X(k*5.6-.1),X(k*5.6+.1),17.6,17.95,Z(-8),Z(8));glow(VIEW,MX,10.5,MZ+23.9,40,13,Math.PI,.95);for(let k=-4;k<=4;k++)itb('dark',X(k*5-.12),X(k*5+.12),4.2,17,Z(23.75),Z(23.95));}
+  {const sk=new T.Mesh(new T.PlaneGeometry(24,16),new T.MeshBasicMaterial({color:lin('#7f95a8'),toneMapped:false}));sk.rotation.x=Math.PI/2;sk.position.set(MX,17.94,MZ);scene.add(sk);
+    for(let k=-2;k<=2;k++)itb('dark',X(k*5.6-.1),X(k*5.6+.1),17.6,17.95,Z(-8),Z(8));glow(VIEW,MX,10.5,MZ+23.9,40,13,Math.PI,.6);for(let k=-4;k<=4;k++)itb('dark',X(k*5-.12),X(k*5+.12),4.2,17,Z(23.75),Z(23.95));}
   // entrance hall: NEXUS MALL letters, planters, a directory board
   sign(TITLE,MX,4.9,MZ+23.8,Math.PI,14,2.2,{fg:'#ffffff',bg:'rgba(0,0,0,0)',size:110,w:1024,h:160,glow:tint});
   for(const sx of[-1,1]){plant(X(sx*6),Z(21),1.3);plant(X(sx*10),Z(21),1.3);}
@@ -3917,7 +3917,7 @@ function mallOption(){if(!MALLS[P.inside])return null;MALL=MALLS[P.inside];const
   if(Math.abs(lx)<2.4&&lz>-16&&lz<-13.4&&ELEV.st==='idle'&&(ELEV.lvl!==MALL.lv||ELEV.door<.5))return{k:'E',txt:L('Gọi thang máy','Call the elevator'),fn:()=>elevGo(MALL.lv)};
   return null;}
 let mallAmb=null;
-function mallTick(dt){const cur=MALLS[P.inside];if(cur)MALL=cur;const inM=!!cur;if(!mallAmb){mallAmb=new T.HemisphereLight(lin('#fff6ea'),lin('#b9b3a8'),0);scene.add(mallAmb);}mallAmb.intensity=inM?.28:0;
+function mallTick(dt){const cur=MALLS[P.inside];if(cur)MALL=cur;const inM=!!cur;if(!mallAmb){mallAmb=new T.HemisphereLight(lin('#fff6ea'),lin('#b9b3a8'),0);scene.add(mallAmb);}mallAmb.intensity=inM?.12:0;
   for(const e of ESC)e.tex.offset.x=(e.tex.offset.x+dt*1.4/.4)%1;
   for(const k in MALLS){const Mm=MALLS[k],E=Mm.elev;if(E.st==='closing'){E.door=Math.max(0,E.door-dt*1.5);if(E.door<=0)E.st=E.lvl===E.tgt?'opening':'moving';}
     else if(E.st==='moving'){const ty=Mm.Y[E.tgt],d=ty-E.y,s=Math.min(Math.abs(d),dt*2.6);E.y+=Math.sign(d)*s;if(Math.abs(ty-E.y)<.001){E.y=ty;E.lvl=E.tgt;E.st='opening';if(Mm===cur)robDing();}}
@@ -4696,7 +4696,7 @@ function z1_(R){return R.z1;}
 /* indoor lights: a fixed number of point lights moved into the room the player is in */
 const ILIGHTS=[];for(let k=0;k<(MOBILE?1:3);k++){const l=new T.PointLight(0xffffff,0,14,2);scene.add(l);ILIGHTS.push(l);}
 function interiorLights(){const R=P.inside&&ROOMS[P.inside];
-  if(R&&!R.open){sun.intensity*=.12;hemi.intensity=R.bright?.75:Math.min(hemi.intensity,.32);}
+  if(R&&!R.open){sun.intensity*=.12;hemi.intensity=R.bright?.75:Math.min(hemi.intensity,MALLS[P.inside]?.2:.32);}
   rain.visible=!R||!!R.open;
   ILIGHTS.forEach((l,i)=>{const s=R&&R.lights[i];if(s){l.position.set(s[0],s[1],s[2]);l.intensity=s[3]*(MOBILE?1.6:1);l.color.set(s[4]).convertSRGBToLinear();l.distance=s[5]||14;}else l.intensity=0;});}
 function fade(fn){const f=hud.fade;f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),120);},260);}
@@ -5312,7 +5312,7 @@ const hudEl=document.createElement('div');hudEl.className='nc';hudEl.innerHTML=`
 <div class="nc-speed" hidden></div>
 <div class="nc-banner"><b></b><span></span></div>
 <div class="nc-map" hidden><canvas width="900" height="900"></canvas><div class="nc-side"><b>Chỉ đường</b><p>Bấm vào một điểm trên bản đồ hoặc chọn địa điểm bên dưới. Đường đi hiện trên mặt đường và bản đồ nhỏ.</p><div class="nc-poi" style="display:grid;gap:6px"></div><div class="nc-row"><button type="button" class="nc-clr">Huỷ chỉ đường</button><button type="button" class="nc-close">Đóng (M)</button></div></div></div>
-<div class="nc-touch" hidden><div class="nc-joy"><i></i></div><div class="nc-btns"><button data-b="punch">Đấm</button><button data-b="block">Đỡ</button><button data-b="jump">Nhảy<br>Phanh</button><button data-b="car">Xe</button><button data-b="act">E</button><button data-b="sprint">Chạy</button><button data-b="map">Bản đồ</button><button data-b="radio">Radio</button></div></div>`;
+<div class="nc-touch" hidden><div class="nc-joy"><i></i></div><div class="nc-btns"><button data-b="punch">Đấm</button><button data-b="block">Đỡ</button><button data-b="jump">Nhảy<br>Phanh</button><button data-b="car">Xe</button><button data-b="act">E</button><button data-b="sprint">Chạy</button><button data-b="map">Bản đồ</button><button data-b="radio">Radio</button><button data-b="inv">Túi đồ</button></div></div>`;
 root.appendChild(hudEl);
 const $h=s=>hudEl.querySelector(s);
 const hud={help:$h('.nc-help'),money:$h('.nc-money'),dirty:$h('.nc-dirty'),stars:$h('.nc-stars'),mini:$h('.nc-mini canvas'),hp:$h('.nc-hp i'),obj:$h('.nc-obj'),prompt:$h('.nc-prompt'),bar:$h('.nc-bar'),barI:$h('.nc-bar i'),speed:$h('.nc-speed'),banner:$h('.nc-banner'),flash:$h('.nc-flash'),map:$h('.nc-map'),mapC:$h('.nc-map canvas'),touch:$h('.nc-touch'),gps:$h('.nc-gps'),fistEl:$h('.nc-fist'),cross:$h('.nc-cross'),armor:$h('.nc-ar i'),shop:$h('.nc-shop'),clock:$h('.nc-clock'),foe:$h('.nc-foe'),foeN:$h('.nc-foe span'),foeI:$h('.nc-foe i'),poi:$h('.nc-poi')};
@@ -5421,9 +5421,77 @@ function aimOff(){if(!AIM.on)return;AIM.on=false;P.trigger=false;cam.pitch=clamp
 function mouseLock(){if(MOBILE||!active||paused||mapOpen||shopOpen||document.pointerLockElement===cv)return;try{const r=cv.requestPointerLock&&cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(_){}}
 function aimKey(){if(!aimArmed()){if(P.weapon==='fist'&&!P.car)showPrompt(L('Bấm 2 để cầm súng (bấm tiếp để đổi súng) rồi bấm B để bắn','Press 2 to hold a gun (again to switch guns), then B to shoot'),1.8);return;}
   if(!AIM.on)aimOn();P.trigger=true;}
+/* ---------- INVENTORY (I key): guns, what you wear, cards and keys, bag items, cars and homes ---------- */
+let invOpen=false,invEl=null;
+function invEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
+function invBuild(){if(invEl)return;const st=document.createElement('style');st.textContent=`
+.nc-inv{position:absolute;inset:0;background:rgba(6,8,12,.74);display:grid;place-items:center;pointer-events:auto;z-index:30}
+.nc-invbox{width:min(760px,94vw);max-height:88vh;overflow:auto;background:#101318;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px;display:grid;gap:14px;color:#fff;font:500 14px Inter,sans-serif}
+.nc-invhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.nc-invhead h3{margin:0;font:700 22px "Space Grotesk",Inter,sans-serif}.nc-invhead span{font:700 18px "Space Grotesk",Inter,sans-serif;color:#c1f354}
+.nc-invsec h4{margin:0 0 7px;font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#c1f354}
+.nc-invgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.nc-invit{display:grid;gap:4px;align-content:start;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 10px;color:#fff;font:500 13.5px Inter,sans-serif}
+.nc-invit.on{border-color:rgba(193,243,84,.6);background:rgba(193,243,84,.1)}button.nc-invit{cursor:pointer}button.nc-invit:hover{background:rgba(193,243,84,.14);border-color:rgba(193,243,84,.45)}
+.nc-invit img{width:100%;height:74px;object-fit:cover;border-radius:7px;display:block}.nc-invit .ic{font-size:26px;line-height:1.1}.nc-invit small{color:#aab;font-size:12px}
+.nc-invit .sw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
+.nc-invnone{color:#889;font-size:13px}.nc-invfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}.nc-invfoot p{margin:0;color:#99a;font-size:12px}
+.nc-invx{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 14px;font:500 13px Inter,sans-serif;cursor:pointer}`;
+  document.head.appendChild(st);invEl=document.createElement('div');invEl.className='nc-inv';invEl.hidden=true;hudEl.appendChild(invEl);
+  invEl.addEventListener('click',e=>{if(e.target===invEl)closeInv();});}
+function invItems(){const S=[],it=(o)=>o;
+  // guns
+  const gn={fist:['Tay không','Fists','👊'],pistol:['Súng lục','Pistol','🔫'],smg:['Tiểu liên','SMG','🔫'],rifle:['Súng trường','Rifle','🔫']};
+  const G=WORDER.filter(w=>w==='fist'||save.weapons[w]).map(w=>it({ic:gn[w][2],n:L(gn[w][0],gn[w][1]),d:w==='fist'?L('Bấm để cất súng','Tap to holster'):L('Đạn: ','Ammo: ')+(save.ammo[w]|0),on:P.weapon===w,fn:()=>{closeInv();selectWeapon(w);}}));
+  if(save.armor>0)G.push({ic:'🦺',n:L('Áo giáp','Body armour'),d:Math.round(save.armor)+'%'});
+  if(save.para)G.push({ic:'🪂',n:L('Dù lượn','Parachute'),d:L('Phím 3 khi đang rơi','Press 3 while falling')});
+  S.push({h:L('Vũ khí','Weapons'),a:G,none:L('Chưa có súng · mua ở tiệm súng','No guns yet · buy at the gun shop')});
+  // clothes on the body
+  const W=[];
+  if(save.top&&CLW.T[save.top]){const t=CLW.T[save.top];W.push({img:CLW.thumb(t),n:L(t.n[0],t.n[1]),d:L('Áo đang mặc','Top you are wearing')});}
+  if(save.bot&&CLW.B[save.bot]){const b=CLW.B[save.bot];W.push({img:CLW.thumb(b),n:L(b.n[0],b.n[1]),d:L('Quần đang mặc','Bottoms you are wearing')});}
+  if(!save.top&&!save.bot&&OUTFITS[save.outfit])W.push({ic:'👕',n:TT(OUTFITS[save.outfit].n),d:L('Bộ đồ đang mặc','Outfit you are wearing')});
+  if(save.nail&&CLW.N[save.nail]){const n=CLW.N[save.nail];W.push({img:CLW.nailThumb(n,save.nailLong),n:L(n.n[0],n.n[1]),d:save.nailLong?L('Móng dài đắp bột','Long acrylic nails'):L('Sơn móng','Nail polish')});}
+  const WN={sport:['Đồng hồ thể thao','Sports watch'],mech:['Đồng hồ cơ dây da','Leather mechanical watch'],gold:['Đồng hồ vàng','Gold watch']};if(WN[save.watch])W.push({ic:'⌚',n:L(WN[save.watch][0],WN[save.watch][1]),d:L('Đang đeo','Wearing')});
+  if(save.chain)W.push({ic:'📿',n:L('Dây chuyền vàng','Gold chain'),d:L('Đang đeo','Wearing')});
+  if(save.ring==='silver'||save.ring==='dia')W.push({ic:'💍',n:save.ring==='dia'?L('Nhẫn kim cương','Diamond ring'):L('Nhẫn bạc','Silver ring'),d:L('Đang đeo','Wearing')});
+  const BN={tote:['Túi tote','Tote bag'],pack:['Ba lô du lịch','Travel backpack'],hand:['Túi da cao cấp','Designer handbag']};if(BN[save.bag])W.push({ic:'👜',n:L(BN[save.bag][0],BN[save.bag][1]),d:L('Đang đeo','Wearing')});
+  if(save.lip)W.push({sw:save.lip,n:L('Son môi','Lipstick'),d:L('Đang tô','Wearing')});
+  if(save.glasses)W.push({ic:'🕶️',n:L('Kính râm','Sunglasses'),d:L('Đang đeo','Wearing')});
+  if(save.cap)W.push({ic:'🧢',n:L('Mũ lưỡi trai','Cap'),d:L('Đang đội','Wearing')});
+  const nT=(save.tops||[]).length,nB=(save.bots||[]).length,nO=(save.outfits||[]).length;
+  S.push({h:L('Đang mặc trên người','On your body'),a:W,sub:L(`Tủ đồ: ${nT} áo · ${nB} quần · ${nO} bộ · đổi đồ ở tủ quần áo trong nhà`,`Wardrobe: ${nT} tops · ${nB} bottoms · ${nO} outfits · change clothes at the wardrobe at home`)});
+  // cards and keys
+  const C=[];C.push({ic:'💳',n:L('Thẻ Nexus Bank','Nexus Bank card'),d:L('Số dư: ','Balance: ')+fmt$(save.money)});
+  if(save.towerCard)C.push({ic:'🪪',n:L('Thẻ nhân viên Nexus Tower','Nexus Tower staff key card'),d:L('Mở thang máy lên tầng 40','Opens the lifts to the 40th floor')});
+  if(save.secretKey)C.push({ic:'🗝️',n:L('Chìa khoá bí mật','Secret key'),d:save.hangarOpen?L('Đã mở nhà chứa máy bay','Hangar opened'):L('Mở nhà chứa máy bay ở sân bay','Opens the hangar at the airport')});
+  try{if(typeof SS!=='undefined'&&SS&&SS.keys){const k=stKeys();if(k)C.push({ic:'🎴',n:L('Mảnh thẻ khoá','Key card pieces'),d:k+'/5'});}}catch(_){}
+  if(save.houses&&save.houses.length)for(const id of save.houses){const H=HOUSES.find(h=>h.id===id);if(H)C.push({ic:'🏠',n:L('Chìa khoá: ','Key: ')+L(H.n[0],H.n[1]),d:L('Nhà của bạn','Your home')});}
+  if(save.apt)C.push({ic:'🏢',n:L('Chìa khoá căn hộ ven biển','Beach apartment key'),d:L('Nhà của bạn','Your home')});
+  S.push({h:L('Thẻ và chìa khoá','Cards and keys'),a:C});
+  // bag items
+  const B=[];const its=save.items||{};for(const k in its)if(its[k]>0)B.push({ic:'🎁',n:TT(k),d:'× '+its[k]});
+  if(save.dia&&save.dia.length)B.push({ic:'💎',n:L('Kim cương','Diamonds'),d:save.dia.length+''});
+  if(save.gems&&(save.gems.length||save.gems>0))B.push({ic:'🔷',n:L('Ngọc Nexus','Nexus gems'),d:String(save.gems.length!=null?save.gems.length:save.gems)});
+  S.push({h:L('Đồ trong túi','In your bag'),a:B,none:L('Túi đang trống','Your bag is empty')});
+  // vehicles
+  const V=[];for(const o of save.garage||[]){const p=PREM[o.type];let img=null;try{img=carThumb(o.type,o.color||'#888888');}catch(_){}V.push({img,ic:img?null:'🚗',n:p?L(p.n[0],p.n[1]):(o.type==='legend'?'Nexus Legend':o.type),d:L('Trong garage','In the garage')});}
+  try{for(const Y of YT)if(save.yachts&&save.yachts[Y.k])V.push({ic:'🛥️',n:L(Y.n[0],Y.n[1]),d:L('Ở bến du thuyền','At the marina')});}catch(_){}
+  S.push({h:L('Xe và tàu','Cars and boats'),a:V,none:L('Chưa có xe · mua ở showroom','No cars yet · buy one at the showroom')});
+  return S;}
+function renderInv(){invBuild();const S=invItems();let h=`<div class="nc-invbox"><div class="nc-invhead"><h3>${invEsc(L('Túi đồ','Inventory'))}</h3><span>${invEsc(fmt$(save.money))}</span></div>`;const fns=[];
+  for(const s of S){h+=`<div class="nc-invsec"><h4>${invEsc(s.h)}</h4>`;if(s.sub)h+=`<div class="nc-invnone" style="margin:-3px 0 7px">${invEsc(s.sub)}</div>`;
+    if(!s.a.length)h+=`<div class="nc-invnone">${invEsc(s.none||'—')}</div>`;else{h+='<div class="nc-invgrid">';for(const a of s.a){const tag=a.fn?'button':'div',i=fns.length;if(a.fn)fns.push(a.fn);
+      h+=`<${tag} ${a.fn?`type="button" data-i="${i}"`:''} class="nc-invit${a.on?' on':''}">${a.img?`<img alt="" src="${invEsc(a.img)}">`:a.sw?`<span class="sw" style="background:${invEsc(a.sw)}"></span>`:a.ic?`<span class="ic">${a.ic}</span>`:''}<b>${invEsc(a.n)}</b><small>${invEsc(a.d||'')}</small></${tag}>`;}h+='</div>';}h+='</div>';}
+  h+=`<div class="nc-invfoot"><p>${invEsc(L('Bấm I hoặc E để đóng · chạm vào súng để cầm','Press I or E to close · tap a gun to hold it'))}</p><button type="button" class="nc-invx">${invEsc(L('Đóng','Close'))}</button></div></div>`;
+  invEl.innerHTML=h;invEl.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>fns[+b.dataset.i]()));invEl.querySelector('.nc-invx').addEventListener('click',closeInv);}
+function openInv(){if(shopOpen||mapOpen)return;invOpen=true;freeMouse();keys.clear();renderInv();invEl.hidden=false;sfx('door');}
+function closeInv(){if(!invOpen)return;invOpen=false;if(invEl)invEl.hidden=true;backMouse();}
+function toggleInv(){if(invOpen)closeInv();else openInv();}
 function onKey(e){if(!active)return;sfxInit();const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(movKey(k)||cinKey(k)){keys.clear();return;}if(e.repeat){keys.add(k);return;}
+  if(invOpen){if(k==='i'||k==='e'||k==='escape'||k==='backspace')closeInv();return;}
   if(shopOpen){if(k==='e'||k==='backspace')closeShop();else if(/^[1-9]$/.test(k)){const it=shopItems(shopOpen)[+k-1];if(it)buyItem(it);}return;}
   if(k==='m')toggleMap();else if(mapOpen)return;
+  if(k==='i'){openInv();return;}
   if(HP.on&&hpKey(k)){keys.add(k);return;}
   if(k==='f')toggleCar();if(k==='b'&&!MOBILE)aimKey();if(k==='x')robKey();if(k==='j'){if(P.weapon!=='fist'&&!P.car){if(!MOBILE)aimKey();else P.trigger=true;}else playerPunch();}if(k==='h'&&P.car)sfx('horn');if(k==='1')selectWeapon('fist');if(k==='2')gunKey();if(k==='3')paraKey();if(k==='e')interact();if(k==='r')radioNext();if(k==='g')clearWaypoint(true);if(k==='c')cam.lastDrag=-1e9,cam.yaw=P.car?P.car.h:P.h;keys.add(k);}
 const offKey=e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j'||k==='b')P.trigger=false;};
@@ -5444,7 +5512,7 @@ if(MOBILE){hud.touch.hidden=false;const jEl=$h('.nc-joy'),kn=$h('.nc-joy i');
   const mv=e=>{const r=jEl.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=hyp(dx,dy),R=50;if(m>R){dx*=R/m;dy*=R/m;}joy.x=dx/R;joy.y=-dy/R;kn.style.transform=`translate(${dx}px,${dy}px)`;};
   jEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;try{jEl.setPointerCapture(e.pointerId);}catch(_){}mv(e);});jEl.addEventListener('pointermove',e=>{if(joy.id===e.pointerId)mv(e);});
   const je=e=>{if(joy.id!==e.pointerId)return;joy.id=null;joy.x=joy.y=0;kn.style.transform='';};jEl.addEventListener('pointerup',je);jEl.addEventListener('pointercancel',je);
-  hudEl.querySelectorAll('.nc-btns button').forEach(b=>{const k=b.dataset.b;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!active)return;sfxInit();if(k==='punch'){if(P.weapon!=='fist'&&!P.car)P.trigger=true;else playerPunch();}if(k==='car')toggleCar();if(k==='act')interact();if(k==='map')toggleMap();if(k==='radio')radioNext();if(k==='jump')tb.jump=true;if(k==='block')tb.block=true;if(k==='sprint')tb.sprint=!tb.sprint,b.style.background=tb.sprint?'rgba(193,243,84,.5)':'';});
+  hudEl.querySelectorAll('.nc-btns button').forEach(b=>{const k=b.dataset.b;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!active)return;sfxInit();if(k==='punch'){if(P.weapon!=='fist'&&!P.car)P.trigger=true;else playerPunch();}if(k==='car')toggleCar();if(k==='act')interact();if(k==='map')toggleMap();if(k==='radio')radioNext();if(k==='inv')toggleInv();if(k==='jump')tb.jump=true;if(k==='block')tb.block=true;if(k==='sprint')tb.sprint=!tb.sprint,b.style.background=tb.sprint?'rgba(193,243,84,.5)':'';});
     const up=()=>{if(k==='punch')P.trigger=false;if(k==='jump')tb.jump=false;if(k==='block')tb.block=false;};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);});}
 
 /* ---------- interaction ---------- */
