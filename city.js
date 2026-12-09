@@ -4446,6 +4446,7 @@ function poiList(){const L=[{n:'Nhà an toàn',x:SP.house.door.x,z:SP.house.door
   if(SP.mall)L.push({n:'Nexus Mall',x:SP.mall.x,z:SP.mall.z,i:'#c1f354'});if(SP.tower)L.push({n:'Nexus Tower',x:SP.tower.x,z:SP.tower.z,i:'#4d7cff'});if(SP.bmarket)L.push({n:LL('Chợ đen','Black market'),x:SP.bmarket.x,z:SP.bmarket.z,i:'#ff2bd6'});if(SP.secretHangar)L.push({n:save.hangarOpen?'Nexus One':LL('Khu vực bị khoá','Restricted area'),x:SP.secretHangar.x,z:SP.secretHangar.z,i:save.hangarOpen?'#c9a24a':'#6b7280'});for(const s of SHOP2POI.filter((s,i,a)=>a.findIndex(o=>o.n===s.n)===i))L.push(s);
   if(SP.cafes)for(const cf of SP.cafes)L.push({n:'☕ '+cf.n,x:cf.x,z:cf.z,i:'#a0522d'});
   if(SP.fastfood)for(const ff of SP.fastfood)L.push({n:ff.ic+' '+ff.n,x:ff.x,z:ff.z,i:'#ff7b1c'});
+  if(SEA.wreck)L.push({n:LL('Tàu đắm · rương kho báu','Shipwreck · treasure chest'),x:SEA.wreck.x,z:SEA.wreck.z,i:'#ffd166'});
   L.push({n:LL('Bến du thuyền Nexus','Nexus Marina'),x:MARINA.door.x,z:MARINA.door.z,i:'#4fc3ec'});
   for(const H of HOUSES)if(H.door)L.push({n:LL(H.n[0],H.n[1])+(save.houses&&save.houses.includes(H.id)?LL(' (của bạn)',' (yours)'):' · '+fmt$(H.p)),x:H.door.x,z:H.door.z,i:save.houses&&save.houses.includes(H.id)?'#7ef9a0':'#ffd166'});
   if(SP.school)L.push({n:'Trường THPT Nexus',x:SP.school.x,z:SP.school.z,i:'#f1faee'});if(SP.stadium)L.push({n:'Sân vận động',x:SP.stadium.x,z:SP.stadium.z,i:'#9aa3ad'});if(SP.apt)L.push({n:save.apt?'Căn hộ của bạn':'Căn hộ ven biển (bán)',x:SP.apt.x,z:SP.apt.z,i:'#2a9d8f'});if(SP.bigBridge)L.push({n:'Cầu dây văng',x:SP.bigBridge.x,z:SP.bigBridge.z-40,i:'#e9edf2'});
@@ -5371,6 +5372,7 @@ function yachtOption(){if(P.inside)return null;const near=(p,r)=>p&&hyp(P.x-p.x,
   if(P.car||P.plane||P.tour)return null;
   if(P.swim){for(const c of SEA.chests){if((save.chests||[]).includes(c.i))continue;if(hyp(P.x-c.x,P.z-c.z)<2.6&&Math.abs(P.y-c.y)<3)return{k:'E',txt:L('Mở rương kho báu','Open the treasure chest'),fn:()=>{save.chests.push(c.i);save.money+=c.v;sfx('cash');writeSave();banner(L('KHO BÁU!','TREASURE!'),L('Bạn tìm được ','You found ')+fmt$(c.v),2.6);}};}}
   if(near(MARINA.desk,3.2)&&Math.abs(P.y-MARINA.y)<1.5)return{k:'E',txt:L('Văn phòng bến · mua du thuyền','Marina office · buy a yacht'),fn:marinaShop};
+  if(P.swim){const dp=seaFloorAt(P.x,P.z);return{k:MOBILE?L('Đỡ','Block'):'C',txt:(MOBILE?L('Giữ nút Đỡ để lặn · nút Nhảy để nổi','Hold Block to dive · Jump to swim up'):L('Giữ C để lặn · Space để nổi','Hold C to dive · Space to swim up'))+(dp!=null?L(' · sâu ',' · depth ')+Math.round(-dp)+' m':''),fn:()=>{},noE:true};}
   const b=nearBoat(4.2);if(b){const nm=L(b.Y.n[0],b.Y.n[1]);if(b.own)return{k:'E',txt:L('Vào cabin · ','Cabin · ')+nm+L(' · F: lái',' · F: drive'),fn:()=>yachtCabin(b)};
     return{k:'E',txt:L('Xem bên trong · ','Look inside · ')+nm+' · '+fmt$(b.Y.p),fn:()=>yachtCabin(b,true)};}
   return null;}
@@ -5393,7 +5395,7 @@ function seaGround(x,z){const sf=P.inside?null:seaFloorAt(x,z);return sf!=null?s
 function swimStep(dt,fwd,side,up,sprint){const f=seaFloorAt(P.x,P.z),deep=f!=null&&f<-1.3;
   if(!deep&&!(P.swim&&f!=null&&f<-1.0)){if(P.swim)swimEnd();P.wade=f!=null&&f<-.4?clamp(1+f*.45,.5,1):1;if(P.o2<1)P.o2=Math.min(1,P.o2+dt/2.5);return false;}
   if(!P.swim){if(Math.abs(P.vy)>4||P.y>.5)splash(P.x,P.z,10,.7);P.swim=true;P.vy=0;sfx('swish');}
-  const surf=seaWave(P.x,P.z)-.42,down=K('c')||K('control')||(MOBILE&&tb.block);
+  const surf=seaWave(P.x,P.z)-.42,down=K('c')||(MOBILE&&tb.block);
   const y=cam.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);let mx=fx*fwd+rx*side,mz=fz*fwd+rz*side;const n=hyp(mx,mz);let spd=0;
   const under=P.y<surf-.3;if(n>.05){spd=(sprint?4.3:2.6)*Math.min(1,n);mx/=n;mz/=n;P.x+=mx*spd*dt;P.z+=mz*spd*dt;P.h=lerpA(P.h,Math.atan2(mx,mz),1-Math.exp(-6*dt));}
   const vy=up?2.4:down?-2.4:(P.y<surf-.15?.35:0);P.y=Math.min(surf,Math.max(f+.35,P.y+vy*dt));if(!up&&!down&&P.y>surf-.15)P.y+=(surf-P.y)*Math.min(1,dt*6);
@@ -5403,7 +5405,7 @@ function swimStep(dt,fwd,side,up,sprint){const f=seaFloorAt(P.x,P.z),deep=f!=nul
   const s=Math.sin(P.swP)*.85;P.H.root.rotation.order='YXZ';P.H.root.position.set(P.x-Math.sin(P.h)*s,P.y,P.z-Math.cos(P.h)*s);P.H.root.rotation.set(P.swP,P.h,0);animHuman(P.H,dt,spd>0?spd*1.5:1.4,time);
   if(under){P.o2-=dt/40;if(P.o2<.25&&Math.floor(time*2)%4===0)showPrompt(MOBILE?L('Sắp hết dưỡng khí! Bấm nhảy để nổi lên','Low on air! Tap jump to swim up'):L('Sắp hết dưỡng khí! Giữ Space để nổi lên','Low on air! Hold Space to swim up'),.6);}else P.o2=Math.min(1,P.o2+dt/2.5);
   if(P.o2<=0){P.o2=0;P.hp-=12*dt;flashT=.2;if(P.hp<=0){P.o2=1;swimEnd();wasted();return true;}}
-  if(!P.swimTip){P.swimTip=1;banner(L('Đang bơi','Swimming'),MOBILE?L('Nút nhảy: nổi lên · nút đỡ: lặn xuống · coi chừng dưỡng khí','Jump: swim up · Block: dive · watch your air'):L('Space: nổi lên · C hoặc Ctrl: lặn xuống · Shift: bơi nhanh · coi chừng dưỡng khí','Space: swim up · C or Ctrl: dive · Shift: swim fast · watch your air'),3.2);}
+  if(!P.swimTip){P.swimTip=1;banner(L('Đang bơi','Swimming'),MOBILE?L('Nút nhảy: nổi lên · nút đỡ: lặn xuống · coi chừng dưỡng khí','Jump: swim up · Block: dive · watch your air'):L('Giữ C: lặn xuống · Space: nổi lên · Shift: bơi nhanh · coi chừng dưỡng khí','Hold C: dive · Space: swim up · Shift: swim fast · watch your air'),3.2);}
   return true;}
 /* cars in the sea: they sink to the floor, slow down, fill with water and stall. Your own cars are towed back to the garage, never broken */
 function seaCar(c,dt){const f=seaFloorAt(c.x,c.z);if(f==null||(c.y||0)>.25){if(c.wet){c.wet=false;}if(c.flood>0)c.flood=Math.max(0,c.flood-dt*.05);return;}
@@ -5705,9 +5707,9 @@ function camUpdate(dt){
   cam.yaw+=((K('q')?1:0)-(K('e')&&P.car?1:0))*2.2*dt;
   if(P.car&&performance.now()-cam.lastDrag>1400&&Math.abs(P.car.vf)>2){const tgt=P.car.vf<-1?P.car.h+Math.PI:P.car.h;cam.yaw=lerpA(cam.yaw,tgt,1-Math.exp(-2.6*dt));}
   const dist=P.tour?48:P.boat?P.boat.Y.cam+Math.min(8,Math.abs(P.boat.v)*.25):P.plane?PT[P.plane.type].cam+P.plane.spd*.05:P.fall?(P.fall.chute?10:8):P.car?Math.max(9,cam.dist+3.5)+Math.min(4,Math.abs(P.car.vf)*.08)+Math.max(0,((P.car.spec.len||4.6)-4.8)*.9):P.aiming?3.1:P.inside?Math.min(cam.dist,4.2):cam.dist,p=AIM.on&&!P.car?clamp(.12+AIM.pitch*.35,-.05,.35):P.inside?Math.min(cam.pitch,.3):cam.pitch+(P.car?.04:0);const shx=P.aiming?-Math.cos(cam.yaw)*.75:0,shz=P.aiming?Math.sin(cam.yaw)*.75:0;t.x+=shx;t.z+=shz;
-  let cx=t.x-Math.sin(cam.yaw)*dist*Math.cos(p),cz=t.z-Math.cos(cam.yaw)*dist*Math.cos(p),cy=t.y+dist*Math.sin(p)+(P.car?.8:.3);
+  let cx=t.x-Math.sin(cam.yaw)*dist*Math.cos(p),cz=t.z-Math.cos(cam.yaw)*dist*Math.cos(p),cy=t.y+dist*Math.sin(p)+(P.car?.8:.3);if(P.swim&&P.y<seaWave(P.x,P.z)-.9)cy=Math.min(cy,t.y+.9);
   if(P.inside){const R=ROOMS[P.inside],RH=R.open?Math.max(R.h,14):R.h;let k=1;for(;k>.18;k-=.04){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(x>R.x0+.3&&x<R.x1-.3&&z>R.z0+.3&&z<R.z1-.3&&y<RH-.3&&!inBld(x,z,y))break;}cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=Math.min(t.y+(cy-t.y)*k,RH-.3);}else for(let k=1;k>.15;k-=.1){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(!inBld(x,z,y)){cx=x;cz=z;cy=y;break;}}
-  if(!P.inside){const sf=seaFloorAt(cx,cz);cy=Math.max(cy,sf!=null?sf+.6:heightAt(cx,cz)+.7);if(sf!=null&&!(P.swim&&P.y<-1.6)&&!(P.car&&P.car.wet&&P.car.y<-1.2))cy=Math.max(cy,.5);}
+  if(!P.inside){const sf=seaFloorAt(cx,cz);cy=Math.max(cy,sf!=null?sf+.6:heightAt(cx,cz)+.7);if(sf!=null&&!(P.swim&&P.y<seaWave(P.x,P.z)-.9)&&!(P.car&&P.car.wet&&P.car.y<-1.2))cy=Math.max(cy,.5);}
   if(!FP&&AIR.term){const A=AIR.term;if(t.x>A.x0&&t.x<A.x1&&t.z>A.z0&&t.z<A.z1){cy=Math.min(cy,AP.y+A.h-1.5);cx=clamp(cx,A.x0+.8,A.x1-.8);cz=clamp(cz,A.z0+.8,A.z1-.8);}}const kk=1-Math.exp(-12*dt);camPos.set(cx,cy,cz);camera.position.lerp(camPos,kk);
   if(cam.shake>0){cam.shake-=dt;camera.position.x+=rnd(-1,1)*cam.shake;camera.position.y+=rnd(-1,1)*cam.shake*.6;}
   if(AIM.on&&!FP&&!P.car){const fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw);camera.lookAt(t.x+fx*20,t.y+.35-Math.tan(AIM.pitch)*20,t.z+fz*20);}else camera.lookAt(t.x,t.y+(P.aiming?.35:.6),t.z);
