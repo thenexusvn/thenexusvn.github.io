@@ -405,8 +405,8 @@ function houseAt(x0,x1,z0,z1,face,key,two,roof){
   return{door:{x:cx,z:fz+face*1.6},cx,fz};
 }
 /* houses for sale: three lots on block 12,2 (cheap), two on 12,1 (villas), the whole of 12,0 for the mansion */
-const HOUSES=[{id:'hs1',n:['Nhà gỗ ven biển','Beach shack'],p:25000},{id:'hs2',n:['Nhà cấp 4 sân vườn','Garden bungalow'],p:80000},{id:'hs3',n:['Nhà phố hiện đại','Modern townhouse'],p:200000},
-  {id:'hs4',n:['Biệt thự hiện đại','Modern villa'],p:550000,gar:1},{id:'hs5',n:['Biệt thự hồ bơi','Pool villa'],p:1200000,gar:1},{id:'hs6',n:['Dinh thự Trắng','The White Mansion'],p:3000000,gar:1}];
+const HOUSES=[{id:'hs1',n:['Nhà gỗ ven biển','Beach shack'],p:20000},{id:'hs2',n:['Nhà cấp 4 sân vườn','Garden bungalow'],p:64000},{id:'hs3',n:['Nhà phố hiện đại','Modern townhouse'],p:160000},
+  {id:'hs4',n:['Biệt thự hiện đại','Modern villa'],p:440000,gar:1},{id:'hs5',n:['Biệt thự hồ bơi','Pool villa'],p:960000,gar:1},{id:'hs6',n:['Dinh thự Trắng','The White Mansion'],p:1900000,gar:1}];
 const ESTATE={'12,2':[0,1,2],'12,1':[3,4],'12,0':[5]};
 for(const b of blocks){
   if(b.d==='river'){addCol({t:'b',x0:b.x0-.4,x1:b.x1+.4,z0:b.z0,z1:b.z1,h:.3});continue;}
@@ -5240,7 +5240,7 @@ const YT=[
     d:['76 km/h · phòng khách sofa da, bếp đảo, giường master, tủ rượu','76 km/h · leather salon, island galley, master bed, wine fridge']},
   {k:'y4',n:['Du thuyền Hoàng Hôn','Sunset flybridge'],p:550000,len:22,w:6,D:1.6,draft:1.4,max:16,acc:3.3,turn:.7,cam:24,camY:4.6,hull:'#fbfbf8',stripe:'#8d6e3f',bot:'#1b2a3a',deck:'#c69c6d',open:1,helm:[.9,4.05,1],
     d:['58 km/h · phòng master, bồn tắm, bàn ăn 6 chỗ, bể cá, buồng lái trên cao','58 km/h · master suite, bathtub, dining for six, aquarium, flybridge']},
-  {k:'y5',n:['Siêu du thuyền Nexus Royale','Nexus Royale superyacht'],p:1000000,len:38,w:8.5,D:2.4,draft:2.2,max:14,acc:2.2,turn:.5,cam:40,camY:8,hull:'#13233a',stripe:'#c9a227',bot:'#0b1420',deck:'#c69c6d',open:0,helm:[1,7.8,6.5],
+  {k:'y5',n:['Siêu du thuyền Nexus Royale','Nexus Royale superyacht'],p:950000,len:38,w:8.5,D:2.4,draft:2.2,max:14,acc:2.2,turn:.5,cam:40,camY:8,hull:'#13233a',stripe:'#c9a227',bot:'#0b1420',deck:'#c69c6d',open:0,helm:[1,7.8,6.5],
     d:['50 km/h · 3 tầng: sảnh lớn, đèn chùm, piano, quầy bar, bàn 10 chỗ, phòng master, spa, phòng gym, boong hồ bơi, jacuzzi, DJ, sân trực thăng','50 km/h · 3 decks: grand salon, chandeliers, piano, bar, dining for ten, master suite, spa, gym, pool deck, hot tub, DJ, helipad']}];
 const YBY={};YT.forEach((Y,i)=>{Y.i=i;Y.room='yt'+(i+1);YBY[Y.k]=Y;});
 if(!save.yachts||typeof save.yachts!=='object'||Array.isArray(save.yachts))save.yachts={};save.chests=save.chests||[];
