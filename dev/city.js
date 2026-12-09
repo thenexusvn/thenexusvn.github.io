@@ -4092,17 +4092,17 @@ function secretOption(){if(P.car||P.plane||P.inside)return null;
   return null;}
 function sjTick(dt){if(HANG.open<1&&save.hangarOpen){HANG.open=Math.min(1,HANG.open+dt*.25);}for(const d of HANG.doors)d.m.position.x=HANG.x+d.s*(6.5+HANG.open*12.5);SJ.locked=!save.hangarOpen;}
 /* ---------- the cabin: cockpit up front, club seats, sofa, bar ---------- */
-{const R=room('sjcabin',7300,0,4.4,17,2.3,{wall:'paper',floor:'carpet',fts:1,wts:1.2,ceil:'plaster',cts:1,skirt:'walnut'}),x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,cx=7300;R.seats=[];
-  glow(VIEW,cx,1.45,z0+.05,4,1.1,0,1);itb('dark',x0,x1,0,1,z0+.05,z0+1.6,{col:1});for(const s of[-1,1])glow(['#38bdf8','#c1f354'][s<0?0:1],cx+s*.9,1.12,z0+1.61,.9,.3,0,1);
+{const R=room('sjcabin',7300,0,7.2,20,3.4,{wall:'paper',floor:'carpet',fts:1,wts:1.2,ceil:'plaster',cts:1,skirt:'walnut'}),x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,cx=7300;R.seats=[];
+  glow(VIEW,cx,1.7,z0+.05,6.4,1.7,0,1);itb('dark',x0,x1,0,1,z0+.05,z0+1.6,{col:1});for(const s of[-1,1])glow(['#38bdf8','#c1f354'][s<0?0:1],cx+s*.9,1.12,z0+1.61,.9,.3,0,1);
   for(const s of[-1,1]){itb('leather',cx+s*.95-.32,cx+s*.95+.32,.4,.55,z0+2.2,z0+2.8);itb('leather',cx+s*.95-.32,cx+s*.95+.32,.55,1.3,z0+2.75,z0+2.9);}
   act(R,cx,z0+2.6,1.6,()=>L('Ngồi ghế lái · cất cánh','Take the captain seat · fly'),()=>sjFly());
-  itb('walnut',x0,x1,0,2.3,z0+3.4,z0+3.55,{col:1});itb('walnut',cx-.5,cx+.5,0,2.1,z0+3.4,z0+3.56);
-  for(const z of[z0+5,z0+7.6]){for(const s of[-1,1]){chair(R,cx+s*1.4,z,s>0?-Math.PI/2:Math.PI/2);itb('leather',cx+s*1.4-.4,cx+s*1.4+.4,.4,.55,z-.4,z+.4);itb('leather',cx+s*(1.4+.33)-.07,cx+s*(1.4+.33)+.07,.55,1.2,z-.4,z+.4);}itb('walnut',cx-.5,cx+.5,.66,.7,z-.4,z+.4,{col:1});}
+  itb('walnut',x0,cx-.7,0,R.h,z0+3.4,z0+3.55,{col:1});itb('walnut',cx+.7,x1,0,R.h,z0+3.4,z0+3.55,{col:1});itb('walnut',cx-.7,cx+.7,2.5,R.h,z0+3.4,z0+3.55,{bot:1});
+  for(const z of[z0+5,z0+7.6,z0+15.2]){for(const s of[-1,1]){chair(R,cx+s*2.2,z,s>0?-Math.PI/2:Math.PI/2);itb('leather',cx+s*2.2-.4,cx+s*2.2+.4,.4,.55,z-.4,z+.4);itb('leather',cx+s*(2.2+.33)-.07,cx+s*(2.2+.33)+.07,.55,1.2,z-.4,z+.4);itb('walnut',cx+s*1.05-.45,cx+s*1.05+.45,.66,.7,z-.4,z+.4,{col:1});}}
   sofa(R,x0+.45,z0+10.5,Math.PI/2,2.6,'sofa');itb('walnut',x1-.7,x1-.05,0,1.05,z0+9.6,z0+11.6,{col:1});itb('marbleTop',x1-.75,x1-.05,1.05,1.09,z0+9.6,z0+11.6);
   for(let k=0;k<5;k++)ibox(x1-.4,x1-.3,1.09,1.38,z0+9.8+k*.35,z0+9.9+k*.35,['#c9a24a','#8a1c1c','#1d3557','#e9e3d4','#2a9d8f'][k]);
-  for(let z=z0+4.6;z<z1-1.5;z+=1.3)for(const s of[-1,1])glow('#cfe8ff',s<0?x0+.04:x1-.04,1.35,z,.34,.46,s<0?Math.PI/2:-Math.PI/2,.9);
-  ibox(x0,x1,2.24,2.26,z0+3.6,z1,'#c9a24a');glow(textTex('NEXUS ONE',{fg:'#c9a24a',bg:'#0f1115',size:60,w:512,h:110}),cx,1.7,z1-.04,1.6,.34,Math.PI,1);
-  R.lights=[[cx,2.1,z0+6,.9,'#ffe6c4',10],[cx,2.1,z1-4,.8,'#ffe6c4',9]];IE.push([cx,R.h-.03,z0+6],[cx,R.h-.03,z0+9],[cx,R.h-.03,z1-3]);}
+  for(let z=z0+4.6;z<z1-1.5;z+=1.3)for(const s of[-1,1])glow('#cfe8ff',s<0?x0+.04:x1-.04,1.5,z,.5,.7,s<0?Math.PI/2:-Math.PI/2,.9);
+  ibox(cx-1.6,cx-1.55,R.h-.03,R.h-.01,z0+3.6,z1,'#c9a24a');ibox(cx+1.55,cx+1.6,R.h-.03,R.h-.01,z0+3.6,z1,'#c9a24a');glow(textTex('NEXUS ONE',{fg:'#c9a24a',bg:'#0f1115',size:60,w:512,h:110}),cx,3.05,z1-.04,1.6,.34,Math.PI,1);
+  R.lights=[[cx,R.h-.3,z0+6,1,'#ffe6c4',13],[cx,R.h-.3,z1-5,.9,'#ffe6c4',13]];IE.push([cx,R.h-.03,z0+6],[cx,R.h-.03,z0+10],[cx,R.h-.03,z0+14],[cx,R.h-.03,z1-3]);}
 function sjFly(){fade(()=>{P.inside=null;curDoor=null;P.sit=null;P.x=SJ.x;P.z=SJ.z;P.y=SJ.y;enterPlane(SJ);});}
 /* Nexus Tower: the office door closest to the city centre gets the name, a sign and a map marker (all office doors still lead to the same lobby) */
 {let best=null,bd=1e9;for(const d of GDOORS){if(d.room!=='office'||d.x>2400)continue;const dd=hyp(d.x,d.z);if(dd<bd){bd=dd;best=d;}}
