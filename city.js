@@ -1,4 +1,4 @@
-/* Nexus City: open-world 3D sandbox for Nexus TheArena.
+/* Solaria: open-world 3D sandbox for Nexus TheArena.
    Original city, characters and vehicles. Needs THREE r128 as a global.
    Exposes window.NexusCity2.create(opts). */
 (function(){
@@ -3957,7 +3957,7 @@ const HK={
   table(R,x,z,n,top){const len=Math.max(1.2,Math.ceil(n/2)*.8);itb(top||'walnut',x-len/2,x+len/2,.72,.78,z-.5,z+.5,{col:1});for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])itb('dark',x+a*(len/2-.08)-.03,x+a*(len/2-.08)+.03,0,.72,z+b*.4-.03,z+b*.4+.03);
     for(let k=0;k<Math.ceil(n/2);k++){const cx=x-len/2+.4+k*.8;chair(R,cx,z-.85,0);if(k*2+1<n)chair(R,cx,z+.85,Math.PI);}cyl('white',x,.78,.98,z,.07,.05,10);sph('leaf',x,1.02,z,.12);},
   tv(R,x,z,s,w){HB('dark',x-w/2-.2,x+w/2+.2,0,.5,z+s*.05,z+s*.5,{col:1});HB('black',x-w/2,x+w/2,.85,.85+w*.56,z+s*.03,z+s*.09);glow(TVTEX,x,.85+w*.28,z+s*.1,w-.1,w*.56-.08,s>0?0:Math.PI,.9);
-    act(R,x+w/2+.6,z+s*1.1,1.2,()=>L('Xem TV · nghỉ ngơi (+15 máu)','Watch TV · relax (+15 HP)'),()=>{heal(15);showPrompt(L('📺 Bản tin Nexus City: thời tiết đẹp, kẹt xe nhẹ ở trung tâm.','📺 Nexus City news: fine weather, light traffic downtown.'),2.6);});},
+    act(R,x+w/2+.6,z+s*1.1,1.2,()=>L('Xem TV · nghỉ ngơi (+15 máu)','Watch TV · relax (+15 HP)'),()=>{heal(15);showPrompt(L('📺 Bản tin Solaria: thời tiết đẹp, kẹt xe nhẹ ở trung tâm.','📺 Solaria news: fine weather, light traffic downtown.'),2.6);});},
   bath(R,x,z,s,lux){if(lux){cyl('white',x-.9,0,.55,z+s*1.1,1.0,1.0,24);cyl('blue',x-.9,.5,.56,z+s*1.1,.86,.86,24);}else{HB('white',x-1.7,x-.05,0,.55,z+s*.05,z+s*.85,{col:1});ibox(x-1.6,x-.15,.5,.54,Math.min(z+s*.15,z+s*.75),Math.max(z+s*.15,z+s*.75),'#7ec8e3');}
     HB('white',x+.45,x+.85,0,.42,z+s*.1,z+s*.62,{col:1});HB('white',x+.45,x+.85,.42,.85,z+s*.05,z+s*.22);HB('white',x+1.25,x+1.95,.78,.88,z+s*.05,z+s*.5,{col:1});HB('white',x+1.45,x+1.75,0,.78,z+s*.1,z+s*.35);glow('#cfe3ee',x+1.6,1.6,z+s*.03,.7,.85,s>0?0:Math.PI,.6);
     act(R,x+.3,z+s*1.7,1.4,()=>L('Tắm · sảng khoái (+25 máu)','Shower · freshen up (+25 HP)'),()=>{heal(25);sfx('door');showPrompt(L('🚿 Sảng khoái! +25 máu','🚿 Refreshed! +25 HP'),1.4);});},
@@ -6192,7 +6192,7 @@ function stTarget(){if(!STORY||SS.done||P.inside)return null;
   if(SS.ch>=1&&SS.ch<=5){const p=stSpot(SS.ch-1);return{x:p.x,z:p.z,col:'#ff3b3b',name:ST_TOWNS[SS.ch-1][1]};}
   if(SS.ch===6){const d=stDoorSpot();return{x:d.x,z:d.z,col:'#ff3b3b',name:L('Tháp Syndicate','Syndicate Tower')};}return null;}
 function stObj(){if(!STORY)return'';const lv=`<span>❤ ${SS.lives}</span> · 🔑 ${stKeys()}/5 · `;
-  if(SS.done)return L('Đã phá đảo Nexus City','Nexus City completed');
+  if(SS.done)return L('Đã phá đảo Solaria','Solaria completed');
   if(SS.ch===0)return lv+L('Mua một khẩu súng ở <span>Súng Tầm Xa</span> (đường đỏ)','Buy a gun at <span>Long Range Guns</span> (red route)');
   if(SS.ch>=1&&SS.ch<=5)return lv+(stGang?L('Hạ <span>'+ST_TOWNS[SS.ch-1][1]+'</span>','Take down <span>'+ST_TOWNS[SS.ch-1][1]+'</span>'):L('Tới '+ST_TOWNS[SS.ch-1][2]+', tìm <span>'+ST_TOWNS[SS.ch-1][1]+'</span> (đường đỏ)','Go to '+ST_TOWNS[SS.ch-1][2]+' and find <span>'+ST_TOWNS[SS.ch-1][1]+'</span> (red route)'));
   if(SS.ch===6){if(P.inside==='tower'){const ph=stTower&&stTower.phase;if(stHeli)return lv+L('Bắn rơi <span>trực thăng của Chú Philip</span> · tránh vòng đỏ (tên lửa)!','Shoot down <span>Philip\'s helicopter</span> · dodge the red rings (rockets)!');if(ph==='philip')return lv+(stTower.boss.inv?L('Hạ hết <span>vệ sĩ áo đỏ</span> để phá giáp Chú Philip','Drop every <span>red-jacket guard</span> to break Philip\'s shield'):L('Bắn <span>Chú Philip</span>!','Shoot <span>Uncle Philip</span>!'));return lv+L('Hạ <span>Ông Trùm Vương</span> trên sân thượng','Take down <span>Boss Vương</span> on the roof');}return lv+L('Vào <span>Tháp Syndicate</span> ở trung tâm (đường đỏ)','Enter <span>Syndicate Tower</span> downtown (red route)');}
@@ -6623,7 +6623,7 @@ function movCam(dt){const s=MOV.s;if(!s||!s.cam)return;const C=s.cam,dur=s.camT|
   const hand=s.hand?Math.sin(MOV.t*1.3)*.03:0;camera.position.set(p[0]+fx,p[1]+hand,p[2]+fy);camera.lookAt(l[0]+fx,l[1]+hand*.5,l[2]+fy);
   sky.position.copy(camera.position);const Ld=tod.lightDir;sun.position.set(l[0]+fx+Ld.x*220,Ld.y*220,l[2]+fy+Ld.z*220);sun.target.position.set(l[0]+fx,0,l[2]+fy);sun.target.updateMatrixWorld();}
 /* character intro: freeze-frame, name card slams in, a ring marks who it is */
-const WHO={joseph:()=>['Joseph',L('Nhân vật chính','The hero'),L('Về Nexus City sau 5 năm làm ăn xa','Back in Nexus City after five years away'),'#7ec3ff'],
+const WHO={joseph:()=>['Joseph',L('Nhân vật chính','The hero'),L('Về Solaria sau 5 năm làm ăn xa','Back in Solaria after five years away'),'#7ec3ff'],
   oscar:()=>['Oscar',L('Em gái của Joseph','Joseph\'s little sister'),L('Ở nhà chăm Father suốt 5 năm','Stayed home with Father for five years'),'#ff9fb8'],
   jonathan:()=>['Jonathan',L('Bố của Joseph và Oscar','Father of Joseph and Oscar'),L('Joseph gọi ông là “Father” · chủ garage','Joseph calls him “Father” · owns the garage'),'#ffd166'],
   philip2:()=>[L('Chú Philip','Uncle Philip'),L('Kẻ đứng sau Syndicate','The man behind the Syndicate'),L('Bạn thân 30 năm của Jonathan · người ra lệnh đốt tiệm','Jonathan\'s friend of 30 years · ordered the fire'),'#ff3b47'],
@@ -6684,7 +6684,7 @@ function phNext(){const c=PH.q.shift();if(!c){PH.cur=null;if(PH.el)PH.el.classLi
 /* ---- the script ---- */
 function filmAnchors(){const G=SP.shops.find(s=>s.id==='garage')||{x:SP.house.door.x,z:SP.house.door.z},HD=SP.hospitalDoor,R=ROOMS.hospital,B=SP.bank.door;return{G,HD,R,B,bed:R.x0+2.6+3*2.6};}
 function filmOpening(){const{G,HD,R,B,bed}=filmAnchors();const gx=G.x,gz=G.z-1.25;return[
-  {black:true,dur:3.6,tod:18.2,px:gx,pz:gz,music:'sad',cam:[{p:[0,300,0],l:[0,0,1]}],card:{kick:L('Nexus City','Nexus City'),title:L('Năm năm sau','Five years later'),c:'#ffd166',c2:'#ffffff',at:.3},tail:0},
+  {black:true,dur:3.6,tod:18.2,px:gx,pz:gz,music:'sad',cam:[{p:[0,300,0],l:[0,0,1]}],card:{kick:L('Solaria','Solaria'),title:L('Năm năm sau','Five years later'),c:'#ffd166',c2:'#ffffff',at:.3},tail:0},
   {dur:9,tod:18.3,px:B.x,pz:B.z,camT:11,cam:[{p:[B.x-170,120,B.z+190],l:[B.x,10,B.z]},{p:[B.x-80,70,B.z+120],l:[B.x+10,20,B.z-20]}],linear:true,
     lines:[['minh','Năm năm. Con đi làm xa, gửi từng đồng về để ba mở rộng cái tiệm sửa xe.','Five years. I worked far away and sent every cent home so Father could grow his repair shop.',.9],['minh','Hôm nay con về. Con muốn làm ba bất ngờ.','Today I am back. I wanted to surprise him.']]},
   {dur:7,tod:18.5,px:gx,pz:gz,loc:[L('Garage của ông Jonathan','Jonathan\'s Garage'),L('Khu phố phía tây','West side')],
@@ -6747,7 +6747,7 @@ function filmOpening(){const{G,HD,R,B,bed}=filmAnchors();const gx=G.x,gz=G.z-1.2
       ['tu','Ba con với chú là anh em ba chục năm. Muốn đụng Syndicate thì tay không không được đâu con.','Your dad and I have been brothers for thirty years. You cannot take on the Syndicate empty-handed.'],
       ['tu','Ghé tiệm Súng Tầm Xa. Chú lấy giá anh em cho con.','Come by Long Range Guns. I will give you the family price.'],['minh','Cảm ơn chú.','Thank you, Uncle.']]},
   {dur:7,tod:21,px:gx,pz:gz,music:'title',camT:8,cam:[{p:[gx+6,3,gz+10],l:[gx,3,gz]},{p:[gx+30,40,gz+70],l:[gx,10,gz]}],linear:true,
-    card:{kick:L('Nexus City · Story mode','Nexus City · Story mode'),title:L('Món nợ của Cha','A Debt to My Father'),sub:L('Lấy lại năm khu phố. Đưa Ông Trùm Vương ra trả giá.','Take back five districts. Make Boss Vương pay.'),c:'#ffd166',c2:'#ff5fa2',at:.4,snd:'boss'},tail:0}];}
+    card:{kick:L('Solaria · Story mode','Solaria · Story mode'),title:L('Món nợ của Cha','A Debt to My Father'),sub:L('Lấy lại năm khu phố. Đưa Ông Trùm Vương ra trả giá.','Take back five districts. Make Boss Vương pay.'),c:'#ffd166',c2:'#ff5fa2',at:.4,snd:'boss'},tail:0}];}
 function filmGun(a){const m=new T.Mesh(gunGeo('pistol'),GUNM);a.H.elR.add(m);return a;}
 function filmTwist(){const cx=TW.cx,cz=TW.cz,set=dead=>{filmLight(cx,5,cz-4,'#ffd9a8',2.2,34);filmLight(cx-6,3,cz+2,'#9fc3ff',1.2,22);filmLight(cx+5,3,cz-2,'#ff7a5a',1.3,22);
     const v=actor('v','vuong',cx,cz-6,0,{inside:true,scale:1.18,pose:dead?'dead':'kneel',y:dead?.22:-.46});const m=filmGun(actor('m','minh',cx+.5,cz+1.5,Math.PI,{inside:true,pose:'aim'}));return{v,m};};
@@ -6788,7 +6788,7 @@ function filmEnding(){const{G,HD,R,B,bed}=filmAnchors();const gx=G.x,gz=G.z-1.25
     lines:[['linh','Ba tháng sau, Garage ông Jonathan mở cửa lại. Lần này không ai dám tới thu tiền nữa.','Three months later, Jonathan\'s Garage opened again. This time, nobody came to collect.',1.6],
       ['ba','Chạy chậm thôi con. Xe này chỉ có một chiếc trên đời.','Easy, son. There is only one of these in the world.'],['minh','Con biết mà, ba.','I know, Father.']]},
   {dur:12,tod:18.6,px:bx,pz:40,cam:[{p:[bx+30,25,40],l:[bx,0,60]},{p:[bx+60,60,10],l:[bx,0,90]}],linear:true,
-    setup(){const c=newCar('legend',bx,40,0,'movie','#e8b730');MOV.cars.push(c);MOV.drive=c;MOV.el.querySelector('.mv-stage').insertAdjacentHTML('beforeend',`<div class="mv-roll"><h3>${L('Món nợ của Cha','A Debt to My Father')}</h3>${L('Một câu chuyện ở Nexus City','A Nexus City story')}<em>${L('Nhân vật','Cast')}</em>Joseph · Oscar · ${L('Ông Jonathan','Jonathan')}<em>${L('Phản diện','Villains')}</em>${ST_TOWNS.map(t=>t[1]).join(' · ')} · ${L('Ông Trùm Vương','Boss Vương')} · ${L('Chú Philip','Uncle Philip')}<em>${L('Làm bởi','Made by')}</em>The Nexus · TheArena<em>${L('Cảm ơn bạn đã chơi','Thank you for playing')}</em></div>`);},
+    setup(){const c=newCar('legend',bx,40,0,'movie','#e8b730');MOV.cars.push(c);MOV.drive=c;MOV.el.querySelector('.mv-stage').insertAdjacentHTML('beforeend',`<div class="mv-roll"><h3>${L('Món nợ của Cha','A Debt to My Father')}</h3>${L('Một câu chuyện ở Solaria','A Solaria story')}<em>${L('Nhân vật','Cast')}</em>Joseph · Oscar · ${L('Ông Jonathan','Jonathan')}<em>${L('Phản diện','Villains')}</em>${ST_TOWNS.map(t=>t[1]).join(' · ')} · ${L('Ông Trùm Vương','Boss Vương')} · ${L('Chú Philip','Uncle Philip')}<em>${L('Làm bởi','Made by')}</em>The Nexus · TheArena<em>${L('Cảm ơn bạn đã chơi','Thank you for playing')}</em></div>`);},
     tick(dt,t){const c=MOV.drive;if(c){c.z=40+t*14;syncCar(c);P.x=c.x;P.z=c.z;}const r=MOV.el.querySelector('.mv-roll');if(r)r.style.transform=`translateX(-50%) translateY(${-t*95}px)`;},tail:0}];}
 /* story beats in play: phone calls between chapters */
 function stCall(k){if(k===1)phoneCall('linh',[['linh','Anh ơi! Bác sĩ nói tim ba đập đều hơn rồi.','Joseph! The doctor says Father\'s heartbeat is steadier.'],['minh','Tốt. Còn bốn thằng nữa.','Good. Four more to go.'],['linh','Anh cẩn thận. Shark Henry ở Cảng Bắc ác hơn nhiều.','Be careful. Shark Henry up at North Harbor is much worse.']]);
@@ -6895,8 +6895,8 @@ function resize(){const w=view.clientWidth||innerWidth,h=view.clientHeight||inne
 window.addEventListener('resize',()=>{if(!view.closest('[hidden]'))resize();});
 camera.position.set(P.x,4,P.z+7);
 if(STORY)setTimeout(stOpening,1100);
-else if(tut.on)banner('Chào mừng tới Nexus City','Làm theo hướng dẫn ở góc trên bên trái, hoặc bấm Bỏ qua');
-else banner('Nexus City','Bấm M để mở bản đồ và chọn nơi muốn tới. Cột xanh lá giữa trung tâm là ngân hàng.');
+else if(tut.on)banner('Chào mừng tới Solaria','Làm theo hướng dẫn ở góc trên bên trái, hoặc bấm Bỏ qua');
+else banner('Solaria','Bấm M để mở bản đồ và chọn nơi muốn tới. Cột xanh lá giữa trung tâm là ngân hàng.');
 mpStart();
 
 /* ---------- photo PBR surfaces (Poly Haven, CC0): asphalt, pavement, grass, sand, gravel and roof tiles get real colour and normal maps

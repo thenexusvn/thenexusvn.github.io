@@ -533,3 +533,9 @@ Python helper scripts used during development:
 - Shops: mall unit `clothes` is now "Shop Áo Lụa / Silk Tops" → `SHOPS.tops`; unit `urban` is "Shop Quần Urban / Urban Pants" → `SHOPS.bottoms`. `wearList()` builds the lists with garment pictures (`CLW.thumb`, shown via `it.thumb` in `renderShop`). Wardrobe lists owned tops/bottoms too. Plaza mannequins wear the new clothes.
 - `accShop(id)`: nails (9 colours + long acrylic + remove, `CLW.nailThumb` pictures), watch, jewel (ring/chain), bags (tote/backpack/handbag), cosm (lipstick) now show on the character. Old gift items in `save.items` count as owned.
 - English: more strings wrapped in `L()` (arena/court signs, radio, GPS prompts, mission objectives, wardrobe). index.html: switching language while the city is open sets `langDirty`; pressing Continue saves and reloads so every 3D sign is rebuilt in the new language.
+
+## 9 Dec 2026 · Nexus City renamed to Solaria
+- Game name "Nexus City" is now "Solaria" everywhere it was shown (index.html, city.js banners, story cards, dictionary). Places inside the city (Nexus Tower, Nexus Mall, Nexus Air…) still use Nexus.
+- Logo chosen by the owner: round badge, sun rising over three sea waves, orange/yellow wordmark. Inline SVG with classes `sol-brand`, `sol-ic`, `sol-wm`, `sol-slogan` (CSS after `.c-start h2`), on the game card and the city start screen (`#cStart`). Gradient ids are `solSun/solSky/solClip` + suffix A (card) / B (start screen).
+- Slogan: "Every day is a new sunrise" / "Mỗi ngày là một bình minh mới" (dictionary entry). The cover art in `drawArtHD` (k==='city') now draws SOLARIA + EVERY DAY IS A NEW SUNRISE.
+- Logo drafts: project files `solaria-logo/`.
