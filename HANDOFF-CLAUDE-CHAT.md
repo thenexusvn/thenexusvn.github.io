@@ -620,3 +620,9 @@ Python helper scripts used during development:
 - Countdown 3-2-1 freezes cars on their lanes (`dragPlace`), new sfx `beep`/`go`, airliner landing held during a race, auto brake after the finish (`DRAG.brk`). Speed comes from `c.spec`, so tuning counts. Main loop hook `dragTick` after airUpdate; mp hook `dragMpOut(d)` in mpTick; `_dbg.drag`.
 - 10 Dec: label redone as a small chip (512x64 canvas, scale 2.8x0.35, roof +0.75); MP name tag sits just above it.
 - 10 Dec: tuning part prices ×3 (price[i]*3 in TUNE_CATS mk): $6k–$300k.
+
+## Daily login reward (10 Dec 2026)
+- Free/multi mode only (not story). A card "Quà đăng nhập / Daily reward" opens a few seconds after entering the game (after the tutorial), once per local calendar day.
+- Cash by consecutive day: 1k, 2k, 4k, 8k, 16k, 32k, day 7 100k. Missing a day restarts at day 1. After day 7 it cycles to day 1.
+- First day 7 ever also adds a mid-speed car to the garage: first not-owned of p_volt, p_classic, p_shark, p_royal, p_storm (else p_volt). Later day 7s give cash only.
+- Save field `save.daily={last:dayNumber,n:1..7,car:type|0}`. Code: search `DAILY LOGIN REWARD` in city.js: `DLY_CASH`, `dlyNext`, `dlyClaim`, `dlyOpen`, `dlyClose`. Test hooks `_dbg.dly`.
