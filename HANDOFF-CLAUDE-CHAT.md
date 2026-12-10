@@ -564,3 +564,10 @@ Python helper scripts used during development:
 - **Send money (multi):** stand within 3.6 m of a player on foot → 💸 button or Y → dialog (`txOpen`/`txSend`). Money is held at send, receiver credits once (`save.txIn` ids) and writes `ack`; no ack in 12 s → refund (`txFail`).
 - **Toll booths:** `buildToll` puts 4 booths (one per side) on the inner side of the ground ring, away from ramp zones/crossings, with a white line across the road and signs; `SP.toll` on the map. `tollTick` (from step): stand inside (< 1.9 m) → every car (local, ghost or other player's) crossing the line at ground level pays $50; HUD panel shows the shift's total.
 - Test hooks `_dbg.mpx`. Tested headless with a fake RTDB: toll ~$2,000 per 90 s, chat filter, receive/send money with ack, boarding a remote plane, riding up to 100 m, pilot leaving mid-air.
+
+## PvP between players (10 Dec 2026)
+- Block `PVP:` in city.js (just before `MP EXTRAS`). Multiplayer only. No blood: a player whose health runs out falls down for ~5 s (`pvpDown`), wakes at the hospital with no fine, and the attacker gets a "HẠ GỤC!" banner.
+- Attacker decides hits and sends `hit:{id,u,k,d,fx,fz,t}` in its own `mp/players/{uid}` node with the next pose write (k: p punch, k kick, g gunshot, c run over, v car-into-car shove). Target applies it in `pvpRecv` (block, armour, knock-down; distance sanity check, 5 s age limit). KO notice `kb:{id,by}`; down pose flag `dn`; gunshots `sh:[...]` draw tracers for everyone nearby. No database rules change.
+- Hooks: `pvpPick`/`pvpFoe` in `playerPunch` and gun auto-aim, `rayHit` kind `'mp'`, `pvpRam` in the mpTick others loop, `wasted()` diverts to `pvpDown` when `PVP.byT>time`. Test hooks `_dbg.pvp`.
+- Damage: punches 55% of the NPC combo values, guns 60% of WEAP dmg (35% if the target is in a car), run over = speed×2.4 (cap 60).
+- Not yet tested with two real players in the browser.
