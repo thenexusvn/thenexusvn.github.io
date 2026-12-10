@@ -571,3 +571,7 @@ Python helper scripts used during development:
 - Hooks: `pvpPick`/`pvpFoe` in `playerPunch` and gun auto-aim, `rayHit` kind `'mp'`, `pvpRam` in the mpTick others loop, `wasted()` diverts to `pvpDown` when `PVP.byT>time`. Test hooks `_dbg.pvp`.
 - Damage: punches 55% of the NPC combo values, guns 60% of WEAP dmg (35% if the target is in a car), run over = speed×2.4 (cap 60).
 - Not yet tested with two real players in the browser.
+
+## 10 Dec 2026: car prices +20%, map place search
+- Car prices: one line after `for(const k in PREM)VEH[k]=` multiplies every `VEH` price by 1.2 except `bike`, and copies it back to `PREM[k].p`. Nexus Motors now: Drift RS $18,000 … Aero Hyper One $108,000.
+- Map search (`MAP SEARCH` comment above `function renderPOI`): `mapSearchBox()` adds an input above the place list (`.nc-msearch`), `mapNorm` strips accents (so "benh vien" finds "Bệnh viện"), `poiMatch` also checks the English name via `TT()` and keywords in `POIKW` (by icon colour). Enter sets the GPS to the first result; Escape clears. `MAPHIT` = current matches, drawn as yellow rings in `drawBigMap`. Input keys stopPropagation so typing "m" does not close the map.
