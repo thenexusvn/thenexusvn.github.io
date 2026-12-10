@@ -2634,11 +2634,11 @@ function fireWeapon(){const w=P.weapon,W=WEAP[w];if(!W)return;if(save.ammo[w]<=0
 function bailOut(c){c.kind='parked';c.ai=null;c.driver=false;if(c.m.rider)c.m.rider.root.visible=false;const lx=Math.cos(c.h),lz=-Math.sin(c.h);const n=newNPC('ped',c.x+lx*2,c.z+lz*2,{state:'flee',t:8});n.b=blockAt(n.x,n.z);}
 // cops with guns (3+ stars) and the helicopter (5 stars) shoot back
 function npcShoot(n,dt){if(!n.gun||(stars<3&&n.kind!=='guard')||P.koT>0||(P.inside&&n.x<2500))return false;const dp=hyp(n.x-P.x,n.z-P.z);if(dp>(n.story?46:32)||dp<2.2)return false;if(!los(n.x,n.z,P.x,P.z))return false;
-  n.H.aim=1;n.scd=(n.scd||rnd(.6,1.2))-dt;if(n.scd>0)return true;if(n.story&&n.boss){n.bn=(n.bn|0)+1;n.scd=n.bn%3?.13:rnd(.6,1.0);}else n.scd=n.story?rnd(.5,.9):rnd(.8,1.4);
-  muzzlePos(n.H,_o);const t=P.car||P;_d.set(t.x-_o.x,1.2-_o.y,t.z-_o.z).normalize();let pHit=(n.story?.52:.42)-(P.car?Math.min(.25,Math.abs(P.car.vf)*.01):0)-(P.moving>7?.15:0)+(dp<10?.15:0);
+  n.H.aim=1;n.scd=(n.scd||rnd(.6,1.2))-dt;if(n.scd>0)return true;if(n.story&&n.boss){n.bn=(n.bn|0)+1;n.scd=n.bn%3?.13:rnd(.6,1.0);}else n.scd=n.story?rnd(.42,.75):rnd(.8,1.4);
+  muzzlePos(n.H,_o);const t=P.car||P;_d.set(t.x-_o.x,1.2-_o.y,t.z-_o.z).normalize();let pHit=(n.story?.58:.42)-(P.car?Math.min(.25,Math.abs(P.car.vf)*.01):0)-(P.moving>7?.15:0)+(dp<10?.15:0);
   const miss=Math.random()>pHit;if(miss){_d.x+=rnd(-.08,.08);_d.y+=rnd(-.04,.06);_d.z+=rnd(-.08,.08);_d.normalize();}
   const r=rayHit(_o,_d,40,n),end=_o.clone().addScaledVector(_d,r.t);addTracer(_o,end);fx3(_o.x,_o.y,_o.z,false);sfx('pistol');
-  if(!miss&&P.car&&hyp(t.x-n.x,t.z-n.z)<40){P.car.hp-=4;if(Math.random()<.3)hurtPlayer(4,null);}else if(r.kind==='player'){hurtPlayer(n.story?(n.boss?16:8+(STORY?Math.min(6,SS.ch|0):0)):7,n);P.H.hitT=.25;}else if(r.kind){sfx('ric');}
+  if(!miss&&P.car&&hyp(t.x-n.x,t.z-n.z)<40){P.car.hp-=4;if(Math.random()<.3)hurtPlayer(4,null);}else if(r.kind==='player'){hurtPlayer(n.story?(n.boss?19:10+(STORY?Math.min(6,SS.ch|0):0)):7,n);P.H.hitT=.25;}else if(r.kind){sfx('ric');}
   return true;}
 function heliShoot(dt){if(!heli.on||stars<5||P.inside)return;heli.scd=(heli.scd||1.5)-dt;if(heli.scd>0)return;heli.scd=rnd(1.2,2);const t=P.car||P;_o.set(heli.x,heli.y-1,heli.z);_d.set(t.x-_o.x,1-_o.y,t.z-_o.z).normalize();_d.x+=rnd(-.03,.03);_d.z+=rnd(-.03,.03);_d.normalize();
   const r=rayHit(_o,_d,90,null),end=_o.clone().addScaledVector(_d,r.t);addTracer(_o,end);sfx('smg');if(r.kind==='player')hurtPlayer(5,null);else if(P.car&&hyp(end.x-P.car.x,end.z-P.car.z)<2.5){P.car.hp-=3;}}
@@ -6718,8 +6718,8 @@ function fwkUpdate(dt){for(let i=FWK.length-1;i>=0;i--){const f=FWK[i];f.t+=dt;c
 function stKeys(){return SS?SS.keys.reduce((a,b)=>a+(b?1:0),0):0;}
 function stClearGang(){if(stGang){for(const n of stGang.list)if(npcs.includes(n))removeNPC(n);stGang=null;}}
 function stSpawnGang(i){const p=stSpot(i),list=[];const lk=Object.assign(randomLook('guard'),ST_BODY[i]);
-  const boss=newNPC('guard',p.x,p.z,{state:'fight',t:999,mission:true,story:true,boss:ST_TOWNS[i][1],look:lk});boss.hp=boss.maxHp=900+i*220;boss.H.root.scale.setScalar(1.12);list.push(boss);
-  for(let k=0;k<5+i;k++){const a=k/(5+i)*6.283,x=p.x+Math.cos(a)*7,z=p.z+Math.sin(a)*7,q=resolve(x,z,.6)?p:{x,z};const n=newNPC('guard',q.x,q.z,{state:'fight',t:999,mission:true,story:true,look:Object.assign(randomLook('guard'),{jacket:ST_LOOKS[i].jacket})});n.hp=n.maxHp=200+i*30;list.push(n);}
+  const boss=newNPC('guard',p.x,p.z,{state:'fight',t:999,mission:true,story:true,boss:ST_TOWNS[i][1],look:lk});boss.hp=boss.maxHp=1250+i*300;boss.H.root.scale.setScalar(1.12);list.push(boss);
+  for(let k=0;k<7+i;k++){const a=k/(7+i)*6.283,x=p.x+Math.cos(a)*7,z=p.z+Math.sin(a)*7,q=resolve(x,z,.6)?p:{x,z};const n=newNPC('guard',q.x,q.z,{state:'fight',t:999,mission:true,story:true,look:Object.assign(randomLook('guard'),{jacket:ST_LOOKS[i].jacket})});n.hp=n.maxHp=260+i*40;list.push(n);}
   stGang={i,boss,list,said:false,intro:false,half:false,hp0:0};cine({type:'title',hold:2.6,slow:.55,kick:L('Đang vào lãnh địa','Entering territory'),title:ST_TOWNS[i][2],c:ST_COL[i][0],c2:'#ffffff',snd:'slow',sub:L('Đàn em của '+ST_TOWNS[i][1]+' đã thấy bạn','The crew of '+ST_TOWNS[i][1]+' has spotted you')});}
 function stTarget(){if(!STORY||SS.done||P.inside)return null;
   if(SS.ch===0){const g=SP.shops.find(s=>s.id==='guns');return g?{x:g.x,z:g.z,col:'#ff3b3b',name:L('Cửa hàng súng','Gun shop')}:null;}
@@ -6737,8 +6737,8 @@ function stEnterTower(){if(stars>0){showPrompt(L('Cắt đuôi cảnh sát trư�
 function stStartTower(){stTowerReset();const list=[];stTower={list,phase:'fight',waves:[.66,.33],rk:[],wt:0};
   if(SS.twist){stPhilipStart(true);return;}
   const lk=Object.assign(randomLook('guard'),VUONG_LOOK);
-  const boss=newNPC('guard',TW.cx,TW.cz-8,{state:'fight',t:999,mission:true,story:true,boss:L('Ông Trùm Vương','Boss Vương'),look:lk});boss.hp=boss.maxHp=2600;boss.H.root.scale.setScalar(1.18);list.push(boss);stTower.boss=boss;
-  for(let k=0;k<8;k++){const x=TW.cx+(k%4-1.5)*8,z=TW.cz-14+Math.floor(k/4)*14+(k%2?3:-3);stGuard(x,z,260,'#111111');}
+  const boss=newNPC('guard',TW.cx,TW.cz-8,{state:'fight',t:999,mission:true,story:true,boss:L('Ông Trùm Vương','Boss Vương'),look:lk});boss.hp=boss.maxHp=3400;boss.H.root.scale.setScalar(1.18);list.push(boss);stTower.boss=boss;
+  for(let k=0;k<8;k++){const x=TW.cx+(k%4-1.5)*8,z=TW.cz-14+Math.floor(k/4)*14+(k%2?3:-3);stGuard(x,z,320,'#111111');}
   stTowerIntro();}
 /* one more gunman on the roof; if the spot is blocked he appears near the middle */
 function stGuard(x,z,hp,col){let q={x,z};if(resolve(x,z,.6))q={x:TW.cx+rnd(-8,8),z:TW.cz+rnd(-8,8)};const n=newNPC('guard',q.x,q.z,{state:'fight',t:999,mission:true,story:true,look:Object.assign(randomLook('guard'),{jacket:col||'#111111',shirt:'#222222'})});n.hp=n.maxHp=hp;stTower.list.push(n);return n;}
@@ -6748,19 +6748,19 @@ const stAlive=n=>npcs.includes(n)&&n.state!=='down'&&n.hp>0;
 function stTwist(){const T2=stTower;T2.phase='twist';T2.boss.inv=true;stTips().fight=true;
   setTimeout(()=>playFilm(filmTwist(),()=>{if(!stTower||P.inside!=='tower')return;SS.twist=1;writeSave();stPhilipStart(false);}),900);}
 function stPhilipStart(retry){const T2=stTower;if(T2.boss&&npcs.includes(T2.boss))removeNPC(T2.boss);
-  const ph=newNPC('guard',TW.cx-3.5,TW.cz+2,{state:'fight',t:999,mission:true,story:true,boss:L('Chú Philip','Uncle Philip'),look:Object.assign({},CAST.tu.look)});ph.hp=ph.maxHp=3400;ph.H.root.scale.setScalar(1.1);ph.invMsg=L('Chú Philip đang có giáp · hạ hết vệ sĩ áo đỏ trước','Philip is shielded · take out the red-jacket guards first');
-  T2.list.push(ph);T2.boss=ph;T2.phase='philip';T2.waves=[.66,.33];T2.shield=stWave(5,300,'#7a1010');ph.inv=true;
-  if(retry)cine({type:'intro',wait:true,at:ph,atName:L('Kẻ chủ mưu','The mastermind'),kick:L('Hồi cuối · thử lại','Final act · retry'),title:L('Chú Philip','Uncle Philip'),tag:L('Lần này con không thoát đâu.','You will not walk away this time.'),say:['tu','Lần này con không thoát đâu.','You will not walk away this time.'],stats:['❤ 3400',L('Giáp + vệ sĩ','Shield + guards'),'🚁'],c:'#ff3b47',c2:'#3a0a0a',snd:'boss',flash:true});
+  const ph=newNPC('guard',TW.cx-3.5,TW.cz+2,{state:'fight',t:999,mission:true,story:true,boss:L('Chú Philip','Uncle Philip'),look:Object.assign({},CAST.tu.look)});ph.hp=ph.maxHp=4400;ph.H.root.scale.setScalar(1.1);ph.invMsg=L('Chú Philip đang có giáp · hạ hết vệ sĩ áo đỏ trước','Philip is shielded · take out the red-jacket guards first');
+  T2.list.push(ph);T2.boss=ph;T2.phase='philip';T2.waves=[.66,.33];T2.shield=stWave(6,340,'#7a1010');ph.inv=true;
+  if(retry)cine({type:'intro',wait:true,at:ph,atName:L('Kẻ chủ mưu','The mastermind'),kick:L('Hồi cuối · thử lại','Final act · retry'),title:L('Chú Philip','Uncle Philip'),tag:L('Lần này con không thoát đâu.','You will not walk away this time.'),say:['tu','Lần này con không thoát đâu.','You will not walk away this time.'],stats:['❤ 4400',L('Giáp + vệ sĩ','Shield + guards'),'🚁'],c:'#ff3b47',c2:'#3a0a0a',snd:'boss',flash:true});
   cine({type:'tip',wait:true,kick:L('Chú Philip','Uncle Philip'),title:L('Phá giáp rồi mới bắn được','Break the shield first'),c:'#ff3b47',c2:'#ffd166',snd:'boss',
     steps:[['🛡',L('vệ sĩ áo đỏ còn sống thì Philip không mất máu','while any red-jacket guard lives, Philip takes no damage')],['🎯',L('hạ hết áo đỏ → giáp vỡ → dồn Philip','drop every red jacket → shield breaks → hit Philip')],['⚠',L('mất 1/3 máu hắn lại gọi thêm áo đỏ','every third of his health he calls more red jackets')],['⬛',L('núp sau máy lạnh, đừng đứng yên','use the AC units as cover, never stand still')]]});}
 function stTowerTick(dt){const T2=stTower,b=T2.boss;for(const n of T2.list)if(n.state==='leave'&&npcs.includes(n)){n.state='fight';n.t=999;}
-  if(T2.phase==='fight'){if(b&&T2.waves.length&&b.hp<=b.maxHp*T2.waves[0]){T2.waves.shift();stWave(4,260,'#111111');cine({type:'title',hold:1.6,slow:.25,kick:L('Ông Trùm gọi viện binh','The Boss calls for backup'),title:L('Thêm 4 tay súng!','4 more gunmen!'),c:'#d4a017',c2:'#ffffff',snd:'slow'});}
+  if(T2.phase==='fight'){if(b&&T2.waves.length&&b.hp<=b.maxHp*T2.waves[0]){T2.waves.shift();stWave(5,320,'#111111');cine({type:'title',hold:1.6,slow:.25,kick:L('Ông Trùm gọi viện binh','The Boss calls for backup'),title:L('Thêm 5 tay súng!','5 more gunmen!'),c:'#d4a017',c2:'#ffffff',snd:'slow'});}
     if(b&&(b.hp<=b.maxHp*.2||b.state==='down')){b.hp=Math.max(b.hp,1);if(b.state==='down'){b.state='fight';}stTwist();}}
   else if(T2.phase==='philip'){if(!stAlive(b)&&b.hp<=0){b.hp=1;b.state='fight';}
     if(b.inv&&T2.shield&&T2.shield.every(n=>!stAlive(n))){b.inv=false;cine({type:'stamp',hold:1.6,slow:.2,kick:L('Chú Philip','Uncle Philip'),title:L('Giáp đã vỡ!','Shield down!'),c:'#ffd166',c2:'#ff3b47',snd:'stamp'});}
-    if(T2.waves.length&&b.hp<=b.maxHp*T2.waves[0]){T2.waves.shift();T2.shield=stWave(5,300+(2-T2.waves.length)*60,'#7a1010');b.inv=true;cine({type:'title',hold:1.8,slow:.25,kick:L('Chú Philip gọi viện binh','Philip calls in more men'),title:L('Giáp đã bật lại','His shield is back up'),c:'#ff3b47',c2:'#ffd166',snd:'slow'});}
-    if(b.hp<=b.maxHp*.12){T2.phase='escape';const x=b.x,z=b.z;removeNPC(b);stHeli=stHeliMake();stHeli.hp=stHeli.max=450;stHeli.t=0;stHeli.g.position.set(x,1.8,z);stHeli.a=0;sfx('horn');stHeliTip();}}
-  else if(T2.phase==='escape'&&stHeli&&!stHeli.dead){T2.wt+=dt;if(T2.wt>22&&T2.list.filter(stAlive).length<7){T2.wt=0;stWave(3,280,'#7a1010');showPrompt(L('Thêm tay súng lên mái!','More gunmen on the roof!'),1.6);}}
+    if(T2.waves.length&&b.hp<=b.maxHp*T2.waves[0]){T2.waves.shift();T2.shield=stWave(6,340+(2-T2.waves.length)*60,'#7a1010');b.inv=true;cine({type:'title',hold:1.8,slow:.25,kick:L('Chú Philip gọi viện binh','Philip calls in more men'),title:L('Giáp đã bật lại','His shield is back up'),c:'#ff3b47',c2:'#ffd166',snd:'slow'});}
+    if(b.hp<=b.maxHp*.12){T2.phase='escape';const x=b.x,z=b.z;removeNPC(b);stHeli=stHeliMake();stHeli.hp=stHeli.max=650;stHeli.t=0;stHeli.g.position.set(x,1.8,z);stHeli.a=0;sfx('horn');stHeliTip();}}
+  else if(T2.phase==='escape'&&stHeli&&!stHeli.dead){T2.wt+=dt;if(T2.wt>22&&T2.list.filter(stAlive).length<7){T2.wt=0;stWave(4,320,'#7a1010');showPrompt(L('Thêm tay súng lên mái!','More gunmen on the roof!'),1.6);}}
   for(let k=T2.rk.length-1;k>=0;k--){const r=T2.rk[k];r.t-=dt;const s=1+Math.sin(r.t*18)*.06;r.m.scale.set(s,1,s);r.m.material.opacity=.35+.4*(1-r.t/1.3);
     if(r.t<=0){scene.remove(r.m);T2.rk.splice(k,1);for(let q=0;q<6;q++)fx3(r.x+rnd(-2,2),r.y+rnd(.2,1.5),r.z+rnd(-2,2),false);sfx('crash');sfx('heavy');if(stHeli)addTracer(stHeli.g.position.clone(),new T.Vector3(r.x,r.y,r.z));if(hyp(P.x-r.x,P.z-r.z)<4.6&&P.koT<=0)hurtPlayer(40,null);}}
   if(stHeli)stHeliTick(dt);}
@@ -6787,14 +6787,14 @@ let stEnding=false;
 function stVictory(){if(stWin||stEnding)return;stEnding=true;setTimeout(()=>playFilm(filmEnding(),()=>{stEnding=false;stVictoryCard();}),2600);}
 function stVictoryCard(){if(stWin)return;SS.done=true;SS.ch=7;const mins=Math.round((Date.now()-(SS.t0||Date.now()))/60000);
   let lg={};try{lg=JSON.parse(localStorage.getItem('nexus-city2-legend')||'{}');}catch(_){}const first=!lg.done;
-  if(first){lg={done:true,claimed:false,at:Date.now()};try{localStorage.setItem('nexus-city2-legend',JSON.stringify(lg));}catch(_){}}
+  if(first)lg={done:true,claimed:false,at:Date.now()};lg.pend=(lg.pend|0)+1;lg.wins=(lg.wins|0)+1;lg.last=Date.now();try{localStorage.setItem('nexus-city2-legend',JSON.stringify(lg));}catch(_){}
   writeSave();if(opt.onStory)opt.onStory(save);cinSfx('win');
   for(let k=0;k<14;k++)setTimeout(()=>burst(P.x+rnd(-25,25),rnd(18,32),P.z+rnd(-25,25),pick(['#ffd166','#ff5fd2','#7df9ff','#c1f354','#ff6b5d'])),k*450);
   stWin=document.createElement('div');stWin.className='nc-win';
   stWin.innerHTML=`<div class="nc-win-in"><small>${L('THE SYNDICATE ĐÃ SỤP ĐỔ','THE SYNDICATE HAS FALLEN')}</small><h2>${L('PHÁ ĐẢO NEXUS CITY','NEXUS CITY COMPLETE')}</h2><p class="nc-win-n">${L('Danh hiệu: Huyền Thoại Nexus','Title: Nexus Legend')}</p>
     <div class="nc-win-s"><span>⏱ ${mins} ${L('phút','min')}</span><span>💀 ${SS.deaths|0} ${L('lần ngã','falls')}</span><span>🔑 5/5</span></div>
     ${first?`<div class="nc-win-r"><b>${L('Phần thưởng','Rewards')}</b><span>🏎️ ${L('Siêu xe Huyền Thoại (chỉ có 1 chiếc)','Legend supercar (one of a kind)')}</span><span>💰 $500.000</span><em>${L('Đã chuyển vào chế độ "Vào thẳng thành phố" · xe nằm trong gara nhà bạn','Sent to "Go straight to the city" · the car is in your home garage')}</em></div>`
-      :`<div class="nc-win-r"><b>${L('Bạn đã phá đảo trước đó','You already beat the game')}</b><em>${L('Chơi lại Story mode không nhận thêm xe hay tiền','Replaying Story mode gives no extra car or money')}</em></div>`}
+      :`<div class="nc-win-r"><b>${L('Phần thưởng','Rewards')}</b><span>💰 $500.000</span><em>${L('Đã chuyển vào chế độ "Vào thẳng thành phố" · Siêu xe Huyền Thoại chỉ tặng 1 lần nên lần này chỉ có tiền','Sent to "Go straight to the city" · the Legend supercar is given only once, so this time it is cash only')}</em></div>`}
     <button type="button" class="nc-win-b">${L('Về menu','Back to menu')}</button></div>`;
   root.appendChild(stWin);stWin.querySelector('button').addEventListener('click',()=>{stWin.remove();stWin=null;if(opt.onMenu)opt.onMenu();});}
 function storyUpdate(dt){fwkUpdate(dt);if(!STORY||MOV.on)return;if(stTower&&P.inside!=='tower'&&P.koT<=0)stTowerReset();
@@ -7765,8 +7765,11 @@ function dlyOpen(){const s=dlyNext();if(!s||DLY.ui)return;freeMouse();keys.clear
   root.appendChild(d);DLY.ui=d;}
 if(!STORY){const tk=()=>{if(!view.isConnected&&DLY.seen)return;DLY.seen=1;if(active&&!paused&&!tut.on&&!mapOpen&&!shopOpen&&dlyNext())dlyOpen();setTimeout(tk,4000);};setTimeout(tk,3500);}
 if(!STORY){let lg=null;try{lg=JSON.parse(localStorage.getItem('nexus-city2-legend')||'null');}catch(_){}
-  if(lg&&lg.done&&!lg.claimed){lg.claimed=true;try{localStorage.setItem('nexus-city2-legend',JSON.stringify(lg));}catch(_){}
-    if(!save.garage.some(o=>o.type==='legend')){save.money+=500000;save.garage.push({type:'legend',color:'#d4a017'});save.legend=true;writeSave();setTimeout(()=>banner(L('Phần thưởng phá đảo!','Story reward!'),L('+$500.000 và Siêu xe Huyền Thoại 500 km/h · xe ở garage nhà bạn','+$500,000 and the 500 km/h Legend supercar · it is in your home garage'),5),2500);}}}
+  if(lg&&lg.done&&(!lg.claimed||(lg.pend|0)>0)){let cash=(lg.pend|0)*500000,car=false;
+    if(!lg.claimed){lg.claimed=true;if(!cash)cash=500000;if(!save.garage.some(o=>o.type==='legend')){save.garage.push({type:'legend',color:'#d4a017'});save.legend=true;car=true;}}
+    lg.pend=0;try{localStorage.setItem('nexus-city2-legend',JSON.stringify(lg));}catch(_){}
+    save.money+=cash;writeSave();const c$=fmt$(cash);
+    setTimeout(()=>banner(L('Phần thưởng phá đảo!','Story reward!'),car?L('+'+c$+' và Siêu xe Huyền Thoại 500 km/h · xe ở garage nhà bạn','+'+c$+' and the 500 km/h Legend supercar · it is in your home garage'):L('+'+c$+' tiền thưởng Story mode','+'+c$+' Story mode prize'),5),2500);}}
 
 let capNext=0;
 function frame(now){raf=requestAnimationFrame(frame);if(paused&&!MP.on&&!MOV.on&&now-last<80)return;if(Q.cap&&!paused){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;let dt=Math.max(0,Math.min(.05,raw));last=now;if(hitStop>0){hitStop-=dt;dt*=.12;}if(raw>0&&raw<1)adapt(raw);cinTick(dt);if(MOV.on)movTick(dt);else{if(!paused&&!mapOpen&&!shopOpen&&CIN.ts>.003)step(dt*CIN.ts);camUpdate(dt);}hudUpdate(dt);hdrTick(dt);if(MP.on){mpTick(dt);if(mapOpen){mapT-=dt;if(mapT<=0){mapT=.25;drawBigMap();}}}audioUpdate(dt);if(GRASS&&!P.inside)GRASS.update(P.car?P.car.x:P.x,P.car?P.car.z:P.z);PP.render();}

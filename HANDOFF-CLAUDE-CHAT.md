@@ -626,3 +626,8 @@ Python helper scripts used during development:
 - Cash by consecutive day: 1k, 2k, 4k, 8k, 16k, 32k, day 7 100k. Missing a day restarts at day 1. After day 7 it cycles to day 1.
 - First day 7 ever also adds a mid-speed car to the garage: first not-owned of p_volt, p_classic, p_shark, p_royal, p_storm (else p_volt). Later day 7s give cash only.
 - Save field `save.daily={last:dayNumber,n:1..7,car:type|0}`. Code: search `DAILY LOGIN REWARD` in city.js: `DLY_CASH`, `dlyNext`, `dlyClaim`, `dlyOpen`, `dlyClose`. Test hooks `_dbg.dly`.
+
+## 2026-12-10 — Story mode: harder, replayable $500k prize
+- Harder/longer: district bosses 1250+300i hp, crews 7+i × (260+40i); story gunmen fire every .42–.75 s, hit .58, dmg 10+chapter (bosses 19). Finale: Vương 3400 hp, 8 guards 320 hp, waves of 5×320; Philip 4400 hp, red-jacket shields 6×340(+60); heli 650 hp, escape waves 4×320.
+- Reward: every win pays $500,000. `stVictoryCard` adds 1 to `nexus-city2-legend`.pend (also `wins`, `last`). Free mode load (block `if(!STORY){let lg=…`) pays pend×$500k, sets pend 0; the Legend car only when `claimed` is false (first win). Old saves (done, unclaimed, no pend) still get $500k + car. Money is paid even if the Legend car was already owned (e.g. admin gift).
+- Replay = menu "Chơi lại từ đầu". Menu texts in index.html updated (reward line + dictionary, storyLine note).
