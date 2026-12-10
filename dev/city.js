@@ -2450,12 +2450,13 @@ function playerPunch(){mpPunch=1;
   if(P.car||P.koT>0||P.punchCD>0||P.blocking)return;
   const step=time-P.lastPunch<.8?(P.combo+1)%3:0;P.combo=step;const A=ATK[step];P.punchCD=A.cd;P.lastPunch=time;const H=P.H;
   if(A.kind==='kick')H.kickT=.5;else{H.side=A.side;H.punchT=.32;}
-  let best=nearestFoe(3,1.3)||nearestFoe(2.2);let bd=best?hyp(best.x-P.x,best.z-P.z):3;
+  let best=nearestFoe(3,1.3)||nearestFoe(2.2);best=pvpPick(best,3,1.3);if(!best)best=pvpFoe(2.2);let bd=best?hyp(best.x-P.x,best.z-P.z):3;
   if(bag){const d=hyp(bag.x-P.x,bag.z-P.z);if(d<bd&&Math.abs(angD(Math.atan2(bag.x-P.x,bag.z-P.z),P.h))<1.3){best=bag;bd=d;}}
   if(best){P.h=Math.atan2(best.x-P.x,best.z-P.z);if(bd>A.reach-.5)P.lunge=Math.min(1.2,bd-(A.reach-.6));}
   P.pend={t:A.t,best,A};sfx('swing');
 }
 function resolvePlayerHit(pe){const best=pe.best,A=pe.A;if(!best||P.car)return;const d=hyp(best.x-P.x,best.z-P.z);if(d>A.reach)return;const fx=Math.sin(P.h),fz=Math.cos(P.h),hy=A.kind==='kick'?1.05:1.45;
+  if(best.mp){pvpPunch(best.mp,A,fx,fz,hy);return;}
   if(best===bag){bag.vel+=A.kind==='kick'?5:3;bag.hits++;cam.shake=.08;sfx('hit');fx3(bag.x-fx*.3,hy,bag.z-fz*.3,false);return;}
   const n=best,bc=n.kind==='fighter'?.28+(n.mission&&mis?mis.wave*.06:0):n.kind==='cop'?.22:n.kind==='guard'?.25:n.fighter?.12:0;
   lastFoe={n,t:time};
@@ -2601,6 +2602,8 @@ function muzzlePos(H,out){if(H===P.H&&weaponMesh){weaponMesh.updateWorldMatrix(t
 function rayHit(o,d,range,ignore){let best=range,hit=null,kind=null;
   for(const n of npcs){if(n===ignore||n.state==='down'||n.H.root.visible===false)continue;const dx=n.x-o.x,dz=n.z-o.z,hh=d.x*d.x+d.z*d.z;if(hh<1e-6)continue;const t=(dx*d.x+dz*d.z)/hh;if(t<0||t>best)continue;const px=o.x+d.x*t-n.x,pz=o.z+d.z*t-n.z,y=o.y+d.y*t;if(px*px+pz*pz<.16&&y>.1&&y<1.85){best=t;hit=n;kind='npc';}}
   if(ignore!==P&&!P.car&&!P.inside){const dx=P.x-o.x,dz=P.z-o.z,hh=d.x*d.x+d.z*d.z,t=(dx*d.x+dz*d.z)/hh;if(t>0&&t<best){const px=o.x+d.x*t-P.x,pz=o.z+d.z*t-P.z,y=o.y+d.y*t;if(px*px+pz*pz<.16&&y>.1&&y<1.85){best=t;hit=P;kind='player';}}}
+  if(ignore===P&&MP.on)for(const id in MP.others){const q=MP.others[id];if(!pvpOk(q))continue;if(q.d.c){const r=1.7;_m.set(q.x-o.x,(q.y||0)+.9-o.y,q.z-o.z);const t=_m.dot(d);if(t<0||t>best)continue;const qq=_m.lengthSq()-t*t;if(qq<r*r){best=t-Math.sqrt(r*r-qq);hit=id;kind='mp';}}
+    else{const dx=q.x-o.x,dz=q.z-o.z,hh=d.x*d.x+d.z*d.z;if(hh<1e-6)continue;const t=(dx*d.x+dz*d.z)/hh;if(t<0||t>best)continue;const px=o.x+d.x*t-q.x,pz=o.z+d.z*t-q.z,y=o.y+d.y*t-q.H.root.position.y;if(px*px+pz*pz<.2&&y>.1&&y<1.85){best=t;hit=id;kind='mp';}}}
   for(const c of cars){if(c===P.car&&ignore===P)continue;const r=c.type==='bike'?.8:1.7;_m.set(c.x-o.x,(c.y||0)+.9-o.y,c.z-o.z);const t=_m.dot(d);if(t<0||t>best)continue;const q=_m.lengthSq()-t*t;if(q<r*r){best=t-Math.sqrt(r*r-q);hit=c;kind='car';}}
   if(d.y<-1e-3){const t=-o.y/d.y;if(t<best){best=t;hit=null;kind='ground';}}
   for(let t=1;t<best;t+=1){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(inBld(x,z,y)&&y<60){best=t;hit=null;kind='wall';break;}}
@@ -2608,10 +2611,11 @@ function rayHit(o,d,range,ignore){let best=range,hit=null,kind=null;
 function fireWeapon(){const w=P.weapon,W=WEAP[w];if(!W)return;if(save.ammo[w]<=0){sfx('empty');showPrompt(L('Hết đạn · mua thêm ở Súng Tầm Xa','Out of ammo · buy more at Long Range Guns'),1.4);P.trigger=false;return;}
   save.ammo[w]--;P.fireCD=W.rate;P.lastShot=time;P.lastPunch=time;sfx(w);cam.shake=Math.max(cam.shake,w==='rifle'?.06:.03);
   muzzlePos(P.H,_o);if(P.aiming){camera.updateMatrixWorld();camera.getWorldDirection(_d);const co=camera.position.clone();const ch=rayHit(co,_d.clone(),W.range+8,P);const tgt=co.addScaledVector(_d,ch.kind?ch.t:60);_d.copy(tgt).sub(_o).normalize();}
-  else{const f=nearestFoe(W.range*.6,1.2);if(f){P.h=Math.atan2(f.x-P.x,f.z-P.z);_d.set(f.x-_o.x,1.25-_o.y,f.z-_o.z).normalize();}else _d.set(Math.sin(P.h),0,Math.cos(P.h));}
+  else{const f=pvpPick(nearestFoe(W.range*.6,1.2),W.range*.6,1.2);if(f){P.h=Math.atan2(f.x-P.x,f.z-P.z);_d.set(f.x-_o.x,1.25-_o.y,f.z-_o.z).normalize();}else _d.set(Math.sin(P.h),0,Math.cos(P.h));}
   _d.x+=rnd(-1,1)*W.spread;_d.y+=rnd(-1,1)*W.spread;_d.z+=rnd(-1,1)*W.spread;_d.normalize();
-  const r=rayHit(_o,_d,W.range,P),end=_o.clone().addScaledVector(_d,r.t);addTracer(_o,end);fx3(_o.x,_o.y,_o.z,false);if(stHeli&&stHeliHit(_o,_d,r.t,W.dmg*.35))r.kind=null;
+  const r=rayHit(_o,_d,W.range,P),end=_o.clone().addScaledVector(_d,r.t);addTracer(_o,end);if(MP.on)pvpShot(_o,end,w);fx3(_o.x,_o.y,_o.z,false);if(stHeli&&stHeliHit(_o,_d,r.t,W.dmg*.35))r.kind=null;
   if(r.kind==='npc'){const n=r.hit;lastFoe={n,t:time};hurtNPC(n,W.dmg*rnd(.85,1.15),_d.x,_d.z,'player',w==='rifle'&&Math.random()<.4);if(n.kind==='cop')crime(2,true);fx3(end.x,end.y,end.z,true);}
+  else if(r.kind==='mp'){pvpSend(r.hit,'g',W.dmg*rnd(.85,1.15)*.6,_d.x,_d.z);fx3(end.x,end.y,end.z,false);sfx('hit');}
   else if(r.kind==='car'){const c=r.hit;c.hp-=W.dmg*.5;sfx('ric');fx3(end.x,end.y,end.z,false);if(c.kind==='police')crime(1,true);if(c.driver&&c.kind==='traffic'&&Math.random()<.4)bailOut(c);}
   else if(r.kind){sfx('ric');fx3(end.x,end.y,end.z,true);}
   // gunfire scares people nearby; cops who see it react
@@ -2687,7 +2691,7 @@ function exitCarNow(){if(P.fall)fallEnd();if(P.boat)boatLeave(true);if(P.plane){
 function mount(c){if(c.type!=='bike')return;const H=P.H;scene.remove(H.root);H.root.position.set(0,.05,-.25);H.root.rotation.set(0,0,0);c.m.bg.add(H.root);H.root.visible=true;rideBikePose(H);P.bike=c;}
 function dismount(){if(!P.bike)return;const H=P.H;P.bike.m.bg.remove(H.root);scene.add(H.root);H.legL.rotation.z=H.legR.rotation.z=0;H.hips.position.y=.95;H.root.rotation.set(0,0,0);P.bike=null;}
 function loseDirty(){const d=P.dirty;P.dirty=0;if(heist&&heist.stage!=='done')heist=null;return d;}
-function wasted(){if(STORY)stDied();const fine=Math.min(save.money,Math.max(100,Math.round(save.money*.08)));save.money-=fine;const d=loseDirty();exitCarNow();clearChaos();failMission('Bất tỉnh giữa nhiệm vụ');
+function wasted(){if(MP.on&&PVP.byT>time&&!STORY){pvpDown();return;}if(STORY)stDied();const fine=Math.min(save.money,Math.max(100,Math.round(save.money*.08)));save.money-=fine;const d=loseDirty();exitCarNow();clearChaos();failMission('Bất tỉnh giữa nhiệm vụ');
   P.koT=3.2;P.H.ko=1;setTimeout(()=>{P.H.ko=0;P.koT=0;P.hp=maxHp();spawnAt(SP.hospital.x,SP.hospital.z,0);P.inv=3;},2600);
   if(!STORY)banner('BẤT TỈNH',`Tỉnh dậy ở bệnh viện · viện phí ${fmt$(fine)}${d?` · mất ${fmt$(d)} tiền nóng`:''}`,3.6);writeSave();}
 function busted(){const fine=Math.min(save.money,Math.round(save.money*.1));save.money-=fine;const d=loseDirty();exitCarNow();clearChaos();failMission('Bị bắt giữa nhiệm vụ');
@@ -6941,7 +6945,7 @@ function snapAt(o,delay){const b=o.sb;if(!b||!b.length)return null;const rt=perf
 function mpSet(id,d){if(!d||id===MP.uid)return;let o=MP.others[id];
   if(!o){o=MP.others[id]={d,x:d.x,z:d.z,y:d.y||0,h:d.h||0,spd:0,H:makeHuman(lookFor(d.k,d.o,d.cap,d.w2)),tag:mpTag(String(d.n||'Player').slice(0,18)),car:null,ct:'',name:d.n};resetHuman(o.H);}
   else{if(d.n!==o.name){scene.remove(o.tag);o.tag=mpTag(String(d.n||'Player').slice(0,18));o.name=d.n;}if(d.k!==o.d.k||d.o!==o.d.o||d.cap!==o.d.cap||d.w2!==o.d.w2){scene.remove(o.H.root);o.H=makeHuman(lookFor(d.k,d.o,d.cap,d.w2));resetHuman(o.H);}o.d=d;}
-  snapPush(o,d.x,d.y||0,d.z,d.h||0);if(d.p&&o.H)o.H.punchT=.32;mpMsgs(id,o,d);}
+  snapPush(o,d.x,d.y||0,d.z,d.h||0);if(d.p&&o.H)o.H.punchT=.32;mpMsgs(id,o,d);pvpMsgs(id,o,d);}
 function mpStart(){if(!MP.on)return;try{MP.ref=MP.db.ref('mp/players/'+MP.uid);MP.ref.onDisconnect().remove();MP.list=MP.db.ref('mp/players');
     MP.db.ref('.info/serverTimeOffset').on('value',s=>{MP.off=MPOFF=s.val()||0;});MP.list.on('child_added',s=>mpSet(s.key,s.val()));MP.list.on('child_changed',s=>mpSet(s.key,s.val()));MP.list.on('child_removed',s=>mpDrop(s.key));}catch(e){console.warn('mp',e);MP.on=false;return;}
   MP.el=document.createElement('div');MP.el.className='nc-mp';MP.el.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:30;background:rgba(10,12,20,.72);color:#c1f354;font:800 13px Inter,system-ui,sans-serif;padding:6px 14px;border-radius:999px;border:1px solid rgba(193,243,84,.4);pointer-events:none';
@@ -6985,10 +6989,10 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;mpUiTick();MP.t-=dt;const now=Date
   if(MPGUEST.on){if(!was&&ACC.on)accClear();for(const c of cars.slice())if(c.kind==='traffic'&&c!==P.car&&!c.mission)removeCar(c);for(const n of npcs.slice())if(n.kind==='ped'&&!n.mission&&n.state!=='fight')removeNPC(n);}
   else if(was){for(let k=0;k<Math.min(8,Q.traffic);k++)spawnTraffic(true);for(let k=0;k<Math.min(10,Q.peds);k++)spawnPed();}
   if(MP.t<=0){MP.t=Math.max(-.02,MP.t)+1/45;const c=P.car,src=c||P,tn=performance.now(),el=Math.max(.004,(tn-(MP.lt||tn-40))/1000);MP.lt=tn;MP.wt=(MP.wt||0)-el;MP.st=(MP.st||0)-el;const d={x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.plane?P.plane.h:P.h)*100)/100,
-      s:Math.round((c?Math.abs(c.vf||0):P.plane?P.plane.spd||0:Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,g:MPGUEST.on?1:0,p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP,pl:P.plane?AIR.planes.indexOf(P.plane)+1:0};if(P.plane){d.pp=Math.round((P.plane.p||0)*100)/100;d.pr=Math.round((P.plane.r||0)*100)/100;d.pa=P.plane.air?1:0;}
+      s:Math.round((c?Math.abs(c.vf||0):P.plane?P.plane.spd||0:Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,g:MPGUEST.on?1:0,p:mpPunch>0?1:0,dn:(PVP.down||(P.koT>0&&P.H.ko))?1:0,t:firebase.database.ServerValue.TIMESTAMP,pl:P.plane?AIR.planes.indexOf(P.plane)+1:0};if(P.plane){d.pp=Math.round((P.plane.p||0)*100)/100;d.pr=Math.round((P.plane.r||0)*100)/100;d.pa=P.plane.air?1:0;}
     /* pose up to 45 Hz (once per frame); traffic/people ghosts stay 25 Hz, name/look/houses every 0.5 s */
     if(!MP.sent||MP.st<=0){MP.st=.5;d.n=MP.name;d.k=save.char||'joseph';d.o=save.outfit||'base';d.w2=CLW.pack(save);d.cap=save.cap?1:0;d.hs=save.houses.join(',');}if(!MP.sent||MP.wt<=0){MP.wt=.04;d.w=mpWorld();}
-    MP.lx=P.x;MP.lz=P.z;mpPunch=0;(MP.sent?MP.ref.update(d):MP.ref.set(d)).then(()=>{MP.err=0;MP.sent=1;}).catch(e=>{MP.err=1;MP.sent=0;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
+    if(PVP.hit){d.hit=PVP.hit;PVP.hit=null;}if(PVP.sh){d.sh=PVP.sh;PVP.sh=null;}MP.lx=P.x;MP.lz=P.z;mpPunch=0;(MP.sent?MP.ref.update(d):MP.ref.set(d)).then(()=>{MP.err=0;MP.sent=1;}).catch(e=>{MP.err=1;MP.sent=0;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
   let n=1;for(const id in MP.others){const o=MP.others[id],d=o.d;if(d.t&&now-d.t>45000){mpDrop(id);continue;}n++;
     const k=1-Math.exp(-10*dt),sn=snapAt(o,60);if(sn){o.x=sn[1];o.y=sn[2];o.z=sn[3];o.h=sn[4];}else{o.x+=(d.x-o.x)*k;o.z+=(d.z-o.z)*k;o.y+=((d.y||0)-o.y)*k;o.h=lerpA(o.h,d.h||0,k);}
     const vis=(d.i||null)===(P.inside||null);
@@ -6998,13 +7002,59 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;mpUiTick();MP.t-=dt;const now=Date
       o.car.g.visible=vis;syncCar({x:o.x,z:o.z,h:o.h,y:o.y,mesh:o.car.g});o.H.root.visible=false;o.tag.position.set(o.x,heightAt(o.x,o.z)+3,o.z);}
     else if(d.r){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}o.H.root.visible=false;o.tag.position.set(o.x+.6,heightAt(o.x,o.z)+3.4,o.z);}
     else{if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}
-      o.H.root.visible=vis;o.H.root.position.set(o.x,(d.i?0:groundY(o.x,o.z))+o.y,o.z);o.H.root.rotation.y=o.h;o.spd+=((d.s||0)-o.spd)*k;animHuman(o.H,dt,o.spd,time);o.tag.position.set(o.x,o.H.root.position.y+2.35,o.z);}
-    o.tag.visible=vis&&hyp(o.x-P.x,o.z-P.z)<160;mpEnts(o,dt);}
+      o.H.root.visible=vis;o.H.root.position.set(o.x,(d.i?0:groundY(o.x,o.z))+o.y,o.z);o.H.root.rotation.y=o.h;o.spd+=((d.s||0)-o.spd)*k;o.H.ko=d.dn?1:0;o.H.aim=(o.aimT||0)>time?1:0;animHuman(o.H,dt,d.dn?0:o.spd,time);o.tag.position.set(o.x,o.H.root.position.y+2.35,o.z);}
+    o.tag.visible=vis&&hyp(o.x-P.x,o.z-P.z)<160;if(vis)pvpRam(o,id);mpEnts(o,dt);}
   // riding in a friend's car: stay in their seat until they stop driving or you press F
   if(P.ride&&P.ridePl){const o=MP.others[P.ride];if(o&&o.d.pl&&!o.d.i&&o.lp){P.ridePl=o.lp;P.x=o.x;P.z=o.z;P.y=o.y;P.h=o.h;P.H.root.visible=false;}else mpPlaneLeave(true);}
   else if(P.ride){const o=MP.others[P.ride];if(!o||!o.d.c||o.d.i){mpRideOff();showPrompt(L('Bạn đã xuống xe','You got out of the car'),1.6);}else{P.x=o.x;P.z=o.z;P.y=0;P.h=o.h;P.H.root.visible=false;P.H.root.position.set(o.x,groundY(o.x,o.z),o.z);}}
   {let pax=[];for(const id in MP.others)if(MP.others[id].d.r===MP.uid)pax.push(MP.others[id].d.n);const s=pax.join(', ');if(s!==(MP.pax||'')){if(s&&s.length>(MP.pax||'').length)showPrompt(s+(P.plane?L(' đang ngồi trên máy bay của bạn',' is on board your plane'):L(' đang đi cùng xe bạn',' is riding with you')),2.2);MP.pax=s;}}
   if(MP.el&&(MP.n!==n||MP.errN!==MP.err)){MP.n=n;MP.errN=MP.err;MP.el.textContent='🌐 '+L('Đang online: ','Online: ')+n+(MP.err?L(' · lỗi kết nối',' · connection error'):'');}}
+
+/* ===================== PVP: punch, ram and shoot other players (no blood: a hit knocks them out) =====================
+   The attacker decides a hit and sends hit:{id,u,k,d,fx,fz,t} in its own mp/players/{uid} node with the next pose write
+   (k: p jab/cross, k kick, g gunshot, c run over by a car, v car rams car). The target applies it (block, armour, knock-down)
+   and when its health runs out it falls down (pvpDown), writes kb:{id,by} and wakes at the hospital; the attacker gets a banner.
+   Shots also go out as sh:[ox,oy,oz,ex,ey,ez,weapon,seq] so everyone nearby sees the tracer. No database rules change. */
+const PVP={seq:0,ss:0,hit:null,sh:null,by:null,byT:-1,down:0};
+function pvpOk(o){const d=o&&o.d;return !!d&&!d.r&&!d.pl&&!d.dn&&(d.i||null)===(P.inside||null)&&!P.ride&&!P.plane;}
+function pvpFoe(r,cone){if(!MP.on)return null;let b=null,bd=r;for(const id in MP.others){const o=MP.others[id];if(!pvpOk(o)||o.d.c)continue;const dd=hyp(o.x-P.x,o.z-P.z);
+    if(dd<bd&&(cone===undefined||Math.abs(angD(Math.atan2(o.x-P.x,o.z-P.z),P.h))<cone)){bd=dd;b=id;}}
+  if(!b)return null;const id=b;return{mp:id,get x(){const o=MP.others[id];return o?o.x:1e9;},get z(){const o=MP.others[id];return o?o.z:1e9;}};}
+function pvpPick(best,r,cone){const m=pvpFoe(r,cone);if(!m)return best;if(!best)return m;return hyp(m.x-P.x,m.z-P.z)<hyp(best.x-P.x,best.z-P.z)?m:best;}
+function pvpSend(id,k,dmg,fx,fz){if(!MP.on||!MP.ref)return;PVP.seq++;PVP.hit={id:String(MP.uid).slice(0,6)+Date.now().toString(36)+PVP.seq,u:id,k,d:Math.round(dmg*10)/10,fx:Math.round(fx*100)/100,fz:Math.round(fz*100)/100,t:Date.now()+MP.off};}
+function pvpPunch(id,A,fx,fz,hy){const o=MP.others[id];if(!o)return;const kick=A.kind==='kick';pvpSend(id,kick?'k':'p',rnd(...A.dmg)*.55,fx,fz);
+  o.H.hitT=.3;cam.shake=kick?.2:.1;hitStop=kick?.09:.05;sfx(kick?'heavy':'hit');fx3(o.x-fx*.35,hy,o.z-fz*.35,false);}
+function pvpShot(o,e,w){PVP.ss++;const r=v=>Math.round(v*10)/10;PVP.sh=[r(o.x),r(o.y),r(o.z),r(e.x),r(e.y),r(e.z),w,PVP.ss];}
+/* driving into another player: on foot they are knocked down, a car gets shoved */
+function pvpRam(o,id){const c=P.car;if(!c||!pvpOk(o)||(o.ramT||0)>time)return;const sp=Math.abs(c.vf||0);if(sp<6)return;if(Math.abs((o.y||0)-(c.y||0))>2)return;
+  const dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>(o.d.c?30:16))return;const fx=Math.sin(c.h),fz=Math.cos(c.h),lz=dx*fx+dz*fz,lx=dx*-fz+dz*fx,s=Math.sign(c.vf);
+  if(!o.d.c){if(Math.abs(lx)<1.35&&Math.abs(lz)<2.6){o.ramT=time+1.2;pvpSend(id,'c',sp*2.4,fx*s,fz*s);c.vx*=.85;c.vz*=.85;cam.shake=.2;sfx('heavy');}}
+  else if(Math.abs(lx)<2.3&&Math.abs(lz)<4.3){o.ramT=time+1;const l=Math.hypot(dx,dz)||1;pvpSend(id,'v',Math.min(30,sp),dx/l,dz/l);c.vx*=.4;c.vz*=.4;cam.shake=.3;sfx('crash');}}
+/* the target's side: apply a hit that another player sent to me */
+function pvpRecv(id,o,h){if(o.hid===h.id)return;o.hid=h.id;const now=Date.now()+MP.off;if(Math.abs(now-(h.t||0))>5000)return;
+  if(PVP.down||P.koT>0||P.inv>0||P.ride||P.plane||(o.d.i||null)!==(P.inside||null))return;
+  const dd=hyp(o.x-P.x,o.z-P.z),lim=h.k==='g'?140:h.k==='c'||h.k==='v'?14:5;if(dd>lim)return;
+  const dmg=Math.max(0,Math.min(60,+h.d||0)),fx=clamp(+h.fx||0,-1,1),fz=clamp(+h.fz||0,-1,1);
+  if(h.k==='v'){if(P.car){P.car.vx+=fx*dmg*.6;P.car.vz+=fz*dmg*.6;}cam.shake=.3;sfx('crash');return;}
+  PVP.by=id;PVP.byT=time+.25;
+  if(h.k==='p'||h.k==='k'){if(P.car)return;const kick=h.k==='k',facing=Math.abs(angD(Math.atan2(o.x-P.x,o.z-P.z),P.h))<1.4;let d2=dmg;
+    if(P.blocking&&facing){d2*=.2;sfx('block');fx3(P.x-fx*.5,1.4,P.z-fz*.5,true);}
+    else{sfx(kick?'heavy':'hit');fx3(P.x-fx*.4,kick?1:1.45,P.z-fz*.4,false);P.H.hitSide=Math.random()<.5?-1:1;P.kvx=(P.kvx||0)+fx*(kick?6:2.5);P.kvz=(P.kvz||0)+fz*(kick?6:2.5);cam.shake=kick?.22:.12;}
+    hurtPlayer(d2,null);if(kick&&!(P.blocking&&facing)&&P.hp>0&&P.koT<=0){P.koT=1.25;P.H.ko=1;P.getUp=true;}}
+  else if(h.k==='g'){hurtPlayer(P.car?dmg*.35:dmg,null);P.H.hitT=.25;cam.shake=Math.max(cam.shake,.1);if(!P.car)fx3(P.x,1.3,P.z,false);}
+  else if(h.k==='c'){if(P.car)return;hurtPlayer(dmg,null);if(P.hp>0&&!PVP.down){P.koT=1.4;P.H.ko=1;P.getUp=true;}P.x+=fx*2;P.z+=fz*2;const p=resolve(P.x,P.z,.4);if(p){P.x+=p[0];P.z+=p[1];}cam.shake=.3;sfx('heavy');}
+  PVP.byT=-1;}
+/* health ran out from another player's hit: fall down, tell them, wake up at the hospital (no fine) */
+function pvpDown(){const id=PVP.by,o=MP.others[id],nm=String(o&&o.d.n||'Player').slice(0,18);PVP.byT=-1;PVP.down=1;exitCarNow();P.hp=0;P.koT=6;P.H.ko=1;P.getUp=false;P.pend=null;
+  if(typeof aimOff==='function')aimOff();
+  try{MP.ref.update({kb:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),by:id,t:firebase.database.ServerValue.TIMESTAMP}});}catch(_){}
+  banner(L('BỊ HẠ GỤC','KNOCKED OUT'),L(nm+' đã hạ gục bạn · tỉnh dậy ở bệnh viện',nm+' knocked you out · you wake up at the hospital'),3.6);
+  setTimeout(()=>{P.H.ko=0;P.koT=0;PVP.down=0;P.hp=maxHp();spawnAt(SP.hospital.x,SP.hospital.z,0);P.inv=4;},5200);}
+/* everything another player sent that concerns fights: hits on me, my knockouts of them, their gunshots */
+function pvpMsgs(id,o,d){const now=Date.now()+MP.off;
+  if(d.hit&&d.hit.u===MP.uid&&d.hit.id)pvpRecv(id,o,d.hit);
+  if(d.kb&&d.kb.id&&d.kb.id!==o.kbid){const first=o.kbid===undefined;o.kbid=d.kb.id;if(!first||now-(d.kb.t||0)<8000){if(d.kb.by===MP.uid){sfx('heavy');banner(L('HẠ GỤC!','KNOCKOUT!'),L('Bạn đã hạ gục ','You knocked out ')+String(d.n||o.name||'Player').slice(0,18),2.6);}}}
+  if(d.sh&&d.sh[7]!==o.shid){const first=o.shid===undefined;o.shid=d.sh[7];const s=d.sh;if(!first&&(d.i||null)===(P.inside||null)&&hyp(s[0]-P.x,s[2]-P.z)<Q.cull){const a=new T.Vector3(s[0],s[1],s[2]),b=new T.Vector3(s[3],s[4],s[5]);addTracer(a,b);fx3(a.x,a.y,a.z,false);if(hyp(s[0]-P.x,s[2]-P.z)<70&&WEAP[s[6]])sfx(s[6]);o.H.aim=1;o.aimT=time+.6;}}}
 
 /* ===================== MP EXTRAS: plane passengers, in-game chat, money transfer · TOLL BOOTHS =====================
    Everything travels inside the player's own mp/players/{uid} node (m: chat line, tx: a money offer, ack: a received offer),
@@ -7179,7 +7229,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
