@@ -602,3 +602,5 @@ Python helper scripts used during development:
 - Smooth (`low`): `Q.cap=60` frame cap in `frame()` (`capNext`), fewer peds/cars (18/18), grass radius 20. Any tier: the pause menu redraws ~12 fps when not in multiplayer.
 - lastzone.js: `QP.insane`, same `ULTRA/INSANE/AOS/GRS`, `QP.low.cap=60`.
 - Good and Ultra unchanged.
+
+- 10 Dec: Laptop Destroy button is purple (CSS `[data-gfx=insane]` in index.html, `[data-lzgfx=insane]` in lastzone.js).
