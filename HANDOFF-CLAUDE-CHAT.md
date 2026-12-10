@@ -595,3 +595,10 @@ Python helper scripts used during development:
 - sameRoom(d) replaces every "(d.i||null)===(P.inside||null)" check (remote player visibility, minimap, pvpOk/pvpRecv, gunshots, txNear): in house rooms the copy must match too.
 - Door: houseChoices(H) = own + online owners (houseOwners); one choice enters directly, more open the HPICK picker (houseEnter). Garden door (bdoor) uses the same.
 - Safe robbery now targets the copy's owner (hrOwner via hiMe); owner only pays if the robber's d.hi is the owner's uid.
+
+## Graphics rework + Laptop Destroy tier (10 Dec 2026)
+- New 4th graphics tier `insane` ("💻💥 Laptop Destroy") in Nexus City and Last Zone. Buttons: `data-gfx="insane"` (index.html, city panels), `data-lzgfx` / `#lzQ` (lastzone.js).
+- city.js: `ULTRA` (ultra or insane) and `INSANE` flags next to `const GFX`; every old `GFX==='ultra'` check now uses `ULTRA`. Insane: 2–2.5x pixel ratio, 8192 shadow map (clamped to maxTextureSize) over ±130 m, 2K Poly Haven PBR (`PBR.res`), AO 28 samples at full res (`AOS`), sun shafts 96 samples at half res (`GRS`), grass radius 50 and denser, cull 320, 64 peds / 58 cars. Never auto-downgraded.
+- Smooth (`low`): `Q.cap=60` frame cap in `frame()` (`capNext`), fewer peds/cars (18/18), grass radius 20. Any tier: the pause menu redraws ~12 fps when not in multiplayer.
+- lastzone.js: `QP.insane`, same `ULTRA/INSANE/AOS/GRS`, `QP.low.cap=60`.
+- Good and Ultra unchanged.

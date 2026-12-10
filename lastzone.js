@@ -40,9 +40,11 @@ if(opt.playerName&&!save.name)save.name=opt.playerName;
 function writeSave(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(_){}if(opt.onSave)opt.onSave(save);}
 // graphics tiers, like Nexus City: Smooth (lean), Good (post FX, HDRI, photo bumps), Ultra (everything, supersampled, AO, sun shafts, never auto-lowered)
 const DPR=window.devicePixelRatio||1;
-const QP={low:{pr:1,shadow:0,grass:0,far:460,trees:.6,aa:false},mid:{pr:Math.min(DPR,1.25),shadow:2048,grass:4200,far:760,trees:.9,aa:true},ultra:{pr:Math.min(2,Math.max(1.5,DPR)),shadow:4096,grass:9000,far:1100,trees:1,aa:true}};
+const QP={low:{pr:1,shadow:0,grass:0,far:460,trees:.6,aa:false,cap:60},mid:{pr:Math.min(DPR,1.25),shadow:2048,grass:4200,far:760,trees:.9,aa:true},ultra:{pr:Math.min(2,Math.max(1.5,DPR)),shadow:4096,grass:9000,far:1100,trees:1,aa:true},
+  // Laptop Destroy: Ultra and then much more (2-2.5x supersampling, 8K shadows over a wider area, dense grass, longest view, denser AO and sun shafts)
+  insane:{pr:Math.min(2.5,Math.max(2,DPR*1.5)),shadow:8192,grass:22000,far:1500,trees:1,aa:true}};
 if(save.quality==='high')save.quality='ultra';if(!QP[save.quality])save.quality=MOBILE?'low':'mid';if(!save.play)save.play='single';
-let Q=QP[save.quality];const GFX=save.quality;
+let Q=QP[save.quality];const GFX=save.quality,ULTRA=GFX==='ultra'||GFX==='insane',INSANE=GFX==='insane';
 /* ---------- renderer ---------- */
 const renderer=new T.WebGLRenderer({antialias:!MOBILE,powerPreference:'high-performance'});
 renderer.setPixelRatio(Q.pr);renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
@@ -70,17 +72,17 @@ try{const pm=new T.PMREMGenerator(renderer);const es=new T.Scene();es.add(new T.
   let sum=0;for(let i=0;i<px.length;i+=4)sum+=px[i]+px[i+1]+px[i+2];if(!(sum>300))ENV=null;}catch(e){ENV=null;}
 scene.environment=ENV;const ENV_OK=!!ENV;
 const hemi=new T.HemisphereLight(lin('#cfe3ff'),lin('#5b5040'),.75);scene.add(hemi);
-const sun=new T.DirectionalLight(lin('#fff1d6'),2.6);sun.castShadow=!!Q.shadow;if(Q.shadow)sun.shadow.mapSize.set(Q.shadow,Q.shadow);
-{const c=sun.shadow.camera;c.left=-70;c.right=70;c.top=70;c.bottom=-70;c.near=10;c.far=600;}sun.shadow.bias=-.0003;sun.shadow.normalBias=.05;scene.add(sun,sun.target);
+const sun=new T.DirectionalLight(lin('#fff1d6'),2.6);sun.castShadow=!!Q.shadow;if(Q.shadow){const SM=Math.min(Q.shadow,renderer.capabilities.maxTextureSize||4096);sun.shadow.mapSize.set(SM,SM);}
+{const c=sun.shadow.camera,E=INSANE?120:70;c.left=-E;c.right=E;c.top=E;c.bottom=-E;c.near=10;c.far=600;}sun.shadow.bias=-.0003;sun.shadow.normalBias=.05;scene.add(sun,sun.target);
 const flashLight=new T.PointLight(lin('#ffc777'),0,14,2);scene.add(flashLight);
 /* ---------- post-processing (shared with Nexus City): bloom, colour grade, vignette, grain, FXAA; Ultra adds ambient occlusion and sun shafts ---------- */
-const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',w:1,h:1,ao:GFX==='ultra',gr:GFX==='ultra',dof:0,focus:20};
+const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',w:1,h:1,ao:ULTRA,gr:ULTRA,dof:0,focus:20};const AOS=INSANE?28:12,GRS=INSANE?96:48;
   const depthOK=gl2||!!renderer.extensions.get('WEBGL_depth_texture');if(!depthOK){o.ao=o.gr=false;}
   const mkRT=(w,h,ms,depth)=>{const opt={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.UnsignedByteType};
     const rt=ms&&gl2&&T.WebGLMultisampleRenderTarget?new T.WebGLMultisampleRenderTarget(w,h,opt):new T.WebGLRenderTarget(w,h,opt);if(rt.samples!==undefined&&ms)rt.samples=4;
     if(depth){rt.depthTexture=new T.DepthTexture(w,h);rt.depthTexture.type=gl2?T.UnsignedIntType:T.UnsignedShortType;}return rt;};
   // Ultra renders without MSAA so the depth buffer can be read (ambient occlusion, sun shafts, depth of field); FXAA smooths the edges instead
-  const useDepth=depthOK&&GFX==='ultra';
+  const useDepth=depthOK&&ULTRA;
   const main=mkRT(4,4,!useDepth,useDepth),b1=mkRT(4,4),b2=mkRT(4,4),b3=mkRT(4,4),b4=mkRT(4,4),aoA=mkRT(4,4),aoB=mkRT(4,4),grA=mkRT(4,4),grB=mkRT(4,4),dfA=mkRT(4,4),dfB=mkRT(4,4);
   const cam=new T.OrthographicCamera(-1,1,1,-1,0,1),tri=new T.BufferGeometry();tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));tri.setAttribute('uv',new T.Float32BufferAttribute([0,0,2,0,0,2],2));
   const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -98,16 +100,16 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
     float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+seed)*43758.5453);}
     void main(){float d=texture2D(tDepth,vUv).x;if(d>.99999){gl_FragColor=vec4(1.);return;}vec3 P=vpos(vUv);vec3 N=normalize(cross(dFdx(P),dFdy(P)));
       float rs=radius/(-P.z*tanH*2.)*1.;float a0=hash(vUv*1000.)*6.2832,occ=0.;
-      for(int i=0;i<12;i++){float fi=float(i)+.5;float r=rs*fi/12.;float an=a0+fi*2.4;vec2 uv=vUv+vec2(cos(an),sin(an))*r*vec2(1./aspect,1.);
+      for(int i=0;i<${AOS};i++){float fi=float(i)+.5;float r=rs*fi/${AOS}.;float an=a0+fi*2.4;vec2 uv=vUv+vec2(cos(an),sin(an))*r*vec2(1./aspect,1.);
         vec3 S=vpos(uv)-P;float l=length(S);occ+=max(0.,dot(N,S/l)-.08)*(1.-smoothstep(radius*.6,radius*1.8,l));}
-      float a=clamp(1.-occ/12.*inten,0.,1.);gl_FragColor=vec4(a,a,a,1.);}`,
+      float a=clamp(1.-occ/${AOS}.*inten,0.,1.);gl_FragColor=vec4(a,a,a,1.);}`,
     {tDepth:{value:null},px:{value:new T.Vector2()},tanH:{value:.5},aspect:{value:1},radius:{value:1.6},inten:{value:1.9},seed:{value:0},cNear:{value:.2},cFar:{value:2800}},true);
   // sun shafts: sky pixels near the sun, smeared toward the sun on screen
   const grMask=pass(`uniform sampler2D tDiffuse,tDepth;uniform vec2 sun;uniform float aspect;varying vec2 vUv;
     void main(){float d=texture2D(tDepth,vUv).x;vec3 c=texture2D(tDiffuse,vUv).rgb;float sky=step(.9999,d);vec2 q=(vUv-sun)*vec2(aspect,1.);float k=sky*(1.-smoothstep(0.,.55,length(q)));gl_FragColor=vec4(c*k,1.);}`,
     {tDiffuse:{value:null},tDepth:{value:null},sun:{value:new T.Vector2(.5,.5)},aspect:{value:1}});
   const grBlur=pass(`uniform sampler2D tDiffuse;uniform vec2 sun;varying vec2 vUv;
-    void main(){vec2 d=(vUv-sun)/48.*.9;vec2 uv=vUv;vec3 c=vec3(0.);float w=1.;for(int i=0;i<48;i++){uv-=d;c+=texture2D(tDiffuse,uv).rgb*w;w*=.96;}gl_FragColor=vec4(c/18.,1.);}`,{tDiffuse:{value:null},sun:{value:new T.Vector2(.5,.5)}});
+    void main(){vec2 d=(vUv-sun)/${GRS}.*.9;vec2 uv=vUv;vec3 c=vec3(0.);float w=1.;for(int i=0;i<${GRS};i++){uv-=d;c+=texture2D(tDiffuse,uv).rgb*w;w*=${INSANE?'.98':'.96'};}gl_FragColor=vec4(c/${INSANE?'36.':'18.'},1.);}`,{tDiffuse:{value:null},sun:{value:new T.Vector2(.5,.5)}});
   const fin=pass(`uniform sampler2D tDiffuse,tB1,tB2,tAO,tGR,tDOF,tDepth;uniform vec2 px;uniform float bloom,time,grade,night,grain,aa,aoOn,grI,dof,focus;varying vec2 vUv;${LIN}
     float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     vec3 fxaa(vec2 uv){vec3 rgbM=texture2D(tDiffuse,uv).rgb;if(aa<.5)return rgbM;vec3 L=vec3(.299,.587,.114);
@@ -133,7 +135,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
       gl_FragColor=vec4(c,1.);}`,{tDiffuse:{value:null},tB1:{value:null},tB2:{value:null},tAO:{value:null},tGR:{value:null},tDOF:{value:null},tDepth:{value:null},px:{value:new T.Vector2()},bloom:{value:.55},time:{value:0},grade:{value:1},night:{value:0},grain:{value:.03},
       aa:{value:main.samples?0:1},aoOn:{value:0},grI:{value:0},dof:{value:0},focus:{value:20},cNear:{value:.2},cFar:{value:2800}});
   o.setSize=(w,h)=>{o.w=w;o.h=h;main.setSize(w,h);const w2=Math.max(1,w>>1),h2=Math.max(1,h>>1),w4=Math.max(1,w>>2),h4=Math.max(1,h>>2),w8=Math.max(1,w>>3),h8=Math.max(1,h>>3);
-    b1.setSize(w4,h4);b2.setSize(w4,h4);b3.setSize(w8,h8);b4.setSize(w8,h8);aoA.setSize(w2,h2);aoB.setSize(w2,h2);grA.setSize(w4,h4);grB.setSize(w4,h4);dfA.setSize(w4,h4);dfB.setSize(w4,h4);};
+    b1.setSize(w4,h4);b2.setSize(w4,h4);b3.setSize(w8,h8);b4.setSize(w8,h8);aoA.setSize(INSANE?w:w2,INSANE?h:h2);aoB.setSize(INSANE?w:w2,INSANE?h:h2);grA.setSize(INSANE?w2:w4,INSANE?h2:h4);grB.setSize(INSANE?w2:w4,INSANE?h2:h4);dfA.setSize(w4,h4);dfB.setSize(w4,h4);};
   const run=(p,src,dst)=>{if(src)p.u.tDiffuse.value=src.texture;renderer.setRenderTarget(dst);renderer.render(p.sc,cam);};
   const blur2=(a,b)=>{blur.u.dir.value.set(1/a.width,0);run(blur,a,b);blur.u.dir.value.set(0,1/a.height);run(blur,b,a);};
   const _sv=new T.Vector3();
@@ -189,8 +191,8 @@ if(GFX!=='low'&&!MOBILE){(async()=>{try{await lzJs('https://cdn.jsdelivr.net/npm
     const t=await new Promise((r,j)=>new T.RGBELoader().setDataType(T.UnsignedByteType).load(PH+'HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_puresky_1k.hdr',r,null,j));
     const pm=new T.PMREMGenerator(renderer);const e=pm.fromEquirectangular(t).texture;t.dispose();pm.dispose();scene.environment=e;hemi.intensity=.5;water.material.envMapIntensity=1.5;}catch(err){console.warn('lz hdri',err);}})();
   const img=u=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=rej;im.src=u;});
-  setTimeout(async()=>{try{const n='leafy_grass',b=PH+'Textures/jpg/1k/'+n+'/'+n+'_';const[nm,rg]=await Promise.all([img(b+'nor_gl_1k.jpg'),GFX==='ultra'?img(b+'rough_1k.jpg'):Promise.resolve(null)]);
-      const mk=im=>{const x=new T.Texture(im);x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(MAP/5,MAP/5);x.anisotropy=Math.min(GFX==='ultra'?16:8,renderer.capabilities.getMaxAnisotropy());x.needsUpdate=true;return x;};
+  setTimeout(async()=>{try{const n='leafy_grass',rs=INSANE?'2k':'1k',b=PH+'Textures/jpg/'+rs+'/'+n+'/'+n+'_';const[nm,rg]=await Promise.all([img(b+'nor_gl_'+rs+'.jpg'),ULTRA?img(b+'rough_'+rs+'.jpg'):Promise.resolve(null)]);
+      const mk=im=>{const x=new T.Texture(im);x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(MAP/5,MAP/5);x.anisotropy=Math.min(ULTRA?16:8,renderer.capabilities.getMaxAnisotropy());x.needsUpdate=true;return x;};
       TERM.normalMap=mk(nm);TERM.normalScale=new T.Vector2(.7,.7);if(rg){TERM.roughnessMap=mk(rg);}TERM.needsUpdate=true;}catch(err){console.warn('lz pbr',err);}},1200);}
 let WN=null;
 if(GFX!=='low'){const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),im=g.createImageData(S,S),hg=new Float32Array(S*S);
@@ -733,7 +735,7 @@ const css=document.createElement('style');css.textContent=`
 .lzl-modes button small{grid-column:1/-1;color:#9aa0ab;font-weight:500;font-size:12px}.lzl-modes button[aria-pressed=true]{border-color:#c1f354;background:rgba(193,243,84,.1)}.lzl-modes .tag{font-size:11px;color:#c1f354}
 .lzl-play{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lzl-play button{display:grid;gap:2px;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:700 15px Inter,sans-serif}.lzl-play small{color:#9aa0ab;font-weight:500;font-size:12px}.lzl-play button[aria-pressed=true]{border-color:#c1f354;background:rgba(193,243,84,.12)}
 .lzl-mp{display:grid;gap:6px;font:500 13px Inter,sans-serif;color:#c9ced6;line-height:1.45}.lzl-mp b{color:#c1f354;font-size:14px}
-.lzl-gfx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lzl-gfx button{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px;cursor:pointer;font:700 13px Inter,sans-serif}.lzl-gfx button[aria-pressed=true]{border-color:#c1f354;background:rgba(193,243,84,.12);color:#c1f354}
+.lzl-gfx{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.lzl-gfx button{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px;cursor:pointer;font:700 13px Inter,sans-serif}.lzl-gfx button[aria-pressed=true]{border-color:#c1f354;background:rgba(193,243,84,.12);color:#c1f354}
 .lzl-right{display:grid;gap:8px;align-content:start;justify-items:end}.lzl-right .lz-btn{width:170px}
 .lzl-bottom{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 .lzl-stats{display:flex;gap:18px;font:600 12px Inter,sans-serif;color:#aab}.lzl-stats b{display:block;font:700 22px "Space Grotesk",sans-serif;color:#fff}
@@ -838,7 +840,7 @@ function renderLobby(){const box=$('.lzl'),lv=1+Math.floor(save.xp/500),md=save.
   box.innerHTML=`<div class="lzl-top"><div class="lzl-logo">LAST<span> ZONE</span></div><div class="lzl-cur"><span class="lz-pill" data-a="topup" title="Nạp kim cương"><span style="color:#7fd8ff">◆</span><b>${fmtD(save.diamonds)}</b><span style="color:#c1f354">+</span></span><span class="lz-pill">Cấp <b>${lv}</b></span></div></div>
   <div class="lzl-left"><div class="lzl-card"><h3>Chế độ</h3><div class="lzl-play"><button type="button" data-play="single" aria-pressed="${save.play!=='multi'}"><b>${LZL('Chơi đơn','Solo')}</b><small>${LZL('Bạn và bot','You vs bots')}</small></button><button type="button" data-play="multi" aria-pressed="${save.play==='multi'}"><b>${LZL('Nhiều người','Multiplayer')}</b><small>${MPNEED} ${LZL('người thật','real players')}</small></button></div>
    ${save.play==='multi'?`<div class="lzl-mp"><b>${LZL(`Trận ${MPNEED} người thật`,`${MPNEED} real players per match`)}</b><span>${LZL(`Ghép trận khi đủ ${MPNEED} người online cùng bấm Bắt đầu. Nếu sau ${MPWAIT} giây chưa đủ người, trận tự huỷ.`,`The match starts once ${MPNEED} online players press Start. If there are not enough after ${MPWAIT} seconds, it is cancelled.`)}</span><span>${LZL('Không có bot · bo, đồ và máy bay giống nhau cho mọi người.','No bots · the zone, loot and plane are the same for everyone.')}</span></div>`:`<div class="lzl-modes">${Object.keys(MODES).map(k=>`<button type="button" data-mode="${k}" aria-pressed="${k===md}"><span>${MODES[k].n}</span><span class="tag">${MODES[k].bots+1} người</span><small>${MODES[k].d}</small></button>`).join('')}</div>`}</div>
-   <div class="lzl-card"><h3>Đồ hoạ</h3><div class="lzl-gfx">${[['low','Mượt'],['mid','Đẹp'],['ultra','Ultra']].map(([k,n])=>`<button type="button" data-lzgfx="${k}" aria-pressed="${k===GFX}">${n}</button>`).join('')}</div></div>
+   <div class="lzl-card"><h3>Đồ hoạ</h3><div class="lzl-gfx">${[['low','Mượt'],['mid','Đẹp'],['ultra','Ultra'],['insane','💻💥 Laptop Destroy']].map(([k,n])=>`<button type="button" data-lzgfx="${k}" aria-pressed="${k===GFX}">${n}</button>`).join('')}</div></div>
    <div class="lzl-card"><h3>Đảo Ngọc Lam</h3><span style="font-size:13px;color:#aab">7 khu vực, rừng, đồi, bãi biển và bo thu hẹp 7 lần. Nhảy dù, nhặt đồ, sống sót tới cuối.</span></div></div>
   <div class="lzl-right"><button class="lz-btn ghost" data-a="locker">Kho súng</button><button class="lz-btn pro" data-a="shop">Cửa hàng skin</button><button class="lz-btn ghost" data-a="topup">Nạp kim cương</button><button class="lz-btn ghost" data-a="settings">Cài đặt</button><button class="lz-btn ghost" data-a="help">Cách chơi</button></div>
   <div class="lzl-bottom"><div class="lzl-stats"><span><b>${save.stats.matches}</b>Trận</span><span><b>${save.stats.wins}</b>Top 1</span><span><b>${save.stats.top10}</b>Top 10</span><span><b>${save.stats.kills}</b>Hạ gục</span></div><button class="lz-btn lzl-start" data-a="start">BẮT ĐẦU</button></div>`;}
@@ -858,7 +860,7 @@ function openTopup(){panel(`<div class="lzl-head"><h2>Nạp kim cương</h2><but
 function openSettings(){panel(`<div class="lzl-head"><h2>Cài đặt</h2><button class="lz-btn ghost" data-a="close">Đóng</button></div><div class="lzl-set">
   <label>Tên trong trận<input class="input" id="lzName" maxlength="16" value="${(save.name||'').replace(/"/g,'')}" style="background:#1a1f27;border:1px solid #2a313b;color:#fff;border-radius:8px;padding:8px"></label>
   <label>Độ nhạy chuột: <span id="lzSensV">${save.sens.toFixed(1)}</span><input type="range" id="lzSens" min="0.3" max="2.5" step="0.1" value="${save.sens}"></label>
-  <label>Đồ hoạ<select id="lzQ" style="background:#1a1f27;border:1px solid #2a313b;color:#fff;border-radius:8px;padding:8px"><option value="low">Mượt (máy yếu, điện thoại)</option><option value="mid">Đẹp</option><option value="ultra">Ultra (đẹp nhất)</option></select></label>
+  <label>Đồ hoạ<select id="lzQ" style="background:#1a1f27;border:1px solid #2a313b;color:#fff;border-radius:8px;padding:8px"><option value="low">Mượt (máy yếu, điện thoại)</option><option value="mid">Đẹp</option><option value="ultra">Ultra (đẹp nhất)</option><option value="insane">Laptop Destroy (cực nặng)</option></select></label>
   <small style="color:#aab">Đổi mức đồ hoạ cần mở lại game để áp dụng hết.</small><button class="lz-btn" data-a="saveset">Lưu</button></div>`);$('#lzQ').value=save.quality;$('#lzSens').oninput=e=>$('#lzSensV').textContent=(+e.target.value).toFixed(1);}
 function openHelp(){panel(`<div class="lzl-head"><h2>Cách chơi</h2><button class="lz-btn ghost" data-a="close">Đóng</button></div><div style="display:grid;gap:6px;font-size:14px;line-height:1.5;color:#d5d9e0">
   <b>Mục tiêu:</b><span>Nhảy khỏi máy bay, nhặt súng và giáp, ở trong bo và là người cuối cùng còn trụ lại.</span>
@@ -976,7 +978,8 @@ function step(dt){time+=dt;matchT+=dt;
 function audioUpdate(){if(!AC)return;loopsInit();const t=AC.currentTime,on=running&&phase==='match';LP.wind.g.gain.setTargetAtTime(on&&(P.state==='fall')?.35:on&&P.state==='para'?.12:0,t,.2);
   const pd=plane.on?hyp(plane.g.position.x-camera.position.x,plane.g.position.z-camera.position.z):1e9;LP.plane.g.gain.setTargetAtTime(on&&plane.on?clamp(1-pd/600,0,1)*.4:0,t,.3);LP.amb.g.gain.setTargetAtTime(on&&P.state==='ground'?.03:0,t,.5);
   const c=P.car;LP.eo.frequency.setTargetAtTime(c?45+Math.abs(c.spd)*4:40,t,.1);LP.eg.gain.setTargetAtTime(on&&c?.07:0,t,.1);}
-function frame(now){raf=requestAnimationFrame(frame);const raw=(now-last)/1000||0;const dt=Math.min(.05,raw);last=now;
+let capNext=0;
+function frame(now){raf=requestAnimationFrame(frame);if(Q.cap){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;const dt=Math.min(.05,raw);last=now;
   if(running){if(phase==='match'||phase==='result'){if(phase==='match')step(dt);else{for(const b of bots)if(b.dead)animHuman(b.H,dt,{dead:true});fxUpdate(dt);}camUpdate(dt);hudUpdate(dt);if(Math.random()<.25&&phase==='match')drawMini();PP.render();}
     else{lobby.t+=dt;const L=lobby;if(L.H){L.H.root.rotation.y=Math.sin(L.t*.35)*.5+.3;animHuman(L.H,dt,{spd:0,aim:true,pitch:-.05});}L.ring2.rotation.z+=dt*.2;L.dust.rotation.y+=dt*.02;
       const a=L.t*.08;L.cam.position.set(Math.sin(a)*.6+.8,1.55,4.6);L.cam.lookAt(.2,1.15,0);renderer.render(L.scene,L.cam);}

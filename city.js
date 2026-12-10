@@ -88,19 +88,22 @@ function buildVC(parts){let tot=0;const arr=[];for(const p of parts){const g=p.g
   const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('normal',new T.BufferAttribute(nor,3));G.setAttribute('color',new T.BufferAttribute(col,3));G.setAttribute('uv',new T.BufferAttribute(uv,2));G.computeBoundingSphere();return G;}
 /* ---------- canvas textures ---------- */
 let MAXANISO=0,GFX_T='mid';
-function makeTex(w,h,draw,o){o=o||{};const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);if(o.repeat!==false)t.wrapS=t.wrapT=T.RepeatWrapping;if(o.srgb!==false)t.encoding=T.sRGBEncoding;t.anisotropy=o.aniso||(GFX_T==='ultra'?16:GFX_T==='low'?1:4);if(MAXANISO)t.anisotropy=Math.min(t.anisotropy,MAXANISO);return t;}
+function makeTex(w,h,draw,o){o=o||{};const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);if(o.repeat!==false)t.wrapS=t.wrapT=T.RepeatWrapping;if(o.srgb!==false)t.encoding=T.sRGBEncoding;t.anisotropy=o.aniso||(GFX_T==='ultra'||GFX_T==='insane'?16:GFX_T==='low'?1:4);if(MAXANISO)t.anisotropy=Math.min(t.anisotropy,MAXANISO);return t;}
 function speckle(g,w,h,base,n,a){g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){const d=Math.random()<.5;g.fillStyle=d?`rgba(0,0,0,${Math.random()*a})`:`rgba(255,255,255,${Math.random()*a})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2.5,1+Math.random()*2.5);}}
 
 /* ======================================================================= */
 function create(opt){
 const view=opt.view,root=opt.hudRoot,MOBILE=!!opt.mobile;
 /* graphics tier: low = Smooth, mid = Good, ultra = Ultra (old saves said 'high', which is Good now) */
-const GFX=opt.gfx==='low'?'low':opt.gfx==='ultra'?'ultra':'mid';GFX_T=GFX;
+const GFX=opt.gfx==='low'?'low':opt.gfx==='ultra'?'ultra':opt.gfx==='insane'?'insane':'mid';GFX_T=GFX;
+/* Laptop Destroy (insane) = Ultra and then much more: 2-2.5x supersampling, 8K shadows over a wider area, 2K photo textures, denser AO and sun shafts, extra-wide grass, longest view, busiest streets */
+const ULTRA=GFX==='ultra'||GFX==='insane',INSANE=GFX==='insane';
 // tiers: Smooth = lean (hard shadows, 1x resolution, no post FX, fewer people, shorter view); Good = balanced;
 // Ultra = everything on: supersampled 1.5-2x resolution, 4096 soft shadows, AO, god rays, 16x texture filtering, sharper drawn textures, busier streets, longer view, never auto-downgraded
 const DPR=window.devicePixelRatio||1;
 const Q=MOBILE?{peds:16,traffic:16,shadows:true,pr:1,cull:130,tex:256}
-  :GFX==='low'?{peds:22,traffic:20,shadows:true,pr:1,cull:140,tex:256}
+  :GFX==='low'?{peds:18,traffic:18,shadows:true,pr:1,cull:135,tex:256,cap:60}
+  :INSANE?{peds:64,traffic:58,shadows:true,pr:Math.min(2.5,Math.max(2,DPR*1.5)),cull:320,tex:2048}
   :GFX==='ultra'?{peds:46,traffic:44,shadows:true,pr:Math.min(2,Math.max(1.5,DPR)),cull:235,tex:1024}
   :{peds:34,traffic:34,shadows:true,pr:Math.min(DPR,1.25),cull:175,tex:512};
 if(MOBILE)Q.shadows=false;
@@ -152,8 +155,8 @@ scene.environment=ENV;
 const ENV_OK=!!ENV;
 const hemi=new T.HemisphereLight(lin('#ffe0c6'),lin('#4b3c56'),.7);scene.add(hemi);
 const sun=new T.DirectionalLight(lin('#ffcf9c'),2.4);
-sun.castShadow=Q.shadows;sun.shadow.mapSize.set(GFX==='ultra'?4096:GFX==='low'?1024:2048,GFX==='ultra'?4096:GFX==='low'?1024:2048);
-{const c=sun.shadow.camera;c.left=-80;c.right=80;c.top=80;c.bottom=-80;c.near=5;c.far=500;}
+sun.castShadow=Q.shadows;{const SM=INSANE?Math.min(8192,renderer.capabilities.maxTextureSize||4096):ULTRA?4096:GFX==='low'?1024:2048;sun.shadow.mapSize.set(SM,SM);}
+{const c=sun.shadow.camera,E=INSANE?130:80;c.left=-E;c.right=E;c.top=E;c.bottom=-E;c.near=5;c.far=500;}
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun);scene.add(sun.target);
 
 /* ---------- materials ---------- */
@@ -295,7 +298,7 @@ function instFol(geo,m,list,fn){const im=inst(geo,m,list,fn,true);if(im){im.cust
 /* ---------- grass tufts around the player on the hills and in the wilds (one instanced mesh, recycled as you move) ---------- */
 const GRASSTX=makeTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<70;i++){const x=6+Math.random()*(w-12),ht=h*(.45+Math.random()*.55),lean=(Math.random()-.5)*26,v=120+Math.random()*110|0;
   const gr=g.createLinearGradient(0,h,0,h-ht);gr.addColorStop(0,`rgb(${v*.62|0},${v*.8|0},${v*.45|0})`);gr.addColorStop(1,`rgb(${v*.88|0},${v},${v*.6|0})`);g.fillStyle=gr;g.beginPath();g.moveTo(x-2.2,h);g.quadraticCurveTo(x+lean*.4,h-ht*.6,x+lean,h-ht);g.quadraticCurveTo(x+lean*.4+1,h-ht*.6,x+2.2,h);g.fill();}},{repeat:false});
-const GRASS=(()=>{if(MOBILE)return null;const CELL=1.05,RAD=30,NC=Math.ceil(RAD*2/CELL),COUNT=NC*NC;
+const GRASS=(()=>{if(MOBILE)return null;const CELL=INSANE?.85:1.05,RAD=INSANE?50:GFX==='low'?20:30,NC=Math.ceil(RAD*2/CELL),COUNT=NC*NC;
   const q=[];for(let k=0;k<3;k++){const a=k/3*Math.PI;const ca=Math.cos(a)*.55,sa=Math.sin(a)*.55;q.push([-ca,0,-sa,0,0],[ca,0,sa,1,0],[ca,.42,sa,1,1],[-ca,0,-sa,0,0],[ca,.42,sa,1,1],[-ca,.42,-sa,0,1],[-ca,0,-sa,0,0],[ca,.42,sa,1,1],[ca,0,sa,1,0],[-ca,0,-sa,0,0],[-ca,.42,-sa,0,1],[ca,.42,sa,1,1]);}
   const P=[],N=[],U=[];for(const v of q){P.push(v[0],v[1],v[2]);N.push(0,1,0);U.push(v[3],v[4]);}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));geo.setAttribute('uv',new T.Float32BufferAttribute(U,2));
@@ -6458,7 +6461,7 @@ function step(dt){
   foamUpdate();if(Math.floor(time*20)%2===0){const pa=waterG.attributes.position;for(let i=0;i<pa.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2];pa.array[i*3+1]=Math.sin(x*.06+time*1.3)*.08+Math.cos(z*.05+time*.9)*.06+Math.sin((x+z)*.13+time*2.1)*.04;}pa.needsUpdate=true;waterG.computeVertexNormals();}
 }
 let perfT=0,perfN=0,lowQ=false;const _aimD=new T.Vector3();
-function adapt(raw){if(lowQ||paused||GFX==='ultra')return;perfT+=raw;perfN++;if(perfT>4){const avg=perfT/perfN;perfT=0;perfN=0;
+function adapt(raw){if(lowQ||paused||ULTRA)return;perfT+=raw;perfN++;if(perfT>4){const avg=perfT/perfN;perfT=0;perfN=0;
   // step down gently: resolution first, then bloom, then shadows (each only if it is still slow)
   if(avg>.03&&(PP.ao||PP.gr)){PP.ao=PP.gr=false;return;}
   if(avg>.034&&renderer.getPixelRatio()>1){renderer.setPixelRatio(1);resize();return;}
@@ -6466,13 +6469,14 @@ function adapt(raw){if(lowQ||paused||GFX==='ultra')return;perfT+=raw;perfN++;if(
   if(avg>.05){lowQ=true;if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);}});}resize();}}}
 /* ---------- post-processing: HDR-ish bloom, a San Andreas style colour grade (warm highlights, cool shadows, smog haze),
    vignette, film grain and FXAA. Off on phones and switched off automatically if the frame rate drops. ---------- */
-const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',w:1,h:1,ao:GFX==='ultra',gr:GFX==='ultra',dof:0,focus:20};
+const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',w:1,h:1,ao:ULTRA,gr:ULTRA,dof:0,focus:20};
   const depthOK=gl2||!!renderer.extensions.get('WEBGL_depth_texture');if(!depthOK){o.ao=o.gr=false;}
+  const AOS=INSANE?28:12,GRS=INSANE?96:48;
   const mkRT=(w,h,ms,depth)=>{const opt={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.UnsignedByteType};
     const rt=ms&&gl2&&T.WebGLMultisampleRenderTarget?new T.WebGLMultisampleRenderTarget(w,h,opt):new T.WebGLRenderTarget(w,h,opt);if(rt.samples!==undefined&&ms)rt.samples=4;
     if(depth){rt.depthTexture=new T.DepthTexture(w,h);rt.depthTexture.type=gl2?T.UnsignedIntType:T.UnsignedShortType;}return rt;};
   // Ultra renders without MSAA so the depth buffer can be read (ambient occlusion, sun shafts, depth of field); FXAA smooths the edges instead
-  const useDepth=depthOK&&GFX==='ultra';
+  const useDepth=depthOK&&ULTRA;
   const main=mkRT(4,4,!useDepth,useDepth),b1=mkRT(4,4),b2=mkRT(4,4),b3=mkRT(4,4),b4=mkRT(4,4),aoA=mkRT(4,4),aoB=mkRT(4,4),grA=mkRT(4,4),grB=mkRT(4,4),dfA=mkRT(4,4),dfB=mkRT(4,4);
   const cam=new T.OrthographicCamera(-1,1,1,-1,0,1),tri=new T.BufferGeometry();tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));tri.setAttribute('uv',new T.Float32BufferAttribute([0,0,2,0,0,2],2));
   const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -6490,16 +6494,16 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
     float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+seed)*43758.5453);}
     void main(){float d=texture2D(tDepth,vUv).x;if(d>.99999){gl_FragColor=vec4(1.);return;}vec3 P=vpos(vUv);vec3 N=normalize(cross(dFdx(P),dFdy(P)));
       float rs=radius/(-P.z*tanH*2.)*1.;float a0=hash(vUv*1000.)*6.2832,occ=0.;
-      for(int i=0;i<12;i++){float fi=float(i)+.5;float r=rs*fi/12.;float an=a0+fi*2.4;vec2 uv=vUv+vec2(cos(an),sin(an))*r*vec2(1./aspect,1.);
+      for(int i=0;i<${AOS};i++){float fi=float(i)+.5;float r=rs*fi/${AOS}.;float an=a0+fi*2.4;vec2 uv=vUv+vec2(cos(an),sin(an))*r*vec2(1./aspect,1.);
         vec3 S=vpos(uv)-P;float l=length(S);occ+=max(0.,dot(N,S/l)-.08)*(1.-smoothstep(radius*.6,radius*1.8,l));}
-      float a=clamp(1.-occ/12.*inten,0.,1.);gl_FragColor=vec4(a,a,a,1.);}`,
+      float a=clamp(1.-occ/${AOS}.*inten,0.,1.);gl_FragColor=vec4(a,a,a,1.);}`,
     {tDepth:{value:null},px:{value:new T.Vector2()},tanH:{value:.5},aspect:{value:1},radius:{value:1.6},inten:{value:1.9},seed:{value:0},cNear:{value:.2},cFar:{value:2800}},true);
   // sun shafts: sky pixels near the sun, smeared toward the sun on screen
   const grMask=pass(`uniform sampler2D tDiffuse,tDepth;uniform vec2 sun;uniform float aspect;varying vec2 vUv;
     void main(){float d=texture2D(tDepth,vUv).x;vec3 c=texture2D(tDiffuse,vUv).rgb;float sky=step(.9999,d);vec2 q=(vUv-sun)*vec2(aspect,1.);float k=sky*(1.-smoothstep(0.,.55,length(q)));gl_FragColor=vec4(c*k,1.);}`,
     {tDiffuse:{value:null},tDepth:{value:null},sun:{value:new T.Vector2(.5,.5)},aspect:{value:1}});
   const grBlur=pass(`uniform sampler2D tDiffuse;uniform vec2 sun;varying vec2 vUv;
-    void main(){vec2 d=(vUv-sun)/48.*.9;vec2 uv=vUv;vec3 c=vec3(0.);float w=1.;for(int i=0;i<48;i++){uv-=d;c+=texture2D(tDiffuse,uv).rgb*w;w*=.96;}gl_FragColor=vec4(c/18.,1.);}`,{tDiffuse:{value:null},sun:{value:new T.Vector2(.5,.5)}});
+    void main(){vec2 d=(vUv-sun)/${GRS}.*.9;vec2 uv=vUv;vec3 c=vec3(0.);float w=1.;for(int i=0;i<${GRS};i++){uv-=d;c+=texture2D(tDiffuse,uv).rgb*w;w*=${INSANE?'.98':'.96'};}gl_FragColor=vec4(c/${INSANE?'36.':'18.'},1.);}`,{tDiffuse:{value:null},sun:{value:new T.Vector2(.5,.5)}});
   const fin=pass(`uniform sampler2D tDiffuse,tB1,tB2,tAO,tGR,tDOF,tDepth;uniform vec2 px;uniform float bloom,time,grade,night,grain,aa,aoOn,grI,dof,focus;varying vec2 vUv;${LIN}
     float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     vec3 fxaa(vec2 uv){vec3 rgbM=texture2D(tDiffuse,uv).rgb;if(aa<.5)return rgbM;vec3 L=vec3(.299,.587,.114);
@@ -6525,7 +6529,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
       gl_FragColor=vec4(c,1.);}`,{tDiffuse:{value:null},tB1:{value:null},tB2:{value:null},tAO:{value:null},tGR:{value:null},tDOF:{value:null},tDepth:{value:null},px:{value:new T.Vector2()},bloom:{value:.55},time:{value:0},grade:{value:1},night:{value:0},grain:{value:.03},
       aa:{value:main.samples?0:1},aoOn:{value:0},grI:{value:0},dof:{value:0},focus:{value:20},cNear:{value:.2},cFar:{value:2800}});
   o.setSize=(w,h)=>{o.w=w;o.h=h;main.setSize(w,h);const w2=Math.max(1,w>>1),h2=Math.max(1,h>>1),w4=Math.max(1,w>>2),h4=Math.max(1,h>>2),w8=Math.max(1,w>>3),h8=Math.max(1,h>>3);
-    b1.setSize(w4,h4);b2.setSize(w4,h4);b3.setSize(w8,h8);b4.setSize(w8,h8);aoA.setSize(w2,h2);aoB.setSize(w2,h2);grA.setSize(w4,h4);grB.setSize(w4,h4);dfA.setSize(w4,h4);dfB.setSize(w4,h4);};
+    b1.setSize(w4,h4);b2.setSize(w4,h4);b3.setSize(w8,h8);b4.setSize(w8,h8);aoA.setSize(INSANE?w:w2,INSANE?h:h2);aoB.setSize(INSANE?w:w2,INSANE?h:h2);grA.setSize(INSANE?w2:w4,INSANE?h2:h4);grB.setSize(INSANE?w2:w4,INSANE?h2:h4);dfA.setSize(w4,h4);dfB.setSize(w4,h4);};
   const run=(p,src,dst)=>{if(src)p.u.tDiffuse.value=src.texture;renderer.setRenderTarget(dst);renderer.render(p.sc,cam);};
   const blur2=(a,b)=>{blur.u.dir.value.set(1/a.width,0);run(blur,a,b);blur.u.dir.value.set(0,1/a.height);run(blur,b,a);};
   const _sv=new T.Vector3();
@@ -7043,7 +7047,7 @@ const _ma=new T.Vector3(),_mb=new T.Vector3();
 function movCam(dt){const s=MOV.s;if(!s||!s.cam)return;const C=s.cam,dur=s.camT||s.dur||6;let k=clamp(MOV.t/dur,0,1);k=s.linear?k:k*k*(3-2*k);
   const A=C[0],B=C[1]||C[0];const p=[0,1,2].map(i=>A.p[i]+(B.p[i]-A.p[i])*k),l=[0,1,2].map(i=>A.l[i]+(B.l[i]-A.l[i])*k);
   let fx=0,fy=0;if(s.follow){const a=MOV.cast[s.follow];if(a){fx=a.x;fy=a.z;}}
-  PP.dof=GFX==='ultra'?.9:0;PP.focus=Math.max(1.5,Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]));
+  PP.dof=ULTRA?.9:0;PP.focus=Math.max(1.5,Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]));
   const hand=s.hand?Math.sin(MOV.t*1.3)*.03:0;camera.position.set(p[0]+fx,p[1]+hand,p[2]+fy);camera.lookAt(l[0]+fx,l[1]+hand*.5,l[2]+fy);
   sky.position.copy(camera.position);const Ld=tod.lightDir;sun.position.set(l[0]+fx+Ld.x*220,Ld.y*220,l[2]+fy+Ld.z*220);sun.target.position.set(l[0]+fx,0,l[2]+fy);sun.target.updateMatrixWorld();}
 /* character intro: freeze-frame, name card slams in, a ring marks who it is */
@@ -7530,7 +7534,8 @@ if(!STORY){let lg=null;try{lg=JSON.parse(localStorage.getItem('nexus-city2-legen
   if(lg&&lg.done&&!lg.claimed){lg.claimed=true;try{localStorage.setItem('nexus-city2-legend',JSON.stringify(lg));}catch(_){}
     if(!save.garage.some(o=>o.type==='legend')){save.money+=500000;save.garage.push({type:'legend',color:'#d4a017'});save.legend=true;writeSave();setTimeout(()=>banner(L('Phần thưởng phá đảo!','Story reward!'),L('+$500.000 và Siêu xe Huyền Thoại 500 km/h · xe ở garage nhà bạn','+$500,000 and the 500 km/h Legend supercar · it is in your home garage'),5),2500);}}}
 
-function frame(now){raf=requestAnimationFrame(frame);const raw=(now-last)/1000||0;let dt=Math.max(0,Math.min(.05,raw));last=now;if(hitStop>0){hitStop-=dt;dt*=.12;}if(raw>0&&raw<1)adapt(raw);cinTick(dt);if(MOV.on)movTick(dt);else{if(!paused&&!mapOpen&&!shopOpen&&CIN.ts>.003)step(dt*CIN.ts);camUpdate(dt);}hudUpdate(dt);hdrTick(dt);if(MP.on){mpTick(dt);if(mapOpen){mapT-=dt;if(mapT<=0){mapT=.25;drawBigMap();}}}audioUpdate(dt);if(GRASS&&!P.inside)GRASS.update(P.car?P.car.x:P.x,P.car?P.car.z:P.z);PP.render();}
+let capNext=0;
+function frame(now){raf=requestAnimationFrame(frame);if(paused&&!MP.on&&!MOV.on&&now-last<80)return;if(Q.cap&&!paused){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;let dt=Math.max(0,Math.min(.05,raw));last=now;if(hitStop>0){hitStop-=dt;dt*=.12;}if(raw>0&&raw<1)adapt(raw);cinTick(dt);if(MOV.on)movTick(dt);else{if(!paused&&!mapOpen&&!shopOpen&&CIN.ts>.003)step(dt*CIN.ts);camUpdate(dt);}hudUpdate(dt);hdrTick(dt);if(MP.on){mpTick(dt);if(mapOpen){mapT-=dt;if(mapT<=0){mapT=.25;drawBigMap();}}}audioUpdate(dt);if(GRASS&&!P.inside)GRASS.update(P.car?P.car.x:P.x,P.car?P.car.z:P.z);PP.render();}
 function resize(){const w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const pr=renderer.getPixelRatio();PP.setSize(Math.round(w*pr),Math.round(h*pr));}
 window.addEventListener('resize',()=>{if(!view.closest('[hidden]'))resize();});
 camera.position.set(P.x,4,P.z+7);
@@ -7541,13 +7546,13 @@ mpStart();
 
 /* ---------- photo PBR surfaces (Poly Haven, CC0): asphalt, pavement, grass, sand, gravel and roof tiles get real colour and normal maps
    (plus roughness maps on Ultra). The textures stream in after the city is built and replace the drawn ones in place. ---------- */
-const PBR={on:GFX!=='low'&&!MOBILE,set:{asphalt:'asphalt_02',walk:'concrete_pavement',grass:'leafy_grass',sand:'coast_sand_01',gravel:'gravel_floor_02',shingleRed:'clay_roof_tiles_02',shingleGrey:'grey_roof_tiles'},nor:{},rough:{}};
+const PBR={on:GFX!=='low'&&!MOBILE,res:INSANE?'2k':'1k',set:{asphalt:'asphalt_02',walk:'concrete_pavement',grass:'leafy_grass',sand:'coast_sand_01',gravel:'gravel_floor_02',shingleRed:'clay_roof_tiles_02',shingleGrey:'grey_roof_tiles'},nor:{},rough:{}};
 function pbrImg(u){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=rej;im.src=u;});}
-async function pbrLoad(){if(!PBR.on)return;const base=n=>'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/'+n+'/'+n+'_';
+async function pbrLoad(){if(!PBR.on)return;const base=n=>'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/'+PBR.res+'/'+n+'/'+n+'_';
   for(const k in PBR.set){const n=PBR.set[k],t=TX[k];if(!t)continue;
-    try{const[d,nm,r]=await Promise.all([pbrImg(base(n)+'diff_1k.jpg'),pbrImg(base(n)+'nor_gl_1k.jpg'),GFX==='ultra'?pbrImg(base(n)+'rough_1k.jpg'):Promise.resolve(null)]);
+    try{const[d,nm,r]=await Promise.all([pbrImg(base(n)+'diff_'+PBR.res+'.jpg'),pbrImg(base(n)+'nor_gl_'+PBR.res+'.jpg'),ULTRA?pbrImg(base(n)+'rough_'+PBR.res+'.jpg'):Promise.resolve(null)]);
       if(k!=='grass'){t.image=d;t.needsUpdate=true;}// grass keeps its own green colour and only takes the photo's bumps
-      const mk=im=>{const x=new T.Texture(im);x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.copy(t.repeat);x.anisotropy=GFX==='ultra'?(MAXANISO||16):t.anisotropy;x.needsUpdate=true;return x;};
+      const mk=im=>{const x=new T.Texture(im);x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.copy(t.repeat);x.anisotropy=ULTRA?(MAXANISO||16):t.anisotropy;x.needsUpdate=true;return x;};
       PBR.nor[k]=mk(nm);if(r)PBR.rough[k]=mk(r);pbrApply();}catch(e){console.warn('pbr',k,e);}}
   setTimeout(pbrApply,8000);}
 function pbrApply(){const by=new Map();for(const k in PBR.nor)by.set(TX[k],k);scene.traverse(o=>{if(!o.material)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){const k=m.map&&by.get(m.map);if(!k||m.normalMap||!m.isMeshStandardMaterial)continue;
@@ -7561,7 +7566,7 @@ if(GFX!=='low'&&!MOBILE){const S=256,c=document.createElement('canvas');c.width=
   water.material.normalMap=WN;water.material.normalScale=new T.Vector2(.55,.55);water.material.roughness=.06;water.material.metalness=.1;water.material.needsUpdate=true;}
 setTimeout(pbrLoad,1500);
 const api={
-  setGfx(v){PP.on=v!=='low';PP.ao=PP.gr=v==='ultra'&&GFX==='ultra';resize();},
+  setGfx(v){PP.on=v!=='low';PP.ao=PP.gr=(v==='ultra'||v==='insane')&&ULTRA;resize();},
   start(){paused=false;active=true;keys.clear();try{if(sfxAC&&sfxAC.state==='suspended')sfxAC.resume();}catch(_){}last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();},
   setPaused(p){paused=p;active=!p;if(p)freeMouse();else backMouse();keys.clear();cam.rmb=false;tb.block=false;if(p)radioStop();else{last=performance.now();if(P.car&&radio.idx>=0)radioPlay();}},
   stop(){mpStop();MP.keep=0;cancelAnimationFrame(raf);active=false;paused=true;keys.clear();radioStop();try{if(sfxAC&&sfxAC.state==='running')sfxAC.suspend();}catch(_){}writeSave();},
