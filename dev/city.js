@@ -2815,6 +2815,8 @@ function playerLook(){const b=Object.assign({},CHARS[save.char]||CHARS.minh),o=O
 function rebuildPlayer(){const old=P.H;const H=makeHuman(playerLook());H.root.position.copy(old.root.position);H.root.rotation.copy(old.root.rotation);H.root.visible=old.root.visible;scene.remove(old.root);old.root.traverse(o=>{if(o.geometry&&(o.material===HUMAT||o.userData.cl))o.geometry.dispose();});P.H=H;if(weaponMesh)attachWeapon();}
 const VEH={bike:{n:'Xe máy',p:1500},hatch:{n:'Xe hatchback nhỏ',p:4500},sedan:{n:'Sedan gia đình',p:6000},minivan:{n:'Xe gia đình 7 chỗ',p:8500},van:{n:'Xe tải van',p:9000},suv:{n:'SUV 7 chỗ',p:11000},pickup:{n:'Bán tải',p:13000},jeep:{n:'Xe địa hình gầm cao',p:16000},coupe:{n:'Coupe 2 cửa',p:18000},muscle:{n:'Xe cơ bắp Mỹ',p:22000},sports:{n:'Xe thể thao',p:24000},limo:{n:'Limousine',p:35000},bus:{n:'Xe buýt thành phố',p:40000},super:{n:'Siêu xe Nexus GT',p:60000},hyper:{n:'Siêu xe Hyper X',p:95000},legend:{n:L('Siêu xe Huyền Thoại','Legend hypercar'),p:0,unique:true}};
 for(const k in PREM)VEH[k]={n:L(PREM[k].n[0],PREM[k].n[1]),p:PREM[k].p,prem:1};
+/* car prices +20% (Dec 2026); the motorbike keeps its price */
+for(const k in VEH)if(k!=='bike'&&VEH[k].p){VEH[k].p=Math.round(VEH[k].p*1.2);if(PREM[k])PREM[k].p=VEH[k].p;}
 const SHOPS={
   food:{n:'Cơm Tấm Cô Ba',items:[{n:'Bánh mì thịt',d:'+25 máu',p:8,ok:()=>!P.tray,fn:()=>takeFood({n:TT('Bánh mì thịt'),hp:25,col:'#c98b4a'})},{n:'Cơm tấm sườn bì chả',d:'+60 máu',p:18,ok:()=>!P.tray,fn:()=>takeFood({n:TT('Cơm tấm sườn bì chả'),hp:60,col:'#a33b20'})},{n:'Phở bò tái',d:'Hồi đầy máu',p:25,ok:()=>!P.tray,fn:()=>takeFood({n:TT('Phở bò tái'),hp:200,col:'#e9c46a'})},{n:'Trà sữa trân châu',d:'+15 máu, chạy nhanh hơn 60 giây',p:12,ok:()=>!P.tray,fn:()=>takeFood({n:TT('Trà sữa trân châu'),hp:15,boost:1,col:'#d4a373'})}]},
   tea:{n:'Trà quán Phố Cổ',items:[{n:'Trà sen nóng',d:'+20 máu',p:6,ok:()=>!P.tray,fn:()=>takeFood({n:TT('Trà sen nóng'),hp:20,col:'#c9a227'})},{n:'Bánh đậu xanh',d:'+30 máu',p:8,ok:()=>!P.tray,fn:()=>takeFood({n:TT('Bánh đậu xanh'),hp:30,col:'#e9c46a'})},{n:'Cao lầu',d:'+70 máu',p:20,ok:()=>!P.tray,fn:()=>takeFood({n:TT('Cao lầu'),hp:70,col:'#c98b4a'})},{n:'Cà phê trứng',d:'+15 máu, chạy nhanh hơn 60 giây',p:10,ok:()=>!P.tray,fn:()=>takeFood({n:TT('Cà phê trứng'),hp:15,boost:1,col:'#d4a373'})}]},
@@ -5286,6 +5288,11 @@ const css=document.createElement('style');css.textContent=`
 .nc-side button i{width:10px;height:10px;border-radius:50%;flex:none}
 .nc-side .nc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .nc-side .nc-row button{justify-content:center}
+.nc-msearch{display:grid;gap:4px}
+.nc-msearch input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);border:1px solid rgba(193,243,84,.45);color:#fff;border-radius:9px;padding:9px 11px;font:500 14px Inter,sans-serif;outline:none}
+.nc-msearch input:focus{border-color:#c1f354;background:rgba(255,255,255,.12)}
+.nc-msearch span{font-size:12px;color:#c1f354;min-height:0}
+.nc-msearch span:empty{display:none}
 .nc-gps{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px;font-weight:600;-webkit-text-stroke:.6px #000;paint-order:stroke fill}
 .nc-gps:empty{display:none}.nc-gps i{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px solid #000}
 .nc-clock{font:400 26px Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;letter-spacing:.05em;color:#e8e6df;-webkit-text-stroke:1.4px #000;paint-order:stroke fill;font-variant-numeric:tabular-nums}
@@ -5380,6 +5387,7 @@ function drawBigMap(){const c=hud.mapC,g=c.getContext('2d'),s=mapS();g.fillStyle
   // labels never overlap: icons first, then each name tries right, left, above, below; names that do not fit appear when you hover the dot
   const items=poiList().map(p=>({p,q:tr(p.x,p.z)})),boxes=[],hit=b=>b.x0<2||b.x1>c.width-2||b.y0<oy+70||boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
   for(const it of items){icon(g,it.q[0],it.q[1],it.p.i,it.p.i.length>6?1.3:1.6);boxes.push({x0:it.q[0]-10,x1:it.q[0]+10,y0:it.q[1]-10,y1:it.q[1]+10});}
+  if(MAPHIT)for(const p of MAPHIT){const q=tr(p.x,p.z),r=17+Math.sin(performance.now()/160)*2;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();g.lineWidth=2.5;g.strokeStyle='#ffd166';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();}
   g.font='700 17px Inter';g.lineJoin='round';MAPLAB=[];
   const drawLab=(t,x,y,al,col)=>{g.textAlign=al;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y);};
   for(const it of items){const t=it.p.n,w=g.measureText(t).width,[x,y]=it.q;let done=false;
@@ -5396,7 +5404,16 @@ function drawBigMap(){const c=hud.mapC,g=c.getContext('2d'),s=mapS();g.fillStyle
   const t=P.car||P,p=tr(t.x,t.z),h=P.car?P.car.h:P.h;g.save();g.translate(p[0],p[1]);g.rotate(Math.PI-h);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.fill();g.stroke();g.restore();
   g.fillStyle='#fff';g.font='700 26px "Space Grotesk",Inter';g.textAlign='left';g.fillText('NEXUS CITY',16,mapOY()+34);
   if(WILD.places){g.font='600 19px Inter';g.fillStyle='#d6f5ff';g.fillText(L('Khám phá ','Explored ')+WILD.places.filter(p=>save.disc[p.id]).length+'/'+WILD.places.length+'   ·   '+L('Kim cương ','Diamonds ')+(save.dia||[]).length+'/'+DIAS.length+'   ·   '+L('Ngọc Nexus ','Nexus gems ')+save.gems.length+'/'+WILD.gems.length,16,mapOY()+62);}}
-function renderPOI(){hud.poi.innerHTML='';for(const p of poiList()){const b=document.createElement('button');b.type='button';const col=p.i==='bank'?'#4ade80':p.i==='house'?'#ffffff':p.i==='hosp'?'#d62828':p.i==='police'?'#3d6fd6':p.i;b.innerHTML='<i style="background:'+col+'"></i>';b.appendChild(document.createTextNode(p.n));b.addEventListener('click',()=>{setWaypoint(p.x,p.z,p.n);gpsUpdate(0);drawBigMap();});hud.poi.appendChild(b);}}
+/* MAP SEARCH: type to filter places (accents optional, Vietnamese or English), Enter picks the first, matches glow on the map */
+const mapNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9$ ]+/g,' ').replace(/\s+/g,' ').trim();
+const POIKW={house:'home nha cua ban safe house',bank:'bank ngan hang tien',hosp:'hospital benh vien y te',police:'police station don canh sat','#ffb703':'food restaurant quan an com','#e63946':'mart gas xang cua hang tien loi','#ad8dff':'clothes quan ao thoi trang shop','#8f1a20':'guns weapons sung','#2d6a4f':'gym dojo vo duong','#ffd166':'garage sua xe repair paint son','#a0522d':'cafe coffee ca phe','#ff7b1c':'fast food do an nhanh','#22c55e':'toll tram thu phi','#5fbf5a':'park cong vien'};
+let MAPQ='',MAPHIT=null;
+function poiMatch(p,q){if(!q)return true;let ex='';try{ex=TT(p.n);}catch(_){}const h=mapNorm(p.n+' '+ex+' '+(POIKW[p.i]||'')+(p.n==='Nexus Motors'?' cars xe oto car dealer mua xe':''));return q.split(' ').every(t=>h.includes(t));}
+function mapSearchBox(){if(hud.mapQ)return hud.mapQ;const w=document.createElement('div');w.className='nc-msearch';w.innerHTML='<input type="search" autocomplete="off" spellcheck="false" enterkeyhint="go"><span></span>';const inp=w.querySelector('input');
+  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();const f=hud.poi.querySelector('button');if(f){f.click();inp.blur();}}else if(ev.key==='Escape'){inp.value='';MAPQ='';renderPOI();drawBigMap();inp.blur();}});
+  inp.addEventListener('keyup',ev=>ev.stopPropagation());inp.addEventListener('input',()=>{MAPQ=inp.value;renderPOI();drawBigMap();});
+  hud.poi.parentNode.insertBefore(w,hud.poi);hud.mapQ=inp;hud.mapQN=w.querySelector('span');return inp;}
+function renderPOI(){const inp=mapSearchBox();inp.placeholder=L('🔍 Tìm địa điểm (vd: bệnh viện, cafe)','🔍 Search places (e.g. hospital, cafe)');const q=mapNorm(MAPQ);let n=0;MAPHIT=q?[]:null;hud.poi.innerHTML='';for(const p of poiList()){if(!poiMatch(p,q))continue;n++;if(MAPHIT)MAPHIT.push(p);const b=document.createElement('button');b.type='button';const col=p.i==='bank'?'#4ade80':p.i==='house'?'#ffffff':p.i==='hosp'?'#d62828':p.i==='police'?'#3d6fd6':p.i;b.innerHTML='<i style="background:'+col+'"></i>';b.appendChild(document.createTextNode(p.n));b.addEventListener('click',()=>{setWaypoint(p.x,p.z,p.n);gpsUpdate(0);drawBigMap();});hud.poi.appendChild(b);}hud.mapQN.textContent=q?(n?L(n+' kết quả · Enter để đi tới cái đầu tiên',n+' found · Enter to go to the first'):L('Không tìm thấy địa điểm nào','No places found')):'';}
 let MAPLAB=[],MAPHOV=null,mapT=0;
 hud.mapC.addEventListener('mousemove',e=>{const c=hud.mapC,r=c.getBoundingClientRect(),px=(e.clientX-r.left)*c.width/r.width,py=(e.clientY-r.top)*c.height/r.height;let best=null,bd=16;for(const l of MAPLAB){const d=Math.hypot(l.x-px,l.y-py);if(d<bd){bd=d;best=l;}}if(best!==MAPHOV){MAPHOV=best;hud.mapC.style.cursor=best?'pointer':'';drawBigMap();}});
 let mapOpen=false;function toggleMap(){mapOpen=!mapOpen;hud.map.hidden=!mapOpen;if(mapOpen)freeMouse();else backMouse();if(mapOpen){gps.t=0;gpsUpdate(0);drawBigMap();renderPOI();tutEvent('map');}}
