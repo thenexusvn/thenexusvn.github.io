@@ -631,3 +631,7 @@ Python helper scripts used during development:
 - Harder/longer: district bosses 1250+300i hp, crews 7+i × (260+40i); story gunmen fire every .42–.75 s, hit .58, dmg 10+chapter (bosses 19). Finale: Vương 3400 hp, 8 guards 320 hp, waves of 5×320; Philip 4400 hp, red-jacket shields 6×340(+60); heli 650 hp, escape waves 4×320.
 - Reward: every win pays $500,000. `stVictoryCard` adds 1 to `nexus-city2-legend`.pend (also `wins`, `last`). Free mode load (block `if(!STORY){let lg=…`) pays pend×$500k, sets pend 0; the Legend car only when `claimed` is false (first win). Old saves (done, unclaimed, no pend) still get $500k + car. Money is paid even if the Legend car was already owned (e.g. admin gift).
 - Replay = menu "Chơi lại từ đầu". Menu texts in index.html updated (reward line + dictionary, storyLine note).
+
+## Bank heist $50k, clothes/jewellery +25% (10 Dec 2026)
+- `heistUpdate`: vault payout is now a flat `P.dirty=50000` (was 18k–32k random).
+- Prices +25%, rounded to 10: CLW tops/bottoms (`T2`/`B2` loop after NAILS), `OUTFITS` (loop before the car +20% line), and `accItem` for watch/ring/chain/bag (lipstick unchanged). Nails, hair, glasses unchanged. Owned items stay owned.
