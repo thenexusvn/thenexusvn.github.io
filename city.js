@@ -3964,7 +3964,7 @@ const SHOP2POI=[];
   for(const t in SIGNGB){const m=new T.Mesh(SIGNGB[t].geo(),signMat(t));scene.add(m);}
   for(const p of doorParts)IM.push({geo:_bx.g||(_bx.g=new T.BoxGeometry(1,1,1)),pos:[p[0],p[1]+p[4]/2,p[2]],scale:[p[3],p[4],p[5]],color:p[6]});
   console.log('[nexus] doors added',nAll,'shops',nShop);}
-function shopsTick(dt){mallTick(dt);houseTick(dt);robTick(dt);ceoTick(dt);sjTick(dt);}
+function shopsTick(dt){mallTick(dt);houseTick(dt);robTick(dt);ceoTick(dt);hrTick(dt);sjTick(dt);}
 
 /* ================= THE SECRET JET: black market key card → Nexus Tower 40th floor → CEO safe → secret key → locked hangar at the airport → NEXUS ONE =================
    save.towerCard, save.secretKey, save.hangarOpen and save.ceoCool persist, so the chain is only done once. */
@@ -4021,7 +4021,7 @@ const HK={
   ward(R,x,z,s,w){w=w||1.8;HB('walnut',x-w/2,x+w/2,0,2.3,z+s*.02,z+s*.65,{col:1});HB('dark',x-.01,x+.01,.1,2.2,z+s*.65,z+s*.67);cyl('brass',x-.12,1.0,1.3,z+s*.7,.015,.015,8);cyl('brass',x+.12,1.0,1.3,z+s*.7,.015,.015,8);
     act(R,x,z+s*1.2,1.3,()=>L('Tủ quần áo · thay đồ','Wardrobe · change clothes'),()=>openShop('wardrobe'));},
   safe(R,x,z,s){HB('steel',x-.4,x+.4,0,.9,z+s*.05,z+s*.72,{col:1});cyl('chrome',x+.1,.5,.5,z+s*.74,.09,.09,14,'z');HB('dark',x-.36,x+.36,.04,.06,z+s*.72,z+s*.73);
-    act(R,x,z+s*1.25,1.2,()=>L('Két sắt · cất tiền, lưu game, hồi máu','Safe · stash cash, save, heal'),stashAtHome);},
+    act(R,x,z+s*1.25,1.2,safeTxt,safeUse);},
   gym(R,x,z){itb('black',x-.22,x+.22,.38,.5,z-.7,z+.7,{col:1});cyl('steel',x,1.05,1.05,z-.2,.02,.02,8,'x');HB('steel',x-1,x+1,1.03,1.07,z-.22,z-.18);for(const a of[-1,1]){cyl('black',x+a*.9,1.05,1.05,z-.2,.22,.22,16,'x');itb('dark',x+a*.6-.03,x+a*.6+.03,0,1.1,z-.25,z-.15);}
     itb('black',x+1.6,x+2.4,0,.25,z-1,z+.9,{col:1});itb('dark',x+1.6,x+2.4,.25,1.3,z-1,z-.9);for(let k=0;k<4;k++)cyl('black',x-1.6,.15+k*.18,.15+k*.18,z-.8+k*.4,.08,.08,10,'x');
     act(R,x,z+1.2,1.4,()=>L('Tập tạ · khỏe hơn, chạy nhanh hơn 3 phút','Work out · stronger, run faster for 3 min'),()=>{P.boostT=180;sfx('heavy');banner(L('Tập xong!','Workout done!'),L('Chạy nhanh hơn trong 3 phút','You run faster for 3 minutes'),2);});},
@@ -6962,7 +6962,7 @@ function snapAt(o,delay){const b=o.sb;if(!b||!b.length)return null;const rt=perf
 function mpSet(id,d){if(!d||id===MP.uid)return;let o=MP.others[id];
   if(!o){o=MP.others[id]={d,x:d.x,z:d.z,y:d.y||0,h:d.h||0,spd:0,H:makeHuman(lookFor(d.k,d.o,d.cap,d.w2)),tag:mpTag(String(d.n||'Player').slice(0,18)),car:null,ct:'',name:d.n};resetHuman(o.H);}
   else{if(d.n!==o.name){scene.remove(o.tag);o.tag=mpTag(String(d.n||'Player').slice(0,18));o.name=d.n;}if(d.k!==o.d.k||d.o!==o.d.o||d.cap!==o.d.cap||d.w2!==o.d.w2){scene.remove(o.H.root);o.H=makeHuman(lookFor(d.k,d.o,d.cap,d.w2));resetHuman(o.H);}o.d=d;}
-  snapPush(o,d.x,d.y||0,d.z,d.h||0);if(d.p&&o.H)o.H.punchT=.32;mpMsgs(id,o,d);pvpMsgs(id,o,d);}
+  snapPush(o,d.x,d.y||0,d.z,d.h||0);if(d.p&&o.H)o.H.punchT=.32;mpMsgs(id,o,d);pvpMsgs(id,o,d);hrMsgs(id,o,d);}
 function mpStart(){if(!MP.on)return;try{MP.ref=MP.db.ref('mp/players/'+MP.uid);MP.ref.onDisconnect().remove();MP.list=MP.db.ref('mp/players');
     MP.db.ref('.info/serverTimeOffset').on('value',s=>{MP.off=MPOFF=s.val()||0;});MP.list.on('child_added',s=>mpSet(s.key,s.val()));MP.list.on('child_changed',s=>mpSet(s.key,s.val()));MP.list.on('child_removed',s=>mpDrop(s.key));}catch(e){console.warn('mp',e);MP.on=false;return;}
   MP.el=document.createElement('div');MP.el.className='nc-mp';MP.el.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:30;background:rgba(10,12,20,.72);color:#c1f354;font:800 13px Inter,system-ui,sans-serif;padding:6px 14px;border-radius:999px;border:1px solid rgba(193,243,84,.4);pointer-events:none';
@@ -7008,7 +7008,7 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;mpUiTick();MP.t-=dt;const now=Date
   if(MP.t<=0){MP.t=Math.max(-.02,MP.t)+1/45;const c=P.car,src=c||P,tn=performance.now(),el=Math.max(.004,(tn-(MP.lt||tn-40))/1000);MP.lt=tn;MP.wt=(MP.wt||0)-el;MP.st=(MP.st||0)-el;const d={x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.plane?P.plane.h:P.h)*100)/100,
       s:Math.round((c?Math.abs(c.vf||0):P.plane?P.plane.spd||0:Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,g:MPGUEST.on?1:0,p:mpPunch>0?1:0,dn:(PVP.down||(P.koT>0&&P.H.ko))?1:0,t:firebase.database.ServerValue.TIMESTAMP,pl:P.plane?AIR.planes.indexOf(P.plane)+1:0};if(P.plane){d.pp=Math.round((P.plane.p||0)*100)/100;d.pr=Math.round((P.plane.r||0)*100)/100;d.pa=P.plane.air?1:0;}
     /* pose up to 45 Hz (once per frame); traffic/people ghosts stay 25 Hz, name/look/houses every 0.5 s */
-    if(!MP.sent||MP.st<=0){MP.st=.5;d.n=MP.name;d.k=save.char||'joseph';d.o=save.outfit||'base';d.w2=CLW.pack(save);d.cap=save.cap?1:0;d.hs=save.houses.join(',');}if(!MP.sent||MP.wt<=0){MP.wt=.04;d.w=mpWorld();}
+    if(!MP.sent||MP.st<=0){MP.st=.5;d.n=MP.name;d.k=save.char||'joseph';d.o=save.outfit||'base';d.w2=CLW.pack(save);d.cap=save.cap?1:0;d.hs=save.houses.join(',');d.mo=Math.floor(Math.max(0,save.money||0));}if(!MP.sent||MP.wt<=0){MP.wt=.04;d.w=mpWorld();}
     if(PVP.hit){d.hit=PVP.hit;PVP.hit=null;}if(PVP.sh){d.sh=PVP.sh;PVP.sh=null;}MP.lx=P.x;MP.lz=P.z;mpPunch=0;(MP.sent?MP.ref.update(d):MP.ref.set(d)).then(()=>{MP.err=0;MP.sent=1;}).catch(e=>{MP.err=1;MP.sent=0;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
   let n=1;for(const id in MP.others){const o=MP.others[id],d=o.d;if(d.t&&now-d.t>45000){mpDrop(id);continue;}n++;
     const k=1-Math.exp(-10*dt),sn=snapAt(o,60);if(sn){o.x=sn[1];o.y=sn[2];o.z=sn[3];o.h=sn[4];}else{o.x+=(d.x-o.x)*k;o.z+=(d.z-o.z)*k;o.y+=((d.y||0)-o.y)*k;o.h=lerpA(o.h,d.h||0,k);}
@@ -7153,6 +7153,47 @@ function mpMsgs(id,o,d){const now=Date.now()+MP.off;
       try{MP.ref.update({ack:{id:d.tx.id,to:id}});}catch(_){}}}
   if(MTX.pend&&id===MTX.pend.to&&d.ack&&d.ack.id===MTX.pend.id&&d.ack.to===MP.uid){const p=MTX.pend;MTX.pend=null;sfx('cash');banner('-'+fmt$(p.a),L('Đã chuyển cho ','Sent to ')+String(p.n||'Player').slice(0,18),2.8);try{MP.ref.child('tx').remove();}catch(_){}}}
 
+/* ---------- HOUSE SAFE ROBBERY: every bought house has a safe holding all your cash. In multiplayer a visitor can crack it
+   (8 s, standing at the safe) and takes 25 % of the owner's money; the owner is warned at once and can knock the robber out
+   (normal PvP) to stop it. The owner's game decides the amount and takes the money, then tells the robber. */
+const HROB={st:null,t:0,to:null,hid:null,id:null,sx:0,sz:0,wait:0,cool:0,nm:''};
+function hrOwner(hid){if(!MP.on)return null;let b=null;for(const id in MP.others){const d=MP.others[id].d;if(!d||!d.hs||!String(d.hs).split(',').includes(hid))continue;if((d.i||null)===hid)return id;if(!b)b=id;}return b;}
+function hrHouse(){const H=HOUSES.find(h=>h.id===P.inside);return H||null;}
+function hrMine(H){return !H||ownHouse(H)||!MP.on;}
+function safeTxt(){const H=hrHouse();if(hrMine(H))return L('Két sắt · ','Safe · ')+fmt$(save.money)+L(' · cất tiền, lưu game, hồi máu',' · stash cash, save, heal');
+  if(HROB.st)return L('Đang phá két...','Cracking the safe...');const id=hrOwner(H.id),o=id&&MP.others[id];if(!o)return L('Két sắt (chủ nhà đã đi)','Safe (the owner left)');
+  const nm=String(o.d.n||'Player').slice(0,18);return L('Phá két của '+nm,'Crack '+nm+"'s safe")+' · '+L('cướp 25% = ','steal 25% = ')+fmt$(Math.floor(Math.max(0,+o.d.mo||0)*.25));}
+function safeUse(){const H=hrHouse();if(hrMine(H))return stashAtHome();if(HROB.st)return;
+  const id=hrOwner(H.id),o=id&&MP.others[id];if(!o){showPrompt(L('Chủ nhà đã rời đi','The owner has left'),1.6);return;}
+  if(PVP.down||P.koT>0)return;if(Date.now()<HROB.cool){showPrompt(L('Bạn vừa cướp xong · chờ ','You just robbed a safe · wait ')+Math.ceil((HROB.cool-Date.now())/60000)+L(' phút',' min'),2);return;}
+  let a=null,bd=3;for(const x of(ROOMS[H.id].acts||[]))if(x.fn===safeUse){const d=hyp(x.x-P.x,x.z-P.z);if(d<bd){bd=d;a=x;}}
+  HROB.st='crack';HROB.t=0;HROB.wait=0;HROB.to=id;HROB.hid=H.id;HROB.nm=String(o.d.n||'Player').slice(0,18);HROB.id=String(MP.uid).slice(0,6)+Date.now().toString(36);HROB.sx=a?a.x:P.x;HROB.sz=a?a.z:P.z;
+  hrSend('s');robAlarm();banner(L('PHÁ KÉT','CRACKING THE SAFE'),L('Đứng sát két 8 giây · '+HROB.nm+' đã nhận được báo động!','Stay at the safe for 8 s · '+HROB.nm+' has been alerted!'),2.6);}
+function hrSend(k){try{MP.ref.update({rb:{id:HROB.id,to:HROB.to,h:HROB.hid,k,t:Date.now()+MP.off}});}catch(_){}}
+function hrStop(msg){if(!HROB.st)return;hrSend('x');HROB.st=null;if(robUI)robUI.bar.hidden=true;if(msg)showPrompt(msg,2.4);}
+function hrTick(dt){if(!HROB.st)return;const u=robUI;
+  if(!MP.on||PVP.down||P.inside!==HROB.hid||!MP.others[HROB.to]){hrStop(PVP.down?L('Bạn bị hạ gục · vụ cướp thất bại','You were knocked out · the robbery failed'):L('Vụ cướp két đã bị huỷ','The safe robbery was called off'));return;}
+  if(HROB.st==='crack'){const near=hyp(P.x-HROB.sx,P.z-HROB.sz)<2.6&&!(P.koT>0);if(near){HROB.t+=dt;if(Math.floor(HROB.t*5)!==Math.floor((HROB.t-dt)*5))robClick();}
+    if(u){u.bar.hidden=false;u.barT.textContent=near?L('Đang phá két của '+HROB.nm+' · giữ vị trí','Cracking '+HROB.nm+"'s safe · stay close"):L('Quay lại két sắt!','Get back to the safe!');u.barI.style.width=Math.round(Math.min(1,HROB.t/8)*100)+'%';}
+    if(HROB.t>=8){HROB.st='wait';HROB.wait=0;robClick(2600);hrSend('t');if(u)u.bar.hidden=true;showPrompt(L('Két đã mở · đang lấy tiền…','The safe is open · grabbing the cash…'),2);}}
+  else if(HROB.st==='wait'){HROB.wait+=dt;if(HROB.wait>12)hrStop(L('Chủ nhà không phản hồi · không lấy được tiền','The owner did not answer · no cash taken'));}}
+/* messages about house robberies, read from another player's node (both sides) */
+function hrMsgs(id,o,d){const now=Date.now()+MP.off,r=d.rb,nm=String(d.n||o.name||'Player').slice(0,18);
+  if(r&&r.to===MP.uid&&r.id&&now-(r.t||0)<20000&&o.rbk!==r.id+r.k){o.rbk=r.id+r.k;const H=HOUSES.find(h=>h.id===r.h);
+    if(!H||!ownHouse(H))return;
+    if(r.k==='s'){if(Date.now()<(save.rbCool||0)){try{MP.ref.update({rba:{id:r.id,to:id,a:-1}});}catch(_){}return;}
+      robAlarm();banner('⚠️ '+L('CÓ TRỘM!','ROBBER!'),L(nm+' đang phá két ở '+H.n[0]+' · hạ gục họ để giữ tiền',nm+' is cracking the safe in your '+H.n[1]+' · knock them out to keep your cash'),4.5);
+      if(P.inside!==H.id&&H.door)setWaypoint(H.door.x,H.door.z,L(H.n[0],H.n[1]));}
+    else if(r.k==='x'){showPrompt(L('Vụ cướp két nhà bạn đã bị chặn · tiền vẫn an toàn','The robbery at your house was stopped · your cash is safe'),3);}
+    else if(r.k==='t'){const done=save.rbIn||(save.rbIn=[]);if(done.includes(r.id))return;done.push(r.id);if(done.length>40)done.splice(0,done.length-40);
+      let a=0;if(d.i===H.id&&!d.dn&&Date.now()>=(save.rbCool||0))a=Math.floor(Math.max(0,save.money)*.25);
+      if(a>0){save.money-=a;save.rbCool=Date.now()+600000;sfx('cash');banner('-'+fmt$(a),L(nm+' đã cướp 25% tiền trong két nhà bạn',nm+' stole 25% of your cash from your safe'),4.5);}
+      writeSave();try{MP.ref.update({rba:{id:r.id,to:id,a:a>0?a:0}});}catch(_){}}}
+  const k=d.rba;if(k&&k.to===MP.uid&&HROB.st&&k.id===HROB.id&&id===HROB.to){HROB.st=null;if(robUI)robUI.bar.hidden=true;
+    if(k.a<0){showPrompt(L('Két này vừa bị cướp gần đây · quay lại sau','This safe was robbed recently · come back later'),2.6);return;}
+    const a=Math.max(0,Math.min(1e9,Math.floor(+k.a||0)));HROB.cool=Date.now()+300000;
+    if(a>0){save.money+=a;sfx('cash');writeSave();banner('+'+fmt$(a),L('Bạn đã cướp két nhà '+nm,'You robbed '+nm+"'s safe"),4);}
+    else showPrompt(L('Két trống · không lấy được gì','The safe was empty · nothing taken'),2.4);}}
 /* on-screen buttons: 💬 chat, 💸 send money when you stand next to another player */
 const MPUI={el:null,chat:null,pay:null,near:null};
 function mpUiTick(){if(!MPUI.el){const e=MPUI.el=document.createElement('div');e.style.cssText='position:absolute;right:'+(MOBILE?'10px':'18px')+';top:'+(MOBILE?'30%':'40%')+';z-index:31;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none';
@@ -7246,7 +7287,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{hrob:{HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
