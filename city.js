@@ -5776,21 +5776,26 @@ function tuneTxt(r){const t=r.t100?r.t100.toFixed(1):'—';return L(`${r.hp} mã
 function tuneStr(c){const r=tuneStats(c);return r?r.hp+','+(r.t100?r.t100.toFixed(1):0)+','+r.top:0;}
 function tuneParse(s){const a=String(s).split(',');return{hp:+a[0]||0,t100:+a[1]||0,top:+a[2]||0};}
 /* floating label: a dark pill with the three numbers, redrawn only when the text changes */
-function tuneSprite(){const cv=document.createElement('canvas');cv.width=1024;cv.height=96;const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;
-  const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(5.4,.51,1);s.renderOrder=6;s.userData.cv=cv;s.visible=false;scene.add(s);return s;}
-function tuneDraw(s,r){const txt=tuneTxt(r);if(s.userData.txt===txt)return;s.userData.txt=txt;const cv=s.userData.cv,g=cv.getContext('2d');g.clearRect(0,0,1024,96);
-  g.font='800 44px Inter,system-ui,sans-serif';const w=Math.min(1016,g.measureText(txt).width+64),x=(1024-w)/2;g.fillStyle='rgba(10,12,20,.78)';g.beginPath();g.moveTo(x+40,6);g.arcTo(x+w,6,x+w,90,40);g.arcTo(x+w,90,x,90,40);g.arcTo(x,90,x,6,40);g.arcTo(x,6,x+w,6,40);g.fill();
-  g.strokeStyle='#ff4d00';g.lineWidth=4;g.stroke();g.fillStyle='#ffd166';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,50);s.material.map.needsUpdate=true;}
+function tuneSprite(){const cv=document.createElement('canvas');cv.width=512;cv.height=64;const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.minFilter=T.LinearFilter;
+  const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(2.8,.35,1);s.renderOrder=6;s.userData.cv=cv;s.visible=false;scene.add(s);return s;}
+/* small chip: bold numbers, small grey units, thin dots between; leaves room for the multiplayer name tag above */
+function tuneDraw(s,r){const txt=tuneTxt(r);if(s.userData.txt===txt)return;s.userData.txt=txt;const cv=s.userData.cv,g=cv.getContext('2d');g.clearRect(0,0,512,64);
+  const t=r.t100?r.t100.toFixed(1):'—';
+  const parts=[[String(r.hp),'b'],[L(' mã lực',' hp'),'u'],['  ·  ','d'],['0-100 ','u'],[t,'b'],['s','u'],['  ·  ','d'],[String(r.top),'b'],[' km/h','u']];
+  const F={b:'700 30px Inter,system-ui,sans-serif',u:'600 24px Inter,system-ui,sans-serif',d:'700 22px Inter,system-ui,sans-serif'},C={b:'#ffffff',u:'rgba(255,255,255,.62)',d:'#ff8a4d'};
+  let w=0;for(const p of parts){g.font=F[p[1]];p[2]=g.measureText(p[0]).width;w+=p[2];}const pad=22,W=Math.min(508,w+pad*2),x0=(512-W)/2;
+  g.fillStyle='rgba(12,14,20,.58)';g.beginPath();g.moveTo(x0+24,6);g.arcTo(x0+W,6,x0+W,58,24);g.arcTo(x0+W,58,x0,58,24);g.arcTo(x0,58,x0,6,24);g.arcTo(x0,6,x0+W,6,24);g.fill();
+  let x=(512-w)/2;g.textBaseline='alphabetic';for(const p of parts){g.font=F[p[1]];g.fillStyle=C[p[1]];g.fillText(p[0],x,43);x+=p[2];}s.material.map.needsUpdate=true;}
 function tuneTick(dt){const c=P.car;
   if(c&&!c.bike){const o=tuneRec(c);if(o){const k=(o.mk||'')+(o.tuned?'t':'');if(c._tk!==k)tuneApply(c,o);}}
   if(TUNE.open){const tc=TUNE.car;if(tc!==P.car){tuneClose(true);}else{tc.vx=tc.vz=tc.vf=0;}}
   if(!TUNE.tag)TUNE.tag=tuneSprite();const tg=TUNE.tag;
-  if(c&&c.mesh&&!P.inside&&!TUNE.open&&!P.plane){const r=tuneStats(c);if(r){tuneDraw(tg,r);const sp=CAR_T[c.type]||{},ry=sp.roof?sp.roof[2]:(sp.bike?1.4:1.5);tg.position.set(c.mesh.position.x,c.mesh.position.y+ry+1.05,c.mesh.position.z);tg.visible=true;return;}}
+  if(c&&c.mesh&&!P.inside&&!TUNE.open&&!P.plane){const r=tuneStats(c);if(r){tuneDraw(tg,r);const sp=CAR_T[c.type]||{},ry=sp.roof?sp.roof[2]:(sp.bike?1.4:1.5);tg.position.set(c.mesh.position.x,c.mesh.position.y+ry+.75,c.mesh.position.z);tg.visible=true;return;}}
   tg.visible=false;}
 /* other players: their car's numbers above it */
 function tuneRemote(o,show){if(!show||!o.d||!o.d.c||!o.d.ts||!o.car){if(o.tsTag)o.tsTag.visible=false;return;}if(!o.tsTag)o.tsTag=tuneSprite();
-  tuneDraw(o.tsTag,tuneParse(o.d.ts));const sp=CAR_T[o.d.c]||{},ry=sp.roof?sp.roof[2]:1.5;o.tsTag.position.set(o.x,o.car.g.position.y+ry+1.05,o.z);
-  if(o.tag)o.tag.position.y=Math.max(o.tag.position.y,o.tsTag.position.y+.55);o.tsTag.visible=true;}
+  tuneDraw(o.tsTag,tuneParse(o.d.ts));const sp=CAR_T[o.d.c]||{},ry=sp.roof?sp.roof[2]:1.5;o.tsTag.position.set(o.x,o.car.g.position.y+ry+.75,o.z);
+  if(o.tag)o.tag.position.y=Math.max(o.tag.position.y,o.tsTag.position.y+.5);o.tsTag.visible=true;}
 function tuneDrop(o){if(o&&o.tsTag){scene.remove(o.tsTag);o.tsTag.material.map.dispose();o.tsTag.material.dispose();o.tsTag=null;}}
 /* the shop overlay */
 function tuneBuild(){if(TUNE.el)return;const st=document.createElement('style');st.textContent=`
