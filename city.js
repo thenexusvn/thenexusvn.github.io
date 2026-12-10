@@ -4753,6 +4753,7 @@ function poiList(){const L=[{n:'Nhà an toàn',x:SP.house.door.x,z:SP.house.door
   if(SP.mall)L.push({n:'Nexus Mall',x:SP.mall.x,z:SP.mall.z,i:'#c1f354'});if(SP.tower)L.push({n:'Nexus Tower',x:SP.tower.x,z:SP.tower.z,i:'#4d7cff'});if(SP.bmarket)L.push({n:LL('Chợ đen','Black market'),x:SP.bmarket.x,z:SP.bmarket.z,i:'#ff2bd6'});if(SP.secretHangar)L.push({n:save.hangarOpen?'Nexus One':LL('Khu vực bị khoá','Restricted area'),x:SP.secretHangar.x,z:SP.secretHangar.z,i:save.hangarOpen?'#c9a24a':'#6b7280'});for(const s of SHOP2POI.filter((s,i,a)=>a.findIndex(o=>o.n===s.n)===i))L.push(s);
   if(SP.cafes)for(const cf of SP.cafes)L.push({n:'☕ '+cf.n,x:cf.x,z:cf.z,i:'#a0522d'});
   if(SP.fastfood)for(const ff of SP.fastfood)L.push({n:ff.ic+' '+ff.n,x:ff.x,z:ff.z,i:'#ff7b1c'});
+  if(SP.toll)for(const t of SP.toll)L.push({n:'🧾 '+LL('Trạm thu phí $50/xe','Toll booth $50/car'),x:t.x,z:t.z,i:'#22c55e'});
   if(SEA.wreck)L.push({n:LL('Tàu đắm · rương kho báu','Shipwreck · treasure chest'),x:SEA.wreck.x,z:SEA.wreck.z,i:'#ffd166'});
   L.push({n:LL('Bến du thuyền Nexus','Nexus Marina'),x:MARINA.door.x,z:MARINA.door.z,i:'#4fc3ec'});
   for(const H of HOUSES)if(H.door)L.push({n:LL(H.n[0],H.n[1])+(save.houses&&save.houses.includes(H.id)?LL(' (của bạn)',' (yours)'):' · '+fmt$(H.p)),x:H.door.x,z:H.door.z,i:save.houses&&save.houses.includes(H.id)?'#7ef9a0':'#ffd166'});
@@ -5490,11 +5491,12 @@ function renderInv(){invBuild();const S=invItems();let h=`<div class="nc-invbox"
 function openInv(){if(shopOpen||mapOpen)return;invOpen=true;freeMouse();keys.clear();renderInv();invEl.hidden=false;sfx('door');}
 function closeInv(){if(!invOpen)return;invOpen=false;if(invEl)invEl.hidden=true;backMouse();}
 function toggleInv(){if(invOpen)closeInv();else openInv();}
-function onKey(e){if(!active)return;sfxInit();const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(movKey(k)||cinKey(k)){keys.clear();return;}if(e.repeat){keys.add(k);return;}
+function onKey(e){if(!active)return;sfxInit();const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(movKey(k)||cinKey(k)){keys.clear();return;}if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;if(e.repeat){keys.add(k);return;}
   if(invOpen){if(k==='i'||k==='e'||k==='escape'||k==='backspace')closeInv();return;}
   if(shopOpen){if(k==='e'||k==='backspace')closeShop();else if(/^[1-9]$/.test(k)){const it=shopItems(shopOpen)[+k-1];if(it)buyItem(it);}return;}
   if(k==='m')toggleMap();else if(mapOpen)return;
   if(k==='i'){openInv();return;}
+  if((k==='t'||k==='y')&&mpxKey(k))return;
   if(HP.on&&hpKey(k)){keys.add(k);return;}
   if(k==='f')toggleCar();if(k==='b'&&!MOBILE)aimKey();if(k==='x')robKey();if(k==='j'){if(P.weapon!=='fist'&&!P.car){if(!MOBILE)aimKey();else P.trigger=true;}else playerPunch();}if(k==='h'&&P.car)sfx('horn');if(k==='1')selectWeapon('fist');if(k==='2')gunKey();if(k==='3')paraKey();if(k==='e')interact();if(k==='r')radioNext();if(k==='g')clearWaypoint(true);if(k==='c')cam.lastDrag=-1e9,cam.yaw=P.car?P.car.h:P.h;keys.add(k);}
 const offKey=e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j'||k==='b')P.trigger=false;};
@@ -5576,6 +5578,7 @@ function playerUpdate(dt){
   if(P.seq&&(P.koT>0||!cars.includes(P.seq.c)))seqCancel();
   if(P.seq){seqUpdate(dt);return;}
   if(P.fall){fallStep(dt);return;}
+  if(P.ride&&P.ridePl){P.moving=0;return;}
   if(P.tour){tourStep(dt);return;}
   if(P.sit){sitUpdate(dt);trayUpdate();return;}
   if(P.plane&&P.koT<=0){const pl=P.plane,inp={thr:(K('w')||tb.sprint?1:0)-(K('s')||tb.jump?1:0),pitch:clamp((K('arrowup')?1:0)-(K('arrowdown')?1:0)+(MOBILE?joy.y:0),-1,1),turn:clamp((K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x,-1,1)};planeStep(pl,dt,inp);if(P.plane&&pl.air)skyCollide(pl);if(P.plane){P.x=pl.x;P.z=pl.z;P.y=pl.y;}P.moving=pl.spd;return;}
@@ -5879,7 +5882,7 @@ const PT={cessna:{max:62,acc:.55,vr:24,stall:18,turn:.95,bank:.75,pitch:.9,taxi:
 function planeGround(x,z){const b=blockAt(x,z);if(b&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return{y:inCut(b,x,z)?0:.25,land:true};const LK=WILD.lake,inLake=LK&&hyp(x-LK.x,z-LK.z)<LK.r-2;
   const land=!inLake&&AREAS.some(a=>x>=a.x0&&x<=a.x1&&z>=a.z0&&z<=a.z1);return{y:inLake?LK.y:land?heightAt(x,z):0,land};}
 function poseP(p){p.g.position.set(p.x,p.y,p.z);p.g.rotation.set(-p.p,p.h,p.r);}
-function nearPlane(){let best=null,bd=1e9;for(const p of AIR.planes){if(p.wreck>0||p.air||p===P.plane||p.locked)continue;const d=hyp(P.x-p.x,P.z-p.z),r=p.type==='jet'||p.type==='sjet'?9:6;if(d<r&&d<bd){bd=d;best=p;}}return best;}
+function nearPlane(){let best=null,bd=1e9;for(const p of AIR.planes){if(p.wreck>0||p.air||p===P.plane||p.locked||p.mpBy)continue;const d=hyp(P.x-p.x,P.z-p.z),r=p.type==='jet'||p.type==='sjet'?9:6;if(d<r&&d<bd){bd=d;best=p;}}return best;}
 function enterPlane(p){P.plane=p;p.thr=0;p.spd=0;planeEngineOn(p);P.H.root.visible=false;P.aiming=false;radioStop();cam.lastDrag=-1e9;
   showPrompt(MOBILE?L('Cần gạt: ngóc/chúi mũi, lượn · Chạy: tăng ga · Phanh: giảm ga','Stick: pitch and turn · Run: throttle up · Brake: throttle down'):L('W/S: ga · ↑/↓: ngóc/chúi mũi · A/D: lượn · F: xuống khi đã dừng','W/S: throttle · ↑/↓: nose up/down · A/D: turn · F: get out when stopped'),6);}
 function exitPlane(){const p=P.plane;if(!p)return;if(p.air||p.spd>4){if(p.air&&save.para){bailOut(p,false,false);return;}showPrompt(p.air?L('Hạ cánh rồi mới xuống được · hoặc mua dù ở Súng Tầm Xa để nhảy dù','Land before getting out · or buy a parachute at Long Range Guns to jump'):L('Hạ cánh và dừng hẳn rồi mới xuống được','Land and stop before getting out'),2.2);return;}
@@ -6086,12 +6089,12 @@ function parkedPhysics(c,dt){if(Math.abs(c.vx)+Math.abs(c.vz)<.05){c.vx=c.vz=0;r
 /* ---------- camera ---------- */
 const camPos=new T.Vector3();
 function camUpdate(dt){
-  const FP=P.tour?AIR.tour:P.plane;const t=FP?{x:FP.x,y:FP.y+(P.tour?5:2.6),z:FP.z}:P.boat?{x:P.boat.x,y:P.boat.y+P.boat.Y.camY,z:P.boat.z}:P.car?{x:P.car.x,y:1.5+(P.car.y>.25||P.car.wet?P.car.y:heightAt(P.car.x,P.car.z)),z:P.car.z}:{x:P.x,y:(P.swim?.35:1.55)+P.y,z:P.z};
+  const FP=P.tour?AIR.tour:P.plane||(P.ride&&P.ridePl)||null;const t=FP?{x:FP.x,y:FP.y+(P.tour?5:2.6),z:FP.z}:P.boat?{x:P.boat.x,y:P.boat.y+P.boat.Y.camY,z:P.boat.z}:P.car?{x:P.car.x,y:1.5+(P.car.y>.25||P.car.wet?P.car.y:heightAt(P.car.x,P.car.z)),z:P.car.z}:{x:P.x,y:(P.swim?.35:1.55)+P.y,z:P.z};
   if(P.boat&&performance.now()-cam.lastDrag>1400&&Math.abs(P.boat.v)>1.5)cam.yaw=lerpA(cam.yaw,P.boat.v<-.5?P.boat.h+Math.PI:P.boat.h,1-Math.exp(-2*dt));
   if(FP&&performance.now()-cam.lastDrag>1400&&(FP.spd>2||P.tour))cam.yaw=lerpA(cam.yaw,FP.h,1-Math.exp(-2.4*dt));
   cam.yaw+=((K('q')?1:0)-(K('e')&&P.car?1:0))*2.2*dt;
   if(P.car&&performance.now()-cam.lastDrag>1400&&Math.abs(P.car.vf)>2){const tgt=P.car.vf<-1?P.car.h+Math.PI:P.car.h;cam.yaw=lerpA(cam.yaw,tgt,1-Math.exp(-2.6*dt));}
-  const dist=P.tour?48:P.boat?P.boat.Y.cam+Math.min(8,Math.abs(P.boat.v)*.25):P.plane?PT[P.plane.type].cam+P.plane.spd*.05:P.fall?(P.fall.chute?10:8):P.car?Math.max(9,cam.dist+3.5)+Math.min(4,Math.abs(P.car.vf)*.08)+Math.max(0,((P.car.spec.len||4.6)-4.8)*.9):P.aiming?3.1:P.inside?Math.min(cam.dist,4.2):cam.dist,p=AIM.on&&!P.car?clamp(.12+AIM.pitch*.35,-.05,.35):P.inside?Math.min(cam.pitch,.3):cam.pitch+(P.car?.04:0);const shx=P.aiming?-Math.cos(cam.yaw)*.75:0,shz=P.aiming?Math.sin(cam.yaw)*.75:0;t.x+=shx;t.z+=shz;
+  const dist=P.tour?48:P.boat?P.boat.Y.cam+Math.min(8,Math.abs(P.boat.v)*.25):FP?PT[FP.type].cam+(FP.spd||0)*.05:P.fall?(P.fall.chute?10:8):P.car?Math.max(9,cam.dist+3.5)+Math.min(4,Math.abs(P.car.vf)*.08)+Math.max(0,((P.car.spec.len||4.6)-4.8)*.9):P.aiming?3.1:P.inside?Math.min(cam.dist,4.2):cam.dist,p=AIM.on&&!P.car?clamp(.12+AIM.pitch*.35,-.05,.35):P.inside?Math.min(cam.pitch,.3):cam.pitch+(P.car?.04:0);const shx=P.aiming?-Math.cos(cam.yaw)*.75:0,shz=P.aiming?Math.sin(cam.yaw)*.75:0;t.x+=shx;t.z+=shz;
   let cx=t.x-Math.sin(cam.yaw)*dist*Math.cos(p),cz=t.z-Math.cos(cam.yaw)*dist*Math.cos(p),cy=t.y+dist*Math.sin(p)+(P.car?.8:.3);if(P.swim&&P.y<seaWave(P.x,P.z)-.9)cy=Math.min(cy,t.y+.9);
   if(P.inside){const R=ROOMS[P.inside],RH=R.open?Math.max(R.h,14):R.h;let k=1;for(;k>.18;k-=.04){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(x>R.x0+.3&&x<R.x1-.3&&z>R.z0+.3&&z<R.z1-.3&&y<RH-.3&&!inBld(x,z,y))break;}cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=Math.min(t.y+(cy-t.y)*k,RH-.3);}else for(let k=1;k>.15;k-=.1){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(!inBld(x,z,y)){cx=x;cz=z;cy=y;break;}}
   if(!P.inside){const sf=seaFloorAt(cx,cz);cy=Math.max(cy,sf!=null?sf+.6:heightAt(cx,cz)+.7);if(sf!=null&&!(P.swim&&P.y<seaWave(P.x,P.z)-.9)&&!(P.car&&P.car.wet&&P.car.y<-1.2))cy=Math.max(cy,.5);}
@@ -6142,7 +6145,7 @@ function step(dt){
   for(const n of npcs.slice())npcUpdate(n,dt);
   wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
   tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);skyTick(dt);
-  hwyTick(dt);seaTick(dt);
+  hwyTick(dt);tollTick(dt);seaTick(dt);
   if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic'&&!c.hwy).length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
   if(npcs.filter(n=>n.kind==='ped').length<Q.peds&&Math.random()<dt*3)spawnPed();}
   lightT-=dt;if(lightT<=0){paintLights(time);lightT=.25;}
@@ -6927,7 +6930,7 @@ function mpTag(name){const cv=document.createElement('canvas');cv.width=512;cv.h
   g.fillStyle='rgba(10,12,20,.72)';const x=(512-w)/2;g.beginPath();g.moveTo(x+28,14);g.arcTo(x+w,14,x+w,98,28);g.arcTo(x+w,98,x,98,28);g.arcTo(x,98,x,14,28);g.arcTo(x,14,x+w,14,28);g.fill();
   g.fillStyle='#c1f354';g.textAlign='center';g.textBaseline='middle';g.fillText(name,256,58);const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;
   const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(2.6,.57,1);s.renderOrder=5;scene.add(s);return s;}
-function mpDrop(id){const o=MP.others[id];if(!o)return;mpEntsClear(o);scene.remove(o.H.root);if(o.tag){scene.remove(o.tag);o.tag.material.map.dispose();o.tag.material.dispose();}if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}delete MP.others[id];}
+function mpDrop(id){const o=MP.others[id];if(!o)return;mpPlaneRel(o);mpEntsClear(o);scene.remove(o.H.root);if(o.tag){scene.remove(o.tag);o.tag.material.map.dispose();o.tag.material.dispose();}if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}delete MP.others[id];}
 
 /* smooth network motion: keep the last few snapshots of each remote thing and draw it a little in the past, interpolating
    between two real snapshots (or extrapolating briefly if one is late) so 20 updates a second look like 60+ fps motion */
@@ -6938,7 +6941,7 @@ function snapAt(o,delay){const b=o.sb;if(!b||!b.length)return null;const rt=perf
 function mpSet(id,d){if(!d||id===MP.uid)return;let o=MP.others[id];
   if(!o){o=MP.others[id]={d,x:d.x,z:d.z,y:d.y||0,h:d.h||0,spd:0,H:makeHuman(lookFor(d.k,d.o,d.cap,d.w2)),tag:mpTag(String(d.n||'Player').slice(0,18)),car:null,ct:'',name:d.n};resetHuman(o.H);}
   else{if(d.n!==o.name){scene.remove(o.tag);o.tag=mpTag(String(d.n||'Player').slice(0,18));o.name=d.n;}if(d.k!==o.d.k||d.o!==o.d.o||d.cap!==o.d.cap||d.w2!==o.d.w2){scene.remove(o.H.root);o.H=makeHuman(lookFor(d.k,d.o,d.cap,d.w2));resetHuman(o.H);}o.d=d;}
-  snapPush(o,d.x,d.y||0,d.z,d.h||0);if(d.p&&o.H)o.H.punchT=.32;}
+  snapPush(o,d.x,d.y||0,d.z,d.h||0);if(d.p&&o.H)o.H.punchT=.32;mpMsgs(id,o,d);}
 function mpStart(){if(!MP.on)return;try{MP.ref=MP.db.ref('mp/players/'+MP.uid);MP.ref.onDisconnect().remove();MP.list=MP.db.ref('mp/players');
     MP.db.ref('.info/serverTimeOffset').on('value',s=>{MP.off=MPOFF=s.val()||0;});MP.list.on('child_added',s=>mpSet(s.key,s.val()));MP.list.on('child_changed',s=>mpSet(s.key,s.val()));MP.list.on('child_removed',s=>mpDrop(s.key));}catch(e){console.warn('mp',e);MP.on=false;return;}
   MP.el=document.createElement('div');MP.el.className='nc-mp';MP.el.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:30;background:rgba(10,12,20,.72);color:#c1f354;font:800 13px Inter,system-ui,sans-serif;padding:6px 14px;border-radius:999px;border:1px solid rgba(193,243,84,.4);pointer-events:none';
@@ -6966,37 +6969,166 @@ function mpEnts(o,dt){const w=o.d.w;if(!o.ents)o.ents={};const seen={};if(!w)ret
     if(vis){e.H.root.position.set(e.x,groundY(e.x,e.z)+(a[6]?.15:0),e.z);e.H.root.rotation.y=e.h;e.H.root.rotation.x=a[6]?-Math.PI/2:0;if(!a[6])animHuman(e.H,dt,e.spd,time);}}
   for(const key in o.ents)if(!seen[key]){const e=o.ents[key];if(e.car){e.car.g.visible=false;(carPool[e.ct]=carPool[e.ct]||[]).push(e.car);}if(e.H)mpGhostDel(e.H);delete o.ents[key];}}
 /* ride along: walk up to a friend who is driving and press F (or E) to sit in their car; the car stays theirs */
-function mpRideNear(){if(!MP.on||P.car||P.inside||P.ride)return null;let b=null,bd=4.5;for(const id in MP.others){const o=MP.others[id];if(!o.d.c||o.d.i||o.d.r)continue;const d=hyp(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=id;}}return b;}
-function mpRideOpt(){if(P.ride){const o=MP.others[P.ride];return{k:'F',txt:L('Xuống xe của ','Get out of ')+(o?o.d.n:'')+L('',"'s car"),fn:mpRideOff};}
+function mpRideNear(){if(!MP.on||P.car||P.plane||P.inside||P.ride||P.fall)return null;let b=null,bd=1e9;for(const id in MP.others){const o=MP.others[id];if(o.d.i||o.d.r)continue;const d=hyp(o.x-P.x,o.z-P.z);
+    if(o.d.c){if(d<4.5&&d<bd){bd=d;b=id;}}else if(o.d.pl&&o.lp&&!o.d.pa){if(d<(o.lp.type==='cessna'?7:11)&&d<bd){bd=d;b=id;}}}return b;}
+function mpRideOpt(){if(P.ride){const o=MP.others[P.ride];if(P.ridePl)return{k:'F',txt:L('Xuống máy bay của ','Get off ')+(o?o.d.n:'')+L('',"'s plane"),fn:()=>mpPlaneLeave(false)};return{k:'F',txt:L('Xuống xe của ','Get out of ')+(o?o.d.n:'')+L('',"'s car"),fn:mpRideOff};}
+  {const id=mpRideNear(),o=id&&MP.others[id];if(o&&o.d.pl){const full=mpPax(id)>=(SEATS[o.lp.type]||3);return{k:'F',txt:full?L('Máy bay của '+o.d.n+' đã hết chỗ',o.d.n+"'s plane is full"):L('Lên máy bay của ','Board ')+o.d.n+L('',"'s plane")+L(' (ngồi ghế khách)',' (passenger seat)'),fn:()=>full?showPrompt(L('Hết chỗ ngồi rồi','No free seats'),1.6):mpRideOn(id)};}}
   const id=mpRideNear();if(!id)return null;const o=MP.others[id];return{k:'F',txt:L('Đi nhờ xe của ','Ride with ')+o.d.n+(Math.abs(o.d.s||0)>3?L(' (bảo bạn dừng lại)',' (ask them to stop)'):''),fn:()=>mpRideOn(id)};}
-function mpRideOn(id){const o=MP.others[id];if(!o||!o.d.c)return;if(Math.abs(o.d.s||0)>6){showPrompt(L('Xe đang chạy nhanh quá, bảo bạn dừng lại đã','The car is moving too fast, ask them to stop first'),2);return;}
+function mpRideOn(id){const o=MP.others[id];if(!o||!(o.d.c||o.d.pl))return;if(o.d.pl){if(!o.lp||o.d.pa||Math.abs(o.d.s||0)>4){showPrompt(L('Máy bay đang chạy, bảo phi công dừng lại đã','The plane is moving, ask the pilot to stop first'),2);return;}P.ride=id;P.ridePl=o.lp;P.H.root.visible=false;if(typeof aimOff==='function')aimOff();cam.lastDrag=-1e9;showPrompt(L('Bạn đang ngồi trên máy bay của ','You are a passenger in ')+o.d.n+L(' · F để xuống',"'s plane · F to get off"),2.6);return;}if(Math.abs(o.d.s||0)>6){showPrompt(L('Xe đang chạy nhanh quá, bảo bạn dừng lại đã','The car is moving too fast, ask them to stop first'),2);return;}
   P.ride=id;P.H.root.visible=false;if(typeof aimOff==='function')aimOff();showPrompt(L('Bạn đang đi nhờ xe của ','You are riding with ')+o.d.n+L(' · F để xuống',' · F to get out'),2.4);}
 function mpRideOff(){const o=MP.others[P.ride];P.ride=null;P.H.root.visible=true;if(o){const s=Math.sin(o.h),c=Math.cos(o.h);P.x=o.x+c*2.3;P.z=o.z-s*2.3;const r=resolve(P.x,P.z,.4);if(r){P.x+=r[0];P.z+=r[1];}P.H.root.position.set(P.x,groundY(P.x,P.z),P.z);}P.y=0;}
-function mpTick(dt){if(!MP.on||!MP.ref)return;MP.t-=dt;const now=Date.now()+MP.off;
+function mpTick(dt){if(!MP.on||!MP.ref)return;mpUiTick();MP.t-=dt;const now=Date.now()+MP.off;
   /* when two players are close, only one of them runs the street (the one whose id sorts first); the other hides its own
      traffic and people and shows the host's instead, so both see one city rather than two overlapping ones */
   let host=null;if(!P.inside)for(const id in MP.others){const o=MP.others[id];if(id<MP.uid&&!o.d.i&&!o.d.g&&hyp(o.x-P.x,o.z-P.z)<Q.cull*.8&&!(o.d.t&&now-o.d.t>45000)){host=o;break;}}
   const was=MPGUEST.on;MPGUEST.on=!!host;
   if(MPGUEST.on){if(!was&&ACC.on)accClear();for(const c of cars.slice())if(c.kind==='traffic'&&c!==P.car&&!c.mission)removeCar(c);for(const n of npcs.slice())if(n.kind==='ped'&&!n.mission&&n.state!=='fight')removeNPC(n);}
   else if(was){for(let k=0;k<Math.min(8,Q.traffic);k++)spawnTraffic(true);for(let k=0;k<Math.min(10,Q.peds);k++)spawnPed();}
-  if(MP.t<=0){MP.t=Math.max(-.02,MP.t)+1/45;const c=P.car,src=c||P,tn=performance.now(),el=Math.max(.004,(tn-(MP.lt||tn-40))/1000);MP.lt=tn;MP.wt=(MP.wt||0)-el;MP.st=(MP.st||0)-el;const d={x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.h)*100)/100,
-      s:Math.round((c?Math.abs(c.vf||0):Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,g:MPGUEST.on?1:0,p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP};
+  if(MP.t<=0){MP.t=Math.max(-.02,MP.t)+1/45;const c=P.car,src=c||P,tn=performance.now(),el=Math.max(.004,(tn-(MP.lt||tn-40))/1000);MP.lt=tn;MP.wt=(MP.wt||0)-el;MP.st=(MP.st||0)-el;const d={x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.plane?P.plane.h:P.h)*100)/100,
+      s:Math.round((c?Math.abs(c.vf||0):P.plane?P.plane.spd||0:Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,r:P.ride||0,g:MPGUEST.on?1:0,p:mpPunch>0?1:0,t:firebase.database.ServerValue.TIMESTAMP,pl:P.plane?AIR.planes.indexOf(P.plane)+1:0};if(P.plane){d.pp=Math.round((P.plane.p||0)*100)/100;d.pr=Math.round((P.plane.r||0)*100)/100;d.pa=P.plane.air?1:0;}
     /* pose up to 45 Hz (once per frame); traffic/people ghosts stay 25 Hz, name/look/houses every 0.5 s */
     if(!MP.sent||MP.st<=0){MP.st=.5;d.n=MP.name;d.k=save.char||'joseph';d.o=save.outfit||'base';d.w2=CLW.pack(save);d.cap=save.cap?1:0;d.hs=save.houses.join(',');}if(!MP.sent||MP.wt<=0){MP.wt=.04;d.w=mpWorld();}
     MP.lx=P.x;MP.lz=P.z;mpPunch=0;(MP.sent?MP.ref.update(d):MP.ref.set(d)).then(()=>{MP.err=0;MP.sent=1;}).catch(e=>{MP.err=1;MP.sent=0;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
   let n=1;for(const id in MP.others){const o=MP.others[id],d=o.d;if(d.t&&now-d.t>45000){mpDrop(id);continue;}n++;
     const k=1-Math.exp(-10*dt),sn=snapAt(o,60);if(sn){o.x=sn[1];o.y=sn[2];o.z=sn[3];o.h=sn[4];}else{o.x+=(d.x-o.x)*k;o.z+=(d.z-o.z)*k;o.y+=((d.y||0)-o.y)*k;o.h=lerpA(o.h,d.h||0,k);}
     const vis=(d.i||null)===(P.inside||null);
-    if(d.c){if(!o.car||o.ct!==d.c){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}o.car=makeCar(d.c,d.cc||'#888888');o.ct=d.c;}
+    if(!d.pl&&o.lp)mpPlaneRel(o);
+    if(d.pl)mpPlaneSync(o,id,vis,dt);
+    else if(d.c){if(!o.car||o.ct!==d.c){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}o.car=makeCar(d.c,d.cc||'#888888');o.ct=d.c;}
       o.car.g.visible=vis;syncCar({x:o.x,z:o.z,h:o.h,y:o.y,mesh:o.car.g});o.H.root.visible=false;o.tag.position.set(o.x,heightAt(o.x,o.z)+3,o.z);}
     else if(d.r){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}o.H.root.visible=false;o.tag.position.set(o.x+.6,heightAt(o.x,o.z)+3.4,o.z);}
     else{if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}
       o.H.root.visible=vis;o.H.root.position.set(o.x,(d.i?0:groundY(o.x,o.z))+o.y,o.z);o.H.root.rotation.y=o.h;o.spd+=((d.s||0)-o.spd)*k;animHuman(o.H,dt,o.spd,time);o.tag.position.set(o.x,o.H.root.position.y+2.35,o.z);}
     o.tag.visible=vis&&hyp(o.x-P.x,o.z-P.z)<160;mpEnts(o,dt);}
   // riding in a friend's car: stay in their seat until they stop driving or you press F
-  if(P.ride){const o=MP.others[P.ride];if(!o||!o.d.c||o.d.i){mpRideOff();showPrompt(L('Bạn đã xuống xe','You got out of the car'),1.6);}else{P.x=o.x;P.z=o.z;P.y=0;P.h=o.h;P.H.root.visible=false;P.H.root.position.set(o.x,groundY(o.x,o.z),o.z);}}
-  {let pax=[];for(const id in MP.others)if(MP.others[id].d.r===MP.uid)pax.push(MP.others[id].d.n);const s=pax.join(', ');if(s!==(MP.pax||'')){if(s&&s.length>(MP.pax||'').length)showPrompt(s+L(' đang đi cùng xe bạn',' is riding with you'),2.2);MP.pax=s;}}
+  if(P.ride&&P.ridePl){const o=MP.others[P.ride];if(o&&o.d.pl&&!o.d.i&&o.lp){P.ridePl=o.lp;P.x=o.x;P.z=o.z;P.y=o.y;P.h=o.h;P.H.root.visible=false;}else mpPlaneLeave(true);}
+  else if(P.ride){const o=MP.others[P.ride];if(!o||!o.d.c||o.d.i){mpRideOff();showPrompt(L('Bạn đã xuống xe','You got out of the car'),1.6);}else{P.x=o.x;P.z=o.z;P.y=0;P.h=o.h;P.H.root.visible=false;P.H.root.position.set(o.x,groundY(o.x,o.z),o.z);}}
+  {let pax=[];for(const id in MP.others)if(MP.others[id].d.r===MP.uid)pax.push(MP.others[id].d.n);const s=pax.join(', ');if(s!==(MP.pax||'')){if(s&&s.length>(MP.pax||'').length)showPrompt(s+(P.plane?L(' đang ngồi trên máy bay của bạn',' is on board your plane'):L(' đang đi cùng xe bạn',' is riding with you')),2.2);MP.pax=s;}}
   if(MP.el&&(MP.n!==n||MP.errN!==MP.err)){MP.n=n;MP.errN=MP.err;MP.el.textContent='🌐 '+L('Đang online: ','Online: ')+n+(MP.err?L(' · lỗi kết nối',' · connection error'):'');}}
+
+/* ===================== MP EXTRAS: plane passengers, in-game chat, money transfer · TOLL BOOTHS =====================
+   Everything travels inside the player's own mp/players/{uid} node (m: chat line, tx: a money offer, ack: a received offer),
+   so the Realtime Database rules need no change. A plane flown by another player moves your local copy of that same plane
+   (AIR.planes index pl), so nobody sees a duplicate in the hangar; friends can board it as passengers like a car ride. */
+const SEATS={cessna:3,jet:8,sjet:6};
+function mpPlaneRel(o){const pl=o.lp;if(!pl)return;o.lp=null;if(pl.mpBy!==o.id)return;pl.mpBy=null;pl.spd=0;pl.thr=0;
+  if(pl.air){pl.air=false;pl.x=pl.home.x;pl.z=pl.home.z;pl.h=pl.home.h;pl.y=AP.y;pl.p=pl.r=0;pl.g.visible=true;poseP(pl);}}
+function mpPlaneSync(o,id,vis,dt){const pl=AIR.planes[o.d.pl-1];o.id=id;if(o.lp&&o.lp!==pl)mpPlaneRel(o);
+  if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}o.H.root.visible=false;
+  if(!pl||pl===P.plane){o.tag.position.set(o.x,o.y+3,o.z);return;}
+  o.lp=pl;pl.mpBy=id;const k=1-Math.exp(-8*dt);pl.x=o.x;pl.y=o.y;pl.z=o.z;pl.h=o.h;pl.p=(pl.p||0)+((o.d.pp||0)-(pl.p||0))*k;pl.r=(pl.r||0)+((o.d.pr||0)-(pl.r||0))*k;
+  pl.spd=o.d.s||0;pl.air=!!o.d.pa;pl.wreck=0;pl.g.visible=vis;poseP(pl);if(pl.prop)pl.prop.rotation.z+=(.5+pl.spd*.02)*60*dt;
+  o.tag.position.set(o.x,o.y+(pl.type==='cessna'?4:7),o.z);}
+const mpPax=id=>{let n=0;for(const k in MP.others)if(MP.others[k].d.r===id)n++;return n;};
+/* leaving a friend's plane: beside it on the ground; in the air only with a parachute. forced: the pilot left mid-flight */
+function mpPlaneLeave(forced){const id=P.ride,o=MP.others[id],pl=P.ridePl;if(!pl)return;const gy=planeGround(P.x,P.z).y,high=pl.air||P.y-gy>4;
+  if(high&&!forced&&!save.para){showPrompt(L('Chờ máy bay hạ cánh · hoặc mua dù ở Súng Tầm Xa để nhảy','Wait for the landing · or buy a parachute at Long Range Guns to jump'),2.2);return;}
+  P.ride=null;P.ridePl=null;P.H.root.visible=true;cam.lastDrag=-1e9;
+  if(high){if(!save.para){P.x=AIR.arrive.x;P.z=AIR.arrive.z;P.y=planeGround(P.x,P.z).y;banner(L('PHI CÔNG ĐÃ RỜI MÁY BAY','THE PILOT LEFT'),L('Cứu hộ đã đưa bạn về sân bay','Rescuers brought you back to the airport'),3);return;}
+    const[vx,vz]=skyVel(pl);P.y=pl.y+1.5;P.vy=0;P.fall={vx:vx*.4,vz:vz*.4,vy:2,chute:false,open:0,t:0,auto:forced?.6:-1,hud:{x:P.x,y:P.y,z:P.z,spd:0}};P.H.root.rotation.order='YXZ';
+    showPrompt(forced?L('Phi công đã rời máy bay · dù sẽ tự bung','The pilot left · your parachute opens by itself'):L('Nhảy dù! Bấm 3 để bung dù','Skydiving! Press 3 to open the parachute'),2.4);return;}
+  const s=PT[pl.type].side;for(const d of[-s,s]){const x=pl.x+Math.cos(pl.h)*d,z=pl.z-Math.sin(pl.h)*d;if(!resolve(x,z,.4)){P.x=x;P.z=z;break;}}P.y=planeGround(P.x,P.z).y;P.h=pl.h;
+  if(forced)showPrompt(L('Bạn đã xuống máy bay','You got off the plane'),1.6);}
+
+/* ---------- chat ---------- */
+const CHAT={el:null,log:null,bar:null,inp:null,open:false,lastSend:0,lines:[]};
+const CHAT_BAD=['dm','đm','dmm','đmm','vcl','vkl','vl','cc','clm','cl','dit','địt','đụ','du ma','đù má','lồn','lon','buoi','buồi','cặc','cac','đéo','deo','fuck','fucking','shit','bitch','dick','pussy','ngu','óc chó','oc cho','chó đẻ','cho de'];
+function chatClean(s){s=String(s||'').replace(/\s+/g,' ').trim().slice(0,120);const low=s.toLowerCase();let out=s;
+  for(const w of CHAT_BAD){const re=new RegExp('(^|[^\\p{L}])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^\\p{L}])','giu');out=out.replace(re,(m,a,b)=>a+'*'.repeat(b.length));}
+  return low===out.toLowerCase()?s:out;}
+function chatUI(){if(CHAT.el)return;const e=CHAT.el=document.createElement('div');
+  e.style.cssText='position:absolute;left:'+(MOBILE?'10px':'18px')+';'+(MOBILE?'top:34%;width:62vw':'bottom:300px;width:360px')+';z-index:31;pointer-events:none;font:600 13px Inter,system-ui,sans-serif;color:#fff';
+  const log=CHAT.log=document.createElement('div');log.style.cssText='display:flex;flex-direction:column;gap:3px;max-height:'+(MOBILE?'26vh':'240px')+';overflow:hidden';e.appendChild(log);
+  const bar=CHAT.bar=document.createElement('div');bar.style.cssText='display:none;margin-top:6px;gap:6px;pointer-events:auto';
+  const inp=CHAT.inp=document.createElement('input');inp.maxLength=120;inp.placeholder=L('Nhập tin nhắn · Enter để gửi','Type a message · Enter to send');
+  inp.style.cssText='flex:1;min-width:0;background:rgba(10,12,20,.85);color:#fff;border:1px solid rgba(193,243,84,.5);border-radius:10px;padding:8px 10px;font:600 14px Inter,system-ui,sans-serif;outline:none';
+  const sb=document.createElement('button');sb.textContent=L('Gửi','Send');sb.style.cssText='background:#c1f354;color:#111;border:0;border-radius:10px;padding:0 14px;font:800 13px Inter,system-ui,sans-serif;cursor:pointer';
+  bar.append(inp,sb);e.appendChild(bar);root.appendChild(e);
+  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){chatSend();}else if(ev.key==='Escape')chatClose();});
+  inp.addEventListener('keyup',ev=>ev.stopPropagation());sb.addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();chatSend();});}
+function chatAdd(name,txt,me){chatUI();const d=document.createElement('div');d.style.cssText='background:rgba(10,12,20,.62);padding:4px 9px;border-radius:8px;align-self:flex-start;max-width:100%;word-wrap:break-word;text-shadow:0 1px 2px #000;transition:opacity .6s';
+  const b=document.createElement('b');b.style.color=me?'#c1f354':'#7cc4ff';b.textContent=String(name||'Player').slice(0,18)+': ';const s=document.createElement('span');s.textContent=chatClean(txt);d.append(b,s);
+  CHAT.log.appendChild(d);CHAT.lines.push({d,t:time});while(CHAT.lines.length>30){const o=CHAT.lines.shift();o.d.remove();}chatFade();}
+function chatFade(){for(const o of CHAT.lines){const age=time-o.t;o.d.style.opacity=CHAT.open?1:age<14?1:age<16?(16-age)/2:0;}CHAT.log.scrollTop=CHAT.log.scrollHeight;}
+function chatOpenUI(){if(!MP.on){showPrompt(L('Chat chỉ có trong chế độ Chơi chung (Multiplayer)','Chat works in Multiplayer mode'),2);return;}chatUI();CHAT.open=true;CHAT.bar.style.display='flex';keys.clear();
+  try{if(document.pointerLockElement)document.exitPointerLock();}catch(_){}setTimeout(()=>CHAT.inp.focus(),30);chatFade();}
+function chatClose(){if(!CHAT.el)return;CHAT.open=false;CHAT.bar.style.display='none';CHAT.inp.blur();chatFade();}
+function chatSend(){const raw=CHAT.inp.value;const t=chatClean(raw);CHAT.inp.value='';if(!t){chatClose();return;}
+  if(performance.now()-CHAT.lastSend<900){showPrompt(L('Gửi chậm lại một chút','Slow down a little'),1.2);return;}CHAT.lastSend=performance.now();
+  const m={id:MP.uid.slice(0,6)+Date.now().toString(36),t:Date.now()+MP.off,x:t};try{MP.ref.update({m}).catch(()=>showPrompt(L('Không gửi được tin nhắn','Could not send the message'),2));}catch(_){}
+  chatAdd(MP.name,t,true);chatClose();}
+
+/* ---------- money transfer ---------- */
+const MTX={pend:null,el:null,dlg:null,to:null};
+function txNear(){if(!MP.on||P.car||P.plane||P.ride||P.fall||P.sit)return null;let b=null,bd=3.6;for(const id in MP.others){const o=MP.others[id],d=o.d;if(d.c||d.pl||d.r)continue;if((d.i||null)!==(P.inside||null))continue;const dd=hyp(o.x-P.x,o.z-P.z);if(dd<bd){bd=dd;b=id;}}return b;}
+function txOpen(id){const o=MP.others[id];if(!o)return;if(MTX.pend){showPrompt(L('Đang chờ lần chuyển trước…','Waiting for the last transfer…'),1.6);return;}MTX.to=id;keys.clear();try{if(document.pointerLockElement)document.exitPointerLock();}catch(_){}
+  if(!MTX.dlg){const g=MTX.dlg=document.createElement('div');g.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;pointer-events:auto;background:rgba(12,14,22,.95);border:1px solid rgba(193,243,84,.45);border-radius:16px;padding:18px;width:min(320px,86vw);font:600 14px Inter,system-ui,sans-serif;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+    g.innerHTML='<div class="tt" style="font-weight:800;font-size:16px;margin-bottom:4px"></div><div class="mm" style="opacity:.75;font-size:12px;margin-bottom:10px"></div><input class="am" type="number" inputmode="numeric" min="1" step="1" style="width:100%;box-sizing:border-box;background:#0b0d14;color:#fff;border:1px solid #444;border-radius:10px;padding:10px;font:800 18px Inter,system-ui,sans-serif;outline:none"><div class="qk" style="display:flex;gap:6px;margin:10px 0"></div><div style="display:flex;gap:8px"><button class="no" style="flex:1;background:#333;color:#fff;border:0;border-radius:10px;padding:10px;font:800 14px Inter,system-ui,sans-serif;cursor:pointer"></button><button class="ok" style="flex:1;background:#c1f354;color:#111;border:0;border-radius:10px;padding:10px;font:800 14px Inter,system-ui,sans-serif;cursor:pointer"></button></div>';
+    const q=g.querySelector('.qk');for(const v of[100,1000,10000,100000]){const b=document.createElement('button');b.textContent=fmt$(v);b.style.cssText='flex:1;background:#1d2230;color:#c1f354;border:0;border-radius:8px;padding:7px 0;font:800 12px Inter,system-ui,sans-serif;cursor:pointer';b.onclick=()=>{g.querySelector('.am').value=v;};q.appendChild(b);}
+    g.querySelector('.no').textContent=L('Huỷ','Cancel');g.querySelector('.ok').textContent=L('Chuyển','Send');g.querySelector('.no').onclick=txClose;g.querySelector('.ok').onclick=()=>txSend(MTX.to,Math.floor(+g.querySelector('.am').value||0));
+    const am=g.querySelector('.am');am.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')g.querySelector('.ok').click();else if(ev.key==='Escape')txClose();});am.addEventListener('keyup',ev=>ev.stopPropagation());
+    g.addEventListener('pointerdown',ev=>ev.stopPropagation());root.appendChild(g);}
+  const g=MTX.dlg;g.style.display='block';g.querySelector('.tt').textContent=L('Chuyển tiền cho ','Send money to ')+String(o.d.n||'Player').slice(0,18);g.querySelector('.mm').textContent=L('Bạn đang có ','You have ')+fmt$(save.money);
+  const am=g.querySelector('.am');am.value='';am.placeholder=L('Nhập số tiền','Enter an amount');setTimeout(()=>am.focus(),30);}
+function txClose(){if(MTX.dlg){MTX.dlg.style.display='none';const a=MTX.dlg.querySelector('.am');if(a)a.blur();}}
+function txSend(id,a){const o=MP.others[id];if(!o){showPrompt(L('Người đó đã đi rồi','That player left'),1.6);txClose();return;}
+  if(!(a>0)){showPrompt(L('Nhập số tiền lớn hơn 0','Enter an amount above 0'),1.6);return;}if(a>save.money){showPrompt(L('Bạn không đủ tiền','Not enough money'),1.6);return;}
+  if(hyp(o.x-P.x,o.z-P.z)>6){showPrompt(L('Đứng gần người đó hơn','Stand closer to them'),1.6);return;}txClose();
+  /* the money is held as soon as you press Send and given back if they never confirm (12 s) */
+  save.money-=a;writeSave();MTX.pend={id:MP.uid.slice(0,6)+Date.now().toString(36),to:id,a,t0:performance.now(),n:o.d.n};
+  try{MP.ref.update({tx:{id:MTX.pend.id,to:id,a,t:Date.now()+MP.off,n:MP.name}}).catch(()=>txFail());}catch(_){txFail();}showPrompt(L('Đang chuyển ','Sending ')+fmt$(a)+'…',2);}
+function txFail(){const p=MTX.pend;if(!p)return;MTX.pend=null;save.money+=p.a;writeSave();try{MP.ref.child('tx').remove();}catch(_){}showPrompt(L('Chuyển tiền không thành công · tiền đã được trả lại','The transfer failed · your money is back'),2.6);}
+/* chat lines, money offers and confirmations, read from another player's node */
+function mpMsgs(id,o,d){const now=Date.now()+MP.off;
+  if(d.m&&d.m.id&&d.m.id!==o.mid){o.mid=d.m.id;if(now-(d.m.t||0)<30000)chatAdd(d.n||o.name,d.m.x,false);}
+  if(d.tx&&d.tx.to===MP.uid&&d.tx.id&&now-(d.tx.t||0)<20000){const done=save.txIn||(save.txIn=[]);if(!done.includes(d.tx.id)){const a=Math.max(0,Math.min(1e9,Math.floor(+d.tx.a||0)));
+      done.push(d.tx.id);if(done.length>40)done.splice(0,done.length-40);if(a>0){save.money+=a;sfx('cash');banner('+'+fmt$(a),String(d.n||'Player').slice(0,18)+L(' đã chuyển tiền cho bạn',' sent you money'),3.2);}writeSave();
+      try{MP.ref.update({ack:{id:d.tx.id,to:id}});}catch(_){}}}
+  if(MTX.pend&&id===MTX.pend.to&&d.ack&&d.ack.id===MTX.pend.id&&d.ack.to===MP.uid){const p=MTX.pend;MTX.pend=null;sfx('cash');banner('-'+fmt$(p.a),L('Đã chuyển cho ','Sent to ')+String(p.n||'Player').slice(0,18),2.8);try{MP.ref.child('tx').remove();}catch(_){}}}
+
+/* on-screen buttons: 💬 chat, 💸 send money when you stand next to another player */
+const MPUI={el:null,chat:null,pay:null,near:null};
+function mpUiTick(){if(!MPUI.el){const e=MPUI.el=document.createElement('div');e.style.cssText='position:absolute;right:'+(MOBILE?'10px':'18px')+';top:'+(MOBILE?'30%':'40%')+';z-index:31;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none';
+    const mk=(t)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='pointer-events:auto;background:rgba(10,12,20,.78);color:#fff;border:1px solid rgba(193,243,84,.45);border-radius:999px;padding:8px 14px;font:800 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap';b.addEventListener('pointerdown',ev=>ev.stopPropagation());e.appendChild(b);return b;};
+    MPUI.chat=mk(MOBILE?'💬 Chat':'💬 Chat (T)');MPUI.chat.onclick=()=>CHAT.open?chatClose():chatOpenUI();MPUI.pay=mk('');MPUI.pay.style.display='none';MPUI.pay.style.borderColor='#22c55e';MPUI.pay.onclick=()=>{if(MPUI.near)txOpen(MPUI.near);};root.appendChild(e);}
+  const id=txNear();if(id!==MPUI.near){MPUI.near=id;if(id){MPUI.pay.textContent='💸 '+L('Chuyển tiền cho ','Send money to ')+String(MP.others[id].d.n||'Player').slice(0,14)+(MOBILE?'':' (Y)');MPUI.pay.style.display='';}else MPUI.pay.style.display='none';}
+  if(MTX.pend&&performance.now()-MTX.pend.t0>12000)txFail();if(CHAT.lines.length)chatFade();}
+function mpxKey(k){if(!MP.on)return false;if(k==='t'){chatOpenUI();return true;}if(k==='y'){const id=txNear();if(id)txOpen(id);else showPrompt(L('Đứng sát một người chơi khác để chuyển tiền','Stand next to another player to send money'),1.8);return true;}return false;}
+
+/* ---------- toll booths on the ground expressway: stand inside one and earn $50 for every car that passes ---------- */
+const TOLL={st:[],on:null,prev:new WeakMap(),ses:0,n:0,wT:0,el:null};
+function buildToll(){if(!HWY.built)return;const parts=[],free=s=>!HWY.ramps.some(r=>s>r.a-22&&s<r.b+22)&&!HWY.pts.some(p=>p.gap&&Math.abs(p.s-s)<22);SP.toll=[];
+  for(let k=0;k<4;k++){const s0=k*(HWY.L1+HWY.A)+HWY.L1/2;let s=null;for(let d=0;d<=420&&s==null;d+=4)for(const c of d?[s0+d,s0-d]:[s0])if(free(c)){s=c;break;}if(s==null)continue;
+    const p=hwyAt(s),o=-(HWY.W+3.4),cx=p.x+p.nx*o,cz=p.z+p.nz*o,y=Math.max(0,heightAt(cx,cz)),ang=Math.atan2(p.nx,p.nz);
+    const at=(u,v)=>[cx+p.nx*u+p.tx*v,cz+p.nz*u+p.tz*v];
+    const box=(w,h,d,u,v,yy,col)=>{const g=new T.BoxGeometry(w,h,d);g.rotateY(ang);const[x,z]=at(u,v);parts.push({geo:g,pos:[x,y+yy,z],color:col});};
+    box(3.6,.22,3.6,0,0,.11,'#9aa3ab');                                   // slab
+    box(.85,2.5,.14,-1.3,.875,1.47,'#e8edf2');box(.85,2.5,.14,-1.3,-.875,1.47,'#e8edf2');box(.9,.5,.14,-1.3,0,2.47,'#e8edf2'); // back wall with door
+    for(const v of[-1.3,1.3]){box(.14,1.1,2.74,0,v,.77,'#e8edf2');box(.14,1.3,2.74,0,v,1.97,'#1e3a5f');}  // side walls + glass
+    box(2.74,1.1,.14,1.3,0,.77,'#e8edf2');box(2.74,1.3,.14,1.3,0,1.97,'#1e3a5f');                        // front + window to the road
+    box(2.4,.08,.5,1.0,0,1.35,'#6b7280');                                                                   // counter
+    box(3.4,.26,3.4,0,0,2.75,'#16a34a');box(3.5,.1,3.5,0,0,2.92,'#f8fafc');                                // roof
+    box(.18,5.6,.18,2.1,1.9,2.8,'#7b838b');box(.18,5.6,.18,2.1,-1.9,2.8,'#7b838b');                      // sign posts
+    for(const yy of[.05])box(.3,.04,2*HWY.W+.2,HWY.W+3.4,0,yy,'#f8fafc');                                // white toll line across the ground road
+    for(const dir of[1,-1]){const[x,z]=at(2.1,0);sign(L('TRẠM THU PHÍ · KHÔNG DỪNG','TOLL BOOTH · NON-STOP'),x+p.tx*dir*.12,y+5.3,z+p.tz*dir*.12,Math.atan2(p.tx*dir,p.tz*dir),4.4,.95,{fg:'#ffffff',bg:'#16a34a',size:52,w:1024,h:220});}
+    {const[x,z]=at(1.42,0);sign(L('THU PHÍ $50 / XE','TOLL $50 / CAR'),x,y+2.45,z,ang,2.2,.42,{fg:'#111111',bg:'#facc15',size:60,w:768,h:150});}
+    TOLL.st.push({s,x:cx,z:cz,y,k});SP.toll.push({x:cx,z:cz});}
+  if(parts.length){const m=new T.Mesh(buildVC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.15}));m.castShadow=Q.shadows;m.receiveShadow=true;scene.add(m);}}
+function tollHud(st){if(!TOLL.el){const e=TOLL.el=document.createElement('div');e.style.cssText='position:absolute;left:50%;top:'+(MOBILE?'52px':'46px')+';transform:translateX(-50%);z-index:30;background:rgba(10,40,20,.82);color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:7px 16px;border-radius:12px;border:1px solid #22c55e;pointer-events:none;display:none;text-align:center';root.appendChild(e);}
+  if(!st){if(TOLL.el.style.display!=='none')TOLL.el.style.display='none';return;}TOLL.el.style.display='';
+  const t='🧾 '+L('TRẠM THU PHÍ · +$50 mỗi xe','TOLL BOOTH · +$50 per car')+' · '+L('Xe qua: ','Cars: ')+TOLL.n+' · '+L('Đã thu: ','Earned: ')+fmt$(TOLL.ses);if(TOLL.el.textContent!==t)TOLL.el.textContent=t;}
+function tollTick(dt){if(!TOLL.st.length)return;let st=null,nearSt=null;
+  if(!P.car&&!P.plane&&!P.ride&&!P.inside&&!P.fall&&!P.boat&&!P.tour)for(const s of TOLL.st){const d=hyp(P.x-s.x,P.z-s.z);if(d<1.9){st=s;break;}if(d<14)nearSt=s;}
+  if(st!==TOLL.on){if(st){TOLL.prev=new WeakMap();TOLL.ses=0;TOLL.n=0;banner(L('Trạm thu phí','Toll booth'),L('Mỗi xe chạy qua vạch trắng: +$50 · đứng yên trong buồng','Every car that crosses the white line: +$50 · stay inside the booth'),3);}
+    else if(TOLL.ses){writeSave();showPrompt(L('Ca trực xong · thu được ','Shift over · you earned ')+fmt$(TOLL.ses),2.6);}TOLL.on=st;}
+  if(!st&&nearSt&&!P.car)showPrompt(L('Bước vào buồng thu phí để kiếm $50 mỗi xe','Step into the toll booth to earn $50 per car'),.3);
+  tollHud(st);if(!st)return;const len=HWY.len;
+  const chk=(key,x,z,y)=>{if(y>heightAt(x,z)+4)return;if(Math.abs(hwySD(x,z))>HWY.W+.6)return;let ds=ringS(x,z)-st.s;ds-=Math.round(ds/len)*len;if(Math.abs(ds)>45){TOLL.prev.delete(key);return;}
+    const pv=TOLL.prev.get(key);TOLL.prev.set(key,ds);if(pv!==undefined&&(pv<0)!==(ds<0)&&Math.abs(pv-ds)<25){TOLL.ses+=50;TOLL.n++;save.money+=50;sfx('cash');showPrompt('+$50 · '+L('xe vừa qua trạm','a car went through'),1.1);}};
+  for(const c of cars)if(c!==P.car)chk(c,c.x,c.z,c.y||0);
+  if(MP.on)for(const id in MP.others){const o=MP.others[id];if(o.d.c&&!o.d.i)chk(o,o.x,o.z,o.y||0);if(o.ents)for(const k in o.ents){const e=o.ents[k];if(e.car)chk(e,e.x,e.z,e.y||0);}}
+  TOLL.wT-=dt;if(TOLL.wT<=0){TOLL.wT=8;if(TOLL.ses)writeSave();}}
+buildToll();
 
 // free mode: collect the one-time reward of a finished story
 /* one-time gift for the site admin's own account only: $10,000,000 plus every car in the game and the Legend */
@@ -7047,7 +7179,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
