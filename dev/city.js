@@ -5757,25 +5757,27 @@ const TUNE_CATS=(()=>{const mk=(k,vi,en,ic,names,price,hp,kmh,am)=>({k,n:[vi,en]
     [3000,6000,10000,15000,22000,32000,45000],[5,10,15,20,25,30,40],[3,6,10,14,18,23,28],[1.03,1.06,1.09,1.12,1.15,1.18,1.22])];})();
 /* same maths as carStep: v += acc*(1-v/max)*dt, capped at top */
 function tuneSim(acc,max,top){let v=0,t=0,t100=0;const dt=1/60;for(let i=0;i<4800;i++){v+=acc*dt*Math.max(0,1-v/max);if(top&&v>top)v=top;t+=dt;if(!t100&&v>=100/3.6)t100=t;}return{t100,top:Math.round(v*3.6)};}
+/* the city runs on arcade physics (a family sedan reaches 100 km/h in ~4 s of game time); the shown 0-100 is mapped to real-world-looking seconds */
+function tuneT(t){return t?Math.round((1.4+t*1.9)*10)/10:0;}
 function tuneHp(s,topK){return Math.round((s.mass||1.2)*s.acc*5.5+Math.pow(topK/100,2.2)*40);}
 function tuneKey(m){m=m||{};return TUNE_CATS.map(c=>m[c.k]>=0?m[c.k]:'-').join('');}
 function tuneCalc(type,o,mods){mods=mods||{};const key=type+'|'+(o&&o.tuned?1:0)+'|'+tuneKey(mods);let r=TUNE.cache.get(key);if(r)return r;
   const s=Object.assign({},CAR_T[type]);if(o&&o.tuned){s.max*=1.15;s.acc*=1.15;}const b=tuneSim(s.acc,s.max,s.top),hp0=tuneHp(s,b.top);
   let hp=0,kmh=0,am=1;for(const c of TUNE_CATS){const i=mods[c.k];if(i>=0&&i<c.p.length){const p=c.p[i];hp+=p.hp;kmh+=p.kmh;am*=p.am;}}
-  if(!hp&&!kmh)r={acc:s.acc,max:s.max,top:s.top,hp:hp0,t100:b.t100,topK:b.top};
-  else{const topK=Math.min(650,b.top+kmh),acc=Math.min(95,s.acc*Math.pow((hp0+hp)/hp0,.75)*am),top=topK/3.6,max=top*1.08,q=tuneSim(acc,max,top);r={acc,max,top,hp:hp0+hp,t100:q.t100,topK:q.top};}
+  if(!hp&&!kmh)r={acc:s.acc,max:s.max,top:s.top,hp:hp0,t100:tuneT(b.t100),topK:b.top};
+  else{const topK=Math.min(650,b.top+kmh),acc=Math.min(95,s.acc*Math.pow((hp0+hp)/hp0,.75)*am),top=topK/3.6,max=top*1.08,q=tuneSim(acc,max,top);r={acc,max,top,hp:hp0+hp,t100:tuneT(q.t100),topK:q.top};}
   TUNE.cache.set(key,r);return r;}
 /* the garage record of a car you own (bought cars and the story Legend live in save.garage) */
 function tuneRec(c){if(!c||!c.owned||!save.garage)return null;const o=save.garage[c.owned-1];return o&&o.type===c.type?o:null;}
 function tuneApply(c,o){const r=tuneCalc(c.type,o,o&&o.mods);c.spec.acc=r.acc;c.spec.max=r.max;if(r.top)c.spec.top=r.top;else delete c.spec.top;c.tst={hp:r.hp,t100:r.t100,top:r.topK};c._tk=o?(o.mk||'')+(o.tuned?'t':''):'';if(c===P.car&&typeof ENG!=='undefined')ENG.pr=null;}
 function tuneStats(c){if(!c||!c.spec)return null;const s=c.spec,k=s.acc+'|'+s.max+'|'+(s.top||0);if(c.tst&&c._tsk===k)return c.tst;
-  const q=tuneSim(s.acc,s.max,s.top);const base=c._tk!==undefined&&c.tst?c.tst.hp:tuneHp(s,q.top);c.tst={hp:base,t100:q.t100,top:q.top};c._tsk=k;return c.tst;}
+  const q=tuneSim(s.acc,s.max,s.top);const base=c._tk!==undefined&&c.tst?c.tst.hp:tuneHp(s,q.top);c.tst={hp:base,t100:tuneT(q.t100),top:q.top};c._tsk=k;return c.tst;}
 function tuneTxt(r){const t=r.t100?r.t100.toFixed(1):'—';return L(`${r.hp} mã lực · 0-100: ${t} giây · ${r.top} km/h`,`${r.hp} hp · 0-100: ${t} s · ${r.top} km/h`);}
 function tuneStr(c){const r=tuneStats(c);return r?r.hp+','+(r.t100?r.t100.toFixed(1):0)+','+r.top:0;}
 function tuneParse(s){const a=String(s).split(',');return{hp:+a[0]||0,t100:+a[1]||0,top:+a[2]||0};}
 /* floating label: a dark pill with the three numbers, redrawn only when the text changes */
 function tuneSprite(){const cv=document.createElement('canvas');cv.width=1024;cv.height=96;const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;
-  const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(4.6,.43,1);s.renderOrder=6;s.userData.cv=cv;s.visible=false;scene.add(s);return s;}
+  const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(5.4,.51,1);s.renderOrder=6;s.userData.cv=cv;s.visible=false;scene.add(s);return s;}
 function tuneDraw(s,r){const txt=tuneTxt(r);if(s.userData.txt===txt)return;s.userData.txt=txt;const cv=s.userData.cv,g=cv.getContext('2d');g.clearRect(0,0,1024,96);
   g.font='800 44px Inter,system-ui,sans-serif';const w=Math.min(1016,g.measureText(txt).width+64),x=(1024-w)/2;g.fillStyle='rgba(10,12,20,.78)';g.beginPath();g.moveTo(x+40,6);g.arcTo(x+w,6,x+w,90,40);g.arcTo(x+w,90,x,90,40);g.arcTo(x,90,x,6,40);g.arcTo(x,6,x+w,6,40);g.fill();
   g.strokeStyle='#ff4d00';g.lineWidth=4;g.stroke();g.fillStyle='#ffd166';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,50);s.material.map.needsUpdate=true;}

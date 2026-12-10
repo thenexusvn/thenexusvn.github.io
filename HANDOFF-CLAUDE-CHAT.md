@@ -605,3 +605,10 @@ Python helper scripts used during development:
 
 - 10 Dec: Laptop Destroy button is purple (CSS `[data-gfx=insane]` in index.html, `[data-lzgfx=insane]` in lastzone.js).
 - 10 Dec: tier renamed to "🔥 Meltdown" (code id stays `insane`).
+
+## 2026-12-10 — Tuning shop (Xưởng độ xe)
+- Bay on the Garage Sơn Mới forecourt (block `d==='garage'`, `SP.tune`), map point, E in a car within 4.8 m → `tuneOpenUI` (only cars with a save.garage record: bought cars + story Legend; `tuneRec(c)`).
+- `TUNE_CATS`: eng, cyl, tur, muf, exh, gbx × 7 named parts, $2k–$100k, each {hp, kmh, am (gearbox accel mult)}. Saved per garage car: `o.mods` {cat:idx}, `o.mown` {cat:bitmask}, `o.mk` key.
+- `tuneCalc(type,o,mods)` rebuilds acc/max/top from CAR_T (+ legacy o.tuned ×1.15); `tuneApply(c,o)` writes c.spec; `tuneTick` (in step) re-applies when P.car's key changes and draws the label sprite above P.car.
+- `tuneStats(c)` → {hp,t100,top} for any car (racing can read it; t100 is the shown real-world-style number via `tuneT`, physics stays c.spec). MP: d.ts "hp,t100,top" every 0.5 s, `tuneRemote` label above other players' cars, `tuneDrop` in mpDrop.
+- UI overlay `.nc-tn` (`tuneRender`, `tuneBuy`, keys 0–7, ←/→ tabs, E/Esc close → banner with totals). `_dbg.tune`.
