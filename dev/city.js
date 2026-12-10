@@ -2571,10 +2571,10 @@ function engStart(pr){const a=sfxAC;ENG.pr=pr;ENG.gear=0;if(!a||!active){ENG.rea
   if(pr.air)puff(t+cr+.9,.7,6000,.35);}
 /* jet turbine: igniter ticks while the spool winds up; the whine, roar and hiss follow the spool */
 function jetStart(p){ENG.jt=p.type;ENG.jign=2.2;const a=sfxAC;if(!a)return;const t=a.currentTime;for(let x=.1;x<2.2;x+=.45){const s=a.createBufferSource();s.buffer=a.nb;const fl=a.createBiquadFilter();fl.type='highpass';fl.frequency.value=3500;const g=a.createGain();g.gain.setValueAtTime(.35,t+x);g.gain.exponentialRampToValueAtTime(.001,t+x+.05);s.connect(fl);fl.connect(g);g.connect(a.out);s.start(t+x);s.stop(t+x+.07);}}
-function planeEngineOn(p){if(p.type==='cessna'){ENG.jt=null;engStart(EVO.prop);}else{ENG.spool=0;jetStart(p);}}
+function planeEngineOn(p){if(p.type==='cessna'||p.type==='heli'){ENG.jt=null;engStart(EVO.prop);}else{ENG.spool=0;jetStart(p);}}
 let engineRun=false;function engineOn(){engineRun=true;ENG.on=false;ENG.blip=0;if(P.car)engStart(evo(P.car));}function engineOff(){engineRun=false;ENG.pr=null;ENG.on=false;}
 function audioUpdate(dt){if(REV.car&&P.car!==REV.car){if(REV.car.flm)REV.car.flm.visible=false;REV.car.m.bg.rotation.z=0;REV.car=null;REV.t=0;}if(!sfxAC)return;loopsInit();const Lp=LOOPS,t=sfxAC.currentTime,k=.08,on=active&&!paused;
-  const c=P.car,pl=P.plane;let eg=0,ef=40,sc=0,pr=null,rpm=0,wf=200,wv=0,live=false;if(on&&c&&engineRun){pr=ENG.pr||(ENG.pr=evo(c));const s=c.spec,v=Math.abs(c.vf),top=Math.max(15,s.top||s.max||40),span=top*1.05/pr.g,gear=Math.min(pr.g-1,Math.floor(v/span)),r=(v-gear*span)/span;if(gear>ENG.gear&&pr.am>.4&&ENG.on&&Math.random()<.35)sfx('pop');ENG.gear=gear;rpm=v<.6?0:gear===0?Math.min(1,r):.4+.6*Math.min(1.08,r);if(c.tIn>0&&v<3)rpm=Math.max(rpm,.3);if(REV.car===c&&REV.t>0)rpm+=REV.t*.9;rpm+=ENG.blip*.55;live=t>=ENG.ready&&c.hp>0;if(pr.ev){wf=140+Math.min(1.2,v/top)*1700+REV.t*300*(REV.car===c?1:0);wv=live?.012+.03*Math.min(1,v/top)+(c.tIn>0?.01:0):0;}else{ef=pr.i*(1+rpm*(pr.m-1));eg=live?(.055+.05*Math.min(1,rpm)+(c.tIn>0?.012:0))*pr.v:0;if(pr.tb){wf=1500+rpm*2600;wv=live?pr.tb*.006*Math.max(0,rpm-.35)*(c.tIn>0?1:.3):0;}}const rx=-Math.cos(c.h),rz=Math.sin(c.h),vl=Math.abs(c.vx*rx+c.vz*rz);sc=vl>3.5&&v>6?Math.min(.35,(vl-3.5)*.06):0;}else if(on&&pl&&pl.type==='cessna'){pr=EVO.prop;rpm=.15+.85*(pl.thr||0)+ENG.blip*.4;live=t>=ENG.ready;ef=pr.i*(1+rpm*(pr.m-1));eg=live?(.06+.06*rpm)*pr.v:0;}if(live&&!ENG.on)ENG.blip=pr&&pr.st==='super'?1:.6;ENG.on=live;ENG.blip=Math.max(0,ENG.blip-dt*1.5);const P2=pr||EVO.sedan;if(!P2.ev){if(Lp.eo.type!==P2.w)Lp.eo.type=P2.w;if(Lp.eo2.type!==P2.w2)Lp.eo2.type=P2.w2;}Lp.eo.frequency.setTargetAtTime(ef,t,k);Lp.eo2.frequency.setTargetAtTime(ef*(P2.r2||.5),t,k);Lp.ef.frequency.setTargetAtTime(200+ef*(P2.lp||6),t,k);Lp.ef.Q.setTargetAtTime(P2.q||1,t,.2);Lp.elfo.frequency.setTargetAtTime(Math.max(4,ef*(P2.af||.5)),t,k);Lp.lfg.gain.setTargetAtTime((P2.am||0)*(1-.55*Math.min(1,rpm)),t,.1);Lp.enf.frequency.setTargetAtTime(ef*3+100,t,k);Lp.eng.gain.setTargetAtTime((P2.nz||0)*(.8+rpm*1.5),t,k);Lp.wo.frequency.setTargetAtTime(wf,t,.1);Lp.wg.gain.setTargetAtTime(wv,t,.1);Lp.screech.g.gain.setTargetAtTime(sc,t,.05);Lp.eg.gain.setTargetAtTime(eg,t,k);const jt=on&&pl&&pl.type!=='cessna'?pl.type:on&&P.tour?'jet':null;if(jt)ENG.jt=jt;const jtg=jt?(P.tour?.5+.4*Math.min(1,(P.tour.v||0)/60):.22+.78*(pl.thr||0)):0;ENG.spool+=(jtg-ENG.spool)*Math.min(1,dt*(jtg>ENG.spool?(ENG.spool<.22?.45:.6):.35));const sp=ENG.spool,J=ENG.jt==='sjet'?1.25:1,cab=P.tour?.5:1,ab=ENG.jt==='sjet'&&pl&&pl.thr>.92?.3:0;Lp.jw.frequency.setTargetAtTime((240+sp*2400)*J,t,.1);Lp.jw2.frequency.setTargetAtTime((240+sp*2400)*J*1.51,t,.1);Lp.jwg.gain.setTargetAtTime(on?Math.min(.05,sp*.06)*cab:0,t,.15);Lp.jr.fl.frequency.setTargetAtTime(150+sp*sp*1500*J+ab*800,t,.2);Lp.jr.g.gain.setTargetAtTime(on?Math.pow(sp,1.6)*.55*cab+ab:0,t,.25);Lp.jh.g.gain.setTargetAtTime(on?sp*.05*cab:0,t,.2);if(sp<.01&&!jt)ENG.jt=null;
+  const c=P.car,pl=P.plane;let eg=0,ef=40,sc=0,pr=null,rpm=0,wf=200,wv=0,live=false;if(on&&c&&engineRun){pr=ENG.pr||(ENG.pr=evo(c));const s=c.spec,v=Math.abs(c.vf),top=Math.max(15,s.top||s.max||40),span=top*1.05/pr.g,gear=Math.min(pr.g-1,Math.floor(v/span)),r=(v-gear*span)/span;if(gear>ENG.gear&&pr.am>.4&&ENG.on&&Math.random()<.35)sfx('pop');ENG.gear=gear;rpm=v<.6?0:gear===0?Math.min(1,r):.4+.6*Math.min(1.08,r);if(c.tIn>0&&v<3)rpm=Math.max(rpm,.3);if(REV.car===c&&REV.t>0)rpm+=REV.t*.9;rpm+=ENG.blip*.55;live=t>=ENG.ready&&c.hp>0;if(pr.ev){wf=140+Math.min(1.2,v/top)*1700+REV.t*300*(REV.car===c?1:0);wv=live?.012+.03*Math.min(1,v/top)+(c.tIn>0?.01:0):0;}else{ef=pr.i*(1+rpm*(pr.m-1));eg=live?(.055+.05*Math.min(1,rpm)+(c.tIn>0?.012:0))*pr.v:0;if(pr.tb){wf=1500+rpm*2600;wv=live?pr.tb*.006*Math.max(0,rpm-.35)*(c.tIn>0?1:.3):0;}}const rx=-Math.cos(c.h),rz=Math.sin(c.h),vl=Math.abs(c.vx*rx+c.vz*rz);sc=vl>3.5&&v>6?Math.min(.35,(vl-3.5)*.06):0;}else if(on&&pl&&(pl.type==='cessna'||pl.type==='heli')){pr=EVO.prop;rpm=.15+.85*(pl.thr||0)+ENG.blip*.4;live=t>=ENG.ready;ef=pr.i*(1+rpm*(pr.m-1));eg=live?(.06+.06*rpm)*pr.v:0;}if(live&&!ENG.on)ENG.blip=pr&&pr.st==='super'?1:.6;ENG.on=live;ENG.blip=Math.max(0,ENG.blip-dt*1.5);const P2=pr||EVO.sedan;if(!P2.ev){if(Lp.eo.type!==P2.w)Lp.eo.type=P2.w;if(Lp.eo2.type!==P2.w2)Lp.eo2.type=P2.w2;}Lp.eo.frequency.setTargetAtTime(ef,t,k);Lp.eo2.frequency.setTargetAtTime(ef*(P2.r2||.5),t,k);Lp.ef.frequency.setTargetAtTime(200+ef*(P2.lp||6),t,k);Lp.ef.Q.setTargetAtTime(P2.q||1,t,.2);Lp.elfo.frequency.setTargetAtTime(Math.max(4,ef*(P2.af||.5)),t,k);Lp.lfg.gain.setTargetAtTime((P2.am||0)*(1-.55*Math.min(1,rpm)),t,.1);Lp.enf.frequency.setTargetAtTime(ef*3+100,t,k);Lp.eng.gain.setTargetAtTime((P2.nz||0)*(.8+rpm*1.5),t,k);Lp.wo.frequency.setTargetAtTime(wf,t,.1);Lp.wg.gain.setTargetAtTime(wv,t,.1);Lp.screech.g.gain.setTargetAtTime(sc,t,.05);Lp.eg.gain.setTargetAtTime(eg,t,k);const jt=on&&pl&&pl.type!=='cessna'&&pl.type!=='heli'?pl.type:on&&P.tour?'jet':null;if(jt)ENG.jt=jt;const jtg=jt?(P.tour?.5+.4*Math.min(1,(P.tour.v||0)/60):.22+.78*(pl.thr||0)):0;ENG.spool+=(jtg-ENG.spool)*Math.min(1,dt*(jtg>ENG.spool?(ENG.spool<.22?.45:.6):.35));const sp=ENG.spool,J=ENG.jt==='sjet'?1.25:1,cab=P.tour?.5:1,ab=ENG.jt==='sjet'&&pl&&pl.thr>.92?.3:0;Lp.jw.frequency.setTargetAtTime((240+sp*2400)*J,t,.1);Lp.jw2.frequency.setTargetAtTime((240+sp*2400)*J*1.51,t,.1);Lp.jwg.gain.setTargetAtTime(on?Math.min(.05,sp*.06)*cab:0,t,.15);Lp.jr.fl.frequency.setTargetAtTime(150+sp*sp*1500*J+ab*800,t,.2);Lp.jr.g.gain.setTargetAtTime(on?Math.pow(sp,1.6)*.55*cab+ab:0,t,.25);Lp.jh.g.gain.setTargetAtTime(on?sp*.05*cab:0,t,.2);if(sp<.01&&!jt)ENG.jt=null;
   let sd=1e9;if(on&&stars>0&&!P.inside)for(const p of cars)if(p.kind==='police'){const d=hyp(p.x-P.x,p.z-P.z);if(d<sd)sd=d;}Lp.sg.gain.setTargetAtTime(sd<120?.05*(1-sd/120):0,t,.2);
   const out=on&&!P.inside;Lp.rain.g.gain.setTargetAtTime(out?weather.w*.22:(on?weather.w*.05:0),t,.5);Lp.amb.g.gain.setTargetAtTime(out?.05+.05*tod.day:0,t,.5);
   Lp.surf.g.gain.setTargetAtTime(out&&P.x>SAND0-30?Math.min(.18,(P.x-SAND0+30)*.004):0,t,.5);}
@@ -4080,8 +4080,8 @@ function pointsFx(n,col,size){const pg=new T.BufferGeometry(),pos=new Float32Arr
 function roomHop(id,x,z,h){fade(()=>{P.inside=id;P.x=x;P.z=z;P.y=0;P.vy=0;P.h=h;cam.yaw=h;HLV=0;camera.position.set(x-Math.sin(h)*3,2,z-Math.cos(h)*3);sfx('door');});}
 
 /* ===================== the mansion's private estate: an open-air garden behind the house ===================== */
-const GDN={cx:9200,w:120,d:90};
-function buildGarden(MR){const cx=GDN.cx,R=room('hs6g',cx,0,GDN.w,GDN.d,4,{wall:'stone',floor:'lawn',fts:6,wts:2,noCeil:true,skirt:'stone'});R.open=true;R.seats=[];HGROUND.hs6g=()=>0;const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,k=HK,A=HANIM.hs6g=[];GDN.R=R;
+const GDN={cx:9200,w:120,d:90,ext:60};
+function buildGarden(MR){const cx=GDN.cx,R=room('hs6g',cx,-GDN.ext/2,GDN.w,GDN.d+GDN.ext,4,{wall:'stone',floor:'lawn',fts:6,wts:2,noCeil:true,skirt:'stone'});R.open=true;R.seats=[];HGROUND.hs6g=()=>0;const x0=R.x0,x1=R.x1,z0=R.z0+GDN.ext,z1=R.z1,k=HK,A=HANIM.hs6g=[];GDN.R=R;
   R.doorTo={txt:()=>L('Vào lại dinh thự','Back into the mansion'),fn:()=>roomHop('hs6',MR.x1-1.8,-3,-Math.PI/2)};
   // the back of the mansion along the house side of the garden
   itb('luxWall',x0,x1,4,13,z1,z1+.3,{ts:3.4});for(let x=x0+4;x<x1-2;x+=6){if(Math.abs(x-cx)<3)continue;pframe(VIEW,x,2.2,z1-.03,2.2,2.6,Math.PI);pframe(VIEW,x,7,z1-.03,2.2,2.6,Math.PI);}for(const y of[4,9])itb('white',x0,x1,y,y+.3,z1-.4,z1);
@@ -4108,7 +4108,7 @@ function buildGarden(MR){const cx=GDN.cx,R=room('hs6g',cx,0,GDN.w,GDN.d,4,{wall:
   {const tx0=x0+4,tx1=x0+22,tz0=-12,tz1=24;ibox(tx0-2,tx1+2,0,.03,tz0-3,tz1+3,'#2f6b4f');ibox(tx0,tx1,.03,.05,tz0,tz1,'#2b5fa6');for(const[a,b,c,d]of[[tx0,tx1,tz0,tz0+.08],[tx0,tx1,tz1-.08,tz1],[tx0,tx0+.08,tz0,tz1],[tx1-.08,tx1,tz0,tz1],[(tx0+tx1)/2-.04,(tx0+tx1)/2+.04,tz0+5,tz1-5],[tx0,tx1,tz0+5,tz0+5.08],[tx0,tx1,tz1-5.08,tz1-5]])ibox(a,b,.05,.06,c,d,'#ffffff');
     itb('white',tx0-.3,tx1+.3,0,.95,(tz0+tz1)/2-.03,(tz0+tz1)/2+.03);for(const x of[tx0-.3,tx1+.3])cyl('steel',x,0,1.05,(tz0+tz1)/2,.04,.04,8);addCol({t:'b',x0:tx0-.3,x1:tx1+.3,z0:(tz0+tz1)/2-.05,z1:(tz0+tz1)/2+.05,h:1});
     for(const[a,b,c,d]of[[tx0-2.2,tx0-2,tz0-3,tz1+3],[tx1+2,tx1+2.2,tz0-3,tz1+3],[tx0-2,tx1+2,tz0-3.2,tz0-3]])ibox(a,b,0,3,c,d,'#2b2f35',1);
-    act(R,(tx0+tx1)/2,tz1-1,1.6,()=>L('Sân tennis · đánh một séc','Tennis court · play a set'),()=>{sfx('bounce');showPrompt(Math.random()<.55?L('🎾 Bạn thắng 6–4!','🎾 You win 6–4!'):L('🎾 Thua sát nút 5–7','🎾 Close loss 5–7'),1.8);});}
+    tenCourt(tx0,tx1,tz0,tz1);act(R,(tx0+tx1)/2,tz1+1.2,1.8,()=>L('Sân tennis · đấu với bot','Tennis court · play a bot'),tenStart);}
   // helipad with a helicopter whose rotor turns
   {const hx=x1-16,hz=10;cyl('dark',hx,0,.12,hz,8,8,40);cyl('white',hx,.12,.14,hz,7.6,7.6,40);cyl('dark',hx,.14,.15,hz,7.2,7.2,40);ibox(hx-2.2,hx-1.4,.15,.17,hz-3,hz+3,'#f4f4f2');ibox(hx+1.4,hx+2.2,.15,.17,hz-3,hz+3,'#f4f4f2');ibox(hx-1.4,hx+1.4,.15,.17,hz-.4,hz+.4,'#f4f4f2');
     for(let i=0;i<12;i++){const a=i/12*6.283;glow('#c1f354',hx+Math.sin(a)*7.9,.3,hz+Math.cos(a)*7.9,.001,.001,0,0);sph('white',hx+Math.sin(a)*7.9,.2,hz+Math.cos(a)*7.9,.1);}
@@ -4117,7 +4117,7 @@ function buildGarden(MR){const cx=GDN.cx,R=room('hs6g',cx,0,GDN.w,GDN.d,4,{wall:
     const tail=new T.Mesh(new T.CylinderGeometry(.18,.4,5,10),bm);tail.rotation.x=Math.PI/2;tail.position.set(0,2,-4);g.add(tail);const fin=new T.Mesh(new T.BoxGeometry(.1,1.3,.8),bm);fin.position.set(0,2.6,-6.3);g.add(fin);
     for(const a of[-1,1]){const sk=new T.Mesh(new T.BoxGeometry(.12,.12,4.2),bm);sk.position.set(a*1.1,.2,0);g.add(sk);}const stripe=new T.Mesh(new T.BoxGeometry(3.24,.12,2.8),new T.MeshBasicMaterial({color:lin('#c1f354'),toneMapped:false}));stripe.position.set(0,1.4,0);g.add(stripe);
     const rot=new T.Group();rot.position.y=3.25;for(let i=0;i<4;i++){const bl=new T.Mesh(new T.BoxGeometry(5.2,.05,.3),bm);bl.position.x=2.6;const p=new T.Group();p.rotation.y=i*Math.PI/2;p.add(bl);rot.add(p);}g.add(rot);const tr=new T.Group();tr.position.set(.25,2.6,-6.3);for(let i=0;i<2;i++){const bl=new T.Mesh(new T.BoxGeometry(.04,1.1,.12),bm);const p=new T.Group();p.rotation.x=i*Math.PI/2;p.add(bl);tr.add(p);}g.add(tr);scene.add(g);
-    A.push(['spin',rot,1.2],['spinX',tr,8]);addCol({t:'c',x:hx,z:hz,r:2.2});act(R,hx-4,hz,2,()=>L('Trực thăng riêng · Nexus Air One','Private helicopter · Nexus Air One'),()=>showPrompt(L('🚁 Trực thăng riêng của dinh thự (đang chờ phi công)','🚁 The estate helicopter (waiting for its pilot)'),2.2));}
+    A.push(['spin',rot,1.2],['spinX',tr,8]);addCol({t:'c',x:hx,z:hz,r:2.2});GDN.heli=g;act(R,hx-4,hz,2,()=>L('Trực thăng riêng · bay ra thành phố','Private helicopter · fly out over the city'),heliFromGarden);}
   // formal garden at the back: hedge rings, a grand fountain, statues, roses, topiary
   {const fx=cx,fz=z0+20;for(const[r,gap]of[[14,1],[9,1]]){for(let i=0;i<64;i++){const a=i/64*6.283;if(Math.abs(Math.sin(a))<.16&&gap)continue;const x=fx+Math.sin(a)*r,z=fz+Math.cos(a)*r;itb('leaf',x-.75,x+.75,0,1.3,z-.75,z+.75,{col:1,ts:1});}}
     cyl('marble',fx,0,.7,fz,4.2,4.4,48);const wm=new T.MeshStandardMaterial({map:waterTexAnim(),emissive:lin('#0d5f8a'),emissiveIntensity:.3,transparent:true,opacity:.9});const w=new T.Mesh(new T.CircleGeometry(4,48).rotateX(-Math.PI/2),wm);w.position.set(fx,.66,fz);scene.add(w);A.push(['uv',wm.map,.03]);
@@ -4128,13 +4128,9 @@ function buildGarden(MR){const cx=GDN.cx,R=room('hs6g',cx,0,GDN.w,GDN.d,4,{wall:
     for(let i=0;i<40;i++){const a=i/40*6.283,x=fx+Math.sin(a)*16.5,z=fz+Math.cos(a)*16.5;if(Math.abs(Math.sin(a))<.12)continue;sph(['red','gold','white','red'][i%4],x,.45,z,.32);sph('leaf',x,.25,z,.4);}}
   for(const x of[x0+30,x1-30])for(const z of[z0+6,z0+34]){cyl('leaf',x,0,.2,z,.6,.6,16);cyl('leaf',x,.2,1.4,z,.55,.05,16);cyl('leaf',x,1.2,2.4,z,.42,.04,16);cyl('leaf',x,2.2,3.2,z,.28,.02,16);addCol({t:'c',x,z,r:.6});}
   // koi pond with a little bridge and a gazebo
-  {const kx=x1-22,kz=z0+18;cyl('stone',kx,0,.25,kz,6,6.2,40);const km=new T.MeshStandardMaterial({color:lin('#1f6f7a'),emissive:lin('#0a3a40'),emissiveIntensity:.3,roughness:.08});const kw=new T.Mesh(new T.CircleGeometry(5.7,40).rotateX(-Math.PI/2),km);kw.position.set(kx,.22,kz);scene.add(kw);
-    const koi=[];for(let i=0;i<9;i++){const g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.16,8,6),new T.MeshStandardMaterial({color:lin(['#ff7b00','#ffffff','#ff4d00'][i%3]),roughness:.4}));b.scale.set(.6,.5,1.8);g.add(b);scene.add(g);koi.push({g,a:Math.random()*6,v:rnd(.25,.5),r:rnd(1.5,4.6)});}A.push(['koi',koi,kx,.2,kz]);
-    for(let i=0;i<7;i++)itb('walnut',kx-6.4+i*.0,kx+6.4,.25+Math.sin(i/6*Math.PI)*.5,.35+Math.sin(i/6*Math.PI)*.5,kz-1+i*.33,kz-1+(i+1)*.33);addCol({t:'c',x:kx,z:kz-2.6,r:3.4});addCol({t:'c',x:kx,z:kz+2.8,r:3.2});
-    act(R,kx-6.6,kz,1.6,()=>L('Hồ cá koi · cho cá ăn','Koi pond · feed the fish'),()=>showPrompt(L('🐟 Cá koi bơi lại ăn','🐟 The koi swim over to eat'),1.6));
-    const gx=x0+24,gz=z0+18;cyl('white',gx,0,.3,gz,4,4,8);for(let i=0;i<8;i++){const a=i/8*6.283;cyl('white',gx+Math.sin(a)*3.6,.3,3.2,gz+Math.cos(a)*3.6,.12,.12,10);}cyl('white',gx,3.2,3.4,gz,4.2,4.2,8);cyl('teal',gx,3.4,5,gz,4.2,.1,8);sofa(R,gx,gz,0,3,'leather');}
+  {    const gx=x0+24,gz=z0+18;cyl('white',gx,0,.3,gz,4,4,8);for(let i=0;i<8;i++){const a=i/8*6.283;cyl('white',gx+Math.sin(a)*3.6,.3,3.2,gz+Math.cos(a)*3.6,.12,.12,10);}cyl('white',gx,3.2,3.4,gz,4.2,4.2,8);cyl('teal',gx,3.4,5,gz,4.2,.1,8);sofa(R,gx,gz,0,3,'leather');}
   // putting green, trees, palms, garden lamps, butterflies
-  {ibox(x1-38,x1-24,0,.03,z0+3,z0+9,'#3d8b3d');cyl('white',x1-26,0,1.6,z0+6,.02,.02,6);ibox(x1-26,x1-25.4,1.2,1.6,z0+6,z0+6.02,'#e63946');act(R,x1-31,z0+10,1.6,()=>L('Sân golf mini · đánh một gậy','Putting green · take a putt'),()=>showPrompt(Math.random()<.4?L('⛳ Hole-in-one!','⛳ Hole in one!'):L('⛳ Suýt vào…','⛳ Just missed…'),1.6));}
+  gdnExtras(R,A,cx,x0,x1,z0);
   for(let z=z0+3;z<z1-10;z+=7){for(const x of[x0+1.8,x1-1.8]){cyl('walnut',x,0,5,z,.22,.3,10);for(let i=0;i<6;i++){const a=i/6*6.283;const g=new T.ConeGeometry(.35,2.4,5);g.rotateZ(Math.PI/2.3);g.rotateY(a);g.translate(x,5+IY,z);(ICY.leaf||(ICY.leaf=[])).push(g);}}}
   for(let x=x0+8;x<x1-6;x+=12)for(const z of[z1-10,z0+38]){cyl('black',x,0,3,z,.06,.08,8);sph('white',x,3.15,z,.18);glow('#ffe6a8',x,3.15,z,.001,.001,0,0);}
   {const bm=[];for(let i=0;i<16;i++){const g=new T.Group(),c=['#ffd166','#ff6b6b','#ffffff','#a0c4ff'][i%4],m=new T.MeshBasicMaterial({color:lin(c),side:T.DoubleSide});const w1=new T.Mesh(new T.PlaneGeometry(.18,.14),m),w2=w1.clone();w1.position.x=.09;w2.position.x=-.09;const p1=new T.Group(),p2=new T.Group();p1.add(w1);p2.add(w2);g.add(p1,p2);scene.add(g);bm.push({g,w1:p1,w2:p2,t:0,p:Math.random()*6,x:cx+rnd(-30,30),z:rnd(z0+8,z1-14),y:rnd(.8,1.8),r:rnd(2,6)});}A.push(['fly',bm]);}
@@ -4145,6 +4141,272 @@ function buildGarden(MR){const cx=GDN.cx,R=room('hs6g',cx,0,GDN.w,GDN.d,4,{wall:
   {const px=x1-40,pz=z1-34;for(const a of[-4,4])for(const b of[-3,3]){cyl('white',px+a,0,2.9,pz+b,.12,.12,10);addCol({t:'c',x:px+a,z:pz+b,r:.15});}for(let i=-4;i<=4;i+=.8)itb('white',px+i-.06,px+i+.06,2.9,3.05,pz-3.4,pz+3.4);for(const b of[-3,3])itb('white',px-4.3,px+4.3,2.75,2.9,pz+b-.08,pz+b+.08);
     for(let i=0;i<14;i++)sph('leaf',px+rnd(-4,4),3.1,pz+rnd(-3,3),.5,.5);itb('paving',px-5,px+5,0,.035,pz-4,pz+4,{ts:2.4});k.table(R,px,pz,8,'walnut');}
   R.lights=[];}
+
+/* ===================== MANSION ESTATE PLAY (hs6g): a natural koi pond, a 3-hole mini golf, tennis against a bot, and the estate helicopter you can fly =====================
+   The garden room reaches GDN.ext metres further back (z < old z0) for the pond and the golf course.
+   MG.on: 'tennis' | 'golf' | null. Player movement is taken over in mgPlayer (called from playerUpdate), keys in mgKey (from onKey).
+   The helicopter is a plane of type 'heli' in AIR.planes, parked on a pad behind the mansion in the city (HELI.p). planeStep hands it to heliFly. */
+const MG={on:null,ui:null,hold:false,uiKey:''};
+const GP={koi:[],pads:[],rip:[],feedT:0,fx:0,fz:0,ripT:0};
+const GOLF={H:[],ball:null,i:0,course:false,st:'',strokes:0,card:[],aim:0,pw:0,pdir:1,charging:false,last:null,t:0};
+const TN={};
+function gdnExtras(R,A,cx,x0,x1,z0){const ez=z0-GDN.ext;
+  // paths from the main lawn into the back
+  itb('paving',x0+16,x0+20,0,.035,ez+19,z0+2,{ts:2.4});itb('paving',x1-34,x1-30,0,.035,ez+44,z0+2,{ts:2.4});
+  for(const[x,z]of[[x0+40,ez+8],[x0+48,ez+30],[x0+52,ez+50],[x1-6,ez+6],[x1-8,ez+52],[x0+4,ez+30],[x0+40,ez+50]]){cyl('walnut',x,0,3.6,z,.3,.45,10);sph('leaf',x,4.6,z,2.6,1.05);sph('leaf',x+1,5.4,z-.6,1.6);addCol({t:'c',x,z,r:.5});}
+  for(let x=x0+8;x<x1-6;x+=14){cyl('black',x,0,3,ez+1.2,.06,.08,8);sph('white',x,3.15,ez+1.2,.18);}
+  gdnPond(R,A,x1-32,ez+30);gdnGolf(R,x0+6,ez+4);}
+
+/* ---------- the koi pond: rock edge, dark deep middle, waterfall, lilies, reeds, real swimming koi that come when fed ---------- */
+function gdnPond(R,A,pcx,pcz){const ax=13,az=9,rf=a=>1+.13*Math.sin(2*a+1.1)+.08*Math.sin(3*a+.4)+.05*Math.cos(5*a);
+  Object.assign(GP,{cx:pcx,cz:pcz,ax,az,rf});
+  const disc=col=>{const g=new T.RingGeometry(.001,1,72,6),p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),r=hyp(x,y),a=Math.atan2(y,x),k=rf(a);p.setXY(i,Math.cos(a)*r*k*ax,-Math.sin(a)*r*k*az);if(col){const q=col(r);c.push(q.r,q.g,q.b);}}
+    g.rotateX(-Math.PI/2);if(col)g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g;};
+  const deep=lin('#0d2624'),shal=lin('#5d6b45');
+  const bed=new T.Mesh(disc(r=>deep.clone().lerp(shal,Math.pow(r,1.6))),new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}));bed.position.set(pcx,.03,pcz);scene.add(bed);
+  const wm=new T.MeshStandardMaterial({map:waterTexAnim(),color:lin('#7fb7a2'),emissive:lin('#06201c'),emissiveIntensity:.4,roughness:.05,metalness:.25,transparent:true,opacity:.52,depthWrite:false,side:T.DoubleSide});wm.map.repeat.set(5,3.5);
+  const wat=new T.Mesh(disc(null),wm);wat.position.set(pcx,.3,pcz);wat.renderOrder=2;scene.add(wat);A.push(['uv',wm.map,.012]);
+  // rock edge (merged) with colliders so nobody walks on the water
+  const RK=[],rock=(x,y,z,s,sy,c)=>{const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position,sd=Math.random()*9;for(let i=0;i<p.count;i++){const vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i),k=1+.22*Math.sin(vx*3.1+sd)*Math.cos(vz*2.7+sd)+.12*Math.sin(vy*4.3+sd);p.setXYZ(i,vx*k*s*1.15,vy*k*s*sy,vz*k*s);}g.rotateY(Math.random()*6.28);g.computeVertexNormals();RK.push({geo:g,pos:[x,y,z],color:c||pick(['#7d7a72','#8b8578','#6c6a64','#9a9284','#5f5c55','#857d6e'])});};
+  const N=70;for(let i=0;i<N;i++){const a=i/N*6.283,k=rf(a),x=pcx+Math.cos(a)*(k*ax+.35),z=pcz+Math.sin(a)*(k*az+.35),s=rnd(.45,.8);rock(x,.12,z,s,.55);addCol({t:'c',x,z,r:.78});if(i%3===0)rock(x+Math.cos(a)*.7,.05,z+Math.sin(a)*.7,rnd(.25,.4),.5);}
+  // waterfall rock pile on the far side
+  const wa=-Math.PI/2,wk=rf(wa),wx=pcx,wz=pcz-wk*az-.6;
+  for(const[dx,dy,dz,s]of[[-1.9,.4,-.6,1.3],[1.9,.4,-.6,1.3],[-1.2,1.3,-1.2,1.1],[1.2,1.3,-1.2,1.1],[0,1.9,-1.7,1.25],[-2.8,.3,.3,.9],[2.8,.3,.3,.9],[-.9,2.6,-2.2,.8],[.9,2.5,-2.2,.85]])rock(wx+dx,dy,wz+dz,s,.75);
+  addCol({t:'c',x:wx,z:wz-1.2,r:2.8});
+  const rm=new T.Mesh(buildVC(RK),new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));rm.castShadow=rm.receiveShadow=Q.shadows;scene.add(rm);
+  {const fm=new T.MeshStandardMaterial({map:waterTexAnim(),color:lin('#dff4ff'),emissive:lin('#1d4a5a'),emissiveIntensity:.35,transparent:true,opacity:.7,roughness:.1,depthWrite:false,side:T.DoubleSide});fm.map.repeat.set(1,2);
+    const sh=new T.Mesh(new T.PlaneGeometry(1.5,2.1),fm);sh.position.set(wx,1.3,wz+.15);sh.rotation.x=-.22;scene.add(sh);A.push(['uv',fm.map,-.9]);
+    const fall=pointsFx(140,'#eef9ff',.07),q=[];for(let i=0;i<140;i++)q.push({t:Math.random(),x:wx+rnd(-.7,.7)});A.push(['fall',fall,q,wx,2.25,wz+.25,.7,1.95]);
+    const foam=new T.Mesh(new T.CircleGeometry(1.2,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:lin('#ffffff'),transparent:true,opacity:.45,depthWrite:false}));foam.position.set(wx,.32,wz+1.2);scene.add(foam);GP.foam=foam;
+    const mist=pointsFx(40,'#ffffff',.12),mq=[];for(let i=0;i<40;i++)mq.push({a:Math.random()*6.283,r:Math.random()*1.1,t:Math.random()});A.push(['bub',mist,mq,wx,.32,wz+1.2,1.1]);}
+  // lily pads with a few flowers, reeds and cattails
+  {const pm=new T.MeshStandardMaterial({color:lin('#3f7d3a'),roughness:.6,side:T.DoubleSide}),pm2=new T.MeshStandardMaterial({color:lin('#4f9244'),roughness:.6,side:T.DoubleSide});
+    const fl=[];let n=0;for(let t=0;t<200&&n<16;t++){const a=Math.random()*6.283,r=rnd(.45,.85),x=pcx+Math.cos(a)*rf(a)*ax*r,z=pcz+Math.sin(a)*rf(a)*az*r;if(hyp(x-wx,z-wz)<4)continue;if(GP.pads.some(p=>hyp(p.x-x,p.z-z)<1.2))continue;
+      const s=rnd(.3,.55),m=new T.Mesh(new T.CircleGeometry(s,18,.25,5.9).rotateX(-Math.PI/2),n%3?pm:pm2);m.position.set(x,.315,z);m.rotation.y=Math.random()*6.28;scene.add(m);GP.pads.push({m,x,z,p:Math.random()*6});
+      if(n%4===0){const c=n%8===0?'#f7a8c8':'#fbf6ee';for(let k=0;k<7;k++){const g=new T.ConeGeometry(.05,.16,4);g.rotateZ(.75);g.rotateY(k/7*6.283);fl.push({geo:g,pos:[x,.36,z],color:c});}fl.push({geo:new T.SphereGeometry(.035,8,6),pos:[x,.4,z],color:'#ffd23f'});}n++;}
+    const RD=[];for(const a of[.5,1.9,2.7,3.6,4.1,5.6]){const k=rf(a),bx=pcx+Math.cos(a)*(k*ax-.3),bz=pcz+Math.sin(a)*(k*az-.3);for(let i=0;i<14;i++){const x=bx+rnd(-.8,.8),z=bz+rnd(-.6,.6),h=rnd(.9,1.8);RD.push({geo:new T.CylinderGeometry(.012,.022,h,4),pos:[x,.3+h/2,z],color:pick(['#4a6b2a','#5c7d34','#3e5f24'])});if(i%3===0)RD.push({geo:new T.CylinderGeometry(.035,.035,.22,6),pos:[x,.3+h-.05,z],color:'#5a3a1e'});}}
+    for(let i=0;i<50;i++){const a=Math.random()*6.283,k=rf(a),x=pcx+Math.cos(a)*(k*ax+1.3+Math.random()),z=pcz+Math.sin(a)*(k*az+1.3+Math.random());for(let j=0;j<5;j++){const g=new T.ConeGeometry(.12,.7,4);g.rotateZ(.9);g.rotateY(j/5*6.283);RD.push({geo:g,pos:[x,.2,z],color:pick(['#3d7a35','#2f6b2c','#4f8a3a'])});}}
+    const mm=new T.Mesh(buildVC(fl.concat(RD)),new T.MeshStandardMaterial({vertexColors:true,roughness:.7}));scene.add(mm);}
+  // a wooden viewing deck with a bench and a stone lantern on the house side
+  {const dz=pcz+rf(Math.PI/2)*az+1.1;ibox(pcx-3.5,pcx+3.5,0,.1,dz,dz+3,'#8a6a48');for(let x=pcx-3.4;x<pcx+3.5;x+=.5)ibox(x,x+.03,.1,.101,dz,dz+3,'#6b4f33');
+    itb('walnut',pcx-2.2,pcx+2.2,.42,.5,dz+2.2,dz+2.7,{col:1});itb('dark',pcx-2,pcx-1.8,0,.42,dz+2.3,dz+2.6);itb('dark',pcx+1.8,pcx+2,0,.42,dz+2.3,dz+2.6);
+    const lx=pcx+5,lz=dz+.8;cyl('stone',lx,0,.25,lz,.35,.4,8);cyl('stone',lx,.25,.95,lz,.12,.15,8);itb('stone',lx-.32,lx+.32,.95,1.35,lz-.32,lz+.32,{col:1});glow('#ffcf7a',lx,1.15,lz-.33,.3,.25,0,.8);cyl('stone',lx,1.35,1.7,lz,.5,.02,4);
+    GP.fx=pcx;GP.fz=pcz+rf(Math.PI/2)*az-1;
+    act(R,pcx,dz+1,2,()=>GP.feedT>0?L('Cá đang ăn…','The koi are eating…'):L('Hồ cá koi · cho cá ăn','Koi pond · feed the fish'),gpFeed);
+    sign(L('HỒ CÁ KOI','KOI POND'),pcx,1.5,dz+3.05,0,2.6,.5,{fg:'#fdf3dc',bg:'#4a3524',size:56,w:512,h:100});}
+  // the koi
+  const KC=[['#f4f1ea','#e0412a'],['#ff7a1a',null],['#f6c84a',null],['#f4f1ea','#151515'],['#e0412a','#f4f1ea'],['#1c1c1c','#f08a24'],['#fbfbf8',null],['#ff9a3c','#f4f1ea']];
+  for(let i=0;i<18;i++){const[c1,c2]=KC[i%KC.length],s=rnd(.75,1.25),g=new T.Group(),bm=new T.MeshStandardMaterial({color:lin(c1),roughness:.4});
+    const b=new T.Mesh(new T.SphereGeometry(.5,14,10),bm);b.scale.set(.12*s,.1*s,.36*s);g.add(b);
+    if(c2)for(const[pz,ps]of[[.06,.8],[-.08,.6]]){const pt=new T.Mesh(new T.SphereGeometry(.5,10,8),new T.MeshStandardMaterial({color:lin(c2),roughness:.4}));pt.scale.set(.085*s*ps,.06*s,.13*s*ps);pt.position.set(rnd(-.01,.01),.03*s,pz*s);g.add(pt);}
+    const fin=new T.MeshStandardMaterial({color:lin(c1),roughness:.5,transparent:true,opacity:.85,side:T.DoubleSide});
+    const tail=new T.Group();tail.position.z=-.17*s;const tg=new T.Mesh(new T.PlaneGeometry(.16*s,.13*s).rotateY(Math.PI/2).translate(0,0,-.06*s),fin);tail.add(tg);g.add(tail);
+    for(const sd of[-1,1]){const pf=new T.Mesh(new T.PlaneGeometry(.07*s,.05*s).rotateX(-Math.PI/2),fin);pf.position.set(sd*.06*s,-.02,.07*s);pf.rotation.z=sd*.4;g.add(pf);}
+    const a=Math.random()*6.283,r=Math.random()*.6,x=pcx+Math.cos(a)*rf(a)*ax*r,z=pcz+Math.sin(a)*rf(a)*az*r,y=rnd(.12,.24);g.position.set(x,y,z);scene.add(g);
+    GP.koi.push({g,tail,x,z,y,h:Math.random()*6.28,v:rnd(.3,.6),tx:x,tz:z,ph:Math.random()*6,s});}
+  GP.pel=pointsFx(40,'#8a5a2b',.06);GP.pel.visible=false;}
+function gpIn(x,z,m){const dx=(x-GP.cx)/GP.ax,dz=(z-GP.cz)/GP.az;return hyp(dx,dz)<GP.rf(Math.atan2(dz,dx))*(m||1);}
+function gpTarget(f,m){for(let t=0;t<20;t++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(m||.78),x=GP.cx+Math.cos(a)*GP.rf(a)*GP.ax*r,z=GP.cz+Math.sin(a)*GP.rf(a)*GP.az*r;if(gpIn(x,z,.8)){f.tx=x;f.tz=z;return;}}f.tx=GP.cx;f.tz=GP.cz;}
+function gpRipple(x,z,s){let r=GP.rip.find(q=>q.t>=1);if(!r){if(GP.rip.length>14)return;const m=new T.Mesh(new T.RingGeometry(.85,1,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));scene.add(m);r={m,t:1};GP.rip.push(r);}
+  r.t=0;r.s=s||1;r.m.position.set(x,.312,z);}
+function gpFeed(){if(GP.feedT>0)return;GP.feedT=12;sfx('pop');showPrompt(L('🐟 Rắc thức ăn… cá koi bơi lại ăn','🐟 You scatter food… the koi swim over'),2);
+  const p=GP.pel.geometry.attributes.position.array;for(let i=0;i<40;i++){p[i*3]=GP.fx+rnd(-1,1);p[i*3+1]=.31;p[i*3+2]=GP.fz+rnd(-.8,.8);}GP.pel.geometry.attributes.position.needsUpdate=true;GP.pel.visible=true;GP.pel.material.opacity=.95;
+  for(const f of GP.koi){f.tx=GP.fx+rnd(-1.2,1.2);f.tz=GP.fz+rnd(-1,1);}for(let i=0;i<5;i++)gpRipple(GP.fx+rnd(-1,1),GP.fz+rnd(-.7,.7),.6);}
+function gdnTick(dt){if(GOLF.H[2]&&MG.on!=='golf')golfSpin(GOLF.H[2]);if(!GP.koi.length)return;const t=time,feed=GP.feedT>0;if(feed){GP.feedT-=dt;GP.pel.material.opacity=Math.min(.95,GP.feedT/4);if(GP.feedT<=0)GP.pel.visible=false;}
+  for(const f of GP.koi){const dx=f.tx-f.x,dz=f.tz-f.z,d=hyp(dx,dz);
+    if(feed){if(d<.35){f.tx=GP.fx+rnd(-1.1,1.1);f.tz=GP.fz+rnd(-.9,.9);if(Math.random()<.25)gpRipple(f.x,f.z,.45);}}else if(d<.5)gpTarget(f);
+    const vt=feed?1.1:.35+.25*Math.sin(t*.3+f.ph)+.15;f.v+=(vt-f.v)*Math.min(1,dt*1.5);
+    f.h=lerpA(f.h,Math.atan2(dx,dz),Math.min(1,dt*(feed?2.6:1.2)));
+    const nx=f.x+Math.sin(f.h)*f.v*dt,nz=f.z+Math.cos(f.h)*f.v*dt;if(gpIn(nx,nz,.86)){f.x=nx;f.z=nz;}else{gpTarget(f,.5);f.h+=dt*2.5;}
+    const yt=feed?.26:f.y;f.g.position.set(f.x,f.g.position.y+(yt-f.g.position.y)*Math.min(1,dt*2),f.z);const w=Math.sin(t*(5+f.v*9)+f.ph);f.g.rotation.y=f.h+w*.08;f.tail.rotation.y=w*.55;}
+  for(const p of GP.pads)p.m.position.y=.315+Math.sin(t*1.1+p.p)*.006;
+  GP.ripT-=dt;if(GP.ripT<=0){GP.ripT=rnd(.8,2.2);const f=pick(GP.koi);gpRipple(f.x,f.z,.5);}
+  for(const r of GP.rip){if(r.t>=1)continue;r.t=Math.min(1,r.t+dt/1.8);const s=(.15+r.t*1.3)*r.s;r.m.scale.set(s,1,s);r.m.material.opacity=.45*(1-r.t);}
+  if(GP.foam){const s=1+Math.sin(t*6)*.06;GP.foam.scale.set(s,1,s);}}
+
+/* ---------- mini golf: 3 holes with rails, bumpers and a spinning bar ---------- */
+function gdnGolf(R,ox,oz){const D=[{par:2,poly:[[0,0],[3,0],[3,13],[0,13]],rect:[[0,3,0,13]],tee:[1.5,1.4],cup:[1.5,11.6],posts:[[.9,6,.2],[2.1,8.3,.2]]},
+    {par:3,poly:[[8,0],[11,0],[11,9],[20,9],[20,13],[8,13]],rect:[[8,11,0,13],[11,20,9,13]],tee:[9.5,1.4],cup:[18.6,11],posts:[[14.2,10.1,.25],[15.6,11.9,.25]]},
+    {par:3,poly:[[25,0],[31,0],[31,15],[25,15]],rect:[[25,31,0,15]],tee:[28,1.4],cup:[28,13.6],posts:[[26.3,4,.3],[29.7,4,.3],[26.3,11.2,.3],[29.7,11.2,.3]],spin:[28,7.6,1.75,1.3]}];
+  const F=[],W=(x,z)=>[ox+x,oz+z];
+  D.forEach((d,i)=>{const h={par:d.par,poly:d.poly.map(p=>W(p[0],p[1])),tee:W(...d.tee),cup:W(...d.cup),posts:d.posts.map(p=>[ox+p[0],oz+p[1],p[2]]),W:[]};
+    for(const r of d.rect)ibox(ox+r[0],ox+r[1],0,.04,oz+r[2],oz+r[3],'#3aa04a');
+    const n=h.poly.length;for(let k=0;k<n;k++){const a=h.poly[k],b=h.poly[(k+1)%n];h.W.push([a[0],a[1],b[0],b[1]]);ibox(Math.min(a[0],b[0])-.06,Math.max(a[0],b[0])+.06,0,.2,Math.min(a[1],b[1])-.06,Math.max(a[1],b[1])+.06,'#c9a36b');}
+    ibox(h.tee[0]-.45,h.tee[0]+.45,.04,.05,h.tee[1]-.45,h.tee[1]+.45,'#1f5e2b');
+    for(const p of h.posts){cyl('red',p[0],0,.28,p[1],p[2],p[2],14);cyl('white',p[0],.28,.32,p[1],p[2]*.8,p[2],14);}
+    F.push({geo:new T.CircleGeometry(.11,20).rotateX(-Math.PI/2),pos:[h.cup[0],.043,h.cup[1]],color:'#0b0b0b'},{geo:new T.RingGeometry(.11,.13,20).rotateX(-Math.PI/2),pos:[h.cup[0],.043,h.cup[1]],color:'#f4f4f2'},{geo:new T.CylinderGeometry(.012,.012,1.25,6),pos:[h.cup[0],.66,h.cup[1]],color:'#f4f4f2'});
+    sign(String(i+1),h.cup[0]+.2,1.12,h.cup[1],Math.PI,.38,.26,{fg:'#ffffff',bg:'#e63946',size:90,w:128,h:96});
+    act(R,h.tee[0],h.tee[1]-1.1,1.5,()=>i===0?L('Mini golf · chơi cả 3 lỗ','Mini golf · play all 3 holes'):L('Mini golf · lỗ ','Mini golf · hole ')+(i+1)+' (par '+d.par+')',()=>golfStart(i,i===0));
+    if(d.spin){const[sx,sz,sl,sw]=d.spin;h.spin={x:ox+sx,z:oz+sz,L:sl,w:sw};cyl('stone',h.spin.x,0,.5,h.spin.z,.16,.2,12);const m=new T.Mesh(new T.BoxGeometry(sl*2,.14,.12),mat('#e9c46a',.5,.2));m.position.set(h.spin.x,.16,h.spin.z);scene.add(m);h.spin.m=m;}
+    GOLF.H.push(h);});
+  scene.add(new T.Mesh(buildVC(F),new T.MeshStandardMaterial({vertexColors:true,roughness:.6})));
+  cyl('walnut',ox+13.4,0,2.4,oz+17,.08,.08,8);cyl('walnut',ox+17.6,0,2.4,oz+17,.08,.08,8);sign(L('MINI GOLF · 3 LỖ','MINI GOLF · 3 HOLES'),ox+15.5,2.1,oz+17.05,0,4,.7,{fg:'#ffffff',bg:'#1f6b3a',size:64,w:768,h:128});
+  const bm=new T.Mesh(new T.SphereGeometry(.05,16,12),mat('#ffffff',.3));bm.visible=false;scene.add(bm);GOLF.bm=bm;
+  const am=new T.Mesh(new T.BoxGeometry(.035,.012,1).translate(0,0,.5),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false}));am.visible=false;scene.add(am);GOLF.am=am;}
+function golfSpin(h){const s=h.spin;if(s){const a=time*s.w;s.a=a;s.m.rotation.y=-a;}}
+function golfStart(i,course){if(MG.on)return;mgOn('golf');GOLF.course=course;GOLF.card=[];golfHole(i);
+  banner('MINI GOLF',MOBILE?L('Cần gạt: ngắm · giữ nút Đánh rồi thả để đánh','Stick: aim · hold Putt and let go to hit'):L('A/D: ngắm · giữ Space rồi thả để đánh · E: thoát','A/D: aim · hold Space and let go to putt · E: leave'),4);}
+function golfHole(i){const h=GOLF.H[i];GOLF.i=i;GOLF.strokes=0;GOLF.ball={x:h.tee[0],z:h.tee[1],vx:0,vz:0};GOLF.last={x:h.tee[0],z:h.tee[1]};golfAimReady();GOLF.bm.visible=true;MG.uiKey='';}
+function golfAimReady(){const b=GOLF.ball,h=GOLF.H[GOLF.i];GOLF.st='aim';GOLF.pw=0;GOLF.pdir=1;GOLF.charging=false;GOLF.aim=Math.atan2(h.cup[0]-b.x,h.cup[1]-b.z);if(h===GOLF.H[1]&&b.z<h.cup[1]-3)GOLF.aim=0;GOLF.last={x:b.x,z:b.z};}
+function golfPutt(){const b=GOLF.ball,v=.35+6.4*GOLF.pw;b.vx=Math.sin(GOLF.aim)*v;b.vz=Math.cos(GOLF.aim)*v;GOLF.strokes++;GOLF.st='roll';GOLF.t=0;sfx('block');GOLF.swing=.35;MG.uiKey='';}
+function golfSeg(b,ax,az,bx,bz,rr,sv){const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez||1e-6;let u=((b.x-ax)*ex+(b.z-az)*ez)/l2;u=clamp(u,0,1);const cx=ax+ex*u,cz=az+ez*u,dx=b.x-cx,dz=b.z-cz,d=hyp(dx,dz);if(d>=rr||d<1e-6)return false;
+  const nx=dx/d,nz=dz/d;b.x=cx+nx*rr;b.z=cz+nz*rr;let wx=0,wz=0;if(sv){const s=(cx-sv.x)*Math.cos(sv.a)+(cz-sv.z)*Math.sin(sv.a);wx=-Math.sin(sv.a)*s*sv.w;wz=Math.cos(sv.a)*s*sv.w;}
+  const vn=(b.vx-wx)*nx+(b.vz-wz)*nz;if(vn<0){b.vx-=1.72*vn*nx;b.vz-=1.72*vn*nz;if(Math.abs(vn)>.6)sfx('clunk');}return true;}
+function golfInPoly(x,z,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+function golfPhys(dt){const b=GOLF.ball,h=GOLF.H[GOLF.i];const n=Math.min(14,Math.max(1,Math.ceil(hyp(b.vx,b.vz)*dt/.025))),d=dt/n;
+  for(let s=0;s<n;s++){const sp=hyp(b.vx,b.vz);if(sp<.05){b.vx=b.vz=0;break;}const k=Math.max(0,sp-(.7+.28*sp)*d)/sp;b.vx*=k;b.vz*=k;b.x+=b.vx*d;b.z+=b.vz*d;
+    for(const w of h.W)golfSeg(b,w[0],w[1],w[2],w[3],.11);
+    for(const p of h.posts){const dx=b.x-p[0],dz=b.z-p[1],dd=hyp(dx,dz),rr=p[2]+.05;if(dd<rr&&dd>1e-6){const nx=dx/dd,nz=dz/dd;b.x=p[0]+nx*rr;b.z=p[1]+nz*rr;const vn=b.vx*nx+b.vz*nz;if(vn<0){b.vx-=1.75*vn*nx;b.vz-=1.75*vn*nz;sfx('clunk');}}}
+    if(h.spin){const S=h.spin,c=Math.cos(S.a),si=Math.sin(S.a);golfSeg(b,S.x-c*S.L,S.z-si*S.L,S.x+c*S.L,S.z+si*S.L,.12,S);}
+    const cd=hyp(b.x-h.cup[0],b.z-h.cup[1]),v=hyp(b.vx,b.vz);
+    if(cd<.1&&v<2){golfSink();return;}if(cd<.13&&v>=2){const nx=(b.x-h.cup[0])/cd,nz=(b.z-h.cup[1])/cd;b.vx+=nz*.4;b.vz-=nx*.4;}}
+  if(!golfInPoly(b.x,b.z,h.poly)){b.x=GOLF.last.x;b.z=GOLF.last.z;b.vx=b.vz=0;showPrompt(L('Bóng văng ra ngoài · đặt lại chỗ cũ','Out of bounds · back to where you hit'),1.6);}}
+function golfSink(){const b=GOLF.ball,h=GOLF.H[GOLF.i];b.vx=b.vz=0;b.x=h.cup[0];b.z=h.cup[1];GOLF.st='in';GOLF.t=0;GOLF.card.push(GOLF.strokes);sfx('cash');
+  const s=GOLF.strokes,dpar=s-h.par,nm=s===1?L('HOLE IN ONE!','HOLE IN ONE!'):dpar<=-2?'EAGLE!':dpar===-1?'BIRDIE!':dpar===0?'PAR':dpar===1?'BOGEY':L('Vào lỗ','In the hole');
+  if(s===1){save.money+=100;writeSave();}banner(nm,L('Lỗ ','Hole ')+(GOLF.i+1)+' · '+s+L(' gậy',' strokes')+' (par '+h.par+')'+(s===1?' · +$100':''),2.6);MG.uiKey='';}
+function golfNext(){if(GOLF.course&&GOLF.i<GOLF.H.length-1){golfHole(GOLF.i+1);const h=GOLF.H[GOLF.i];fade(()=>{P.x=h.tee[0];P.z=h.tee[1]-.6;});return;}
+  if(GOLF.course){const tot=GOLF.card.reduce((a,b)=>a+b,0),par=GOLF.H.reduce((a,h)=>a+h.par,0),win=tot<=par;if(win){save.money+=300;sfx('cash');writeSave();}
+    banner(win?L('XUẤT SẮC!','GREAT ROUND!'):L('HẾT 3 LỖ','ROUND OVER'),tot+L(' gậy · par ',' strokes · par ')+par+(win?' · +$300':''),4);}
+  mgOff();}
+function golfTick(dt){const h=GOLF.H[GOLF.i];if(!h)return;golfSpin(h);const b=GOLF.ball;
+  if(GOLF.st==='roll'){golfPhys(dt);GOLF.t+=dt;if(GOLF.st==='roll'&&!b.vx&&!b.vz){if(GOLF.strokes>=7){GOLF.card.push(8);banner(L('Nhặt bóng','Picked up'),L('Tối đa 7 gậy mỗi lỗ','7 strokes max per hole'),2);GOLF.st='in';GOLF.t=0;}else golfAimReady();}}
+  else if(GOLF.st==='in'){GOLF.t+=dt;if(GOLF.t>2){golfNext();return;}}
+  GOLF.bm.position.set(b.x,GOLF.st==='in'?.0:.09,b.z);if(GOLF.st==='roll'){const v=hyp(b.vx,b.vz);GOLF.bm.rotation.x+=v*dt*20;}
+  const am=GOLF.am;am.visible=GOLF.st==='aim';if(am.visible){am.position.set(b.x,.1,b.z);am.rotation.y=GOLF.aim;am.scale.z=.6+GOLF.pw*3.2;am.material.color.setRGB(1,1-GOLF.pw*.8,1-GOLF.pw);}}
+function golfPlayer(dt,side){const b=GOLF.ball;if(GOLF.st==='aim'){GOLF.aim-=side*1.3*dt;const hold=K(' ')||MG.hold;
+    if(hold){GOLF.charging=true;GOLF.pw+=GOLF.pdir*dt*.85;if(GOLF.pw>1){GOLF.pw=1;GOLF.pdir=-1;}if(GOLF.pw<0){GOLF.pw=0;GOLF.pdir=1;}}else if(GOLF.charging){GOLF.charging=false;if(GOLF.pw>.02)golfPutt();else GOLF.pw=0;}}
+  const a=GOLF.st==='aim'?GOLF.aim:P.h,tx=b.x-Math.sin(a)*.62,tz=b.z-Math.cos(a)*.62;if(GOLF.st==='aim'){P.x=tx;P.z=tz;P.h=a;}
+  cam.yaw=lerpA(cam.yaw,P.h,1-Math.exp(-6*dt));P.y=0;P.moving=0;P.H.root.position.set(P.x,P.y,P.z);P.H.root.rotation.y=P.h;animHuman(P.H,dt,0,time);
+  const H=P.H,sw=GOLF.swing>0?(GOLF.swing-=dt,Math.sin((1-GOLF.swing/.35)*Math.PI)*.6):0,back=GOLF.st==='aim'?GOLF.pw*.5:0;
+  H.armR.rotation.x=H.armL.rotation.x=-.45-back+sw;H.armR.rotation.z=.25;H.armL.rotation.z=-.25;H.elR.rotation.x=H.elL.rotation.x=-.15;H.spine.rotation.x=.25;}
+
+/* ---------- tennis against a bot ---------- */
+function tenCourt(x0,x1,z0,z1){Object.assign(TN,{x0,x1,z0,z1,nz:(z0+z1)/2,cx:(x0+x1)/2});}
+function tenRacket(H){const g=new T.Group(),m=mat('#1b1f27',.4,.3),hd=new T.Mesh(new T.TorusGeometry(.13,.014,6,20),mat('#e63946',.4,.2)),st=new T.Mesh(new T.CircleGeometry(.125,16),new T.MeshBasicMaterial({color:0xe8e8e8,transparent:true,opacity:.45,side:T.DoubleSide}));
+  const hd2=new T.Mesh(new T.CylinderGeometry(.016,.016,.26,6),m);hd2.position.y=-.13;hd.position.y=-.39;st.position.y=-.39;g.add(hd2,hd,st);g.position.set(0,-.06,.02);g.rotation.x=-.3;(H.wrR||H.elR).add(g);return g;}
+function tenStart(){if(MG.on||!TN.x0)return;mgOn('tennis');if(P.weapon!=='fist')selectWeapon('fist');
+  const look=Object.assign(randomLook('ped'),{female:false,shirt:'#f4f4f2',sleeve:false,longSleeve:false,jacket:null,pants:'#1f3b73',shoes:'#f4f4f4',cap:null,skirt:false,hairStyle:pick(['buzz','short'])});
+  const H=makeHuman(look);scene.add(H.root);TN.bot={H,x:TN.cx,z:TN.z0+.5,h:0,spd:0,sw:0,name:pick(['Bot Huy','Bot Nam','Bot Phong','Bot Duy'])};TN.bot.rk=tenRacket(H);TN.prk=tenRacket(P.H);TN.psw=0;
+  if(!TN.bm){TN.bm=new T.Mesh(new T.SphereGeometry(.06,14,10),new T.MeshStandardMaterial({color:lin('#d9f23e'),emissive:lin('#4a5a00'),emissiveIntensity:.5,roughness:.6}));scene.add(TN.bm);
+    TN.sh=new T.Mesh(new T.CircleGeometry(.09,14).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false}));scene.add(TN.sh);
+    TN.mk=new T.Mesh(new T.RingGeometry(.32,.42,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:lin('#ffd166'),transparent:true,opacity:.75,depthWrite:false}));scene.add(TN.mk);}
+  TN.bm.visible=TN.sh.visible=true;TN.mk.visible=false;TN.sc=[0,0];TN.gm=[0,0];TN.srv=0;TN.over=null;tenPoint(null);
+  banner(L('TENNIS','TENNIS'),L(`Bạn đấu với ${TN.bot.name} · thắng 3 ván trước là thắng · chạy tới bóng là tự đánh · A/D hướng bóng, W đánh sâu, S bỏ nhỏ · E thoát`,`You vs ${TN.bot.name} · first to 3 games · run to the ball to hit it · A/D aim, W deep, S drop shot · E leave`),5);}
+function tenPoint(win){const g=TN;if(win!=null){g.sc[win]++;const a=g.sc[0],b=g.sc[1];if((a>=4||b>=4)&&Math.abs(a-b)>=2){g.gm[a>b?0:1]++;g.sc=[0,0];g.srv^=1;
+      if(g.gm[0]>=3||g.gm[1]>=3){g.over=g.gm[0]>=3?'win':'lose';g.endT=2.2;}else banner(L('Ván ','Game ')+(a>b?L('của bạn','to you'):L('của ','to ')+g.bot.name),g.gm[0]+' – '+g.gm[1],1.8);}
+    sfx(win===0?'cash':'thump');}
+  g.st='serve';g.t=win==null?1.4:1.8;g.b=null;g.last=null;g.bounce=0;g.dead=0;g.hitBy=null;
+  const s=g.srv===0;P.x=g.cx+(s?1.5:-1.5);P.z=g.z1+(s?.6:1);P.h=Math.PI;g.bot.x=g.cx+(s?1.5:-1.5);g.bot.z=g.z0+(s?-1:-.6);MG.uiKey='';}
+function tenCall(){const n=['0','15','30','40'],a=TN.sc[0],b=TN.sc[1];if(a>=3&&b>=3){if(a===b)return L('Hoà 40','Deuce');return(a>b?L('Lợi thế: bạn','Advantage you'):L('Lợi thế: bot','Advantage bot'));}return n[Math.min(3,a)]+' – '+n[Math.min(3,b)];}
+function tenShot(from,tx,tz,vh){const g=TN,b={x:from.x,y:from.y,z:from.z,vx:0,vy:0,vz:0};let d=hyp(tx-b.x,tz-b.z);for(let k=0;k<12;k++){const t=d/vh,vy=(.06-b.y+.5*9.8*t*t)/t,f=(g.nz-b.z)/(tz-b.z),tn=f*t,yn=b.y+vy*tn-4.9*tn*tn;
+    b.vx=(tx-b.x)/t;b.vz=(tz-b.z)/t;b.vy=vy;if(yn>1.12||f<0||f>1)break;vh*=.9;}return b;}
+function tenHit(who,from,aimX,deep){const g=TN,toBot=who==='p',half=(g.x1-g.x0)/2;let tx,tz;
+  if(toBot){tx=g.cx+clamp(aimX,-1,1)*(half-1.6)+rnd(-1.3,1.3);tz=deep>0?g.z0+rnd(1.2,3):deep<0?g.nz-rnd(2.2,4):g.nz-rnd(6,11);}
+  else{const away=P.x>g.cx?-1:1,miss=Math.random()<.13;tx=g.cx+away*rnd(1,half-1.4)+rnd(-1.5,1.5)+(miss?(Math.random()<.5?-1:1)*rnd(half-1,half+2):0);tz=g.nz+rnd(4,g.z1-g.nz-1.2)+(miss&&Math.random()<.5?rnd(2,4):0);
+    if(Math.random()<.05)tz=g.nz+.3;}
+  const vh=(toBot?(deep>0?19:deep<0?11:16.5):rnd(14,17.5))*(g.st==='serve'?1.05:1);const b=tenShot(from,tx,tz,vh);if(!toBot&&tz<g.nz+.6)b.vy*=.5;
+  g.b=b;g.last=who;g.bounce=0;g.st='rally';sfx('bounce');}
+function tenPredict(side){const g=TN,b=Object.assign({},g.b);let bo=g.bounce,best=null;for(let i=0;i<240;i++){const d=1/60;b.vy-=9.8*d;b.x+=b.vx*d;b.y+=b.vy*d;b.z+=b.vz*d;if(b.y<.06){b.y=.06;b.vy=-b.vy*.72;b.vx*=.82;b.vz*=.82;bo++;if(bo===1&&!best)best={bx:b.x,bz:b.z};}
+    if(bo>=1&&b.y<1.35&&b.y>.3&&b.vy<0){return{x:b.x,z:b.z,y:b.y,t:i/60,bx:best&&best.bx,bz:best&&best.bz};}if(bo>=2)break;}return best?{x:best.bx,z:best.bz,t:1,bx:best.bx,bz:best.bz}:null;}
+function tenTick(dt){const g=TN,B=g.bot;if(!B)return;
+  if(g.over){g.endT-=dt;if(g.endT<=0){const w=g.over==='win';if(w){save.money+=300;sfx('cash');writeSave();}banner(w?L('BẠN THẮNG!','YOU WIN!'):L('BẠN THUA','YOU LOST'),g.gm[0]+' – '+g.gm[1]+(w?' · +$300':''),4);mgOff();}return;}
+  // bot movement
+  let tx=B.x,tz=B.z;if(g.st==='rally'&&g.last==='p'&&!g.dead){if(!g.pred||g.predT<=0){g.pred=tenPredict();g.predT=.25;}g.predT-=dt;if(g.pred){tx=g.pred.x-.55;tz=Math.min(g.nz-1,g.pred.z);}}
+  else if(g.st==='rally'){tx=g.cx+(P.x-g.cx)*.3;tz=g.z0-.5;}
+  const dx=tx-B.x,dz=tz-B.z,d=hyp(dx,dz),sp=Math.min(d/dt,6.1);B.spd=d>.08?sp:0;if(d>.05){B.x+=dx/d*Math.min(d,sp*dt);B.z+=dz/d*Math.min(d,sp*dt);}B.x=clamp(B.x,g.x0-2,g.x1+2);B.z=clamp(B.z,g.z0-2.6,g.nz-.8);
+  B.h=lerpA(B.h,0,1-Math.exp(-8*dt));
+  if(g.st==='serve'){g.t-=dt;const sv=g.srv===0?P:B;const hy=1.6+Math.max(0,Math.sin(clamp(1.2-g.t,0,1.2)/1.2*Math.PI))*1.1;g.bp={x:sv.x+.35,y:hy,z:sv.z+(g.srv===0?-.3:.3)};
+    if(g.t<=0){if(g.srv===0){const aim=(K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x;tenHit('p',g.bp,aim,0);TN.psw=.3;}else{tenHit('b',g.bp,0,0);B.sw=.3;}}}
+  else if(g.b){const b=g.b,oz=b.z;b.vy-=9.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
+    if(!g.dead&&(oz-g.nz)*(b.z-g.nz)<=0&&b.y<.98&&b.x>g.x0-.35&&b.x<g.x1+.35){b.vz*=-.15;b.vx*=.3;b.z=g.nz+(oz>g.nz?.08:-.08);g.dead=1;g.win=g.last==='p'?1:0;g.dT=1.1;sfx('thump');showPrompt(L('Chạm lưới!','Into the net!'),1.2);}
+    if(b.y<.06){b.y=.06;b.vy=-b.vy*.72;b.vx*=.82;b.vz*=.82;if(Math.abs(b.vy)>.6)sfx('bounce');
+      if(!g.dead){g.bounce++;const side=b.z<g.nz?'b':'p',out=b.x<g.x0-.05||b.x>g.x1+.05||b.z<g.z0-.05||b.z>g.z1+.05;
+        if(g.bounce===1){if(side===g.last){g.dead=1;g.win=g.last==='p'?1:0;}else if(out){g.dead=1;g.win=g.last==='p'?1:0;showPrompt(L('Bóng ra ngoài!','Out!'),1.2);}}
+        else if(g.bounce>=2){g.dead=1;g.win=g.last==='p'?0:1;}if(g.dead)g.dT=1.2;}}
+    if(!g.dead){const pr=(A,side)=>{const dx=b.x-A.x,dz=b.z-A.z,dd=hyp(dx,dz);return dd<1.55&&b.y>.15&&b.y<2.5&&(side==='p'?b.z>g.nz+.2&&b.vz>0:b.z<g.nz-.2&&b.vz<0)&&g.last!==side;};
+      if(pr(P,'p')){const aim=(K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x,deep=(K('w')||K('arrowup')?1:0)-(K('s')||K('arrowdown')?1:0)+(MOBILE?joy.y*0:0);const off=Math.abs(b.x-P.x-.5);tenHit('p',{x:b.x,y:Math.max(.5,b.y),z:b.z},aim+(off>1.1?rnd(-.5,.5):0),deep);TN.psw=.3;}
+      else if(pr(B,'b')){if(Math.random()<.04+(g.sc[1]-g.sc[0])*.02){g.dead=1;g.win=0;g.dT=1.2;showPrompt(L('Bot đánh hụt!','The bot missed!'),1.2);}else{tenHit('b',{x:b.x,y:Math.max(.5,b.y),z:b.z},0,0);B.sw=.3;}}}
+    if(g.dead){g.dT-=dt;if(g.dT<=0){if(g.win===0)showPrompt(L('Điểm của bạn!','Your point!'),1);tenPoint(g.win);}}
+    g.bp=g.b;}
+  const bp=g.bp;if(bp){TN.bm.position.set(bp.x,bp.y,bp.z);TN.sh.position.set(bp.x,.045,bp.z);TN.sh.visible=bp.y>-1;}
+  // where the ball will land on your side
+  let mk=false;if(g.st==='rally'&&g.last==='b'&&!g.dead&&g.bounce===0){const q=tenPredict();if(q&&q.bx!=null){TN.mk.position.set(q.bx,.05,q.bz);mk=true;}}TN.mk.visible=mk;
+  B.H.root.position.set(B.x,0,B.z);B.H.root.rotation.y=B.h;animHuman(B.H,dt,B.spd,time);tenSwing(B.H,B.sw);B.sw=Math.max(0,B.sw-dt);mgUIUpdate();}
+function tenSwing(H,s){if(s<=0){H.armR.rotation.x=Math.min(H.armR.rotation.x,-.35);return;}const k=1-s/.3;H.armR.rotation.x=-1.4+Math.sin(k*Math.PI)*.4;H.armR.rotation.z=.4+k*1.8;H.spine.rotation.y=(k-.5)*.9;}
+function tenPlayer(dt,fwd,side,sprint){const g=TN;let spd=0;const mx=side,mz=-fwd,n=hyp(mx,mz);if(n>.05){spd=(sprint?8:6.2)*Math.min(1,n);P.x+=mx/n*spd*dt;P.z+=mz/n*spd*dt;}
+  if(g.st==='serve'&&g.srv===0){P.x=clamp(P.x,g.cx+.4,g.x1-1);P.z=g.z1+.6;}
+  P.x=clamp(P.x,g.x0-2,g.x1+2);P.z=clamp(P.z,g.nz+.8,g.z1+2.6);P.h=lerpA(P.h,Math.PI,1-Math.exp(-10*dt));P.y=0;P.moving=spd;
+  cam.yaw=lerpA(cam.yaw,Math.PI,1-Math.exp(-5*dt));P.H.root.position.set(P.x,0,P.z);P.H.root.rotation.y=P.h;animHuman(P.H,dt,spd,time);tenSwing(P.H,TN.psw);TN.psw=Math.max(0,TN.psw-dt);}
+
+/* ---------- shared: on/off, keys, buttons ---------- */
+function mgOn(k){MG.on=k;MG.hold=false;MG.uiKey='';if(P.weapon!=='fist')selectWeapon('fist');mgUI(true);}
+function mgOff(){const k=MG.on;MG.on=null;MG.hold=false;mgUI(false);const H=P.H;H.spine.rotation.set(0,0,0);H.armR.rotation.z=.07;H.armL.rotation.z=-.07;
+  if(k==='tennis'){if(TN.bot){scene.remove(TN.bot.H.root);TN.bot=null;}if(TN.prk){TN.prk.parent&&TN.prk.parent.remove(TN.prk);TN.prk=null;}if(TN.bm){TN.bm.visible=TN.sh.visible=TN.mk.visible=false;}}
+  if(k==='golf'){GOLF.bm.visible=GOLF.am.visible=false;GOLF.st='';}}
+function mgKey(k){if(!MG.on)return false;if(k==='e'||k==='escape'){mgOff();showPrompt(L('Đã thoát','You left the game'),1);return true;}return[' ','j','f','x','2','3','b','k','l'].includes(k);}
+function mgPlayer(dt,fwd,side,sprint){if(MG.on==='tennis')tenPlayer(dt,fwd,side,sprint);else golfPlayer(dt,side);}
+function mgUpdate(dt){if(!MG.on)return;if(P.inside!=='hs6g'||P.car||P.koT>0){mgOff();return;}if(MG.on==='tennis')tenTick(dt);else{golfTick(dt);mgUIUpdate();}}
+function mgUI(show){if(!MG.ui){const d=document.createElement('div');d.className='nc-hp';d.innerHTML='<div class="nc-hp-sc"></div><div class="nc-hp-b"></div>';root.appendChild(d);MG.ui=d;
+    const bx=d.querySelector('.nc-hp-b');bx.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-hk]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.hk==='e')mgKey('e');else if(b.dataset.hk===' ')MG.hold=true;});
+    const up=()=>{MG.hold=false;};bx.addEventListener('pointerup',up);bx.addEventListener('pointercancel',up);bx.addEventListener('pointerleave',up);}
+  MG.ui.hidden=!show;MG.uiKey='';}
+function mgUIUpdate(){if(!MG.ui||MG.ui.hidden)return;let key,sc,bt;const B=(k,l,s)=>`<button type="button" data-hk="${k}"><b>${l}</b>${MOBILE?'':`<kbd>${s}</kbd>`}</button>`;
+  if(MG.on==='tennis'){const g=TN;key=[g.sc.join(),g.gm.join(),g.st].join('|');sc=`<span>${L('Bạn','You')} <b>${g.gm[0]}</b></span><i>${L('ván','games')}</i><span><b>${g.gm[1]}</b> ${g.bot?g.bot.name:'Bot'}</span><em>${tenCall()}${g.st==='serve'?' · '+(g.srv===0?L('bạn giao bóng','your serve'):L('bot giao bóng','bot serves')):''}</em>`;bt=B('e',L('Thoát','Leave'),'E');}
+  else{const h=GOLF.H[GOLF.i];key=[GOLF.i,GOLF.strokes,GOLF.st,Math.round(GOLF.pw*20)].join('|');const tot=GOLF.card.reduce((a,b)=>a+b,0);
+    sc=`<span>${L('Lỗ','Hole')} <b>${GOLF.i+1}</b></span><i>par ${h?h.par:''}</i><span>${L('Gậy','Strokes')} <b>${GOLF.strokes}</b></span>${GOLF.course&&GOLF.card.length?`<i>${L('tổng','total')} ${tot}</i>`:''}<em><span style="display:inline-block;width:140px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;vertical-align:middle"><span style="display:block;height:100%;width:${Math.round(GOLF.pw*100)}%;background:linear-gradient(90deg,#7ef9a0,#ffd166,#ff5d5d)"></span></span> ${L('lực','power')}</em>`;
+    bt=B(' ',L('Đánh (giữ)','Putt (hold)'),'Space')+B('e',L('Thoát','Leave'),'E');}
+  if(key===MG.uiKey)return;MG.uiKey=key;MG.ui.querySelector('.nc-hp-sc').innerHTML=sc;const bb=MG.ui.querySelector('.nc-hp-b');if(bb.dataset.k!==MG.on){bb.innerHTML=bt;bb.dataset.k=MG.on;}}
+
+/* ---------- the estate helicopter: parked behind the mansion in the city, flown like a plane of type 'heli' ---------- */
+const HELI={p:null};
+function heliModel(){const g=new T.Group();g.rotation.order='YXZ';const bm=new T.MeshStandardMaterial({color:lin('#111418'),roughness:.25,metalness:.6}),gl=new T.MeshStandardMaterial({color:lin('#0a1a2a'),roughness:.05,metalness:.9});
+  const body=new T.Mesh(new T.SphereGeometry(1.6,20,14),bm);body.scale.set(1,.85,1.6);body.position.y=1.7;g.add(body);const cock=new T.Mesh(new T.SphereGeometry(1.3,18,12,0,6.283,0,1.3),gl);cock.scale.set(1,.8,1.3);cock.position.set(0,1.95,1.1);g.add(cock);
+  const tail=new T.Mesh(new T.CylinderGeometry(.18,.4,5,10),bm);tail.rotation.x=Math.PI/2;tail.position.set(0,2,-4);g.add(tail);const fin=new T.Mesh(new T.BoxGeometry(.1,1.3,.8),bm);fin.position.set(0,2.6,-6.3);g.add(fin);
+  for(const a of[-1,1]){const sk=new T.Mesh(new T.BoxGeometry(.12,.12,4.2),bm);sk.position.set(a*1.1,.2,0);g.add(sk);for(const z of[-1.1,1.1]){const st=new T.Mesh(new T.BoxGeometry(.08,.7,.08),bm);st.position.set(a*1.05,.55,z);g.add(st);}}
+  const stripe=new T.Mesh(new T.BoxGeometry(3.24,.12,2.8),new T.MeshBasicMaterial({color:lin('#c1f354'),toneMapped:false}));stripe.position.set(0,1.4,0);g.add(stripe);
+  const rot=new T.Group();rot.position.y=3.25;for(let i=0;i<4;i++){const bl=new T.Mesh(new T.BoxGeometry(5.2,.05,.3),bm);bl.position.x=2.6;const p=new T.Group();p.rotation.y=i*Math.PI/2;p.add(bl);rot.add(p);}const hub=new T.Mesh(new T.CylinderGeometry(.25,.3,.5,10),bm);hub.position.y=-.2;rot.add(hub);g.add(rot);
+  const tr=new T.Group();tr.position.set(.25,2.6,-6.3);for(let i=0;i<2;i++){const bl=new T.Mesh(new T.BoxGeometry(.04,1.1,.12),bm);const p=new T.Group();p.rotation.x=i*Math.PI/2;p.add(bl);tr.add(p);}g.add(tr);
+  const strobe=new T.Mesh(new T.SphereGeometry(.09,8,6),new T.MeshBasicMaterial({color:0xff2b2b,toneMapped:false}));strobe.position.set(0,1.02,-1.2);g.add(strobe);strobe.visible=false;
+  g.traverse(o=>{if(o.isMesh)o.castShadow=Q.shadows;});return{g,rot,tr,strobe};}
+function heliPad(H,cx,bz,gy,lt){const R0=clamp((lt.z1-bz)/2-.4,4.2,6.5),hx=cx+9,hz=bz+(lt.z1-bz)/2,PD=[];
+  PD.push({geo:new T.CylinderGeometry(R0,R0,.08,40),pos:[hx,gy+.04,hz],color:'#3a3f46'},{geo:new T.CylinderGeometry(R0-.35,R0-.35,.085,40),pos:[hx,gy+.045,hz],color:'#f4f4f2'},{geo:new T.CylinderGeometry(R0-.6,R0-.6,.09,40),pos:[hx,gy+.05,hz],color:'#3a3f46'});
+  for(const[a,b,c,d]of[[-1.9,-1.2,-2.6,2.6],[1.2,1.9,-2.6,2.6],[-1.2,1.2,-.35,.35]])PD.push({geo:new T.BoxGeometry(b-a,.02,d-c),pos:[hx+(a+b)/2,gy+.1,hz+(c+d)/2],color:'#f4f4f2'});
+  scene.add(new T.Mesh(buildVC(PD),new T.MeshStandardMaterial({vertexColors:true,roughness:.8})));
+  const lm=new T.MeshBasicMaterial({color:lin('#c1f354'),toneMapped:false});for(let i=0;i<10;i++){const a=i/10*6.283,m=new T.Mesh(new T.SphereGeometry(.08,8,6),lm);m.position.set(hx+Math.sin(a)*(R0-.15),gy+.14,hz+Math.cos(a)*(R0-.15));scene.add(m);}
+  const M=heliModel(),y=planeGround(hx,hz).y,p={type:'heli',g:M.g,rot:M.rot,tr:M.tr,strobe:M.strobe,x:hx,y,z:hz,h:Math.PI,p:0,r:0,spd:0,thr:0,vy:0,air:false,flyable:true,rs:0,home:{x:hx,z:hz,h:Math.PI,y}};
+  M.g.position.set(hx,y,hz);M.g.rotation.y=Math.PI;scene.add(M.g);AIR.planes.push(p);HELI.p=p;H.heli={x:hx,z:hz};heliLock();
+  // the garden door on the back of the mansion
+  const dx=cx-6,BD=[{geo:new T.BoxGeometry(2.6,3.1,.1),pos:[dx,gy+1.55,bz+.04],color:'#c9a227'},{geo:new T.BoxGeometry(2.6,.3,2.2),pos:[dx,gy+.15,bz+1.1],color:'#efeae0'}];
+  scene.add(new T.Mesh(buildVC(BD),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.4})));
+  const gm=new T.Mesh(new T.PlaneGeometry(2.2,2.8),new T.MeshStandardMaterial({color:lin('#9fc3d6'),roughness:.05,metalness:.6,emissive:lin('#ffe6b0'),emissiveIntensity:.25}));gm.position.set(dx,gy+1.5,bz+.1);scene.add(gm);
+  sign(L('VƯỜN · SÂN TRỰC THĂNG','GARDEN · HELIPAD'),dx,gy+3.5,bz+.12,0,3.2,.45,{fg:'#1a1a1a',bg:'#f4f1e8',size:50,w:768,h:108});
+  H.bdoor={x:dx,z:bz+1.1};}
+function heliLock(){const p=HELI.p,H=HOUSES[5];if(p)p.locked=!ownHouse(H);}
+function heliFromGarden(){const p=HELI.p;if(!p)return;if(p.mpBy){showPrompt(L('Có người đang lái trực thăng','Someone is flying the helicopter'),1.6);return;}
+  if(p.wreck>0||p.air){showPrompt(L('Trực thăng đang được đưa về sân · chờ chút','The helicopter is on its way back · wait a moment'),1.8);return;}
+  fade(()=>{if(hyp(p.x-p.home.x,p.z-p.home.z)>3){p.x=p.home.x;p.z=p.home.z;p.h=p.home.h;p.y=p.home.y;p.p=p.r=0;p.spd=p.thr=0;p.g.visible=true;poseP(p);}
+    P.inside=null;curDoor=null;HLV=0;P.x=p.x+2.6;P.z=p.z;P.y=p.y;enterPlane(p);});}
+function heliHelp(){showPrompt(MOBILE?L('Nút Chạy: bay lên · nút Nhảy: hạ xuống · cần gạt: tiến, lùi, xoay · F: xuống khi đã đáp','Run button: climb · Jump button: descend · stick: fly and turn · F: get out once landed'):L('Space: bay lên · Shift: hạ xuống · W/S: tiến/lùi · A/D: xoay · F: xuống khi đã đáp','Space: climb · Shift: descend · W/S: forward/back · A/D: turn · F: get out once landed'),7);}
+function heliFly(p,dt,inp){const fwd=clamp((K('w')?1:0)-(K('s')?1:0)+(MOBILE?joy.y:0),-1,1),turn=inp.turn,climb=clamp((K(' ')||K('arrowup')||tb.sprint?1:0)-(K('shift')||K('arrowdown')||tb.jump?1:0),-1,1);
+  const ox=p.x,oz=p.z,oy=p.y;p.rs=Math.min(1,p.rs+dt*.6);const lift=p.rs>.55;
+  const g=planeGround(p.x,p.z);let floor=g.y,roof=false;
+  if(p.air||climb>0){const tf=fwd*46;p.fs=(p.fs||0)+(tf-(p.fs||0))*Math.min(1,dt*(Math.abs(tf)>Math.abs(p.fs||0)?.7:1.1));}else p.fs=(p.fs||0)*Math.max(0,1-dt*4);
+  p.h-=turn*1.25*dt*(p.air?1:.5);
+  const vt=lift?climb*(climb>0?9:7):-.5;p.vy+=(vt-p.vy)*Math.min(1,dt*2.2);
+  p.x+=Math.sin(p.h)*p.fs*dt;p.z+=Math.cos(p.h)*p.fs*dt;p.y+=p.vy*dt;p.y=Math.min(p.y,650);
+  if(hyp(p.x,p.z)>2700){p.x=ox;p.z=oz;p.fs=0;showPrompt(L('Hết vùng bay · quay lại thành phố','Edge of the airspace · turn back'),1.5);}
+  // buildings: land on roofs, bump into walls; trees and poles below 8 m
+  let hit=false;query(p.x,p.z,7,c=>{if(c.off||c.lv!==undefined||hit)return;if(c.t==='b'){if(p.x>c.x0-1.2&&p.x<c.x1+1.2&&p.z>c.z0-1.2&&p.z<c.z1+1.2){const top=c.h+g.y;if(oy>=top-.4){if(p.x>c.x0+.3&&p.x<c.x1-.3&&p.z>c.z0+.3&&p.z<c.z1-.3&&top>floor){floor=top;roof=true;}}else hit=true;}}
+    else if(c.r!==undefined&&!c.lamp&&p.y-g.y<8&&hyp(p.x-c.x,p.z-c.z)<c.r+1.2)hit=true;});
+  if(hit){p.x=ox;p.z=oz;p.fs*=-.25;cam.shake=Math.max(cam.shake,.15);if(!p.toldHit){p.toldHit=1;showPrompt(L('Cẩn thận! Va vào nhà · bay cao lên','Careful! You hit a building · climb higher'),1.6);}}else p.toldHit=0;
+  if(!g.land&&p.y<g.y+2){p.y=g.y+2;p.vy=Math.max(0,p.vy);if(!p.toldW){p.toldW=1;showPrompt(L('Không đáp trên nước được','You cannot land on water'),1.6);}}else p.toldW=0;
+  if(p.y<=floor){const vs=p.vy;p.y=floor;if(p.air&&vs<-15){crashPlane(p,false);return;}if(p.air){sfx('thump');showPrompt(L('Đã đáp!','Landed!'),1);cam.shake=Math.max(cam.shake,.1);}p.air=false;p.vy=Math.max(0,p.vy);p.fs*=Math.max(0,1-dt*6);}
+  else if(p.y>floor+.15)p.air=true;
+  p.roof=roof&&!p.air;p.spd=Math.abs(p.fs);p.thr=clamp(.35+.4*Math.abs(climb)+.35*Math.abs(fwd),0,1);
+  p.p+=(-(p.fs/46)*.24-p.p)*Math.min(1,dt*3);p.r+=(turn*.28*(p.air?1:0)-p.r)*Math.min(1,dt*3);poseP(p);}
+function heliTick(dt){const p=HELI.p;if(!p)return;const on=P.plane===p||p.mpBy;if(!on)p.rs=Math.max(0,(p.rs||0)-dt*.35);p.rot.rotation.y+=dt*(p.rs||0)*28;p.tr.rotation.x+=dt*(p.rs||0)*40;
+  if(on)p.strobe.visible=Math.floor(time*1.6)%2===0;else p.strobe.visible=false;
+  if(GDN.heli)GDN.heli.visible=!(P.plane===p||p.air||p.mpBy||hyp(p.x-p.home.x,p.z-p.home.z)>3);}
 
 /* ===================== THE WHITE MANSION (hs6): two real floors, a walkable grand staircase, and things that move =====================
    floors: ground y 0, upper y 5.5 over the back half (z < -2); the front half is a double-height hall.
@@ -4215,7 +4477,7 @@ function buildMansion(R,H,x0,x1,z0,z1,cx,WL){const k=HK,UP=5.5,SZ=-2,SB=14,SW=3.
   k.kitchen(R,cx+9,x1-.1,z0,1,1);k.island(cx+16,z0+3.8,4.5);
   // glass doors out to the garden estate
   itb('gold',x1-.1,x1,0,3.2,-4.6,-4.5);itb('gold',x1-.1,x1,0,3.2,-1.5,-1.4);itb('gold',x1-.1,x1,3.1,3.2,-4.6,-1.4);glow(VIEW,x1-.06,1.55,-3,2.9,3.1,-Math.PI/2,1);
-  act(R,x1-1.2,-3,1.7,()=>L('Ra khu vườn · hồ bơi vô cực, sân tennis, trực thăng','Out to the estate · infinity pool, tennis, helicopter'),()=>roomHop('hs6g',GDN.cx,GDN.d/2-1.8,Math.PI));k.table(R,cx+16,-8.4,12,'walnut');k.chand(cx+16,-8.4,UP-.3);k.chand(x0+10,z0+7.5,UP-.3);k.garage(R,x1-2.5,z1,-1,H);
+  sign(L('VƯỜN ➜','GARDEN ➜'),x1-.14,3.55,-3,-Math.PI/2,2.4,.5,{fg:'#3a2a10',bg:'#f1d27a',size:60,w:512,h:108});act(R,x1-1.2,-3,1.9,()=>L('Cửa ra vườn · hồ cá koi, tennis, mini golf, trực thăng','Garden door · koi pond, tennis, mini golf, helicopter'),()=>roomHop('hs6g',GDN.cx,GDN.d/2-1.8,Math.PI));k.table(R,cx+16,-8.4,12,'walnut');k.chand(cx+16,-8.4,UP-.3);k.chand(x0+10,z0+7.5,UP-.3);k.garage(R,x1-2.5,z1,-1,H);
   // ---------------- upper floor (y 5.5) ----------------
   IHL=1;IY=UP;const FZ=-4.2;
   wallX(WL,cx-9,z0,FZ,UP);wallX(WL,cx+7,z0,FZ,UP);wallZ(WL,FZ,x0,cx-9,UP,cx-14,cx-12.2);wallZ(WL,FZ,cx-9,cx+7,UP,cx-1.2,cx+1.2);wallZ(WL,FZ,cx+7,x1,UP,cx+10.5,cx+12.3);
@@ -4239,7 +4501,7 @@ function buildMansion(R,H,x0,x1,z0,z1,cx,WL){const k=HK,UP=5.5,SZ=-2,SB=14,SW=3.
   R.lights=[[cx,3,10,.9,'#fff1dc',18],[cx,9.5,8,1.3,'#fff1dc',34],[cx-15,6,10.5,1.1,'#ffffff',14]];buildGarden(R);}
 function newButler(x,z,h){const H=makeHuman(Object.assign(randomLook('guard'),{jacket:'#111214',shirt:'#f4f4f2',pants:'#111214',hat:null,cap:false}));H.root.position.set(x,0,z);H.root.rotation.y=h;return H;}
 /* every frame inside the mansion: animations and the three room lights follow you between floors */
-function houseTick(dt){const t=time,id=P.inside;if(id&&/^cafe\d/.test(id)&&HANIM[id])runAnim(HANIM[id],dt,t);if(id&&/^hs\d/.test(id)){if(HANIM[id])runAnim(HANIM[id],dt,t);if(id!=='hs6g')tvDraw(dt);}
+function houseTick(dt){const t=time,id=P.inside;if(id&&/^cafe\d/.test(id)&&HANIM[id])runAnim(HANIM[id],dt,t);if(id&&/^hs\d/.test(id)){if(HANIM[id])runAnim(HANIM[id],dt,t);if(id==='hs6g')gdnTick(dt);if(id!=='hs6g')tvDraw(dt);}
   if(id!=='hs6'){MAN.on=false;if(!id)HLV=((P.car?P.car.y:P.y)||0)>4.5?1:0;else if(!HGROUND[id])HLV=0;return;}MAN.on=true;
   for(const a of MAN.anim){if(a[0]==='spin')a[1].rotation.y+=dt*a[2];else if(a[0]==='uv'){a[1].offset.x+=dt*a[2];a[1].offset.y+=dt*a[2]*.6;}
     else if(a[0]==='fire'){a[1].forEach((m,i)=>{const s=.8+Math.sin(t*14+i*2.1)*.15+Math.random()*.15;m.scale.set(s,s*(1+Math.random()*.3),s);});}
@@ -4314,7 +4576,7 @@ HOUSES.forEach((H,t)=>{if(t===5)return;const R=ROOMS[H.id],x0=R.x0,x1=R.x1,z0=R.
 
 if(!Array.isArray(save.houses))save.houses=[];
 const ownHouse=H=>save.houses.includes(H.id);
-function houseSigns(){for(const H of HOUSES)if(H.sale){const own=ownHouse(H);H.sale.visible=H.salePost.visible=!own;}}
+function houseSigns(){for(const H of HOUSES)if(H.sale){const own=ownHouse(H);H.sale.visible=H.salePost.visible=!own;}heliLock();}
 function houseGuests(H){const out=[];if(MP.on)for(const id in MP.others){const d=MP.others[id].d;if(d&&d.hs&&String(d.hs).split(',').includes(H.id))out.push(d.n);}return out;}
 for(const H of HOUSES)SHOPS['buy_'+H.id]={n:L(H.n[0],H.n[1]),items:[{n:L('Mua căn nhà này','Buy this house'),d:L(['Giường, bếp nhỏ, TV cũ, két sắt, góc tắm','Phòng ngủ, phòng tắm, bếp, bàn ăn, máy tính, TV','2 khu ngủ, bồn tắm, bếp đảo, bàn 6 ghế, phòng làm việc, góc gym','Phòng master, bể sục, bar, piano, bếp đảo, bàn 8 ghế, gym, GARAGE XE','Như biệt thự + hồ bơi trong nhà, rạp phim, GARAGE XE','Sảnh cầu thang lớn, đèn chùm, hồ bơi, rạp phim, thư viện, bar, piano lớn, bàn 12 ghế, GARAGE XE'][HOUSES.indexOf(H)],
     ['Bed, small kitchen, old TV, safe, shower corner','Bedroom, bathroom, kitchen, dining table, computer, TV','2 sleeping areas, bathtub, island kitchen, 6-seat table, office, gym corner','Master suite, jacuzzi, bar, piano, island kitchen, 8-seat table, gym, CAR GARAGE','Everything in the villa + indoor pool, home cinema, CAR GARAGE','Grand staircase hall, chandeliers, pool, cinema, library, bar, grand piano, 12-seat table, CAR GARAGE'][HOUSES.indexOf(H)]),p:H.p,ok:()=>!ownHouse(H),fn:()=>buyHouse(H)}]};
@@ -4323,6 +4585,7 @@ function buyHouse(H){if(ownHouse(H))return;save.houses.push(H.id);writeSave();cl
 function houseGarage(){let b=null;for(const H of HOUSES)if(H.gar&&ownHouse(H)&&H.gdoor)b=H;return b;}
 function houseOption(near){for(const H of HOUSES){if(!H.door)continue;
     if(H.gdoor&&ownHouse(H)&&near(H.gdoor,2.4))return{k:'E',txt:L('Vào garage của bạn · ','Enter your garage · ')+save.garage.length+L(' xe',' cars'),fn:()=>{GAR.page=0;GAR.from=H.id;garShow();enterInterior('mygarage',{x:H.gdoor.x,z:H.gdoor.z+.2,h:Math.PI});}};
+    if(H.bdoor&&near(H.bdoor,2.2)&&(ownHouse(H)||houseGuests(H).length))return{k:'E',txt:L('Cửa ra vườn · ','Garden door · ')+L(H.n[0],H.n[1]),fn:()=>enterInterior('hs6g',{x:H.bdoor.x,z:H.bdoor.z,h:0})};
     if(!near(H.door,2.2))continue;const nm=L(H.n[0],H.n[1]);
     if(ownHouse(H))return{k:'E',txt:L('Vào nhà: ','Enter: ')+nm,fn:()=>enterInterior(H.id,H.ex)};
     const g=houseGuests(H);if(g.length)return{k:'E',txt:L('Vào nhà của ','Visit ')+g[0]+L('',"'s house")+' · '+nm,fn:()=>enterInterior(H.id,H.ex)};
@@ -4869,7 +5132,7 @@ if(SP.myGar){const G=SP.myGar,f=G.face,fz=f<0?G.z0:G.z1,bz=f<0?G.z1:G.z0,x0=G.x0
         for(let z=lt.z0+2.5;z<fz-4;z+=4){F.push({geo:new T.CylinderGeometry(.06,.08,3.4,8),pos:[cx+a*3.4,gy+1.7,z],color:'#1a1a1a'},{geo:new T.SphereGeometry(.22,10,8),pos:[cx+a*3.4,gy+3.5,z],color:'#fff3d0'});}
         for(let x=0;x<6;x++)F.push({geo:new T.SphereGeometry(.35,8,6),pos:[cx+a*(9+x*1.3),gy+.35,fz-1.2],color:['#e63946','#ffd166','#ffffff'][x%3]});}
       F.push({geo:new T.BoxGeometry(20.4,.9,.5),pos:[cx,gy+h+.45,fz+.25],color:'#f4f4f2'});for(let x=-10;x<=10;x+=.6)F.push({geo:new T.CylinderGeometry(.08,.1,.7,6),pos:[cx+x,gy+h+.35,fz+.25],color:'#ffffff'});
-      const fm=new T.Mesh(buildVC(F),EM);fm.castShadow=Q.shadows;scene.add(fm);const gl=new T.Mesh(new T.SphereGeometry(.22,10,8),new T.MeshBasicMaterial({color:lin('#fff1cf'),toneMapped:false}));for(const a of[-3.6,3.6]){const q=gl.clone();q.position.set(cx+a,gy+2.9,gz);scene.add(q);}}
+      const fm=new T.Mesh(buildVC(F),EM);fm.castShadow=Q.shadows;scene.add(fm);heliPad(H,cx,bz,gy,lt);const gl=new T.Mesh(new T.SphereGeometry(.22,10,8),new T.MeshBasicMaterial({color:lin('#fff1cf'),toneMapped:false}));for(const a of[-3.6,3.6]){const q=gl.clone();q.position.set(cx+a,gy+2.9,gz);scene.add(q);}}
     H.door={x:cx,z:fz-1.1};H.ex={x:cx,z:fz-.8,h:Math.PI};
     // for-sale board on the lawn
     const sg=new T.Mesh(new T.PlaneGeometry(1.8,1.1),new T.MeshBasicMaterial({map:textTex(L('BÁN · ','FOR SALE · ')+fmt$(H.p),{fg:'#111',bg:'#ffd166',size:58,w:512,h:300}),toneMapped:false}));sg.position.set(cx-2.6-(t>=3?2:0),gy+1.3,lt.z0+1.5);sg.rotation.y=Math.PI;scene.add(sg);H.sale=sg;
@@ -5518,6 +5781,7 @@ function onKey(e){if(!active)return;sfxInit();const k=e.key.toLowerCase();if([' 
   if(k==='m')toggleMap();else if(mapOpen)return;
   if(k==='i'){openInv();return;}
   if((k==='t'||k==='y')&&mpxKey(k))return;
+  if(MG.on&&mgKey(k)){keys.add(k);return;}
   if(HP.on&&hpKey(k)){keys.add(k);return;}
   if(k==='f')toggleCar();if(k==='b'&&!MOBILE)aimKey();if(k==='x')robKey();if(k==='j'){if(P.weapon!=='fist'&&!P.car){if(!MOBILE)aimKey();else P.trigger=true;}else playerPunch();}if(k==='h'&&P.car)sfx('horn');if(k==='1')selectWeapon('fist');if(k==='2')gunKey();if(k==='3')paraKey();if(k==='e')interact();if(k==='r')radioNext();if(k==='g')clearWaypoint(true);if(k==='c')cam.lastDrag=-1e9,cam.yaw=P.car?P.car.h:P.h;keys.add(k);}
 const offKey=e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j'||k==='b')P.trigger=false;};
@@ -5574,7 +5838,7 @@ function interactOption(){if(P.fall)return null;if(MP.on){const ro=mpRideOpt();i
   if(P.plane)return P.plane.air||P.plane.spd>4?null:{k:'F',txt:L('Xuống máy bay','Leave the plane'),fn:toggleCar,noE:true};
   if(!P.car)for(const g of AIR.gates)if(g.tour&&near(g,2.8))return{k:'E',txt:L('Bay ngắm cảnh Nexus · $250','Nexus sightseeing flight · $250'),fn:bookTour};
   {const so=secretOption();if(so)return so;}
-  if(!P.car){const pl=nearPlane();if(pl)return{k:'F',txt:L('Lên máy bay','Board the plane'),fn:toggleCar,noE:true};}
+  if(!P.car){const pl=nearPlane();if(pl)return{k:'F',txt:pl.type==='heli'?L('Lái trực thăng','Fly the helicopter'):L('Lên máy bay','Board the plane'),fn:toggleCar,noE:true};}
   if(!P.car&&near(SP.house.door,2.6))return{k:'E',txt:L('Vào nhà','Enter house'),fn:()=>enterInterior('house')};
   if(!P.car&&near(SP.bank.door,2.6))return{k:'E',txt:L('Vào ngân hàng','Enter bank'),fn:()=>enterInterior('bank')};
   if(!P.car&&near(SP.hospitalDoor,2.6))return{k:'E',txt:L('Vào bệnh viện','Enter hospital'),fn:()=>enterInterior('hospital')};
@@ -5617,6 +5881,7 @@ function playerUpdate(dt){
   const fwd=P.ride?0:clamp((K('w')||K('arrowup')?1:0)-(K('s')||K('arrowdown')?1:0)+joy.y,-1,1),side=P.ride?0:clamp((K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x,-1,1);
   const jump=K(' ')||tb.jump,sprint=K('shift')||tb.sprint;
   if(HP.on&&!P.car){hpPlayer(dt,fwd,side,sprint);return;}
+  if(MG.on&&!P.car){mgPlayer(dt,fwd,side,sprint);return;}
   if(P.boat){boatDrive(dt,fwd,side);return;}
   cam.yaw+=((K('q')?1:0)-(K('e')&&false?1:0))*0;
   if(P.car){const c=P.car,dead=c.hp<=0||!!c.stall;if(dead&&!c.deadSaid){c.deadSaid=1;showPrompt(L('Xe hỏng máy · xuống xe hoặc tới garage','The engine is dead · get out or visit a garage'),2.4);}
@@ -5899,19 +6164,19 @@ function planRoute(fx,fz,tx,tz){const fa=inAirport(fx,fz)&&fz>CW.z0+20,ta=inAirp
   else{const na=wildNearest(fx,fz),rr=rootOf(na),gt=WILD.roads[rr].gate;pts=[[fx,fz]].concat(wildPath(na,{ri:rr,i:0}),planRouteCity(gt[0],gt[1],tx,tz));}
   const out=[pts[0]];for(let k=1;k<pts.length;k++){const q=out[out.length-1];if(hyp(pts[k][0]-q[0],pts[k][1]-q[1])>.5)out.push(pts[k]);}return out;}
 /* ---------- planes at run time: flying your own plane, airliners crossing the sky, airport traffic, the sightseeing flight ---------- */
-const PT={cessna:{max:62,acc:.55,vr:24,stall:18,turn:.95,bank:.75,pitch:.9,taxi:1.1,rad:5,side:2.8,cam:15},sjet:{max:230,acc:.55,vr:46,stall:34,turn:1,bank:.95,pitch:.9,taxi:.9,rad:7,side:3.6,cam:22},jet:{max:135,acc:.32,vr:50,stall:40,turn:.62,bank:.8,pitch:.7,taxi:.6,rad:8,side:4.4,cam:26}};
+const PT={heli:{max:46,acc:1,vr:0,stall:0,turn:1.25,bank:.28,pitch:.2,taxi:0,rad:5,side:2.6,cam:15},cessna:{max:62,acc:.55,vr:24,stall:18,turn:.95,bank:.75,pitch:.9,taxi:1.1,rad:5,side:2.8,cam:15},sjet:{max:230,acc:.55,vr:46,stall:34,turn:1,bank:.95,pitch:.9,taxi:.9,rad:7,side:3.6,cam:22},jet:{max:135,acc:.32,vr:50,stall:40,turn:.62,bank:.8,pitch:.7,taxi:.6,rad:8,side:4.4,cam:26}};
 function planeGround(x,z){const b=blockAt(x,z);if(b&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return{y:inCut(b,x,z)?0:.25,land:true};const LK=WILD.lake,inLake=LK&&hyp(x-LK.x,z-LK.z)<LK.r-2;
   const land=!inLake&&AREAS.some(a=>x>=a.x0&&x<=a.x1&&z>=a.z0&&z<=a.z1);return{y:inLake?LK.y:land?heightAt(x,z):0,land};}
 function poseP(p){p.g.position.set(p.x,p.y,p.z);p.g.rotation.set(-p.p,p.h,p.r);}
 function nearPlane(){let best=null,bd=1e9;for(const p of AIR.planes){if(p.wreck>0||p.air||p===P.plane||p.locked||p.mpBy)continue;const d=hyp(P.x-p.x,P.z-p.z),r=p.type==='jet'||p.type==='sjet'?9:6;if(d<r&&d<bd){bd=d;best=p;}}return best;}
-function enterPlane(p){P.plane=p;p.thr=0;p.spd=0;planeEngineOn(p);P.H.root.visible=false;P.aiming=false;radioStop();cam.lastDrag=-1e9;
+function enterPlane(p){P.plane=p;p.thr=0;p.spd=0;planeEngineOn(p);P.H.root.visible=false;P.aiming=false;radioStop();cam.lastDrag=-1e9;if(p.type==='heli'){heliHelp();return;}
   showPrompt(MOBILE?L('Cần gạt: ngóc/chúi mũi, lượn · Chạy: tăng ga · Phanh: giảm ga','Stick: pitch and turn · Run: throttle up · Brake: throttle down'):L('W/S: ga · ↑/↓: ngóc/chúi mũi · A/D: lượn · F: xuống khi đã dừng','W/S: throttle · ↑/↓: nose up/down · A/D: turn · F: get out when stopped'),6);}
-function exitPlane(){const p=P.plane;if(!p)return;if(p.air||p.spd>4){if(p.air&&save.para){bailOut(p,false,false);return;}showPrompt(p.air?L('Hạ cánh rồi mới xuống được · hoặc mua dù ở Súng Tầm Xa để nhảy dù','Land before getting out · or buy a parachute at Long Range Guns to jump'):L('Hạ cánh và dừng hẳn rồi mới xuống được','Land and stop before getting out'),2.2);return;}
+function exitPlane(){const p=P.plane;if(!p)return;if(p.type==='heli'&&p.roof&&!p.air){showPrompt(L('Đáp xuống mặt đất rồi mới xuống được','Land on the ground to get out'),1.8);return;}if(p.air||p.spd>4){if(p.air&&save.para){bailOut(p,false,false);return;}showPrompt(p.air?L('Hạ cánh rồi mới xuống được · hoặc mua dù ở Súng Tầm Xa để nhảy dù','Land before getting out · or buy a parachute at Long Range Guns to jump'):L('Hạ cánh và dừng hẳn rồi mới xuống được','Land and stop before getting out'),2.2);return;}
   const s=PT[p.type].side;for(const d of[s,-s]){const x=p.x+Math.cos(p.h)*d,z=p.z-Math.sin(p.h)*d;if(!resolve(x,z,.4)){P.x=x;P.z=z;break;}}P.plane=null;p.thr=0;P.H.root.visible=true;P.y=planeGround(P.x,P.z).y;P.h=p.h;}
 function crashPlane(p,water){p.wreck=30;p.air=false;p.spd=0;p.thr=0;for(let k=0;k<6;k++)fx3(p.x+rnd(-4,4),p.y+rnd(0,4),p.z+rnd(-4,4),true);sfx('crash');cam.shake=Math.max(cam.shake,.6);p.g.visible=false;
   if(P.plane===p){P.plane=null;P.H.root.visible=true;const g=planeGround(p.x,p.z);if(water||!g.land){P.x=AIR.arrive.x;P.z=AIR.arrive.z;banner(L('MÁY BAY RƠI XUỐNG NƯỚC','PLANE DITCHED'),L('Cứu hộ đã đưa bạn về sân bay','Rescuers brought you back to the airport'),3);}else{P.x=p.x;P.z=p.z;const q=resolve(P.x,P.z,.4);if(q){P.x+=q[0];P.z+=q[1];}banner(L('MÁY BAY RƠI','PLANE DOWN'),L('Máy bay sẽ được đưa về nhà chứa','The plane will be back in its hangar'),3);}
     P.y=planeGround(P.x,P.z).y;hurtPlayer(55);P.koT=2.2;P.H.ko=1;P.getUp=true;}}
-function planeStep(p,dt,inp){const S=PT[p.type],ox=p.x,oz=p.z,oy=p.y;
+function planeStep(p,dt,inp){if(p.type==='heli'){heliFly(p,dt,inp);return;}const S=PT[p.type],ox=p.x,oz=p.z,oy=p.y;
   p.thr=clamp(p.thr+inp.thr*.5*dt,0,1);const tgt=p.thr*S.max;p.spd+=(tgt-p.spd)*(tgt>p.spd?S.acc:.25)*dt;
   if(!p.air){if(inp.thr<0&&p.thr<.05)p.spd=Math.max(0,p.spd-10*dt);
     p.h-=inp.turn*S.taxi*dt*clamp(p.spd/10,.25,1)*(p.spd>.5?1:0);p.r+=(0-p.r)*Math.min(1,6*dt);
@@ -5959,7 +6224,7 @@ function tourStep(dt){const q=P.tour,R=TOUR,T0=AIR.tour;const v=Math.min(95,6+Ma
 function airUpdate(dt){const nk=1-tod.day,blink=Math.floor(time*1.3)%2===0;
   for(const p of AIR.sky){if(p.down||p.gone>0)continue;const oh=p.h;p.a+=p.w*dt;p.x=Math.cos(p.a)*p.R;p.z=-300+Math.sin(p.a)*p.R;p.h=Math.atan2(-Math.sin(p.a)*p.w,Math.cos(p.a)*p.w);p.y=p.alt;p.r=p.w>0?-.18:.18;p.p=0;poseP(p);p.strobe.visible=blink;if(p.glow){p.glow.visible=nk>.2&&blink;}}
   for(const p of AIR.planes){if(p.prop)p.prop.rotation.z+=(p===P.plane?(.5+p.thr*1.2+p.spd*.02):0)*60*dt;p.strobe.visible=p===P.plane?blink:false;
-    if(p.wreck>0){p.wreck-=dt;if(p.wreck<=0){if(hyp(P.x-p.home.x,P.z-p.home.z)>60){p.x=p.home.x;p.z=p.home.z;p.h=p.home.h;p.y=AP.y;p.p=p.r=0;p.spd=p.thr=0;p.g.visible=true;poseP(p);}else p.wreck=5;}}}
+    if(p.wreck>0){p.wreck-=dt;if(p.wreck<=0){if(hyp(P.x-p.home.x,P.z-p.home.z)>60){p.x=p.home.x;p.z=p.home.z;p.h=p.home.h;p.y=p.home.y??AP.y;p.p=p.r=0;p.spd=p.thr=0;p.g.visible=true;poseP(p);}else p.wreck=5;}}}
   if(AIR.beacon)AIR.beacon.material.color.setHex(Math.floor(time*1.6)%2?0x5cff8a:0xffffff);if(AIR.sock)AIR.sock.rotation.y=Math.sin(time*.7)*.4;
   AIR.tour.strobe.visible=!!P.tour&&blink;
   // a widebody that lands from the east, rolls out, turns round and takes off again
@@ -6115,7 +6380,7 @@ function camUpdate(dt){
   if(FP&&performance.now()-cam.lastDrag>1400&&(FP.spd>2||P.tour))cam.yaw=lerpA(cam.yaw,FP.h,1-Math.exp(-2.4*dt));
   cam.yaw+=((K('q')?1:0)-(K('e')&&P.car?1:0))*2.2*dt;
   if(P.car&&performance.now()-cam.lastDrag>1400&&Math.abs(P.car.vf)>2){const tgt=P.car.vf<-1?P.car.h+Math.PI:P.car.h;cam.yaw=lerpA(cam.yaw,tgt,1-Math.exp(-2.6*dt));}
-  const dist=P.tour?48:P.boat?P.boat.Y.cam+Math.min(8,Math.abs(P.boat.v)*.25):FP?PT[FP.type].cam+(FP.spd||0)*.05:P.fall?(P.fall.chute?10:8):P.car?Math.max(9,cam.dist+3.5)+Math.min(4,Math.abs(P.car.vf)*.08)+Math.max(0,((P.car.spec.len||4.6)-4.8)*.9):P.aiming?3.1:P.inside?Math.min(cam.dist,4.2):cam.dist,p=AIM.on&&!P.car?clamp(.12+AIM.pitch*.35,-.05,.35):P.inside?Math.min(cam.pitch,.3):cam.pitch+(P.car?.04:0);const shx=P.aiming?-Math.cos(cam.yaw)*.75:0,shz=P.aiming?Math.sin(cam.yaw)*.75:0;t.x+=shx;t.z+=shz;
+  const dist=P.tour?48:P.boat?P.boat.Y.cam+Math.min(8,Math.abs(P.boat.v)*.25):FP?PT[FP.type].cam+(FP.spd||0)*.05:P.fall?(P.fall.chute?10:8):P.car?Math.max(9,cam.dist+3.5)+Math.min(4,Math.abs(P.car.vf)*.08)+Math.max(0,((P.car.spec.len||4.6)-4.8)*.9):P.aiming?3.1:MG.on==='golf'?3.8:MG.on==='tennis'?7.5:P.inside?Math.min(cam.dist,4.2):cam.dist,p=AIM.on&&!P.car?clamp(.12+AIM.pitch*.35,-.05,.35):MG.on==='golf'?.6:MG.on==='tennis'?.42:P.inside?Math.min(cam.pitch,.3):cam.pitch+(P.car?.04:0);const shx=P.aiming?-Math.cos(cam.yaw)*.75:0,shz=P.aiming?Math.sin(cam.yaw)*.75:0;t.x+=shx;t.z+=shz;
   let cx=t.x-Math.sin(cam.yaw)*dist*Math.cos(p),cz=t.z-Math.cos(cam.yaw)*dist*Math.cos(p),cy=t.y+dist*Math.sin(p)+(P.car?.8:.3);if(P.swim&&P.y<seaWave(P.x,P.z)-.9)cy=Math.min(cy,t.y+.9);
   if(P.inside){const R=ROOMS[P.inside],RH=R.open?Math.max(R.h,14):R.h;let k=1;for(;k>.18;k-=.04){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(x>R.x0+.3&&x<R.x1-.3&&z>R.z0+.3&&z<R.z1-.3&&y<RH-.3&&!inBld(x,z,y))break;}cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=Math.min(t.y+(cy-t.y)*k,RH-.3);}else for(let k=1;k>.15;k-=.1){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(!inBld(x,z,y)){cx=x;cz=z;cy=y;break;}}
   if(!P.inside){const sf=seaFloorAt(cx,cz);cy=Math.max(cy,sf!=null?sf+.6:heightAt(cx,cz)+.7);if(sf!=null&&!(P.swim&&P.y<seaWave(P.x,P.z)-.9)&&!(P.car&&P.car.wet&&P.car.y<-1.2))cy=Math.max(cy,.5);}
@@ -6164,7 +6429,7 @@ function step(dt){
     const d=hyp(c.x-P.x,c.z-P.z);c.mesh.visible=d<Q.cull+30;if(c.kind==='traffic'&&d>Q.cull+50)removeCar(c);}
   carPairs();
   for(const n of npcs.slice())npcUpdate(n,dt);
-  wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
+  wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);mgUpdate(dt);heliTick(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
   tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);skyTick(dt);
   hwyTick(dt);tollTick(dt);seaTick(dt);
   if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic'&&!c.hwy).length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
@@ -7077,9 +7342,9 @@ function pvpMsgs(id,o,d){const now=Date.now()+MP.off;
    Everything travels inside the player's own mp/players/{uid} node (m: chat line, tx: a money offer, ack: a received offer),
    so the Realtime Database rules need no change. A plane flown by another player moves your local copy of that same plane
    (AIR.planes index pl), so nobody sees a duplicate in the hangar; friends can board it as passengers like a car ride. */
-const SEATS={cessna:3,jet:8,sjet:6};
+const SEATS={heli:3,cessna:3,jet:8,sjet:6};
 function mpPlaneRel(o){const pl=o.lp;if(!pl)return;o.lp=null;if(pl.mpBy!==o.id)return;pl.mpBy=null;pl.spd=0;pl.thr=0;
-  if(pl.air){pl.air=false;pl.x=pl.home.x;pl.z=pl.home.z;pl.h=pl.home.h;pl.y=AP.y;pl.p=pl.r=0;pl.g.visible=true;poseP(pl);}}
+  if(pl.air){pl.air=false;pl.x=pl.home.x;pl.z=pl.home.z;pl.h=pl.home.h;pl.y=pl.home.y??AP.y;pl.p=pl.r=0;pl.g.visible=true;poseP(pl);}}
 function mpPlaneSync(o,id,vis,dt){const pl=AIR.planes[o.d.pl-1];o.id=id;if(o.lp&&o.lp!==pl)mpPlaneRel(o);
   if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}o.H.root.visible=false;
   if(!pl||pl===P.plane){o.tag.position.set(o.x,o.y+3,o.z);return;}
@@ -7287,7 +7552,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{hrob:{HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
