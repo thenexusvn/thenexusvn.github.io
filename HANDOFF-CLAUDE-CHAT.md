@@ -619,3 +619,4 @@ Python helper scripts used during development:
 - **Multiplayer:** stopping in the ring in a car queues you (`dq` in your mp node). Leader = lowest uid in the ring; with 2+ racers it waits 12 s (`dl`), or starts at once with 5, and writes `dr:{id,t0,ln}`. Everyone in `ln` joins (`dragJoin`), finishes write `df:{id,t|dnf}`. `dragFinish` ranks: $50k / $30k / $20k / $13k, last −$1k (money may go negative; `fmt$` now shows "-$").
 - Countdown 3-2-1 freezes cars on their lanes (`dragPlace`), new sfx `beep`/`go`, airliner landing held during a race, auto brake after the finish (`DRAG.brk`). Speed comes from `c.spec`, so tuning counts. Main loop hook `dragTick` after airUpdate; mp hook `dragMpOut(d)` in mpTick; `_dbg.drag`.
 - 10 Dec: label redone as a small chip (512x64 canvas, scale 2.8x0.35, roof +0.75); MP name tag sits just above it.
+- 10 Dec: tuning part prices ×3 (price[i]*3 in TUNE_CATS mk): $6k–$300k.
