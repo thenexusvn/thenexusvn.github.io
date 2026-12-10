@@ -589,3 +589,9 @@ Python helper scripts used during development:
 - `MG.on` ('tennis'|'golf') takes over playerUpdate (`mgPlayer`), keys (`mgKey`, E leaves) and the camera distance/pitch; UI `mgUI` reuses the .nc-hp look.
 - Helicopter: plane type 'heli' in AIR.planes (`HELI.p`, `heliPad` from the t===5 exterior), pad behind the mansion; `planeStep` → `heliFly` (Space/Shift up/down, W/S, A/D; mobile Run/Jump buttons + stick), lands on roofs, bumps walls, no water landing, crash > 15 m/s. Locked unless hs6 is owned (`heliLock` in houseSigns). Garden heli act `heliFromGarden` boards it. Wreck/MP reset uses `home.y`.
 - Mansion back door in the city (`H.bdoor`, houseOption) leads straight into the garden; the inside glass door got a "VƯỜN ➜" sign.
+
+## 2026-12-10 — Private house copies per owner (multiplayer)
+- P.hinst = whose copy of a house room you are in ('@me' or the owner's player id); hiMe() resolves it, sent as d.hi. hsRoom(id) = /^hs\d/ (includes hs6g garden). enterInterior(id,out,inst) sets it; entering a hs room from outside without inst = own copy; moving hs6↔hs6g keeps it.
+- sameRoom(d) replaces every "(d.i||null)===(P.inside||null)" check (remote player visibility, minimap, pvpOk/pvpRecv, gunshots, txNear): in house rooms the copy must match too.
+- Door: houseChoices(H) = own + online owners (houseOwners); one choice enters directly, more open the HPICK picker (houseEnter). Garden door (bdoor) uses the same.
+- Safe robbery now targets the copy's owner (hrOwner via hiMe); owner only pays if the robber's d.hi is the owner's uid.
