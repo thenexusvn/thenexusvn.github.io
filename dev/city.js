@@ -96,7 +96,7 @@ function create(opt){
 const view=opt.view,root=opt.hudRoot,MOBILE=!!opt.mobile;
 /* graphics tier: low = Smooth, mid = Good, ultra = Ultra (old saves said 'high', which is Good now) */
 const GFX=opt.gfx==='low'?'low':opt.gfx==='ultra'?'ultra':opt.gfx==='insane'?'insane':'mid';GFX_T=GFX;
-/* Laptop Destroy (insane) = Ultra and then much more: 2-2.5x supersampling, 8K shadows over a wider area, 2K photo textures, denser AO and sun shafts, extra-wide grass, longest view, busiest streets */
+/* Meltdown (insane) = Ultra and then much more: 2-2.5x supersampling, 8K shadows over a wider area, 2K photo textures, denser AO and sun shafts, extra-wide grass, longest view, busiest streets */
 const ULTRA=GFX==='ultra'||GFX==='insane',INSANE=GFX==='insane';
 // tiers: Smooth = lean (hard shadows, 1x resolution, no post FX, fewer people, shorter view); Good = balanced;
 // Ultra = everything on: supersampled 1.5-2x resolution, 4096 soft shadows, AO, god rays, 16x texture filtering, sharper drawn textures, busier streets, longer view, never auto-downgraded

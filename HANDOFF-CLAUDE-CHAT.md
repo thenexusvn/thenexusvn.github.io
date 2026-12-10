@@ -604,3 +604,4 @@ Python helper scripts used during development:
 - Good and Ultra unchanged.
 
 - 10 Dec: Laptop Destroy button is purple (CSS `[data-gfx=insane]` in index.html, `[data-lzgfx=insane]` in lastzone.js).
+- 10 Dec: tier renamed to "🔥 Meltdown" (code id stays `insane`).
