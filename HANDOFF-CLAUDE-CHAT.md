@@ -575,3 +575,8 @@ Python helper scripts used during development:
 ## 10 Dec 2026: car prices +20%, map place search
 - Car prices: one line after `for(const k in PREM)VEH[k]=` multiplies every `VEH` price by 1.2 except `bike`, and copies it back to `PREM[k].p`. Nexus Motors now: Drift RS $18,000 … Aero Hyper One $108,000.
 - Map search (`MAP SEARCH` comment above `function renderPOI`): `mapSearchBox()` adds an input above the place list (`.nc-msearch`), `mapNorm` strips accents (so "benh vien" finds "Bệnh viện"), `poiMatch` also checks the English name via `TT()` and keywords in `POIKW` (by icon colour). Enter sets the GPS to the first result; Escape clears. `MAPHIT` = current matches, drawn as yellow rings in `drawBigMap`. Input keys stopPropagation so typing "m" does not close the map.
+
+## 2026-12-10 — House safe robbery (multiplayer)
+- Every bought house (hs1..hs6) already had HK.safe; its act now uses safeTxt/safeUse. Own house or single player: shows your cash, stashAtHome as before. Yacht safes unchanged.
+- MP visitor in someone's house (P.inside = hs id, not owned): E at safe → hrOwner picks the online owner → 8 s crack (robUI bar, stay within 2.6 m) → sends rb{id,to,h,k:'s'|'t'|'x'} on own node. Owner's hrMsgs: 's' = alarm banner + waypoint home (or rba a:-1 if robbed in last 10 min, save.rbCool); 't' = owner takes 25% of save.money (only if robber still in the house and not KO'd), dedupe save.rbIn, replies rba{id,to,a}; robber credits a. Robber KO'd (PVP.down) or leaves → 'x', owner told it was stopped. Robber cooldown 5 min (HROB.cool). Player data now carries mo (owner's cash) for the prompt.
+- hrTick runs in shopsTick after ceoTick (robTick hides the bar each frame). _dbg.hrob for tests.
