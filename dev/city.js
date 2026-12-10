@@ -529,7 +529,13 @@ for(const b of blocks){
   }else if(d==='guns'){shopFront(b,{key:'brick',h:7,inset:8,sign:'SÚNG TẦM XA',fg:'#fff',bg:'#8f1a20',awn:'#3a3a3a',shop:'guns'});}
   else if(d==='food'){shopFront(b,{key:'aptPeach',h:10,inset:6,sign:'CƠM TẤM CÔ BA',fg:'#3a2000',bg:'#ffb703',awn:'#e63946',shop:'food'});}
   else if(d==='gym'){shopFront(b,{key:'brick',h:9,inset:4,sign:'VÕ ĐƯỜNG RỒNG XANH',fg:'#ffffff',bg:'#1b4332',awn:'#2d6a4f',shop:'gym'});}
-  else if(d==='garage'){shopFront(b,{key:'brick',h:8,inset:3,front:18,sign:'GARAGE SƠN MỚI',fg:'#111',bg:'#ffd166',awn:'#555b63',shop:'garage'});}
+  else if(d==='garage'){const r=shopFront(b,{key:'brick',h:8,inset:3,front:18,sign:'GARAGE SƠN MỚI',fg:'#111',bg:'#ffd166',awn:'#555b63',shop:'garage'});
+    {// tuning bay (Xưởng độ xe): open canopy on the forecourt, drive in and press E
+      const tx=Math.min(cx+14,b.x1-SW-5),tz=r.z1+8.5;for(const[sx,sz]of[[-3.4,-4.2],[3.4,-4.2],[-3.4,4.2],[3.4,4.2]]){mbox(tx+sx-.18,tx+sx+.18,.25,4.6,tz+sz-.18,tz+sz+.18,'#22262c');addCol({t:'c',x:tx+sx,z:tz+sz,r:.3});}
+      mbox(tx-3.8,tx+3.8,4.6,4.95,tz-4.6,tz+4.6,'#15181d');mbox(tx-3.8,tx+3.8,4.95,5.05,tz-4.6,tz+4.6,'#ff4d00');mbox(tx-3.8,tx+3.8,5.05,6.7,tz+4.4,tz+4.55,'#15181d');
+      mbox(tx-2.2,tx+2.2,.27,.3,tz-3.4,tz+3.4,'#2b2f36');mbox(tx-2.35,tx-2.15,.27,.32,tz-3.4,tz+3.4,'#ff4d00');mbox(tx+2.15,tx+2.35,.27,.32,tz-3.4,tz+3.4,'#ff4d00');
+      for(const sx of[-3.1,3.1])mbox(tx+sx-.25,tx+sx+.25,.25,1.3,tz-3.9,tz-3.2,'#c1121f');
+      shieldSigns.push([L('XƯỞNG ĐỘ XE','TUNING SHOP'),tx,5.88,tz+4.62,0,7.2,1.45,{fg:'#ffffff',bg:'#ff4d00',size:60}]);SP.tune={x:tx,z:tz};}}
   else if(d==='gas'){
     // gas station: canopy over pumps by the road, small shop behind
     const r=shopFront(b,{key:'decoWhite',h:5,inset:10,front:24,sign:'XĂNG NEXUS · MART',fg:'#ffffff',bg:'#e63946',awn:'#e63946',shop:'mart'});
@@ -5038,7 +5044,7 @@ function clearWaypoint(say){if(!gps.wp)return;gps.wp=null;gps.t=0;gps.key='';if(
 function poiList(){const L=[{n:'Nhà an toàn',x:SP.house.door.x,z:SP.house.door.z,i:'house'},{n:'Ngân hàng Nexus',x:SP.bank.door.x,z:SP.bank.door.z,i:'bank'},{n:'Bệnh viện',x:SP.hospital.x,z:SP.hospital.z,i:'hosp'},{n:'Đồn cảnh sát',x:SP.police.x,z:SP.police.z,i:'police'},
   {n:'Công viên trung tâm',x:SP.parkMain.x,z:SP.parkMain.z,i:'#5fbf5a'},...(SP.courts?[{n:LL('Sân bóng rổ ngoài trời','Outdoor courts'),x:SP.courts.x,z:SP.courts.z,i:'#2c5f9e'}]:[]),...(SP.arena?[{n:LL('Nhà thi đấu bóng rổ','Basketball arena'),x:SP.arena.x,z:SP.arena.z,i:'#e0561b'}]:[]),{n:'Vòng quay bãi biển',x:FW.x-10,z:FW.z,i:'#ff7ad9'},{n:'Cầu tàu',x:FW.pier.x0-2,z:FW.pier.z,i:'#3ef0e0'}];
   const SC={food:'#ffb703',mart:'#e63946',clothes:'#ad8dff',guns:'#8f1a20',cars:'#c1f354',gym:'#2d6a4f',garage:'#ffd166'};const seen={};for(const sh of SP.shops){if(sh.id==='mart'&&seen.mart)continue;seen[sh.id]=1;L.push({n:sh.id==='clothes'?'Nexus Plaza':SHOPS[sh.id].n,x:sh.x,z:sh.z,i:SC[sh.id]||'#fff'});}
-  if(SP.mall)L.push({n:'Nexus Mall',x:SP.mall.x,z:SP.mall.z,i:'#c1f354'});if(SP.tower)L.push({n:'Nexus Tower',x:SP.tower.x,z:SP.tower.z,i:'#4d7cff'});if(SP.bmarket)L.push({n:LL('Chợ đen','Black market'),x:SP.bmarket.x,z:SP.bmarket.z,i:'#ff2bd6'});if(SP.secretHangar)L.push({n:save.hangarOpen?'Nexus One':LL('Khu vực bị khoá','Restricted area'),x:SP.secretHangar.x,z:SP.secretHangar.z,i:save.hangarOpen?'#c9a24a':'#6b7280'});for(const s of SHOP2POI.filter((s,i,a)=>a.findIndex(o=>o.n===s.n)===i))L.push(s);
+  if(SP.mall)L.push({n:'Nexus Mall',x:SP.mall.x,z:SP.mall.z,i:'#c1f354'});if(SP.tune)L.push({n:LL('Xưởng độ xe','Tuning shop'),x:SP.tune.x,z:SP.tune.z,i:'#ff4d00'});if(SP.tower)L.push({n:'Nexus Tower',x:SP.tower.x,z:SP.tower.z,i:'#4d7cff'});if(SP.bmarket)L.push({n:LL('Chợ đen','Black market'),x:SP.bmarket.x,z:SP.bmarket.z,i:'#ff2bd6'});if(SP.secretHangar)L.push({n:save.hangarOpen?'Nexus One':LL('Khu vực bị khoá','Restricted area'),x:SP.secretHangar.x,z:SP.secretHangar.z,i:save.hangarOpen?'#c9a24a':'#6b7280'});for(const s of SHOP2POI.filter((s,i,a)=>a.findIndex(o=>o.n===s.n)===i))L.push(s);
   if(SP.cafes)for(const cf of SP.cafes)L.push({n:'☕ '+cf.n,x:cf.x,z:cf.z,i:'#a0522d'});
   if(SP.fastfood)for(const ff of SP.fastfood)L.push({n:ff.ic+' '+ff.n,x:ff.x,z:ff.z,i:'#ff7b1c'});
   if(SP.toll)for(const t of SP.toll)L.push({n:'🧾 '+LL('Trạm thu phí $50/xe','Toll booth $50/car'),x:t.x,z:t.z,i:'#22c55e'});
@@ -5730,6 +5736,96 @@ function mouseLock(){if(MOBILE||!active||paused||mapOpen||shopOpen||document.poi
 function aimKey(){if(!aimArmed()){if(P.weapon==='fist'&&!P.car)showPrompt(L('Bấm 2 để cầm súng (bấm tiếp để đổi súng) rồi bấm B để bắn','Press 2 to hold a gun (again to switch guns), then B to shoot'),1.8);return;}
   if(!AIM.on)aimOn();P.trigger=true;}
 /* ---------- INVENTORY (I key): guns, what you wear, cards and keys, bag items, cars and homes ---------- */
+/* ---------- TUNING SHOP (Xưởng độ xe): drive a car from your garage (bought, or the story Legend) into the bay beside Garage Sơn Mới.
+   Six categories, seven real parts each ($2k-$100k). Per garage record o: o.mods {cat:index installed}, o.mown {cat:bitmask bought}, o.mk key.
+   tuneCalc(type,o,mods) -> {acc,max,top,hp,t100,topK}; tuneApply(c,o) rebuilds c.spec from CAR_T; tuneStats(c) -> {hp,t100,top} for ANY car
+   (racing uses it); the stats float above every player-driven car, and multiplayer sends them as d.ts "hp,t100,top". ---------- */
+const TUNE={open:false,cat:0,el:null,car:null,tag:null,cache:new Map()};
+const TUNE_CATS=(()=>{const mk=(k,vi,en,ic,names,price,hp,kmh,am)=>({k,n:[vi,en],ic,p:names.map((nm,i)=>({n:nm,price:price[i],hp:hp[i],kmh:kmh[i],am:am?am[i]:1}))});
+  return[
+  mk('eng','Động cơ','Engine','⚙️',[['I4 1.6 DOHC','I4 1.6 DOHC'],['I4 2.0 Turbo','I4 2.0 Turbo'],['I6 3.0 Twin-Turbo','I6 3.0 Twin-Turbo'],['V8 5.0 Supercharged','V8 5.0 Supercharged'],['V10 5.2 FSI','V10 5.2 FSI'],['V12 6.5','V12 6.5'],['W16 8.0 Quad-Turbo','W16 8.0 Quad-Turbo']],
+    [6000,12000,20000,32000,48000,70000,100000],[40,80,130,190,260,340,450],[6,12,18,25,32,40,50]),
+  mk('cyl','Xi lanh & piston','Cylinders & pistons','🔩',[['Piston đúc hợp kim nhôm','Cast aluminium pistons'],['Xéc-măng ma sát thấp','Low-friction piston rings'],['Piston rèn 4032','Forged 4032 pistons'],['Tay biên chữ H','H-beam connecting rods'],['Ống lót xi lanh gang dẻo','Ductile iron cylinder sleeves'],['Nòng xi lanh mạ Nikasil','Nikasil-plated cylinder bores'],['Bộ stroker trục khuỷu billet','Billet crankshaft stroker kit']],
+    [2000,4000,7000,11000,16000,23000,32000],[10,20,32,45,60,78,100],[2,4,6,8,10,13,16]),
+  mk('tur','Tăng áp','Forced induction','🌀',[['Turbo đơn T25','T25 single turbo'],['Turbo T3/T4','T3/T4 turbo'],['Turbo twin-scroll','Twin-scroll turbo'],['Supercharger Roots','Roots supercharger'],['Supercharger ly tâm','Centrifugal supercharger'],['Twin-turbo song song','Parallel twin-turbo'],['Quad-turbo tuần tự','Sequential quad-turbo']],
+    [5000,9000,15000,23000,34000,48000,65000],[30,60,95,135,180,230,290],[4,8,12,16,21,26,32]),
+  mk('muf','Pô xe','Muffler','🔊',[['Pô thể thao inox','Stainless sport muffler'],['Pô lon xả thẳng','Straight-through can muffler'],['Pô carbon','Carbon fibre muffler'],['Pô titan','Titanium muffler'],['Pô van điện','Valvetronic muffler'],['Pô ống thẳng','Straight pipe'],['Pô Inconel đua','Inconel race muffler']],
+    [2000,3000,5000,8000,12000,17000,24000],[5,10,16,22,30,38,48],[1,2,3,4,6,7,9]),
+  mk('exh','Hệ thống xả','Exhaust system','💨',[['Ống xả inox 2.5 inch','2.5" stainless exhaust'],['Cổ pô 4-1','4-1 header'],['Cổ pô 4-2-1','4-2-1 tri-Y header'],['Downpipe 3 inch','3" downpipe'],['Cat-back kép 3 inch','Dual 3" cat-back'],['Hệ thống xả titan toàn bộ','Full titanium exhaust'],['Hệ thống xả Inconel kiểu F1','F1-style Inconel exhaust']],
+    [2500,4500,7500,11000,16000,22000,30000],[8,16,25,35,46,58,72],[1,3,4,6,8,10,12]),
+  mk('gbx','Hộp số','Gearbox','🕹️',[['Số sàn 5 cấp tỉ số ngắn','Short-ratio 5-speed manual'],['Số sàn 6 cấp','6-speed manual'],['Tự động 8 cấp','8-speed automatic'],['Ly hợp kép 7 cấp DCT','7-speed DCT'],['Số tuần tự 6 cấp','6-speed sequential'],['Ly hợp kép 9 cấp','9-speed DCT'],['Số tuần tự đua 7 cấp','7-speed race sequential']],
+    [3000,6000,10000,15000,22000,32000,45000],[5,10,15,20,25,30,40],[3,6,10,14,18,23,28],[1.03,1.06,1.09,1.12,1.15,1.18,1.22])];})();
+/* same maths as carStep: v += acc*(1-v/max)*dt, capped at top */
+function tuneSim(acc,max,top){let v=0,t=0,t100=0;const dt=1/60;for(let i=0;i<4800;i++){v+=acc*dt*Math.max(0,1-v/max);if(top&&v>top)v=top;t+=dt;if(!t100&&v>=100/3.6)t100=t;}return{t100,top:Math.round(v*3.6)};}
+function tuneHp(s,topK){return Math.round((s.mass||1.2)*s.acc*5.5+Math.pow(topK/100,2.2)*40);}
+function tuneKey(m){m=m||{};return TUNE_CATS.map(c=>m[c.k]>=0?m[c.k]:'-').join('');}
+function tuneCalc(type,o,mods){mods=mods||{};const key=type+'|'+(o&&o.tuned?1:0)+'|'+tuneKey(mods);let r=TUNE.cache.get(key);if(r)return r;
+  const s=Object.assign({},CAR_T[type]);if(o&&o.tuned){s.max*=1.15;s.acc*=1.15;}const b=tuneSim(s.acc,s.max,s.top),hp0=tuneHp(s,b.top);
+  let hp=0,kmh=0,am=1;for(const c of TUNE_CATS){const i=mods[c.k];if(i>=0&&i<c.p.length){const p=c.p[i];hp+=p.hp;kmh+=p.kmh;am*=p.am;}}
+  if(!hp&&!kmh)r={acc:s.acc,max:s.max,top:s.top,hp:hp0,t100:b.t100,topK:b.top};
+  else{const topK=Math.min(650,b.top+kmh),acc=Math.min(95,s.acc*Math.pow((hp0+hp)/hp0,.75)*am),top=topK/3.6,max=top*1.08,q=tuneSim(acc,max,top);r={acc,max,top,hp:hp0+hp,t100:q.t100,topK:q.top};}
+  TUNE.cache.set(key,r);return r;}
+/* the garage record of a car you own (bought cars and the story Legend live in save.garage) */
+function tuneRec(c){if(!c||!c.owned||!save.garage)return null;const o=save.garage[c.owned-1];return o&&o.type===c.type?o:null;}
+function tuneApply(c,o){const r=tuneCalc(c.type,o,o&&o.mods);c.spec.acc=r.acc;c.spec.max=r.max;if(r.top)c.spec.top=r.top;else delete c.spec.top;c.tst={hp:r.hp,t100:r.t100,top:r.topK};c._tk=o?(o.mk||'')+(o.tuned?'t':''):'';if(c===P.car&&typeof ENG!=='undefined')ENG.pr=null;}
+function tuneStats(c){if(!c||!c.spec)return null;const s=c.spec,k=s.acc+'|'+s.max+'|'+(s.top||0);if(c.tst&&c._tsk===k)return c.tst;
+  const q=tuneSim(s.acc,s.max,s.top);const base=c._tk!==undefined&&c.tst?c.tst.hp:tuneHp(s,q.top);c.tst={hp:base,t100:q.t100,top:q.top};c._tsk=k;return c.tst;}
+function tuneTxt(r){const t=r.t100?r.t100.toFixed(1):'—';return L(`${r.hp} mã lực · 0-100: ${t} giây · ${r.top} km/h`,`${r.hp} hp · 0-100: ${t} s · ${r.top} km/h`);}
+function tuneStr(c){const r=tuneStats(c);return r?r.hp+','+(r.t100?r.t100.toFixed(1):0)+','+r.top:0;}
+function tuneParse(s){const a=String(s).split(',');return{hp:+a[0]||0,t100:+a[1]||0,top:+a[2]||0};}
+/* floating label: a dark pill with the three numbers, redrawn only when the text changes */
+function tuneSprite(){const cv=document.createElement('canvas');cv.width=1024;cv.height=96;const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;
+  const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(4.6,.43,1);s.renderOrder=6;s.userData.cv=cv;s.visible=false;scene.add(s);return s;}
+function tuneDraw(s,r){const txt=tuneTxt(r);if(s.userData.txt===txt)return;s.userData.txt=txt;const cv=s.userData.cv,g=cv.getContext('2d');g.clearRect(0,0,1024,96);
+  g.font='800 44px Inter,system-ui,sans-serif';const w=Math.min(1016,g.measureText(txt).width+64),x=(1024-w)/2;g.fillStyle='rgba(10,12,20,.78)';g.beginPath();g.moveTo(x+40,6);g.arcTo(x+w,6,x+w,90,40);g.arcTo(x+w,90,x,90,40);g.arcTo(x,90,x,6,40);g.arcTo(x,6,x+w,6,40);g.fill();
+  g.strokeStyle='#ff4d00';g.lineWidth=4;g.stroke();g.fillStyle='#ffd166';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,50);s.material.map.needsUpdate=true;}
+function tuneTick(dt){const c=P.car;
+  if(c&&!c.bike){const o=tuneRec(c);if(o){const k=(o.mk||'')+(o.tuned?'t':'');if(c._tk!==k)tuneApply(c,o);}}
+  if(TUNE.open){const tc=TUNE.car;if(tc!==P.car){tuneClose(true);}else{tc.vx=tc.vz=tc.vf=0;}}
+  if(!TUNE.tag)TUNE.tag=tuneSprite();const tg=TUNE.tag;
+  if(c&&c.mesh&&!P.inside&&!TUNE.open&&!P.plane){const r=tuneStats(c);if(r){tuneDraw(tg,r);const sp=CAR_T[c.type]||{},ry=sp.roof?sp.roof[2]:(sp.bike?1.4:1.5);tg.position.set(c.mesh.position.x,c.mesh.position.y+ry+1.05,c.mesh.position.z);tg.visible=true;return;}}
+  tg.visible=false;}
+/* other players: their car's numbers above it */
+function tuneRemote(o,show){if(!show||!o.d||!o.d.c||!o.d.ts||!o.car){if(o.tsTag)o.tsTag.visible=false;return;}if(!o.tsTag)o.tsTag=tuneSprite();
+  tuneDraw(o.tsTag,tuneParse(o.d.ts));const sp=CAR_T[o.d.c]||{},ry=sp.roof?sp.roof[2]:1.5;o.tsTag.position.set(o.x,o.car.g.position.y+ry+1.05,o.z);
+  if(o.tag)o.tag.position.y=Math.max(o.tag.position.y,o.tsTag.position.y+.55);o.tsTag.visible=true;}
+function tuneDrop(o){if(o&&o.tsTag){scene.remove(o.tsTag);o.tsTag.material.map.dispose();o.tsTag.material.dispose();o.tsTag=null;}}
+/* the shop overlay */
+function tuneBuild(){if(TUNE.el)return;const st=document.createElement('style');st.textContent=`
+.nc-tn{position:absolute;inset:0;background:rgba(6,8,12,.72);display:grid;place-items:center;pointer-events:auto;z-index:31}
+.nc-tnbox{width:min(820px,95vw);max-height:90vh;overflow:auto;background:#101318;border:1px solid rgba(255,77,0,.45);border-radius:16px;padding:16px;display:grid;gap:12px;color:#fff;font:500 14px Inter,sans-serif}
+.nc-tnhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.nc-tnhead h3{margin:0;font:700 21px "Space Grotesk",Inter,sans-serif}.nc-tnhead small{display:block;color:#ff8a4d;font:700 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.nc-tnhead span{font:700 18px "Space Grotesk",Inter,sans-serif;color:#c1f354}
+.nc-tnstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nc-tnstats div{background:rgba(255,77,0,.1);border:1px solid rgba(255,77,0,.35);border-radius:10px;padding:8px 10px}.nc-tnstats b{display:block;font:700 22px "Space Grotesk",Inter,sans-serif;color:#ffd166}.nc-tnstats i{font-style:normal;color:#aab;font-size:12px}
+.nc-tntabs{display:flex;flex-wrap:wrap;gap:6px}.nc-tntabs button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}.nc-tntabs button.on{background:#ff4d00;border-color:#ff4d00}
+.nc-tnlist{display:grid;gap:6px}.nc-tnit{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;color:#fff;font:500 13.5px Inter,sans-serif;cursor:pointer}
+.nc-tnit:hover:not([disabled]){border-color:rgba(255,77,0,.6);background:rgba(255,77,0,.1)}.nc-tnit[disabled]{opacity:.5;cursor:default}.nc-tnit.on{border-color:#c1f354;background:rgba(193,243,84,.1);opacity:1}
+.nc-tnit .k{color:#889;font:700 12px Inter,sans-serif}.nc-tnit b{display:block}.nc-tnit small{display:block;color:#aab;font-size:12px;margin-top:2px}.nc-tnit em{font-style:normal;color:#c1f354;font-weight:700}.nc-tnit .p{font:700 14px "Space Grotesk",Inter,sans-serif;color:#ffd166;white-space:nowrap}
+.nc-tnfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}.nc-tnfoot p{margin:0;color:#99a;font-size:12px}.nc-tnx{background:#ff4d00;border:0;color:#fff;border-radius:8px;padding:8px 16px;font:700 13px Inter,sans-serif;cursor:pointer}`;
+  document.head.appendChild(st);TUNE.el=document.createElement('div');TUNE.el.className='nc-tn';TUNE.el.hidden=true;hudEl.appendChild(TUNE.el);}
+function tuneCarName(t){const p=PREM[t];if(p)return L(p.n[0],p.n[1]);if(t==='legend')return 'Nexus Legend';const v=VEH[t];return v?(typeof TT==='function'?TT(v.n):v.n):t;}
+function tuneRender(){tuneBuild();const c=TUNE.car,o=tuneRec(c);if(!c||!o)return;const mods=o.mods||{},own=o.mown||{},cur=tuneCalc(c.type,o,mods),cat=TUNE_CATS[TUNE.cat],e=invEsc;
+  const t1=v=>v?v.toFixed(1):'—';let h=`<div class="nc-tnbox"><div class="nc-tnhead"><h3><small>${e(L('Xưởng độ xe','Tuning shop'))}</small>${e(tuneCarName(c.type))}</h3><span>${e(fmt$(save.money))}</span></div>`;
+  h+=`<div class="nc-tnstats"><div><b>${cur.hp}</b><i>${e(L('mã lực','horsepower'))}</i></div><div><b>${t1(cur.t100)} ${e(L('giây','s'))}</b><i>0-100 km/h</i></div><div><b>${cur.topK} km/h</b><i>${e(L('tốc độ tối đa','top speed'))}</i></div></div>`;
+  h+='<div class="nc-tntabs">'+TUNE_CATS.map((q,i)=>{const n=mods[q.k]>=0?' ·'+(mods[q.k]+1):'';return`<button type="button" data-c="${i}" class="${i===TUNE.cat?'on':''}">${q.ic} ${e(L(q.n[0],q.n[1]))}${n}</button>`;}).join('')+'</div><div class="nc-tnlist">';
+  const rows=[{i:-1,n:L('Đồ zin (nguyên bản)','Stock part'),p:null}].concat(cat.p.map((p,i)=>({i,n:L(p.n[0],p.n[1]),p})));
+  for(const r of rows){const on=(mods[cat.k]>=0?mods[cat.k]:-1)===r.i,has=r.i<0||((own[cat.k]|0)&(1<<r.i)),m2=Object.assign({},mods);if(r.i<0)delete m2[cat.k];else m2[cat.k]=r.i;const nx=tuneCalc(c.type,o,m2);
+    const lab=on?L('✓ Đang lắp','✓ Fitted'):has?L('Lắp · miễn phí','Fit · free'):fmt$(r.p.price),poor=!on&&!has&&save.money<r.p.price;
+    const gain=r.p?`<em>+${r.p.hp} ${e(L('mã lực','hp'))} · +${r.p.kmh} km/h</em> · `:'';
+    h+=`<button type="button" class="nc-tnit${on?' on':''}" data-p="${r.i}" ${on||poor?'disabled':''}><span class="k">${r.i<0?0:r.i+1}</span><span><b>${e(r.n)}</b><small>${gain}${e(L('Sau khi độ','After fitting'))}: ${nx.hp} ${e(L('mã lực','hp'))} · 0-100 ${t1(cur.t100)} → ${t1(nx.t100)} ${e(L('giây','s'))} · ${cur.topK} → ${nx.topK} km/h</small></span><span class="p">${e(lab)}</span></button>`;}
+  h+=`</div><div class="nc-tnfoot"><p>${e(L('Phím 0-7 để chọn · E hoặc Esc để lái xe ra','Keys 0-7 to pick · E or Esc to drive out'))}</p><button type="button" class="nc-tnx">${e(L('Lái ra','Drive out'))}</button></div></div>`;
+  TUNE.el.innerHTML=h;TUNE.el.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{TUNE.cat=+b.dataset.c;tuneRender();}));
+  TUNE.el.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>tuneBuy(TUNE.cat,+b.dataset.p)));TUNE.el.querySelector('.nc-tnx').addEventListener('click',()=>tuneClose());}
+function tuneBuy(ci,i){const c=TUNE.car,o=tuneRec(c),cat=TUNE_CATS[ci];if(!o||!cat)return;o.mods=o.mods||{};o.mown=o.mown||{};
+  if(i<0){delete o.mods[cat.k];}else{const p=cat.p[i];if(!p)return;if(o.mods[cat.k]===i)return;const has=(o.mown[cat.k]|0)&(1<<i);
+    if(!has){if(save.money<p.price){showPrompt(L('Không đủ tiền','Not enough money'),1.4);return;}save.money-=p.price;o.mown[cat.k]=(o.mown[cat.k]|0)|(1<<i);sfx('cash');}else sfx('door');o.mods[cat.k]=i;}
+  o.mk=tuneKey(o.mods);tuneApply(c,o);writeSave();tuneRender();showPrompt(i<0?L('Đã lắp lại đồ zin','Stock part refitted'):L('Đã lắp: ','Fitted: ')+L(cat.p[i].n[0],cat.p[i].n[1]),1.6);}
+function tuneOpenUI(){const c=P.car;if(!c)return;const o=tuneRec(c);if(!o){showPrompt(L('Chỉ độ được xe bạn đã mua hoặc xe nhận từ cốt truyện','Only cars you bought or got from the story can be tuned'),2.6);return;}
+  if(Math.abs(c.vf||0)>4){showPrompt(L('Dừng xe lại đã','Stop the car first'),1.4);return;}tuneApply(c,o);c.vx=c.vz=c.vf=0;TUNE.open=true;TUNE.car=c;freeMouse();keys.clear();tuneRender();TUNE.el.hidden=false;sfx('door');}
+function tuneClose(silent){if(!TUNE.open)return;TUNE.open=false;if(TUNE.el)TUNE.el.hidden=true;backMouse();const c=TUNE.car;TUNE.car=null;if(!silent&&c){const r=tuneStats(c);banner(L('Xe của bạn sau khi độ','Your car after tuning'),tuneTxt(r),4.5);}}
+function tuneKeyIn(k){if(k==='e'||k==='escape'||k==='backspace'){tuneClose();return;}if(/^[0-7]$/.test(k))tuneBuy(TUNE.cat,+k-1);else if(k==='arrowright'||k==='arrowleft'){TUNE.cat=(TUNE.cat+(k==='arrowright'?1:TUNE_CATS.length-1))%TUNE_CATS.length;tuneRender();}}
+function tuneOption(){if(!SP.tune||P.inside)return null;const t=P.car||P,d=hyp(t.x-SP.tune.x,t.z-SP.tune.z);
+  if(P.car&&d<4.8)return{k:'E',txt:tuneRec(P.car)?L('Độ xe · Xưởng độ xe','Tune your car · Tuning shop'):L('Xưởng độ xe · chỉ độ xe đã mua hoặc xe cốt truyện','Tuning shop · only bought or story cars'),fn:tuneOpenUI};
+  if(!P.car&&d<5)return{k:'E',txt:L('Xưởng độ xe · lái xe của bạn vào đây để độ','Tuning shop · drive your car in here to tune it'),fn:()=>showPrompt(L('Lái xe bạn đã mua (hoặc xe cốt truyện) vào giữa xưởng rồi bấm E','Drive a car you bought (or your story car) into the bay and press E'),2.6)};return null;}
 let invOpen=false,invEl=null;
 function invEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
 function invBuild(){if(invEl)return;const st=document.createElement('style');st.textContent=`
@@ -5797,6 +5893,7 @@ function closeInv(){if(!invOpen)return;invOpen=false;if(invEl)invEl.hidden=true;
 function toggleInv(){if(invOpen)closeInv();else openInv();}
 function onKey(e){if(!active)return;sfxInit();const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(movKey(k)||cinKey(k)){keys.clear();return;}if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;if(e.repeat){keys.add(k);return;}
   if(invOpen){if(k==='i'||k==='e'||k==='escape'||k==='backspace')closeInv();return;}
+  if(TUNE.open){tuneKeyIn(k);return;}
   if(shopOpen){if(k==='e'||k==='backspace')closeShop();else if(/^[1-9]$/.test(k)){const it=shopItems(shopOpen)[+k-1];if(it)buyItem(it);}return;}
   if(k==='m')toggleMap();else if(mapOpen)return;
   if(k==='i'){openInv();return;}
@@ -5867,6 +5964,7 @@ function interactOption(){if(P.fall)return null;if(MP.on){const ro=mpRideOpt();i
   if(!P.car&&near(SP.camp,3.6))return{k:'E',txt:L('Nghỉ bên lửa trại: hồi máu, qua đêm','Rest by the campfire: heal, skip the night'),fn:campRest};
   if(!P.car&&WILD.shops)for(const sh of WILD.shops)if(near(sh,2.8))return{k:'E',txt:L('Vào ','Enter ')+sh.n,fn:()=>openShop(sh.id)};
   if(!P.car&&near(SP.apt,2.6))return save.apt?{k:'E',txt:L('Căn hộ: lưu game, hồi máu','Apartment: save and heal'),fn:stashAtHome}:{k:'E',txt:L('Mua căn hộ ven biển · ','Buy beach apartment · ')+fmt$(APT_PRICE),fn:()=>{if(save.money<APT_PRICE){showPrompt(L('Không đủ tiền','Not enough money'),1.4);return;}save.money-=APT_PRICE;save.apt=true;sfx('cash');writeSave();banner(L('Căn hộ ven biển','Beach apartment'),L('Nhà an toàn thứ hai: lưu game, hồi máu, cất tiền','Second safehouse: save, heal, stash cash'));}};
+  {const to=tuneOption();if(to)return to;}
   for(const s of SP.shops){const r=s.id==='garage'?5.5:2.6;if((s.id==='garage'||!P.car)&&hyp(t.x-s.x,t.z-s.z)<r)return{k:'E',txt:s.id==='clothes'?L('Vào trung tâm thương mại Nexus Plaza','Enter Nexus Plaza mall'):L('Vào ','Enter ')+TT(SHOPS[s.id].n),fn:XROOM[s.id]?()=>enterInterior(XROOM[s.id],{x:s.x,z:s.z,h:0}):()=>openShop(s.id)};}
   if(!P.car){let gd=null,bd=1.8;for(const d of GDOORS){const dd=Math.abs(P.x-d.x)+Math.abs(P.z-d.z);if(dd<bd){bd=dd;gd=d;}}if(gd)return{k:'E',txt:gd.txt?gd.txt():DOORTXT[gd.room]?DOORTXT[gd.room]():L('Vào trong','Go inside'),fn:()=>enterInterior(gd.room,gd)};}
   if(!mis&&!(heist&&heist.stage==='vault'))for(const k in GIVERS){const p=giverPos[k];if(p&&hyp(t.x-p.x,t.z-p.z)<3.2)return{k:'E',txt:'Nhận việc: '+GIVERS[k].name,fn:()=>startMission(k)};}
@@ -6451,7 +6549,7 @@ function step(dt){
   for(const n of npcs.slice())npcUpdate(n,dt);
   wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);mgUpdate(dt);heliTick(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
   tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);dragTick(dt);skyTick(dt);
-  hwyTick(dt);tollTick(dt);seaTick(dt);
+  hwyTick(dt);tollTick(dt);seaTick(dt);tuneTick(dt);
   if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic'&&!c.hwy).length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
   if(npcs.filter(n=>n.kind==='ped').length<Q.peds&&Math.random()<dt*3)spawnPed();}
   lightT-=dt;if(lightT<=0){paintLights(time);lightT=.25;}
@@ -7341,7 +7439,7 @@ function mpTag(name){const cv=document.createElement('canvas');cv.width=512;cv.h
   g.fillStyle='rgba(10,12,20,.72)';const x=(512-w)/2;g.beginPath();g.moveTo(x+28,14);g.arcTo(x+w,14,x+w,98,28);g.arcTo(x+w,98,x,98,28);g.arcTo(x,98,x,14,28);g.arcTo(x,14,x+w,14,28);g.fill();
   g.fillStyle='#c1f354';g.textAlign='center';g.textBaseline='middle';g.fillText(name,256,58);const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;
   const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(2.6,.57,1);s.renderOrder=5;scene.add(s);return s;}
-function mpDrop(id){const o=MP.others[id];if(!o)return;mpPlaneRel(o);mpEntsClear(o);scene.remove(o.H.root);if(o.tag){scene.remove(o.tag);o.tag.material.map.dispose();o.tag.material.dispose();}if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}delete MP.others[id];}
+function mpDrop(id){const o=MP.others[id];if(!o)return;tuneDrop(o);mpPlaneRel(o);mpEntsClear(o);scene.remove(o.H.root);if(o.tag){scene.remove(o.tag);o.tag.material.map.dispose();o.tag.material.dispose();}if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);}delete MP.others[id];}
 
 /* smooth network motion: keep the last few snapshots of each remote thing and draw it a little in the past, interpolating
    between two real snapshots (or extrapolating briefly if one is late) so 20 updates a second look like 60+ fps motion */
@@ -7398,7 +7496,7 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;mpUiTick();MP.t-=dt;const now=Date
   if(MP.t<=0){MP.t=Math.max(-.02,MP.t)+1/45;const c=P.car,src=c||P,tn=performance.now(),el=Math.max(.004,(tn-(MP.lt||tn-40))/1000);MP.lt=tn;MP.wt=(MP.wt||0)-el;MP.st=(MP.st||0)-el;const d={x:Math.round(src.x*100)/100,z:Math.round(src.z*100)/100,y:Math.round((c?(c.y||0):P.y)*100)/100,h:Math.round((c?c.h:P.plane?P.plane.h:P.h)*100)/100,
       s:Math.round((c?Math.abs(c.vf||0):P.plane?P.plane.spd||0:Math.min(9,hyp(P.x-(MP.lx??P.x),P.z-(MP.lz??P.z))/el))*10)/10,c:c?c.type:0,cc:c?(c.color||'#888888'):0,i:P.inside||0,hi:hiMe()||0,r:P.ride||0,g:MPGUEST.on?1:0,p:mpPunch>0?1:0,dn:(PVP.down||(P.koT>0&&P.H.ko))?1:0,t:firebase.database.ServerValue.TIMESTAMP,pl:P.plane?AIR.planes.indexOf(P.plane)+1:0};if(P.plane){d.pp=Math.round((P.plane.p||0)*100)/100;d.pr=Math.round((P.plane.r||0)*100)/100;d.pa=P.plane.air?1:0;}
     /* pose up to 45 Hz (once per frame); traffic/people ghosts stay 25 Hz, name/look/houses every 0.5 s */
-    if(!MP.sent||MP.st<=0){MP.st=.5;d.n=MP.name;d.k=save.char||'joseph';d.o=save.outfit||'base';d.w2=CLW.pack(save);d.cap=save.cap?1:0;d.hs=save.houses.join(',');d.mo=Math.floor(Math.max(0,save.money||0));}if(!MP.sent||MP.wt<=0){MP.wt=.04;d.w=mpWorld();}dragMpOut(d);
+    if(!MP.sent||MP.st<=0){MP.st=.5;d.n=MP.name;d.k=save.char||'joseph';d.o=save.outfit||'base';d.w2=CLW.pack(save);d.cap=save.cap?1:0;d.hs=save.houses.join(',');d.mo=Math.floor(Math.max(0,save.money||0));try{d.ts=c?tuneStr(c):0;}catch(_){}}if(!MP.sent||MP.wt<=0){MP.wt=.04;d.w=mpWorld();}dragMpOut(d);
     if(PVP.hit){d.hit=PVP.hit;PVP.hit=null;}if(PVP.sh){d.sh=PVP.sh;PVP.sh=null;}MP.lx=P.x;MP.lz=P.z;mpPunch=0;(MP.sent?MP.ref.update(d):MP.ref.set(d)).then(()=>{MP.err=0;MP.sent=1;}).catch(e=>{MP.err=1;MP.sent=0;if(!MP.errShown){MP.errShown=1;console.warn('mp write',e);showPrompt(L('Không gửi được vị trí lên máy chủ multiplayer','Could not send your position to the multiplayer server'),3);}});}
   let n=1;for(const id in MP.others){const o=MP.others[id],d=o.d;if(d.t&&now-d.t>45000){mpDrop(id);continue;}n++;
     const k=1-Math.exp(-10*dt),sn=snapAt(o,60);if(sn){o.x=sn[1];o.y=sn[2];o.z=sn[3];o.h=sn[4];}else{o.x+=(d.x-o.x)*k;o.z+=(d.z-o.z)*k;o.y+=((d.y||0)-o.y)*k;o.h=lerpA(o.h,d.h||0,k);}
@@ -7410,7 +7508,7 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;mpUiTick();MP.t-=dt;const now=Date
     else if(d.r){if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}o.H.root.visible=false;o.tag.position.set(o.x+.6,heightAt(o.x,o.z)+3.4,o.z);}
     else{if(o.car){o.car.g.visible=false;(carPool[o.ct]=carPool[o.ct]||[]).push(o.car);o.car=null;o.ct='';}
       o.H.root.visible=vis;o.H.root.position.set(o.x,(d.i?0:groundY(o.x,o.z))+o.y,o.z);o.H.root.rotation.y=o.h;o.spd+=((d.s||0)-o.spd)*k;o.H.ko=d.dn?1:0;o.H.aim=(o.aimT||0)>time?1:0;animHuman(o.H,dt,d.dn?0:o.spd,time);o.tag.position.set(o.x,o.H.root.position.y+2.35,o.z);}
-    o.tag.visible=vis&&hyp(o.x-P.x,o.z-P.z)<160;if(vis)pvpRam(o,id);mpEnts(o,dt);}
+    o.tag.visible=vis&&hyp(o.x-P.x,o.z-P.z)<160;tuneRemote(o,o.tag.visible&&!!d.c&&!d.pl);if(vis)pvpRam(o,id);mpEnts(o,dt);}
   // riding in a friend's car: stay in their seat until they stop driving or you press F
   if(P.ride&&P.ridePl){const o=MP.others[P.ride];if(o&&o.d.pl&&!o.d.i&&o.lp){P.ridePl=o.lp;P.x=o.x;P.z=o.z;P.y=o.y;P.h=o.h;P.H.root.visible=false;}else mpPlaneLeave(true);}
   else if(P.ride){const o=MP.others[P.ride];if(!o||!o.d.c||o.d.i){mpRideOff();showPrompt(L('Bạn đã xuống xe','You got out of the car'),1.6);}else{P.x=o.x;P.z=o.z;P.y=0;P.h=o.h;P.H.root.visible=false;P.H.root.position.set(o.x,groundY(o.x,o.z),o.z);}}
@@ -7678,7 +7776,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
