@@ -1797,6 +1797,8 @@ const CLW=(()=>{
   for(const a of TOPS)T2[a[0]]={id:a[0],n:[a[1],a[2]],p:a[3],c:a[4],sl:a[5],pt:a[6],d:a[7],ro:a[8]||.86};
   for(const a of BOTS)B2[a[0]]={id:a[0],n:[a[1],a[2]],p:a[3],c:a[4],len:a[5],pt:a[6],d:a[7],ro:a[8]||.86,bot:1};
   for(const a of NAILS)N2[a[0]]={id:a[0],n:[a[1],a[2]],c:a[3],p:a[4],tip:a[5]||null,met:a[6]||0};
+  /* clothes prices +25% (Dec 2026) */
+  for(const o of[...Object.values(T2),...Object.values(B2)])o.p=Math.round(o.p*1.25/10)*10;
   /* ---- fabric painter ---- */
   const rng=s=>{let x=(s%2147483646)+1;return()=>(x=x*16807%2147483647)/2147483647;};
   const hash=s=>{let h=7;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return Math.abs(h);};
@@ -2808,7 +2810,7 @@ function heistUpdate(dt){
   if(!heist)return;
   if(heist.stage==='vault'){const V=ROOMS.bank.vault,d=hyp(P.x-V.x,P.z-V.z);
     if(d>7||P.inside!=='bank'){heist=null;banner('Bỏ dở vụ cướp','Bạn rời ngân hàng quá sớm');return;}
-    heist.prog+=dt/12;if(heist.prog>=1){heist.stage='escape';P.dirty=Math.round(rnd(18000,32000)/100)*100;stars=Math.max(stars,4);evadeT=0;lastSeen={x:SP.bank.door.x,z:SP.bank.door.z};save.bankCD=Date.now()+240000;save.heists++;writeSave();banner('Đã vét két',`${fmt$(P.dirty)} tiền nóng · cắt đuôi cảnh sát rồi mang về nhà`,3.5);}}
+    heist.prog+=dt/12;if(heist.prog>=1){heist.stage='escape';P.dirty=50000;stars=Math.max(stars,4);evadeT=0;lastSeen={x:SP.bank.door.x,z:SP.bank.door.z};save.bankCD=Date.now()+240000;save.heists++;writeSave();banner('Đã vét két',`${fmt$(P.dirty)} tiền nóng · cắt đuôi cảnh sát rồi mang về nhà`,3.5);}}
 }
 function stashAtHome(){if(stars>0){showPrompt('Cắt đuôi cảnh sát trước khi vào nhà',1.6);return;}const d=P.dirty;P.dirty=0;if(d){save.money+=d;heist=null;}P.hp=maxHp();writeSave();banner(d?'+'+fmt$(d):'Đã lưu game',d?'Vụ cướp thành công · đã cất tiền và lưu game':'Hồi đầy máu tại nhà');tutEvent('save');}
 function startHeist(){if(Date.now()<save.bankCD){showPrompt(`Ngân hàng đang canh gác kỹ, quay lại sau ${Math.ceil((save.bankCD-Date.now())/60000)} phút`,2);return;}if(stars>0){showPrompt('Cắt đuôi cảnh sát trước khi cướp',1.6);return;}if(mis){showPrompt('Xong nhiệm vụ hiện tại trước',1.4);return;}
@@ -2824,6 +2826,8 @@ function playerLook(){const b=Object.assign({},CHARS[save.char]||CHARS.minh),o=O
 function rebuildPlayer(){const old=P.H;const H=makeHuman(playerLook());H.root.position.copy(old.root.position);H.root.rotation.copy(old.root.rotation);H.root.visible=old.root.visible;scene.remove(old.root);old.root.traverse(o=>{if(o.geometry&&(o.material===HUMAT||o.userData.cl))o.geometry.dispose();});P.H=H;if(weaponMesh)attachWeapon();}
 const VEH={bike:{n:'Xe máy',p:1500},hatch:{n:'Xe hatchback nhỏ',p:4500},sedan:{n:'Sedan gia đình',p:6000},minivan:{n:'Xe gia đình 7 chỗ',p:8500},van:{n:'Xe tải van',p:9000},suv:{n:'SUV 7 chỗ',p:11000},pickup:{n:'Bán tải',p:13000},jeep:{n:'Xe địa hình gầm cao',p:16000},coupe:{n:'Coupe 2 cửa',p:18000},muscle:{n:'Xe cơ bắp Mỹ',p:22000},sports:{n:'Xe thể thao',p:24000},limo:{n:'Limousine',p:35000},bus:{n:'Xe buýt thành phố',p:40000},super:{n:'Siêu xe Nexus GT',p:60000},hyper:{n:'Siêu xe Hyper X',p:95000},legend:{n:L('Siêu xe Huyền Thoại','Legend hypercar'),p:0,unique:true}};
 for(const k in PREM)VEH[k]={n:L(PREM[k].n[0],PREM[k].n[1]),p:PREM[k].p,prem:1};
+/* outfit prices +25% (Dec 2026) */
+for(const k in OUTFITS)if(OUTFITS[k].p)OUTFITS[k].p=Math.round(OUTFITS[k].p*1.25/10)*10;
 /* car prices +20% (Dec 2026); the motorbike keeps its price */
 for(const k in VEH)if(k!=='bike'&&VEH[k].p){VEH[k].p=Math.round(VEH[k].p*1.2);if(PREM[k])PREM[k].p=VEH[k].p;}
 const SHOPS={
@@ -3820,7 +3824,7 @@ function wearList(kind,own){const isT=kind==='tops',ids=isT?CLW.TOPS:CLW.BOTS;sa
       fn:()=>{if(!has)have.push(k);if(isT)save.top=k;else save.bot=k;rebuildPlayer();banner(L('Đồ mới!','New look!'),L(it.n[0],it.n[1]));}});}
   return L2;}
 function accItem(slot,k,vi,en,p,val){save.acc=save.acc||{};const v=val===undefined?k:val,own=save.acc[slot+k]||(save.items&&save.items[vi]),on=save[slot]===v;
-  return{n:L(vi,en),d:on?L('Đang đeo · bấm để tháo','Wearing · tap to remove'):own?L('Đã có · bấm để đeo','Owned · tap to wear'):L('Hiện lên người nhân vật','Shows on your character'),p:own?0:p,label:own?(on?L('Tháo','Remove'):L('Đeo','Wear')):null,
+  return{n:L(vi,en),d:on?L('Đang đeo · bấm để tháo','Wearing · tap to remove'):own?L('Đã có · bấm để đeo','Owned · tap to wear'):L('Hiện lên người nhân vật','Shows on your character'),p:own?0:(slot==='lip'?p:Math.round(p*1.25/10)*10),label:own?(on?L('Tháo','Remove'):L('Đeo','Wear')):null,
     fn:()=>{save.acc[slot+k]=1;save[slot]=on?null:v;rebuildPlayer();if(!on)banner(L(vi,en),L('Đã đeo lên người','You are wearing it now'));}};}
 function accShop(id){const S=SHOPS[id];
   if(id==='watch')return[accItem('watch','sport','Đồng hồ thể thao','Sports watch',180),accItem('watch','mech','Đồng hồ cơ dây da','Leather mechanical watch',1500),accItem('watch','gold','Đồng hồ vàng','Gold watch',9000)];
