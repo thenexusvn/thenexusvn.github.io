@@ -705,3 +705,9 @@ Python helper scripts used during development:
 
 ## 11 Dec 2026 · Big map: dots only, names on hover
 - `drawBigMap` no longer draws place names (it covered the map). Icons are smaller (1.15 / .95). Names show only on hover (`MAPHOV`, existing tooltip) or for search matches (`MAPHIT`). A click/tap on a dot also sets `MAPHOV` so phones see the name. Same for both cities' maps.
+
+## 11 Dec 2026 · Tháp Bình Minh / Dawn Tower (Nexus City)
+- Second skydeck tower in Nexus City downtown block (10,8), centre (224,96), roof 255 m (80% of Thiên Vân's 323 m). Gold glass (`FAC.nxGold`), four setback tiers (half widths 16/14/12/10), white corner fins, gold bands, rooftop lift house and spire, collider `TWR.bm.col`.
+- The block's downtown builder still runs (same random numbers, same door ids) but draws nothing: look for `TB` in the downtown branch; its office door is moved to x=1e6.
+- The tower code is now shared: `TWR` (declared before `heightAt`) has `tv` and `bm`, each with floors `F`, `frame(F)`, `D`, `lobW`, `y0`, `signs`, lazily built floor groups `G`. `SKYT.T` is the tower you are in; `twrEnter(tw)`; all `twr*` functions read `SKYT.T`. Groups live in `TWG` (scene). heightAt hook now runs for any x, and the foot ground uses `SKYT.y` inside a tower. Novaterra's group stays visible while on a skydeck.
+- Repo build helpers for this feature live outside the repo; the live code is the source of truth.
