@@ -5956,7 +5956,7 @@ function aimKey(){if(!aimArmed()){if(P.weapon==='fist'&&!P.car)showPrompt(L('B�
    tuneCalc(type,o,mods) -> {acc,max,top,hp,t100,topK}; tuneApply(c,o) rebuilds c.spec from CAR_T; tuneStats(c) -> {hp,t100,top} for ANY car
    (racing uses it); the stats float above every player-driven car, and multiplayer sends them as d.ts "hp,t100,top". ---------- */
 const TUNE={open:false,cat:0,el:null,car:null,tag:null,cache:new Map()};
-const TUNE_CATS=(()=>{const mk=(k,vi,en,ic,names,price,hp,kmh,am)=>({k,n:[vi,en],ic,p:names.map((nm,i)=>({n:nm,price:Math.round(price[i]*6.76/1000)*1000,hp:hp[i],kmh:kmh[i],am:am?am[i]:1}))});
+const TUNE_CATS=(()=>{const mk=(k,vi,en,ic,names,price,hp,kmh,am)=>({k,n:[vi,en],ic,p:names.map((nm,i)=>({n:nm,price:price[i]*3,hp:hp[i],kmh:kmh[i],am:am?am[i]:1}))});
   return[
   mk('eng','Động cơ','Engine','⚙️',[['I4 1.6 DOHC','I4 1.6 DOHC'],['I4 2.0 Turbo','I4 2.0 Turbo'],['I6 3.0 Twin-Turbo','I6 3.0 Twin-Turbo'],['V8 5.0 Supercharged','V8 5.0 Supercharged'],['V10 5.2 FSI','V10 5.2 FSI'],['V12 6.5','V12 6.5'],['W16 8.0 Quad-Turbo','W16 8.0 Quad-Turbo']],
     [6000,12000,20000,32000,48000,70000,100000],[40,80,130,190,260,340,450],[6,12,18,25,32,40,50]),
