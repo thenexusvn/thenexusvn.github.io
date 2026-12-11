@@ -6510,12 +6510,14 @@ function drawBigMap(){const c=hud.mapC,g=c.getContext('2d'),s=mapS();g.fillStyle
   if(gps.pts){g.lineJoin='round';g.lineCap='round';const path=()=>{g.beginPath();gps.pts.forEach((p,k)=>{const q=tr(p[0],p[1]);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});};path();g.lineWidth=7;g.strokeStyle='rgba(0,0,0,.6)';g.stroke();path();g.lineWidth=4;g.strokeStyle=gps.col;g.stroke();}
   // labels never overlap: icons first, then each name tries right, left, above, below; names that do not fit appear when you hover the dot
   const items=poiList().map(p=>({p,q:tr(p.x,p.z)})),boxes=[],hit=b=>b.x0<2||b.x1>c.width-2||b.y0<oy+70||boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
-  for(const it of items){icon(g,it.q[0],it.q[1],it.p.i,it.p.i.length>6?1.3:1.6);boxes.push({x0:it.q[0]-10,x1:it.q[0]+10,y0:it.q[1]-10,y1:it.q[1]+10});}
+  for(const it of items){icon(g,it.q[0],it.q[1],it.p.i,it.p.i.length>6?.95:1.15);boxes.push({x0:it.q[0]-10,x1:it.q[0]+10,y0:it.q[1]-10,y1:it.q[1]+10});}
   if(MAPHIT)for(const p of MAPHIT){const q=tr(p.x,p.z),r=17+Math.sin(performance.now()/160)*2;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();g.lineWidth=2.5;g.strokeStyle='#ffd166';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();}
   g.font='700 17px Inter';g.lineJoin='round';MAPLAB=[];
   const drawLab=(t,x,y,al,col)=>{g.textAlign=al;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y);};
+  /* names stay hidden so the map is not covered: only the dots show, a name appears when you hover (or tap) its dot; search matches keep their names */
+  const hitSet=new Set((MAPHIT||[]).map(p=>p.n));
   for(const it of items){const t=it.p.n,w=g.measureText(t).width,[x,y]=it.q;let done=false;
-    for(const[cx,cy,al]of[[x+13,y+6,'left'],[x-13,y+6,'right'],[x,y-15,'center'],[x,y+28,'center']]){const x0=al==='left'?cx:al==='right'?cx-w:cx-w/2,b={x0:x0-2,x1:x0+w+2,y0:cy-15,y1:cy+5};if(hit(b))continue;boxes.push(b);drawLab(t,cx,cy,al);done=true;break;}
+    if(hitSet.has(t))for(const[cx,cy,al]of[[x+13,y+6,'left'],[x-13,y+6,'right'],[x,y-15,'center'],[x,y+28,'center']]){const x0=al==='left'?cx:al==='right'?cx-w:cx-w/2,b={x0:x0-2,x1:x0+w+2,y0:cy-15,y1:cy+5};if(hit(b))continue;boxes.push(b);drawLab(t,cx,cy,al);done=true;break;}
     MAPLAB.push({x,y,t,shown:done});}
   if(MAPHOV&&!MAPHOV.shown){g.font='800 18px Inter';const w=g.measureText(MAPHOV.t).width;g.fillStyle='rgba(10,12,20,.88)';g.fillRect(MAPHOV.x+12,MAPHOV.y-14,w+16,26);g.strokeStyle='#c1f354';g.lineWidth=1.5;g.strokeRect(MAPHOV.x+12,MAPHOV.y-14,w+16,26);g.textAlign='left';g.fillStyle='#fff';g.fillText(MAPHOV.t,MAPHOV.x+20,MAPHOV.y+5);}
   // other players in multiplayer, always on top
@@ -6545,7 +6547,7 @@ hud.mapC.addEventListener('click',e=>{const c=hud.mapC,r=c.getBoundingClientRect
   const MB=mapCur(),x=px/(MK1*s)+MB.x0,z=(py-mapOY())/(MK1*s)+MB.z0;
   if(gps.wp&&hyp(gps.wp.x-x,gps.wp.z-z)*MK1*s<16){clearWaypoint(true);gpsUpdate(0);drawBigMap();return;}
   let best=null,bd=22;for(const p of poiList()){const d=hyp(p.x-x,p.z-z)*MK1*s;if(d<bd){bd=d;best=p;}}
-  if(best)setWaypoint(best.x,best.z,best.n);else if(MB.nv)setWaypoint(clamp(x,NV.x0+2,NV.x1-2),clamp(z,NV.z0+2,NV.z1-2),'Điểm đánh dấu');else setWaypoint(clamp(x,WA.x0+2,EXT.x1-2),clamp(z,WA.z0+2,EXT.z1-2),'Điểm đánh dấu');
+  if(best){MAPHOV=MAPLAB.find(l=>l.t===best.n)||null;setWaypoint(best.x,best.z,best.n);}else if(MB.nv)setWaypoint(clamp(x,NV.x0+2,NV.x1-2),clamp(z,NV.z0+2,NV.z1-2),'Điểm đánh dấu');else setWaypoint(clamp(x,WA.x0+2,EXT.x1-2),clamp(z,WA.z0+2,EXT.z1-2),'Điểm đánh dấu');
   gpsUpdate(0);drawBigMap();});
 $h('.nc-clr').addEventListener('click',()=>{clearWaypoint(true);gpsUpdate(0);drawBigMap();});
 $h('.nc-close').addEventListener('click',toggleMap);

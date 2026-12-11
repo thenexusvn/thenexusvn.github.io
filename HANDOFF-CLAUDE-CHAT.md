@@ -702,3 +702,6 @@ Python helper scripts used during development:
 - Ticket: `twrBuy` ($1,000) sets `SKYT.ticket`, ticket mesh on the left wrist (`twrTicket`). It is used up (`SKYT.used`) when the lift first leaves the lobby; lift doors in the lobby stay shut without a ticket.
 - Lift: `twrCabin` (one group, basic materials, two sliding door panels, canvas screen above the door + side screen + button panel, `twrScreen`). States in `SKYT.cab.st`: idle → closing → moving (SKYT.y/SKYT.f interpolate, player and camera carried) → opening. `twrGo(j)` starts a ride; the panel (`twrOpen`) opens from inside the cabin. `twrClamp` handles the core shell, the open door gap and the cabin; `twrCam` keeps the camera inside the cabin.
 - Roof: the lift house is static (built in `twrBuild`), the old cyan crown box is now glow strips round the roof edge, and the mast starts above the lift house.
+
+## 11 Dec 2026 · Big map: dots only, names on hover
+- `drawBigMap` no longer draws place names (it covered the map). Icons are smaller (1.15 / .95). Names show only on hover (`MAPHOV`, existing tooltip) or for search matches (`MAPHIT`). A click/tap on a dot also sets `MAPHOV` so phones see the name. Same for both cities' maps.
