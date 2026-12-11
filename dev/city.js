@@ -1792,6 +1792,11 @@ const SKIN=['#f3d2b8','#e8b896','#d39b72','#b07650','#8a5a3a','#6a4229'],HAIR=['
 const SHIRT=['#e63946','#f1faee','#457b9d','#2a9d8f','#e9c46a','#f4a261','#ffffff','#8ecae6','#ff8fab','#3a86ff','#8338ec','#06d6a0','#ffb703','#1d3557','#e5e5e5'],PANTS=['#2b2f3a','#3a4a6b','#5c4b3b','#1f1f1f','#6b7280','#c2b280','#2f4858'],SHOES=['#f4f4f4','#1d1d1d','#7a4a2a','#c0392b','#2c3e50'];
 const shadowMat=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthWrite:false});
 const HUMAT=new T.MeshStandardMaterial({vertexColors:true,roughness:.82});
+// Meltdown: people dress like a real city (muted greys, navy, olive, browns, denim, black) and clothes get a real knit weave (Poly Haven, CC0)
+if(INSANE&&!MOBILE){SHIRT.splice(0,SHIRT.length,'#2b2d31','#44474d','#6b6e73','#a3a39e','#d9d6cf','#1f2a3d','#34425a','#4a5240','#5d4a3a','#7a2f2f','#3a2c24','#8a7b62','#e8e4da','#26292e','#55606b');
+  PANTS.splice(0,PANTS.length,'#2a3446','#33405a','#1d2230','#18191b','#3b3d40','#7d725c','#4a4034','#5a6068');SHOES.splice(0,SHOES.length,'#1a1a1a','#3a2a1e','#5a4230','#d8d6d0','#2b2e33');
+  setTimeout(()=>{if(typeof pbrImg!=='function')return;const u='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cotton_jersey/cotton_jersey_nor_gl_1k.jpg';
+    pbrImg(u).then(im=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=8;t.needsUpdate=true;HUMAT.normalMap=t;HUMAT.normalScale=new T.Vector2(.5,.5);HUMAT.roughness=.88;HUMAT.needsUpdate=true;}).catch(()=>{});},1500);}
 const humanPool=[];
 /* realistic-ish people: smooth lathe-turned bodies, face with eyes, brows, ears and mouth, real hair styles, hands, sneakers, jackets */
 const HG2=(()=>{const V=(x,y)=>new T.Vector2(x,y);
