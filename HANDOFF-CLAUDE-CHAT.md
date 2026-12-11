@@ -696,3 +696,9 @@ Python helper scripts used during development:
 
 ## 11 Dec 2026 · Fix: bridge invisible from Nexus City
 - The long bridge was in `NVX.grp`, which hides while the player/camera is west of x 560, so from the beach you only saw it once on the deck. Its meshes (deck, slabs, markings, cables, signs, and its piers/lamps spliced out of the shared VC/EM lists) now live in their own group `NVX.brg`, visible whenever the player is outdoors (`nvTick`).
+
+## 11 Dec 2026 · Thiên Vân Tower lobby + real lift
+- Replaced the outside booth and the fade-to-floor overlay. Outside door (`SKYT.door`) → `twrEnter` puts you in the glass lobby (floor index 0 of `SKYT.F`, f=0). Lobby: ticket desk `TWDESK` with a cashier (`makeHuman`), rope queue `TWQ` (only blocks until the ticket is used), exit mat (`twrLeave`).
+- Ticket: `twrBuy` ($1,000) sets `SKYT.ticket`, ticket mesh on the left wrist (`twrTicket`). It is used up (`SKYT.used`) when the lift first leaves the lobby; lift doors in the lobby stay shut without a ticket.
+- Lift: `twrCabin` (one group, basic materials, two sliding door panels, canvas screen above the door + side screen + button panel, `twrScreen`). States in `SKYT.cab.st`: idle → closing → moving (SKYT.y/SKYT.f interpolate, player and camera carried) → opening. `twrGo(j)` starts a ride; the panel (`twrOpen`) opens from inside the cabin. `twrClamp` handles the core shell, the open door gap and the cabin; `twrCam` keeps the camera inside the cabin.
+- Roof: the lift house is static (built in `twrBuild`), the old cyan crown box is now glow strips round the roof edge, and the mast starts above the lift house.
