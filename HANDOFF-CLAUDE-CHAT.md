@@ -635,3 +635,9 @@ Python helper scripts used during development:
 ## Bank heist $50k, clothes/jewellery +25% (10 Dec 2026)
 - `heistUpdate`: vault payout is now a flat `P.dirty=50000` (was 18k–32k random).
 - Prices +25%, rounded to 10: CLW tops/bottoms (`T2`/`B2` loop after NAILS), `OUTFITS` (loop before the car +20% line), and `accItem` for watch/ring/chain/bag (lipstick unchanged). Nails, hair, glasses unchanged. Owned items stay owned.
+
+## Car paint liveries (11 Dec 2026)
+- Garage Sơn Mới: removed the "Độ động cơ" ($2,500, +15%) item — the tuning shop replaces it. Old `o.tuned` saves still count (garageSpawn + `tuneCalc`).
+- "Sơn xe · 10 kiểu" opens `SHOPS.paint` (`paintItems`): back, random solid colour ($300, clears livery), and 10 `LIVERY` styles (flame, race, camo, sunset, carbon, tiger, galaxy, bolt, check, sakura; $2.5k–$7.5k). Every paint still clears the wanted level when unseen (`paintFresh`).
+- Pattern is drawn on a canvas (`livTex`: top half = side sheet, bottom half = top sheet) and sampled in the paint shader via `onBeforeCompile` from object-space position/normal (`livHook`, cache key 'nexus-livery'), so no UVs needed. `liveryOn(m,id)` / `liveryOff(m,col)` on a makeCar result.
+- Saved as `o.liv` (+ `o.color` = style base colour) on the garage record; `liveryTick` (from tuneTick, every 0.5 s) re-applies it on owned cars; garage display, mansion display and shop thumbs (`carThumb(type,color,liv)`) show it; pool reuse clears it. Not sent in multiplayer. `_dbg.liv`.
