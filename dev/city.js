@@ -57,7 +57,15 @@ function nvOnLand(x,z){return x>NV.x0-40&&x<NV.x1+40&&z>NV.z0-40&&z<NV.z1+40&&!!
 /* the mountain: cars feel the full slope there, so weak cars slide back down */
 function nvMZ(x,z){return Math.hypot(x-NV.MC.x,z-NV.MC.z)<NV.MC.R-20?72:0;}
 {const r=[];for(let s=0;s<=70;s+=2){const p=brAt(s);r.push([p.x,p.z]);}ROADX.push(r);}
-function heightAt(x,z){if(x>440){const bd=brDeck(x,z);if(bd!=null)return bd;if(inNVR(x,z))return nvH(x,z);}for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.y;}if(z>CW.z0&&inAirport(x,z))return AP.y;let G=null;if(inHZ(x,z))G=HGRID;else if(inWild(x,z)){G=WGRID;if(G&&onDock(x,z))return Math.max(WILD.dock.y,gridH(G,x,z));}return G?gridH(G,x,z):0;}
+const SKYT={price:1000,on:false,fl:-1,y:0,f:0,w:19,paid:false,open:false,ride:null,built:false,G:[],el:null,lift:null,booth:null,
+  F:[{k:9,n:['Tầng 10','Floor 10'],d:['Ngắm phố từ trên cao','The streets from above']},{k:24,n:['Tầng 25','Floor 25'],d:['Ngắm khu trung tâm và kênh đào','Downtown and the canal']},
+    {k:39,n:['Tầng 40','Floor 40'],d:['Ngắm núi và khu off-road bùn','The mountain and the mud park']},{k:59,n:['Tầng 60 · Đài quan sát 360°','Floor 60 · 360° observation deck'],d:['Nhìn thấy cả Novaterra và Nexus City','See both Novaterra and Nexus City'],obs:1},
+    {k:64,n:['Sân thượng','Rooftop'],d:['Ngoài trời · điểm cao nhất thành phố','Open air · the highest point in the city'],roof:1}]};
+function twrFrame(i){const F=SKYT.F[i],k=F.roof?63:F.k;return{y:F.roof?3+64*5+.12:3+F.k*5,f:k*1.6*Math.PI/180,w:19-.07*k};}
+function twrLoc(x,z,f){const dx=x-NV.D.x,dz=z-NV.D.z,c=Math.cos(f),s=Math.sin(f);return[dx*c-dz*s,dx*s+dz*c];}
+function twrW(lx,lz,f){const c=Math.cos(f),s=Math.sin(f);return[NV.D.x+lx*c+lz*s,NV.D.z-lx*s+lz*c];}
+function twrIn(x,z){const[lx,lz]=twrLoc(x,z,SKYT.f);return Math.abs(lx)<SKYT.w+1&&Math.abs(lz)<SKYT.w+1;}
+function heightAt(x,z){if(x>440){if(SKYT.on&&twrIn(x,z))return SKYT.y;const bd=brDeck(x,z);if(bd!=null)return bd;if(inNVR(x,z))return nvH(x,z);}for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.y;}if(z>CW.z0&&inAirport(x,z))return AP.y;let G=null;if(inHZ(x,z))G=HGRID;else if(inWild(x,z)){G=WGRID;if(G&&onDock(x,z))return Math.max(WILD.dock.y,gridH(G,x,z));}return G?gridH(G,x,z):0;}
 function gridH(G,x,z){const fx=(x-G.X0)/G.ST,fz=(z-G.Z0)/G.ST,ix=clamp(Math.floor(fx),0,G.NX-2),iz=clamp(Math.floor(fz),0,G.NZ-2),tx=fx-ix,tz=fz-iz,H=G.H,a=H[iz*G.NX+ix],b=H[iz*G.NX+ix+1],c=H[(iz+1)*G.NX+ix],d=H[(iz+1)*G.NX+ix+1];return(a*(1-tx)+b*tx)*(1-tz)+(c*(1-tx)+d*tx)*tz;}
 const FLOOR=3.6,BAY=3.2,FT_W=4*BAY,FT_H=4*FLOOR;
 // a river runs west to east through block row RIVER_J and out to the sea; every north-south road crosses it on a bridge
@@ -5979,8 +5987,8 @@ const NVX=(()=>{
   /* inner ring: eight tall glass towers and the twisted Novaterra Tower in the middle */
   for(let k=0;k<8;k++){const a=(22.5+45*k)*Math.PI/180,cx=D.x+100*Math.sin(a),cz=D.z+100*Math.cos(a),f=a+Math.PI;const h=rr(140,230),top=tower(cx,cz,f,14,14,3,h,GL[k%4],rp(['#7fe8ff','#c59bff','#ffd27a']));ocol(cx,cz,f,14,14);X.blds.push({x:cx,z:cz,f,hw:14,hd:14,h:top});}
   {const n=64,hh=5;let w=19;for(let k=0;k<n;k++){const f=k*1.6*Math.PI/180;obox(fb(k%16<14?'glassBlue':'glassSilver'),D.x,D.z,f,w,w,3+k*hh-(k?0:2),3+(k+1)*hh,{top:k===n-1?undefined:null,uo:k*.13});w-=.07;}
-    const top=3+n*hh;glow('#7fe8ff',D.x,top+1,D.z,10,2,10,n*1.6*Math.PI/180);vcyl(D.x,top,top+48,D.z,.7,'#e8eef4');glow('#ff3b3b',D.x,top+48.5,D.z,1.2,1.2,1.2);addCol({t:'c',x:D.x,z:D.z,r:20});
-    X.blds.push({x:D.x,z:D.z,f:0,hw:19,hd:19,h:top});X.pois.push({n:'Novaterra Tower',x:D.x,z:D.z+52,i:'#4d7cff'});
+    const top=3+n*hh;glow('#7fe8ff',D.x,top+1,D.z,10,2,10,n*1.6*Math.PI/180);vcyl(D.x,top,top+48,D.z,.7,'#e8eef4');glow('#ff3b3b',D.x,top+48.5,D.z,1.2,1.2,1.2);addCol(X.towerCol={t:'c',x:D.x,z:D.z,r:20});
+    X.blds.push({x:D.x,z:D.z,f:0,hw:19,hd:19,h:top});X.pois.push({n:L('🗼 Tháp Thiên Vân · vé ngắm cảnh','🗼 Thien Van Tower · sky deck'),x:D.x,z:D.z+52,i:'#4d7cff'});
     for(let k=0;k<12;k++){const a=k/12*Math.PI*2;vcyl(D.x+30*Math.sin(a),3,3.8,D.z+30*Math.cos(a),1.6,'#dfe6ea');}}
   /* ---------- roads: asphalt ribbons, kerbs, markings, lamps ---------- */
   {const AS=new GB(),KB=new GB(),MW=new GB(),MY=new GB(),RL=new GB();const LAMPP=[];
@@ -6091,6 +6099,102 @@ const NVX=(()=>{
   TOWNS.push({id:'nv_down',x:D.x,z:D.z,r:240},{id:'nv_north',x:1560,z:-1640,r:180},{id:'nv_sw',x:1560,z:-900,r:150},{id:'nv_comm',x:1930,z:-1200,r:110});
   X.built=true;return X;})();
 /* the map of Novaterra (M) and its minimap background, drawn once on first use */
+/* ===== SKY TOWER: Tháp Thiên Vân, the twisted tower in Novaterra. Ticket booth at its foot (twrOption), a lift panel (twrOpen) to
+   4 glass floors and the rooftop. Each floor is a small lazily built group (twrFloorG) placed at that slab's height and twist; while
+   SKYT.on the player walks on SKYT.y (heightAt hook), is kept inside the glass (twrTick) and the camera stays inside (camUpdate hook);
+   fog is pushed back so both cities show. ===== */
+function twrBuild(){if(!NVX.built||SKYT.built)return;SKYT.built=true;const D=NV.D,G=NVX.grp,VC=[],EMS=[],B=new T.BoxGeometry(1,1,1);
+  const bx=(x,y,z,sx,sy,sz,c)=>VC.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c}),gl=(x,y,z,sx,sy,sz)=>EMS.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:'#ffffff'});
+  const bz=D.z+24,y0=heightAt(D.x,bz);
+  /* entrance: a glass canopy from the facade to the booth, gold lift doors on the facade, the ticket booth */
+  bx(D.x-3.2,y0+1.6,bz-1.5,.25,3.2,.25,'#c9a96e');bx(D.x+3.2,y0+1.6,bz-1.5,.25,3.2,.25,'#c9a96e');bx(D.x,y0+3.3,D.z+21,7.2,.25,7.2,'#2b2f36');gl(D.x,y0+3.15,D.z+21,6.6,.08,6.6);
+  bx(D.x,y0+1.6,D.z+19.1,4.4,3.2,.2,'#c9a96e');bx(D.x,y0+1.5,D.z+19.25,.06,3,.06,'#3a3020');
+  bx(D.x+5.6,y0+1.2,bz,2.2,2.4,1.6,'#1d2228');gl(D.x+5.6,y0+2.5,bz,2.4,.18,1.8);bx(D.x+5.6,y0+1.05,bz+.82,1.6,.08,.3,'#c9a96e');
+  for(const s of[-1,1])bx(D.x+s*1.6,y0+.45,bz+2.4,.18,.9,.18,'#c9a96e');bx(D.x,y0+.85,bz+2.4,3.2,.06,.06,'#c9a96e');
+  const sg=(t,x,y,z,ry,w,h,o)=>{const m=sign(t,x,y,z,ry,w,h,o);G.add(m);return m;};
+  sg(L('THÁP THIÊN VÂN','THIEN VAN TOWER'),D.x,y0+4.3,D.z+24.65,0,8,1.3,{fg:'#ffe7a8',bg:'#14181e',size:64,w:1024,h:170});
+  sg(L('Vé lên tháp ','Tower ticket ')+fmt$(SKYT.price)+L(' · 5 tầng ngắm cảnh',' · 5 sky levels'),D.x+5.6,y0+3.1,bz+.92,0,3.6,.6,{fg:'#ffffff',bg:'#7a5a1e',size:40,w:900,h:150});
+  const m=new T.Mesh(buildVC(VC),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.2}));m.castShadow=Q.shadows;m.receiveShadow=Q.shadows;G.add(m);
+  G.add(new T.Mesh(buildVC(EMS),new T.MeshStandardMaterial({color:lin('#202020'),emissive:lin('#ffe2a8'),emissiveIntensity:1.4})));
+  SKYT.booth={x:D.x+1.5,z:bz+3.2};}
+function twrFloorG(i){if(SKYT.G[i])return SKYT.G[i];const F=SKYT.F[i],fr=twrFrame(i),W=fr.w,g=new T.Group(),VC=[],EMS=[],B=new T.BoxGeometry(1,1,1),CY=new T.CylinderGeometry(1,1,1,8),IC=new T.IcosahedronGeometry(1,0);
+  const bx=(x,y,z,sx,sy,sz,c)=>VC.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c}),gl=(x,y,z,sx,sy,sz)=>EMS.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:'#ffffff'});
+  const H=F.roof?0:4.7,glass=[],LIT=[],lt=(x,y,z,sx,sy,sz,c)=>LIT.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c});
+  if(!F.roof){bx(0,-.16,0,2*W,.3,2*W,'#d8d2c8');bx(0,-.005,0,2*W-6,.02,2*W-6,'#bdb3a3');lt(0,H+.1,0,2*W,.2,2*W,'#d9d5cc');
+    lt(0,H/2,0,6.4,H,6.4,'#4a4f57');lt(0,H/2,3.21,6.3,H-.1,.02,'#5d636c');lt(0,H-.3,0,6.6,.6,6.6,'#c9a96e');bx(0,1.5,3.25,2.4,3,.12,'#c9a96e');bx(0,1.5,3.32,.05,3,.02,'#3a3020');
+    for(const s of[-1,1]){gl(s*(W-1.2),H-.06,0,.25,.06,2*W-3);gl(0,H-.06,s*(W-1.2),2*W-3,.06,.25);}
+    for(let sd=0;sd<4;sd++){const a=sd*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),P=(u,v)=>[u*ca+v*sa,-u*sa+v*ca];
+      const n=Math.max(4,Math.round(2*W/3.4));for(let j=0;j<=n;j++){const u=-W+2*W*j/n,[x,z]=P(u,W-.14);bx(x,H/2,z,.18,H,.18,'#1d2228');}
+      {const[x,z]=P(0,W-.7);bx(x,1.05,z,Math.abs(sa)>.5?.06:2*W-1.4,.06,Math.abs(sa)>.5?2*W-1.4:.06,'#c9ced3');}
+      {const[x,z]=P(0,W-2.6);bx(x,.25,z,Math.abs(sa)>.5?.7:3.2,.06,Math.abs(sa)>.5?3.2:.7,'#6b4a33');bx(x,.12,z,Math.abs(sa)>.5?.5:3,.24,Math.abs(sa)>.5?3:.5,'#3a3a3a');}
+      {const[x,z]=P(W-2,W-2);VC.push({geo:CY,pos:[x,.35,z],scale:[.45,.7,.45],color:'#e6e1d8'});VC.push({geo:IC,pos:[x,1.2,z],scale:[.75,.9,.75],color:'#3f7a3a'});}
+      if(F.obs)for(const u of[-W/2,W/2]){const[x,z]=P(u,W-1.3);VC.push({geo:CY,pos:[x,.6,z],scale:[.08,1.2,.08],color:'#9aa3ab'});const[x2,z2]=P(u,W-1.15);bx(x2,1.3,z2,.32,.26,.55,'#d9b24c');}
+      glass.push([P(-W+.02,W-.03),P(W-.02,W-.03)]);}}
+  else{const R=W;bx(0,-.06,0,2*R,.1,2*R,'#8f969c');bx(0,-.01,8.5,6,.02,4.4,'#e8e3d6');
+    lt(0,1.5,6.2,3.6,3,2.4,'#4a4f57');bx(0,1.3,7.43,2.2,2.6,.1,'#c9a96e');bx(0,3.05,6.2,3.9,.12,2.7,'#c9a96e');
+    for(let sd=0;sd<4;sd++){const a=sd*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),P=(u,v)=>[u*ca+v*sa,-u*sa+v*ca];const n=Math.max(4,Math.round(2*R/2.4));
+      for(let j=0;j<=n;j++){const[x,z]=P(-R+.4+(2*R-.8)*j/n,R-.4);bx(x,.6,z,.1,1.2,.1,'#c9ced3');}
+      {const[x,z]=P(0,R-.4);bx(x,1.22,z,Math.abs(sa)>.5?.12:2*R-.8,.08,Math.abs(sa)>.5?2*R-.8:.12,'#c9ced3');}
+      {const[x,z]=P(R-.9,R-.9);gl(x,.25,z,.3,.5,.3);}
+      {const[x,z]=P(0,R-2.2);bx(x,.25,z,Math.abs(sa)>.5?.7:3.2,.06,Math.abs(sa)>.5?3.2:.7,'#6b4a33');bx(x,.12,z,Math.abs(sa)>.5?.5:3,.24,Math.abs(sa)>.5?3:.5,'#3a3a3a');}
+      glass.push([P(-R+.4,R-.42),P(R-.4,R-.42)]);}}
+  const m=new T.Mesh(buildVC(VC),new T.MeshStandardMaterial({vertexColors:true,roughness:.55}));m.receiveShadow=Q.shadows;g.add(m);
+  if(LIT.length)g.add(new T.Mesh(buildVC(LIT),new T.MeshBasicMaterial({vertexColors:true})));
+  if(EMS.length)g.add(new T.Mesh(buildVC(EMS),new T.MeshStandardMaterial({color:lin('#303030'),emissive:lin('#fff1d6'),emissiveIntensity:1.2})));
+  {const gh=F.roof?1.15:H,pos=[];for(const[[ax,az],[bx2,bz2]]of glass){pos.push(ax,0,az,bx2,0,bz2,bx2,gh,bz2,ax,0,az,bx2,gh,bz2,ax,gh,az);}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));geo.computeVertexNormals();
+    const gm=new T.Mesh(geo,new T.MeshStandardMaterial({color:lin('#a9dcff'),transparent:true,opacity:F.roof?.22:.1,roughness:.05,metalness:.3,side:T.DoubleSide,depthWrite:false}));gm.renderOrder=2;g.add(gm);}
+  const yy=F.roof?3.4:3.75,zz=F.roof?7.5:3.33,alt=Math.round(fr.y);
+  {const s=sign(L(F.n[0],F.n[1])+' · '+alt+' m',0,yy,zz,0,F.roof?3.6:4.4,.62,{fg:'#ffe7a8',bg:'#14181e',size:44,w:1024,h:150});g.add(s);}
+  if(F.obs||F.roof){const tg=[[L('NEXUS CITY','NEXUS CITY'),250,-260],[L('NÚI NOVATERRA','NOVATERRA PEAK'),NV.MC.x,NV.MC.z],[L('KHU OFF-ROAD','MUD PARK'),(NV.OR.x0+NV.OR.x1)/2,(NV.OR.z0+NV.OR.z1)/2]];
+    for(const[t,x,z]of tg){const dx=x-NV.D.x,dz=z-NV.D.z,d=Math.hypot(dx,dz),c=Math.cos(fr.f),s=Math.sin(fr.f);let lx=(dx*c-dz*s)/d,lz=(dx*s+dz*c)/d;const k=(W-(F.roof?1.2:.9))/Math.max(Math.abs(lx),Math.abs(lz));
+      const sx=lx*k,sz=lz*k,ry=Math.atan2(-lx,-lz);const km=(d/1000).toFixed(1).replace('.',L(',','.'));const s2=sign(t+' → '+km+' km',sx,F.roof?1.7:2.55,sz,ry,3.4,.5,{fg:'#ffffff',bg:'#1f4a7a',size:40,w:900,h:130});g.add(s2);}}
+  g.position.set(NV.D.x,fr.y,NV.D.z);g.rotation.y=fr.f;g.visible=false;NVX.grp.add(g);SKYT.G[i]=g;return g;}
+function twrOption(){if(!NVX.built||P.inside||P.car||P.boat||P.plane)return null;
+  if(!SKYT.on){const b=SKYT.booth;if(!b||Math.abs(P.x-b.x)>4.5||Math.abs(P.z-b.z)>3.4)return null;
+    return{k:'E',txt:SKYT.paid?L('Vào thang máy · Tháp Thiên Vân','Take the lift · Thien Van Tower'):L('Mua vé lên Tháp Thiên Vân · ','Buy a Thien Van Tower ticket · ')+fmt$(SKYT.price),fn:twrBuy};}
+  if(SKYT.ride)return null;const F=SKYT.F[SKYT.fl],[lx,lz]=twrLoc(P.x,P.z,SKYT.f),lz0=F.roof?7.5:3.2;
+  if(Math.abs(lx)<2.4&&lz>lz0-.2&&lz<lz0+3)return{k:'E',txt:L('Thang máy · chọn tầng','Lift · choose a floor'),fn:twrOpen};return null;}
+function twrBuy(){if(SKYT.paid){twrOpen();return;}if(stars>0){showPrompt(L('Cắt đuôi cảnh sát trước đã','Lose the police first'),1.8);return;}
+  if(save.money<SKYT.price){showPrompt(L('Không đủ tiền mua vé ','Not enough money for a ticket ')+'('+fmt$(SKYT.price)+')',2);return;}
+  save.money-=SKYT.price;SKYT.paid=true;try{sfx('cash');}catch(_){}writeSave();showPrompt(L('Đã mua vé · chọn tầng để đi thang máy','Ticket bought · pick a floor for the lift'),2);twrOpen();}
+function twrUI(){if(SKYT.el)return;tuneBuild();const st=document.createElement('style');st.textContent=`
+.nc-skyl{position:absolute;inset:0;z-index:32;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at 50% 45%,#1c2430,#06080c 70%)}.nc-skyl.on{opacity:1;pointer-events:auto}
+.nc-skyl div{text-align:center;color:#fff;font:600 14px Inter,sans-serif}.nc-skyl small{display:block;color:#d9b24c;letter-spacing:.18em;font:700 12px Inter,sans-serif;text-transform:uppercase}.nc-skyl b{display:block;font:700 64px "Space Grotesk",Inter,sans-serif;margin:8px 0;color:#ffe7a8}.nc-skyl span{color:#aab}
+.nc-skyl i{display:block;width:6px;height:120px;margin:16px auto 0;border-radius:3px;background:linear-gradient(#d9b24c var(--p),rgba(255,255,255,.12) var(--p))}`;document.head.appendChild(st);
+  SKYT.el=document.createElement('div');SKYT.el.className='nc-tn';SKYT.el.hidden=true;hudEl.appendChild(SKYT.el);
+  SKYT.lift=document.createElement('div');SKYT.lift.className='nc-skyl';SKYT.lift.innerHTML='<div><small></small><b></b><span></span><i></i></div>';hudEl.appendChild(SKYT.lift);}
+function twrOpen(){if(shopOpen||mapOpen)return;twrUI();SKYT.open=true;freeMouse();keys.clear();const e=invEsc,cur=SKYT.on?SKYT.fl:-1;
+  let h=`<div class="nc-tnbox" style="width:min(520px,95vw);border-color:rgba(217,178,76,.55)"><div class="nc-tnhead"><h3><small style="color:#d9b24c">${e(L('Thang máy','Lift'))}</small>${e(L('Tháp Thiên Vân','Thien Van Tower'))}</h3><span>${e(fmt$(save.money))}</span></div><div class="nc-tnlist">`;
+  const rows=[{n:L('Sảnh · ra phố','Lobby · back to the street'),d:L('Rời tháp, về quảng trường','Leave the tower to the plaza'),m:0}].concat(SKYT.F.map((F,i)=>({n:L(F.n[0],F.n[1]),d:L(F.d[0],F.d[1]),m:Math.round(twrFrame(i).y),i})));
+  rows.forEach((r,j)=>{const on=r.i===undefined?cur<0:r.i===cur;h+=`<button type="button" class="nc-tnit${on?' on':''}" data-j="${j}"${on?' disabled':''}><span class="k">${j+1}</span><span><b>${e(r.n)}</b><small>${e(r.d)}</small></span><span class="p">${r.m} m</span></button>`;});
+  h+=`</div><div class="nc-tnfoot"><p>${e(L('Bấm số 1-6 hoặc chạm để chọn tầng · E để đóng','Press 1-6 or tap a floor · E to close'))}</p><button type="button" class="nc-tnx">${e(L('Đóng','Close'))}</button></div></div>`;
+  SKYT.el.innerHTML=h;SKYT.el.querySelectorAll('[data-j]').forEach(b=>b.addEventListener('click',()=>twrPick(+b.dataset.j)));SKYT.el.querySelector('.nc-tnx').addEventListener('click',()=>twrClose());SKYT.el.hidden=false;sfx('door');}
+function twrClose(){if(!SKYT.open)return;SKYT.open=false;if(SKYT.el)SKYT.el.hidden=true;backMouse();}
+function twrKeyIn(k){if(k==='e'||k==='escape'||k==='backspace'){twrClose();return;}if(/^[1-6]$/.test(k))twrPick(+k-1);}
+function twrPick(j){const to=j-1;if(to===(SKYT.on?SKYT.fl:-1))return;twrClose();twrGo(to);}
+function twrGo(to){if(SKYT.ride)return;twrUI();const from=SKYT.on?twrFrame(SKYT.fl).y:0,ty=to<0?0:twrFrame(to).y,dur=Math.min(4.2,1.3+Math.abs(ty-from)/110);
+  SKYT.ride={t:0,dur,from,ty,to,placed:false};const L2=SKYT.lift;L2.querySelector('small').textContent=L('Thang máy · Tháp Thiên Vân','Lift · Thien Van Tower');
+  L2.querySelector('span').textContent=to<0?L('Sảnh','Lobby'):L(SKYT.F[to].n[0],SKYT.F[to].n[1]);L2.classList.add('on');keys.clear();try{sfx('door');}catch(_){}}
+function twrPlace(to){for(const g of SKYT.G)if(g)g.visible=false;
+  if(to<0){SKYT.on=false;SKYT.fl=-1;SKYT.paid=false;if(NVX.towerCol)NVX.towerCol.off=false;const b=SKYT.booth;P.x=NV.D.x;P.z=NV.D.z+22.6;P.h=0;cam.yaw=0;P.y=heightAt(P.x,P.z);P.vy=0;return;}
+  const fr=twrFrame(to),F=SKYT.F[to];SKYT.on=true;SKYT.fl=to;SKYT.y=fr.y;SKYT.f=fr.f;SKYT.w=fr.w;if(NVX.towerCol)NVX.towerCol.off=true;twrFloorG(to).visible=true;
+  const[x,z]=twrW(0,F.roof?9.4:5.6,fr.f);P.x=x;P.z=z;P.y=fr.y;P.vy=0;P.h=fr.f;cam.yaw=fr.f;camera.position.set(x-Math.sin(fr.f)*3,fr.y+2.4,z-Math.cos(fr.f)*3);}
+function twrOff(){if(!SKYT.on)return;for(const g of SKYT.G)if(g)g.visible=false;SKYT.on=false;SKYT.fl=-1;SKYT.paid=false;if(NVX.towerCol)NVX.towerCol.off=false;}
+function twrClamp(i,x,z,m){const F=SKYT.F[i],f=SKYT.f,W=SKYT.w-(F.roof?1:.75)-m;let[lx,lz]=twrLoc(x,z,f);lx=clamp(lx,-W,W);lz=clamp(lz,-W,W);
+  const box=(x0,x1,z0,z1)=>{x0-=m;x1+=m;z0-=m;z1+=m;if(lx>x0&&lx<x1&&lz>z0&&lz<z1){const a=lx-x0,b=x1-lx,c=lz-z0,d=z1-lz,mn=Math.min(a,b,c,d);if(mn===a)lx=x0;else if(mn===b)lx=x1;else if(mn===c)lz=z0;else lz=z1;}};
+  if(F.roof){box(-5.6,5.6,-5.6,5.6);box(-1.9,1.9,5.6,7.5);}else box(-3.4,3.4,-3.4,3.4);return twrW(lx,lz,f);}
+function twrTick(dt){if(!NVX.built)return;if(!SKYT.built)twrBuild();
+  const R=SKYT.ride;if(R){R.t+=dt;keys.clear();const k=clamp((R.t-.3)/R.dur,0,1),e=k*k*(3-2*k),y=R.from+(R.ty-R.from)*e;
+    if(!R.placed&&R.t>.28){R.placed=true;twrPlace(R.to);}
+    const L2=SKYT.lift;L2.querySelector('b').textContent=Math.round(y)+' m';L2.querySelector('i').style.setProperty('--p',Math.round(y/330*100)+'%');
+    if(R.t>R.dur+.55){SKYT.ride=null;L2.classList.remove('on');try{robDing();}catch(_){}if(R.to>=0){const F=SKYT.F[R.to];banner(L(F.n[0],F.n[1]),L(F.d[0],F.d[1]),3.2);}else showPrompt(L('Cảm ơn đã ghé Tháp Thiên Vân!','Thanks for visiting Thien Van Tower!'),2.2);}
+    else if(SKYT.on){const[x,z]=twrW(0,SKYT.F[SKYT.fl].roof?9.4:5.6,SKYT.f);P.x=x;P.z=z;P.y=SKYT.y;P.vy=0;}return;}
+  if(!SKYT.on){if(SKYT.paid&&(P.car||hyp(P.x-NV.D.x,P.z-NV.D.z)>80))SKYT.paid=false;return;}
+  if(P.car||P.inside||P.plane||P.boat||hyp(P.x-NV.D.x,P.z-NV.D.z)>SKYT.w*1.5+3||P.hp<=0){twrOff();return;}
+  const q=twrClamp(SKYT.fl,P.x,P.z,.35);P.x=q[0];P.z=q[1];if(P.y<SKYT.y-.5){P.y=SKYT.y;P.vy=0;}}
+function twrCam(cx,cy,cz,t){const F=SKYT.F[SKYT.fl];let k=1;for(;k>.15;k-=.05){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,q=twrClamp(SKYT.fl,x,z,.2);if(Math.hypot(q[0]-x,q[1]-z)<.01)break;}
+  cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=t.y+(cy-t.y)*k;if(!F.roof)cy=Math.min(cy,SKYT.y+4.35);return[cx,Math.max(cy,SKYT.y+.6),cz];}
 const NVMB={x0:980,x1:2560,z0:-1990,z1:-640,c:null};
 function nvMap(){if(NVMB.c)return NVMB;const c=document.createElement('canvas'),K=MK1;c.width=Math.ceil((NVMB.x1-NVMB.x0)*K);c.height=Math.ceil((NVMB.z1-NVMB.z0)*K);const g=c.getContext('2d'),X=x=>(x-NVMB.x0)*K,Z=z=>(z-NVMB.z0)*K;
   g.fillStyle='#2b86a3';g.fillRect(0,0,c.width,c.height);const G=NVG,S=4;
@@ -6606,6 +6710,7 @@ function toggleInv(){if(invOpen)closeInv();else openInv();}
 function onKey(e){if(!active)return;sfxInit();const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(movKey(k)||cinKey(k)){keys.clear();return;}if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;if(e.repeat){keys.add(k);return;}
   if(invOpen){if(k==='i'||k==='e'||k==='escape'||k==='backspace')closeInv();return;}
   if(TUNE.open){tuneKeyIn(k);return;}
+  if(SKYT.open){twrKeyIn(k);return;}
   if(shopOpen){if(k==='e'||k==='backspace')closeShop();else if(/^[1-9]$/.test(k)){const it=shopItems(shopOpen)[+k-1];if(it)buyItem(it);}return;}
   if(k==='m')toggleMap();else if(mapOpen)return;
   if(k==='i'){openInv();return;}
@@ -6676,6 +6781,7 @@ function interactOption(){if(P.fall)return null;if(MP.on){const ro=mpRideOpt();i
   if(!P.car&&near(SP.camp,3.6))return{k:'E',txt:L('Nghỉ bên lửa trại: hồi máu, qua đêm','Rest by the campfire: heal, skip the night'),fn:campRest};
   if(!P.car&&WILD.shops)for(const sh of WILD.shops)if(near(sh,2.8))return{k:'E',txt:L('Vào ','Enter ')+sh.n,fn:()=>openShop(sh.id)};
   if(!P.car&&near(SP.apt,2.6))return save.apt?{k:'E',txt:L('Căn hộ: lưu game, hồi máu','Apartment: save and heal'),fn:stashAtHome}:{k:'E',txt:L('Mua căn hộ ven biển · ','Buy beach apartment · ')+fmt$(APT_PRICE),fn:()=>{if(save.money<APT_PRICE){showPrompt(L('Không đủ tiền','Not enough money'),1.4);return;}save.money-=APT_PRICE;save.apt=true;sfx('cash');writeSave();banner(L('Căn hộ ven biển','Beach apartment'),L('Nhà an toàn thứ hai: lưu game, hồi máu, cất tiền','Second safehouse: save, heal, stash cash'));}};
+  {const ko=twrOption();if(ko)return ko;}
   {const to=tuneOption();if(to)return to;}
   for(const s of SP.shops.concat(NVX.shops)){const r=s.id==='garage'?5.5:2.6;if((s.id==='garage'||!P.car)&&hyp(t.x-s.x,t.z-s.z)<r)return{k:'E',txt:s.id==='clothes'?L('Vào trung tâm thương mại Nexus Plaza','Enter Nexus Plaza mall'):L('Vào ','Enter ')+TT(SHOPS[s.id].n),fn:XROOM[s.id]?()=>enterInterior(XROOM[s.id],{x:s.x,z:s.z,h:0}):()=>openShop(s.id)};}
   if(!P.car){let gd=null,bd=1.8;for(const d of GDOORS){const dd=Math.abs(P.x-d.x)+Math.abs(P.z-d.z);if(dd<bd){bd=dd;gd=d;}}if(gd)return{k:'E',txt:gd.txt?gd.txt():DOORTXT[gd.room]?DOORTXT[gd.room]():L('Vào trong','Go inside'),fn:()=>enterInterior(gd.room,gd)};}
@@ -6955,7 +7061,7 @@ function wildUpdate(dt){const A=WILD.anim,nk=1-tod.day,me=P.car||P;diaUpdate(dt)
   if(A.jet){const k=1+Math.sin(time*6)*.08;A.jet.scale.set(k,1+Math.sin(time*3)*.1,k);}
   if(A.mills)for(const m of A.mills)m.rotation.z+=dt*.9;
   if(A.boats)for(const b of A.boats)if(b.g){b.g.position.y=.05+Math.sin(time*1.3+b.ph)*.12;b.g.rotation.z=Math.sin(time*1.1+b.ph)*.04;}
-  const wf=(inWildArea(me.x,me.z)||me.x>520)?(MOBILE?1.5:2.2):1;wildFog+=(wf-wildFog)*Math.min(1,dt*.6);scene.fog.far*=wildFog;
+  const wf=(inWildArea(me.x,me.z)||me.x>520)?(MOBILE?1.5:2.2):1;wildFog+=(wf-wildFog)*Math.min(1,dt*.6);scene.fog.far*=wildFog;if(SKYT.on){scene.fog.near=Math.max(scene.fog.near,260);scene.fog.far=Math.min(2750,Math.max(scene.fog.far,1300+SKYT.y*4.8));}
   if(A.fall)A.fall.offset.y+=dt*1.4;
   if(A.foam){const k=1+Math.sin(time*3)*.06;A.foam.scale.set(k,1,k);A.foam.material.opacity=.42+Math.sin(time*5)*.08;}
   if(A.fire){const f=A.fire,k=1+Math.sin(time*17)*.12+Math.sin(time*29)*.08;f.f1.scale.set(1,k,1);f.f2.scale.set(1,1.3-k*.3,1);f.gl.material.opacity=.35+nk*.65;if(A.fireSp){A.fireSp.material.opacity=.25+nk*.75;const q=5.5+Math.sin(time*13)*.4;A.fireSp.scale.set(q,q,1);}}
@@ -7214,7 +7320,7 @@ function camUpdate(dt){
   let cx=t.x-Math.sin(cam.yaw)*dist*Math.cos(p),cz=t.z-Math.cos(cam.yaw)*dist*Math.cos(p),cy=t.y+dist*Math.sin(p)+(P.car?.8:.3);if(P.swim&&P.y<seaWave(P.x,P.z)-.9)cy=Math.min(cy,t.y+.9);
   if(P.inside){const R=ROOMS[P.inside],RH=R.open?Math.max(R.h,14):R.h;let k=1;for(;k>.18;k-=.04){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(x>R.x0+.3&&x<R.x1-.3&&z>R.z0+.3&&z<R.z1-.3&&y<RH-.3&&!inBld(x,z,y))break;}cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=Math.min(t.y+(cy-t.y)*k,RH-.3);}else for(let k=1;k>.15;k-=.1){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(!inBld(x,z,y)){cx=x;cz=z;cy=y;break;}}
   if(!P.inside){const sf=seaFloorAt(cx,cz);cy=Math.max(cy,sf!=null?sf+.6:heightAt(cx,cz)+.7);if(sf!=null&&!(P.swim&&P.y<seaWave(P.x,P.z)-.9)&&!(P.car&&P.car.wet&&P.car.y<-1.2))cy=Math.max(cy,.5);}
-  if(!FP&&AIR.term){const A=AIR.term;if(t.x>A.x0&&t.x<A.x1&&t.z>A.z0&&t.z<A.z1){cy=Math.min(cy,AP.y+A.h-1.5);cx=clamp(cx,A.x0+.8,A.x1-.8);cz=clamp(cz,A.z0+.8,A.z1-.8);}}const kk=1-Math.exp(-12*dt);camPos.set(cx,cy,cz);camera.position.lerp(camPos,kk);
+  if(!FP&&AIR.term){const A=AIR.term;if(t.x>A.x0&&t.x<A.x1&&t.z>A.z0&&t.z<A.z1){cy=Math.min(cy,AP.y+A.h-1.5);cx=clamp(cx,A.x0+.8,A.x1-.8);cz=clamp(cz,A.z0+.8,A.z1-.8);}}if(SKYT.on&&!FP&&!P.car){[cx,cy,cz]=twrCam(cx,cy,cz,t);}const kk=1-Math.exp(-12*dt);camPos.set(cx,cy,cz);camera.position.lerp(camPos,kk);
   if(cam.shake>0){cam.shake-=dt;camera.position.x+=rnd(-1,1)*cam.shake;camera.position.y+=rnd(-1,1)*cam.shake*.6;}
   if(AIM.on&&!FP&&!P.car){const fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw);camera.lookAt(t.x+fx*20,t.y+.35-Math.tan(AIM.pitch)*20,t.z+fz*20);}else camera.lookAt(t.x,t.y+(P.aiming?.35:.6),t.z);
   sky.position.copy(camera.position);seaCamFx();
@@ -7261,7 +7367,7 @@ function step(dt){
   for(const n of npcs.slice())npcUpdate(n,dt);
   wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);mgUpdate(dt);heliTick(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
   tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();xmTick(dt);interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);dragTick(dt);skyTick(dt);
-  hwyTick(dt);nvTick(dt);tollTick(dt);seaTick(dt);tuneTick(dt);
+  hwyTick(dt);nvTick(dt);twrTick(dt);tollTick(dt);seaTick(dt);tuneTick(dt);
   if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic'&&!c.hwy&&!c.nv).length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
   if(npcs.filter(n=>n.kind==='ped').length<Q.peds&&Math.random()<dt*3)spawnPed();}
   lightT-=dt;if(lightT<=0){paintLights(time);lightT=.25;}
@@ -8523,7 +8629,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{nv:{NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{nv:{SKYT,twrGo,twrOpen,twrBuy,twrOption,twrFrame,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
