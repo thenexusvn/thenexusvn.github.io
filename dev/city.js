@@ -3873,7 +3873,7 @@ function robUIEl(){if(robUI)return robUI;const d=document.createElement('div');d
   hudEl.appendChild(d);const b=d.querySelector('.rbtn');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sfxInit();robKey();});if(MOBILE)b.querySelector('kbd').remove();
   robUI={bar:d.querySelector('.rb'),barT:d.querySelector('.rb b'),barI:d.querySelector('.rb i'),btn:b,btnT:b.querySelector('span'),flash:d.querySelector('.rflash')};return robUI;}
 function robStart(r,armed){if(Date.now()<r.cool){showPrompt(L('Tiệm vừa bị cướp · quay lại sau ','This store was just robbed · come back in ')+Math.ceil((r.cool-Date.now())/60000)+L(' phút',' min'),2);return;}
-  if(ROB&&ROB!==r)return;ROB=r;r.armed=armed;r.st=armed?'hold':'fight';r.t=0;r.hit=0;P.h=Math.atan2(r.cash.root.position.x-P.x,r.cash.root.position.z-P.z);cam.shake=.18;robAlarm();crime(2,true);
+  if(ROB&&ROB!==r){if(ROB.st!=='regdone')return;ROB.st='done';ROB.cool=Date.now()+ROB_CD;}ROB=r;r.armed=armed;r.st=armed?'hold':'fight';r.t=0;r.hit=0;P.h=Math.atan2(r.cash.root.position.x-P.x,r.cash.root.position.z-P.z);cam.shake=.18;robAlarm();crime(2,true);
   const u=robUIEl();u.flash.classList.add('on');setTimeout(()=>u.flash.classList.remove('on'),900);
   banner(L('CƯỚP TIỆM!','STICK-UP!'),armed?L('Chĩa súng · thu ngân đang bỏ tiền vào túi','Gun out · the cashier is filling a bag'):L('Hạ gục thu ngân rồi vét quầy tiền','Knock the cashier out and empty the till'),2.6);}
 function robKey(){const n=robNear();if(!n)return;const r=n.r;if(r.st==='idle'&&n.d<3.4)robStart(r,P.weapon!=='fist'&&!!save.weapons[P.weapon]);
@@ -7824,13 +7824,16 @@ function pvpRecv(id,o,h){if(o.hid===h.id)return;o.hid=h.id;const now=Date.now()+
 /* health ran out from another player's hit: fall down, tell them, wake up at the hospital (no fine) */
 function pvpDown(){const id=PVP.by,o=MP.others[id],nm=String(o&&o.d.n||'Player').slice(0,18);PVP.byT=-1;PVP.down=1;exitCarNow();P.hp=0;P.koT=6;P.H.ko=1;P.getUp=false;P.pend=null;
   if(typeof aimOff==='function')aimOff();
-  try{MP.ref.update({kb:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),by:id,t:firebase.database.ServerValue.TIMESTAMP}});}catch(_){}
-  banner(L('BỊ HẠ GỤC','KNOCKED OUT'),L(nm+' đã hạ gục bạn · tỉnh dậy ở bệnh viện',nm+' knocked you out · you wake up at the hospital'),3.6);
+  // the player who knocked me out takes 10% of my cash (cash only: houses and cars stay)
+  const lost=Math.max(0,Math.floor((save.money||0)*.1));if(lost>0){save.money-=lost;writeSave();}
+  try{MP.ref.update({kb:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),by:id,a:lost,t:firebase.database.ServerValue.TIMESTAMP}});}catch(_){}
+  banner(L('BỊ HẠ GỤC','KNOCKED OUT'),L(nm+' đã hạ gục bạn',nm+' knocked you out')+(lost>0?L(' và cướp '+fmt$(lost),' and took '+fmt$(lost)):'')+L(' · tỉnh dậy ở bệnh viện',' · you wake up at the hospital'),3.6);
   setTimeout(()=>{P.H.ko=0;P.koT=0;PVP.down=0;P.hp=maxHp();spawnAt(SP.hospital.x,SP.hospital.z,0);P.inv=4;},5200);}
 /* everything another player sent that concerns fights: hits on me, my knockouts of them, their gunshots */
 function pvpMsgs(id,o,d){const now=Date.now()+MP.off;
   if(d.hit&&d.hit.u===MP.uid&&d.hit.id)pvpRecv(id,o,d.hit);
-  if(d.kb&&d.kb.id&&d.kb.id!==o.kbid){const first=o.kbid===undefined;o.kbid=d.kb.id;if(!first||now-(d.kb.t||0)<8000){if(d.kb.by===MP.uid){sfx('heavy');banner(L('HẠ GỤC!','KNOCKOUT!'),L('Bạn đã hạ gục ','You knocked out ')+String(d.n||o.name||'Player').slice(0,18),2.6);}}}
+  if(d.kb&&d.kb.id&&d.kb.id!==o.kbid){const first=o.kbid===undefined;o.kbid=d.kb.id;if(!first||now-(d.kb.t||0)<8000){if(d.kb.by===MP.uid){sfx('heavy');const a=Math.max(0,Math.floor(+d.kb.a||0)),got=save.kbGot||(save.kbGot=[]);let take=0;if(a>0&&!got.includes(d.kb.id)){got.push(d.kb.id);if(got.length>30)got.shift();save.money+=a;take=a;writeSave();sfx('cash');}
+    banner(take?L('HẠ GỤC! +','KNOCKOUT! +')+fmt$(take):L('HẠ GỤC!','KNOCKOUT!'),L('Bạn đã hạ gục ','You knocked out ')+String(d.n||o.name||'Player').slice(0,18)+(take?L(' · lấy 10% tiền mặt',' · took 10% of their cash'):''),2.6);}}}
   if(d.sh&&d.sh[7]!==o.shid){const first=o.shid===undefined;o.shid=d.sh[7];const s=d.sh;if(!first&&sameRoom(d)&&hyp(s[0]-P.x,s[2]-P.z)<Q.cull){const a=new T.Vector3(s[0],s[1],s[2]),b=new T.Vector3(s[3],s[4],s[5]);addTracer(a,b);fx3(a.x,a.y,a.z,false);if(hyp(s[0]-P.x,s[2]-P.z)<70&&WEAP[s[6]])sfx(s[6]);o.H.aim=1;o.aimT=time+.6;}}}
 
 /* ===================== MP EXTRAS: plane passengers, in-game chat, money transfer · TOLL BOOTHS =====================
