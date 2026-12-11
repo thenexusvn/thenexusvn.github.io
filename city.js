@@ -2321,6 +2321,48 @@ function bustGeo(b,o){const S=doorGeo(b).seat,sc=S.sc,x=S.x,z=S.z,y=S.hip;
     o.cap?[{geo:HG2.crown,color:o.cap,pos:[x,y+.93*sc,z],scale:[1.12*sc,1.05*sc,1.15*sc]},{geo:HG2.peak,color:mixHex(o.cap,'#000000',.22),pos:[x,y+.94*sc,z+.08*sc],scale:[1.1*sc,sc,1.15*sc]}]:[]));}
 function setDriverLook(c,o){const m=c.m;if(!m.drv)return;if(m.drv.geometry)m.drv.geometry.dispose();m.drv.geometry=bustGeo(m.body,o);}
 const carPool={};
+/* ---------- MELTDOWN REAL CARS: sports, super, hyper and coupe cars wear a real 3D model with real wheels, tyres, brakes and a full cabin.
+   Model: "Car Concept", from a public-domain model by Unity Fan, glTF cleanup by the Khronos Group (CC-BY 4.0); logos removed, meshopt-compressed (models/concept.glb).
+   Only the look changes: physics, doors, saves, paint colour and bought cars work as before. Meltdown on computers only. ---------- */
+const RCAR={on:INSANE&&!MOBILE,url:'/models/concept.glb',types:{sports:1,super:1,hyper:1,coupe:1},body:null,wh:null,list:[],loading:false,off:new T.MeshBasicMaterial({visible:false})};
+function rcarUse(o){if(!RCAR.on)return;if(RCAR.body){rcarApply(o);return;}RCAR.list.push(o);rcarLoad();}
+function rcarLoad(){if(RCAR.loading)return;RCAR.loading=true;
+  const js=s=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=s;e.onload=res;e.onerror=rej;document.head.appendChild(e);});
+  (async()=>{try{const B='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';if(!T.GLTFLoader)await js(B+'loaders/GLTFLoader.js');if(!window.MeshoptDecoder)await js(B+'libs/meshopt_decoder.js');
+    const L=new T.GLTFLoader();if(window.MeshoptDecoder)L.setMeshoptDecoder(window.MeshoptDecoder);
+    const gl=await new Promise((r,j)=>L.load(RCAR.url,r,null,j));rcarPrep(gl.scene);const l=RCAR.list.splice(0);for(const o of l)rcarApply(o);}
+    catch(e){console.warn('realcar',e);RCAR.on=false;}})();}
+function rcarPrep(root){const wrap=new T.Group();wrap.add(root);wrap.updateMatrixWorld(true);
+  const W={},bx=new T.Box3(),c=new T.Vector3(),sz=new T.Vector3();
+  for(const k of['WheelFrontL','WheelFrontR','WheelRearL','WheelRearR']){const n=root.getObjectByName(k);if(!n)throw new Error('no '+k);bx.setFromObject(n);bx.getCenter(c);bx.getSize(sz);W[k]={n,c:c.clone(),r:Math.max(sz.y,Math.min(sz.x,sz.z))/2};}
+  // turn the car so it faces +z (the game's front), centred between the wheels
+  const fm=W.WheelFrontL.c.clone().add(W.WheelFrontR.c).multiplyScalar(.5),rm=W.WheelRearL.c.clone().add(W.WheelRearR.c).multiplyScalar(.5);
+  wrap.rotation.y=-Math.atan2(fm.x-rm.x,fm.z-rm.z);wrap.updateMatrixWorld(true);
+  {const f=new T.Vector3().subVectors(fm,rm).applyAxisAngle(new T.Vector3(0,1,0),wrap.rotation.y);if(f.z<0){wrap.rotation.y+=Math.PI;wrap.updateMatrixWorld(true);}}
+  for(const k in W){bx.setFromObject(W[k].n);bx.getCenter(W[k].c);}
+  const f2=W.WheelFrontL.c.clone().add(W.WheelFrontR.c).multiplyScalar(.5),r2=W.WheelRearL.c.clone().add(W.WheelRearR.c).multiplyScalar(.5);
+  RCAR.wb=f2.distanceTo(r2);RCAR.mid=f2.clone().add(r2).multiplyScalar(.5);RCAR.r=(W.WheelFrontL.r+W.WheelRearL.r)/2;
+  // lift each wheel out of the body into its own holder centred on its axle
+  RCAR.wh={};for(const k in W){const n=W[k].n,m=n.matrixWorld.clone();n.parent.remove(n);m.decompose(n.position,n.quaternion,n.scale);
+    const cw=W[k].c.clone();const h=new T.Group();n.position.sub(cw);h.add(n);RCAR.wh[k]={h,x:cw.x,front:/Front/.test(k)};}
+  wrap.traverse(o=>{if(!o.isMesh)return;o.castShadow=Q.shadows;o.receiveShadow=false;const ms=Array.isArray(o.material)?o.material:[o.material];
+    for(const mt of ms){const nm=mt.name||'';if(/^Paint/.test(nm))o.userData.paint=true;
+      if(/Glass|Window/i.test(nm)||mt.transmission>0){mt.transmission=0;mt.transparent=true;mt.opacity=.38;mt.color&&mt.color.multiplyScalar(.35);mt.roughness=.03;mt.metalness=.2;mt.depthWrite=false;}
+      if(/Headlight|Brakelight|Signallight/.test(nm)&&mt.emissive){mt.emissiveIntensity=Math.max(mt.emissiveIntensity||1,1.6);}
+      if(mt.isMeshStandardMaterial){mt.envMapIntensity=1.1;}}});
+  for(const k in RCAR.wh)RCAR.wh[k].h.traverse(o=>{if(o.isMesh)o.castShadow=Q.shadows;});
+  RCAR.body=wrap;}
+function rcarApply(o){if(!o||o.rc||!RCAR.body)return;const s=CAR_T[o.body]||CAR_T.sports;const k=(2*s.wz)/RCAR.wb,kw=s.wr/RCAR.r;
+  const cl=RCAR.body.clone(true);cl.scale.multiplyScalar(k);
+  cl.position.set(-RCAR.mid.x*k,s.wr-RCAR.mid.y*k,-RCAR.mid.z*k);
+  cl.traverse(m=>{if(m.isMesh&&m.userData.paint)m.material=o.paint;});
+  const hid=[];for(const ch of o.bg.children){if(ch===o.door||ch===o.hole||ch===o.drv)continue;if(ch.visible){ch.visible=false;hid.push(ch);}}
+  o.bg.add(cl);
+  // wheels: our spinning/steering wheels keep working, they just show the model's wheel inside
+  const order=[[-1,1],[1,1],[-1,-1],[1,-1]];o.wheels.forEach((w,i)=>{const[sx,sz]=order[i]||[1,1];
+    let best=null;for(const kk in RCAR.wh){const q=RCAR.wh[kk];if(q.front===(sz>0)&&Math.sign(q.x||1)===sx)best=q;}if(!best)best=Object.values(RCAR.wh).find(q=>q.front===(sz>0));
+    const wc=best.h.clone(true);wc.scale.setScalar(kw);w.add(wc);w.userData.rcMat=w.material;w.material=RCAR.off;for(const ch of w.children)if(ch!==wc&&ch.visible){ch.visible=false;}});
+  o.rc={cl,hid};}
 function makeCar(type,color){
   const pl=carPool[type];if(pl&&pl.length){const m=pl.pop();dentFix(m);m.g.visible=true;if(m.door){m.door.visible=m.hole.visible=false;m.door.rotation.y=0;m.drv.visible=false;}m.bg.rotation.set(0,0,0);m.bg.position.y=0;if(m.rider)m.rider.root.visible=false;if(m.lv)liveryOff(m);if(type!=='police'&&type!=='taxi')m.paint.color.copy(lin(color));for(const w of m.wheels)w.rotation.x=0;return m;}
   if(type==='bike')return makeBike(color);
@@ -2345,7 +2387,7 @@ function makeCar(type,color){
   const D=doorGeo(b),door=new T.Group();door.position.set(s.w/2+.003,0,D.z1);door.add(new T.Mesh(D.panel,paint),new T.Mesh(D.glass,GLASS),new T.Mesh(D.det,DETAILM));door.visible=false;bg.add(door);
   const hole=new T.Mesh(D.hole,HOLEM);hole.position.x=s.w/2+.004;hole.visible=false;bg.add(hole);
   const drv=new T.Mesh(bustGeo(b,CHARS.minh),HUMAT);drv.visible=false;bg.add(drv);
-  scene.add(g);return{g,bg,wheels,steer,paint,spec:Object.assign({},CAR_T[type]),body:b,door,hole,drv,D};
+  scene.add(g);const o={g,bg,wheels,steer,paint,spec:Object.assign({},CAR_T[type]),body:b,door,hole,drv,D};if(RCAR.on&&RCAR.types[type])rcarUse(o);return o;
 }
 /* body-specific details: wings, bull bars, spare wheels, bus pillars and destination sign */
 const XG={};let busSignTex=null;
