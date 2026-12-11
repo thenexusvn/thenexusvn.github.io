@@ -57,15 +57,28 @@ function nvOnLand(x,z){return x>NV.x0-40&&x<NV.x1+40&&z>NV.z0-40&&z<NV.z1+40&&!!
 /* the mountain: cars feel the full slope there, so weak cars slide back down */
 function nvMZ(x,z){return Math.hypot(x-NV.MC.x,z-NV.MC.z)<NV.MC.R-20?72:0;}
 {const r=[];for(let s=0;s<=70;s+=2){const p=brAt(s);r.push([p.x,p.z]);}ROADX.push(r);}
-const SKYT={price:1000,on:false,fl:-1,y:0,f:0,w:19,y0:0,ticket:false,used:false,open:false,built:false,G:[],el:null,cab:null,door:null,tk:null,cashier:null,
-  F:[{lobby:1,n:['Sảnh','Lobby'],d:['Quầy vé, xếp hàng và lối ra','Ticket desk, queue and exit']},{k:9,n:['Tầng 10','Floor 10'],d:['Ngắm phố từ trên cao','The streets from above']},{k:24,n:['Tầng 25','Floor 25'],d:['Ngắm khu trung tâm và kênh đào','Downtown and the canal']},
-    {k:39,n:['Tầng 40','Floor 40'],d:['Ngắm núi và khu off-road bùn','The mountain and the mud park']},{k:59,n:['Tầng 60 · Đài quan sát 360°','Floor 60 · 360° observation deck'],d:['Nhìn thấy cả Novaterra và Nexus City','See both Novaterra and Nexus City'],obs:1},
-    {k:64,n:['Sân thượng','Rooftop'],d:['Ngoài trời · điểm cao nhất thành phố','Open air · the highest point in the city'],roof:1}]};
-function twrFrame(i){const F=SKYT.F[i];if(F.lobby)return{y:SKYT.y0||3.12,f:0,w:18.6};const k=F.roof?63:F.k;return{y:F.roof?3+64*5+.12:3+F.k*5,f:k*1.6*Math.PI/180,w:19-.07*k};}
-function twrLoc(x,z,f){const dx=x-NV.D.x,dz=z-NV.D.z,c=Math.cos(f),s=Math.sin(f);return[dx*c-dz*s,dx*s+dz*c];}
-function twrW(lx,lz,f){const c=Math.cos(f),s=Math.sin(f);return[NV.D.x+lx*c+lz*s,NV.D.z-lx*s+lz*c];}
+const SKYT={price:1000,on:false,fl:-1,y:0,f:0,w:19,T:null,tkName:'SKYDECK',ticket:false,used:false,open:false,built:false,el:null,cab:null,tk:null};
+/* towers with a skydeck: Tháp Thiên Vân (Novaterra, twisted) and Tháp Bình Minh (Nexus City block 10,8, gold, stepped, 80% as tall).
+   SKYT.T is the tower you are in; each tower lists its floors (F) and gives a floor's height, twist and half width (frame) */
+const TWR_FL=(n10,n25,n40,obs,roof)=>[{lobby:1,n:['Sảnh','Lobby'],d:['Quầy vé, xếp hàng và lối ra','Ticket desk, queue and exit']},n10,n25,n40,obs,roof];
+const TWR={tv:{id:'tv',D:NV.D,n:['Tháp Thiên Vân','Thien Van Tower'],y0:3.12,lobW:18.6,G:[],
+    F:TWR_FL({k:9,n:['Tầng 10','Floor 10'],d:['Ngắm phố từ trên cao','The streets from above']},{k:24,n:['Tầng 25','Floor 25'],d:['Ngắm khu trung tâm và kênh đào','Downtown and the canal']},
+      {k:39,n:['Tầng 40','Floor 40'],d:['Ngắm núi và khu off-road bùn','The mountain and the mud park']},{k:59,n:['Tầng 60 · Đài quan sát 360°','Floor 60 · 360° observation deck'],d:['Nhìn thấy cả Novaterra và Nexus City','See both Novaterra and Nexus City'],obs:1},
+      {k:64,n:['Sân thượng','Rooftop'],d:['Ngoài trời · điểm cao nhất thành phố','Open air · the highest point in the city'],roof:1}),
+    frame(F){if(F.lobby)return{y:this.y0,f:0,w:this.lobW};const k=F.roof?63:F.k;return{y:F.roof?3+64*5+.12:3+F.k*5,f:k*1.6*Math.PI/180,w:19-.07*k};},
+    signs:[['NEXUS CITY','NEXUS CITY',250,-260],['NÚI NOVATERRA','NOVATERRA PEAK',2160,-1580],['KHU OFF-ROAD','MUD PARK',2325,-918]]},
+  bm:{id:'bm',D:{x:224,z:96},n:['Tháp Bình Minh','Dawn Tower'],y0:.37,lobW:15.6,G:[],
+    F:TWR_FL({k:9,n:['Tầng 10','Floor 10'],d:['Ngắm phố Nexus City từ trên cao','Nexus City streets from above']},{k:24,n:['Tầng 25','Floor 25'],d:['Ngắm sông và khu trung tâm','The river and downtown']},
+      {k:39,n:['Tầng 40','Floor 40'],d:['Ngắm biển và cây cầu sang Novaterra','The sea and the bridge to Novaterra']},{k:46,n:['Tầng 47 · Đài quan sát 360°','Floor 47 · 360° observation deck'],d:['Nhìn thấy cả Nexus City và Novaterra','See both Nexus City and Novaterra'],obs:1},
+      {k:51,n:['Sân thượng','Rooftop'],d:['Ngoài trời · điểm cao nhất Nexus City','Open air · the highest point in Nexus City'],roof:1}),
+    hw:k=>k<20?16:k<35?14:k<45?12:10,
+    frame(F){if(F.lobby)return{y:this.y0,f:0,w:this.lobW};const k=F.roof?50:F.k;return{y:F.roof?.25+51*5+.12:.25+F.k*5,f:0,w:this.hw(k)};},
+    signs:[['NOVATERRA CITY','NOVATERRA CITY',1560,-1200],['THÁP THIÊN VÂN','THIEN VAN TOWER',1560,-1200.1],['SÂN BAY','AIRPORT',20,820]]}};
+function twrFrame(i){return SKYT.T.frame(SKYT.T.F[i]);}
+function twrLoc(x,z,f){const D=SKYT.T.D,dx=x-D.x,dz=z-D.z,c=Math.cos(f),s=Math.sin(f);return[dx*c-dz*s,dx*s+dz*c];}
+function twrW(lx,lz,f){const D=SKYT.T.D,c=Math.cos(f),s=Math.sin(f);return[D.x+lx*c+lz*s,D.z-lx*s+lz*c];}
 function twrIn(x,z){const[lx,lz]=twrLoc(x,z,SKYT.f);return Math.abs(lx)<SKYT.w+1&&Math.abs(lz)<SKYT.w+1;}
-function heightAt(x,z){if(x>440){if(SKYT.on&&twrIn(x,z))return SKYT.y;const bd=brDeck(x,z);if(bd!=null)return bd;if(inNVR(x,z))return nvH(x,z);}for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.y;}if(z>CW.z0&&inAirport(x,z))return AP.y;let G=null;if(inHZ(x,z))G=HGRID;else if(inWild(x,z)){G=WGRID;if(G&&onDock(x,z))return Math.max(WILD.dock.y,gridH(G,x,z));}return G?gridH(G,x,z):0;}
+function heightAt(x,z){if(SKYT.on&&twrIn(x,z))return SKYT.y;if(x>440){const bd=brDeck(x,z);if(bd!=null)return bd;if(inNVR(x,z))return nvH(x,z);}for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.y;}if(z>CW.z0&&inAirport(x,z))return AP.y;let G=null;if(inHZ(x,z))G=HGRID;else if(inWild(x,z)){G=WGRID;if(G&&onDock(x,z))return Math.max(WILD.dock.y,gridH(G,x,z));}return G?gridH(G,x,z):0;}
 function gridH(G,x,z){const fx=(x-G.X0)/G.ST,fz=(z-G.Z0)/G.ST,ix=clamp(Math.floor(fx),0,G.NX-2),iz=clamp(Math.floor(fz),0,G.NZ-2),tx=fx-ix,tz=fz-iz,H=G.H,a=H[iz*G.NX+ix],b=H[iz*G.NX+ix+1],c=H[(iz+1)*G.NX+ix],d=H[(iz+1)*G.NX+ix+1];return(a*(1-tx)+b*tx)*(1-tz)+(c*(1-tx)+d*tx)*tz;}
 const FLOOR=3.6,BAY=3.2,FT_W=4*BAY,FT_H=4*FLOOR;
 // a river runs west to east through block row RIVER_J and out to the sea; every north-south road crosses it on a bridge
@@ -549,13 +562,13 @@ for(const b of blocks){
       if(sr2(0,1)<.45){const[x,z]=at(s,.42,1.25);if(free(x,z,1.6)){props.bench.push([x,z,s<2?0:Math.PI/2]);addCol({t:'c',x,z,r:.5});}}
       if(sr2(0,1)<.3){const[x,z]=at(s,.58,.75);if(free(x,z,1.2)){const col=addCol({t:'c',x,z,r:.3});col.smash={k:'mail',i:props.mail.length};props.mail.push([x,z,s]);}}}}
   if(d==='mid'||d==='res'||d==='hospital'||d==='police'||d==='tube'||d==='school'){for(const s of[0,1,2,3])for(const t of[.5]){let x,z;if(s===0){x=b.x0+(b.x1-b.x0)*t;z=b.z0+1.3;}else if(s===1){x=b.x0+(b.x1-b.x0)*t;z=b.z1-1.3;}else if(s===2){x=b.x0+1.3;z=b.z0+(b.z1-b.z0)*t;}else{x=b.x1-1.3;z=b.z0+(b.z1-b.z0)*t;}if(sr(0,1)<.75){props.tree.push([x,z,sr(.8,1.15)]);addCol({t:'c',x,z,r:.3});}}}
-  if(d==='downtown'){
+  if(d==='downtown'){const TB=b.i===10&&b.j===8,TBD=[];/* block 10,8 holds Dawn Tower: keep the random stream, build nothing */
     const split=sr(0,1)<.5;const parts=split?[[ix0,(ix0+ix1)/2-1,iz0,iz1],[(ix0+ix1)/2+1,ix1,iz0,iz1]]:[[ix0,ix1,iz0,iz1]];
     for(const[x0,x1,z0,z1]of parts){const m=1.5;const h=Math.round(sr(42,118)/FLOOR)*FLOOR;const key=spick(['glassBlue','glassTeal','glassBronze','glassSilver']);
-      let a0=x0+m,a1=x1-m,c0=z0+m,c1=z1-m,y=.25;const tiers=h>70?3:2;gdoor((a0+a1)/2,c1,0,'office',3.2,3.4,'#22323f');
-      for(let t=0;t<tiers;t++){const th=t===tiers-1?h-(y-.25):Math.round(h*(t===0?.55:.27)/FLOOR)*FLOOR;FB[key].box(a0,a1,y,y+th,c0,c1,{top:RB,uo:sr(0,1)});if(t===0)colB(a0,a1,c0,c1,h);y+=th;const ins=Math.min(a1-a0,c1-c0)*.11;a0+=ins;a1-=ins;c0+=ins;c1-=ins;}
-      for(let k=0;k<3;k++)props.ac.push([sr(a0+1,a1-1),y,sr(c0+1,c1-1)]);
-      if(sr(0,1)<.6&&a1-a0>9)props.board.push([a0,a1,c0,c1,y,Math.floor(sr(0,3.99))]);
+      let a0=x0+m,a1=x1-m,c0=z0+m,c1=z1-m,y=.25;const tiers=h>70?3:2;gdoor((a0+a1)/2,c1,0,'office',3.2,3.4,'#22323f');if(TB){props.door.pop();GDOORS[GDOORS.length-1].x=1e6;}
+      for(let t=0;t<tiers;t++){const th=t===tiers-1?h-(y-.25):Math.round(h*(t===0?.55:.27)/FLOOR)*FLOOR;(TB?new GB():FB[key]).box(a0,a1,y,y+th,c0,c1,{top:TB?null:RB,uo:sr(0,1)});if(t===0&&!TB)colB(a0,a1,c0,c1,h);y+=th;const ins=Math.min(a1-a0,c1-c0)*.11;a0+=ins;a1-=ins;c0+=ins;c1-=ins;}
+      for(let k=0;k<3;k++)(TB?TBD:props.ac).push([sr(a0+1,a1-1),y,sr(c0+1,c1-1)]);
+      if(sr(0,1)<.6&&a1-a0>9)(TB?TBD:props.board).push([a0,a1,c0,c1,y,Math.floor(sr(0,3.99))]);
     }
   }else if(d==='mid'){
     const L=(ix1-ix0)/2;
@@ -5319,7 +5332,7 @@ function poiList(){if(nvHere())return nvPOI();const L=[{n:'Nhà an toàn',x:SP.h
   if(SP.fastfood)for(const ff of SP.fastfood)L.push({n:ff.ic+' '+ff.n,x:ff.x,z:ff.z,i:'#ff7b1c'});
   if(SP.toll)for(const t of SP.toll)L.push({n:'🧾 '+LL('Trạm thu phí $50/xe','Toll booth $50/car'),x:t.x,z:t.z,i:'#22c55e'});
   if(SEA.wreck)L.push({n:LL('Tàu đắm · rương kho báu','Shipwreck · treasure chest'),x:SEA.wreck.x,z:SEA.wreck.z,i:'#ffd166'});
-  L.push({n:LL('Bến du thuyền Nexus','Nexus Marina'),x:MARINA.door.x,z:MARINA.door.z,i:'#4fc3ec'});L.push({n:LL('🌉 Cầu cao tốc → Novaterra City','🌉 Bridge → Novaterra City'),x:NVBR.A.x-6,z:NVBR.A.z,i:'#e8a33d'});
+  L.push({n:LL('Bến du thuyền Nexus','Nexus Marina'),x:MARINA.door.x,z:MARINA.door.z,i:'#4fc3ec'});L.push({n:LL('🌉 Cầu cao tốc → Novaterra City','🌉 Bridge → Novaterra City'),x:NVBR.A.x-6,z:NVBR.A.z,i:'#e8a33d'});L.push({n:LL('🗼 Tháp Bình Minh · Skydeck','🗼 Dawn Tower · Skydeck'),x:224,z:96+18.6,i:'#ffd166'});
   for(const H of HOUSES)if(H.door)L.push({n:LL(H.n[0],H.n[1])+(save.houses&&save.houses.includes(H.id)?LL(' (của bạn)',' (yours)'):' · '+fmt$(H.p)),x:H.door.x,z:H.door.z,i:save.houses&&save.houses.includes(H.id)?'#7ef9a0':'#ffd166'});
   if(SP.school)L.push({n:'Trường THPT Nexus',x:SP.school.x,z:SP.school.z,i:'#f1faee'});if(SP.stadium)L.push({n:'Sân vận động',x:SP.stadium.x,z:SP.stadium.z,i:'#9aa3ad'});if(SP.apt)L.push({n:save.apt?'Căn hộ của bạn':'Căn hộ ven biển (bán)',x:SP.apt.x,z:SP.apt.z,i:'#2a9d8f'});if(SP.bigBridge)L.push({n:'Cầu dây văng',x:SP.bigBridge.x,z:SP.bigBridge.z-40,i:'#e9edf2'});
   if(!mis)for(const k in GIVERS)if(giverPos[k])L.push({n:GIVERS[k].name,x:giverPos[k].x,z:giverPos[k].z,i:GIVERS[k].css});
@@ -6113,25 +6126,37 @@ const TWC={C:3.2,CI:2.78,DW:1.3,H:3.4};
 function twrShell(lt,H){const C=TWC.C,DW=TWC.DW,t=.28,sh='#4a4f57';lt(0,H/2,-C+t/2,2*C,H,t,sh);lt(-C+t/2,H/2,0,t,H,2*C,sh);lt(C-t/2,H/2,0,t,H,2*C,sh);
   for(const s of[-1,1])lt(s*(DW+(C-DW)/2),H/2,C-t/2,C-DW,H,t,'#5d636c');lt(0,(H+TWC.H)/2,C-t/2,2*DW,H-TWC.H,t,'#5d636c');
   for(const s of[-1,1])lt(s*(DW+.08),TWC.H/2,C+.02,.16,TWC.H,.1,'#c9a96e');lt(0,TWC.H+.08,C+.02,2*DW+.32,.16,.1,'#c9a96e');}
-function twrBuild(){if(!NVX.built||SKYT.built)return;SKYT.built=true;const D=NV.D,G=NVX.grp,VC=[],EMS=[],B=new T.BoxGeometry(1,1,1);
+const TWG=new T.Group();scene.add(TWG);
+/* outside: entrance canopy, gold doors and name signs at the +z face; the rooftop lift house (always visible); Dawn Tower also gets its
+   whole body here: four stepped tiers of gold glass, white corner fins, gold bands and a spire */
+function twrBuild(tw){if(tw.built)return;tw.built=true;const D=tw.D,VC=[],EMS=[],B=new T.BoxGeometry(1,1,1),HB=tw.id==='tv'?19:16;
   const bx=(x,y,z,sx,sy,sz,c)=>VC.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c}),gl=(x,y,z,sx,sy,sz)=>EMS.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:'#ffffff'});
-  const y0=heightAt(D.x,D.z+24);SKYT.y0=y0+.12;
-  bx(D.x-3.2,y0+1.6,D.z+23,.25,3.2,.25,'#c9a96e');bx(D.x+3.2,y0+1.6,D.z+23,.25,3.2,.25,'#c9a96e');bx(D.x,y0+3.3,D.z+21,7.2,.25,7.2,'#2b2f36');gl(D.x,y0+3.15,D.z+21,6.6,.08,6.6);
-  bx(D.x,y0+1.6,D.z+19.1,4.4,3.2,.2,'#c9a96e');bx(D.x,y0+1.5,D.z+19.25,.06,3,.06,'#3a3020');
-  const sg=(t,x,y,z,ry,w,h,o)=>{const m=sign(t,x,y,z,ry,w,h,o);G.add(m);return m;};
-  sg(L('THÁP THIÊN VÂN','THIEN VAN TOWER'),D.x,y0+4.3,D.z+24.65,0,8,1.3,{fg:'#ffe7a8',bg:'#14181e',size:64,w:1024,h:170});
-  sg(L('SKYDECK 323 m · vé ','SKYDECK 323 m · tickets ')+fmt$(SKYT.price)+L(' bán bên trong',' inside'),D.x,y0+3.75,D.z+24.66,0,6,.5,{fg:'#ffffff',bg:'#7a5a1e',size:40,w:1024,h:90});
-  const m=new T.Mesh(buildVC(VC),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.2}));m.castShadow=Q.shadows;m.receiveShadow=Q.shadows;G.add(m);
-  G.add(new T.Mesh(buildVC(EMS),new T.MeshStandardMaterial({color:lin('#202020'),emissive:lin('#ffe2a8'),emissiveIntensity:1.4})));
-  {const i=SKYT.F.length-1,fr=twrFrame(i),H=TWC.H+.2,LIT=[],E2=[],lt=(x,y,z,sx,sy,sz,c)=>LIT.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c});twrShell(lt,H);
+  const y0=tw.id==='tv'?heightAt(D.x,D.z+HB+5):.25;tw.y0=y0+.12;
+  bx(D.x-3.2,y0+1.6,D.z+HB+4,.25,3.2,.25,'#c9a96e');bx(D.x+3.2,y0+1.6,D.z+HB+4,.25,3.2,.25,'#c9a96e');bx(D.x,y0+3.3,D.z+HB+2,7.2,.25,7.2,'#2b2f36');gl(D.x,y0+3.15,D.z+HB+2,6.6,.08,6.6);
+  bx(D.x,y0+1.6,D.z+HB+.1,4.4,3.2,.2,'#c9a96e');bx(D.x,y0+1.5,D.z+HB+.25,.06,3,.06,'#3a3020');
+  const sg=(t,x,y,z,ry,w,h,o)=>{const m=sign(t,x,y,z,ry,w,h,o);TWG.add(m);return m;};
+  sg(L(tw.n[0].toUpperCase(),tw.n[1].toUpperCase()),D.x,y0+4.3,D.z+HB+5.65,0,8,1.3,{fg:'#ffe7a8',bg:'#14181e',size:64,w:1024,h:170});
+  const top=Math.round(tw.frame(tw.F[tw.F.length-1]).y-tw.y0);
+  sg('SKYDECK '+top+L(' m · vé ',' m · tickets ')+fmt$(SKYT.price)+L(' bán bên trong',' inside'),D.x,y0+3.75,D.z+HB+5.66,0,6,.5,{fg:'#ffffff',bg:'#7a5a1e',size:40,w:1024,h:90});
+  if(tw.id==='bm'){const fac=FAC.nxGold||(FAC.nxGold=facade('glass',{frame:'#2a2418',span:'#1c170f',g1:'#ffe2a0',g2:'#7a5a26'})),gb=new GB(),rf=new GB(),tiers=[[0,20,16],[20,35,14],[35,45,12],[45,51,10]],CO=new T.ConeGeometry(1,1,8);
+    for(const[k0,k1,hw]of tiers){const a=.25+k0*5,b=.25+k1*5;gb.box(D.x-hw,D.x+hw,a,b,D.z-hw,D.z+hw,{top:rf});
+      for(const sx of[-1,1])for(const sz of[-1,1])bx(D.x+sx*(hw+.15),(a+b)/2,D.z+sz*(hw+.15),.9,b-a,.9,'#f2efe8');
+      for(const s2 of[-1,1]){bx(D.x+s2*(hw+.1),(a+b)/2,D.z,.45,b-a,.45,'#e6e1d6');bx(D.x,(a+b)/2,D.z+s2*(hw+.1),.45,b-a,.45,'#e6e1d6');gl(D.x+s2*(hw+.12),b-.35,D.z,.12,.5,2*hw+.4);gl(D.x,b-.35,D.z+s2*(hw+.12),2*hw+.4,.5,.12);}}
+    const m1=new T.Mesh(gb.geo(),fac);m1.castShadow=Q.shadows;m1.receiveShadow=Q.shadows;TWG.add(m1);TWG.add(new T.Mesh(rf.geo(),new T.MeshStandardMaterial({color:lin('#9aa0a6'),roughness:.8})));
+    const rt=.25+51*5;VC.push({geo:CO,pos:[D.x,rt+TWC.H+22,D.z],scale:[1.3,36,1.3],color:'#d9b24c'});for(const sx of[-1,1])for(const sz of[-1,1])bx(D.x+sx*9.3,rt+2,D.z+sz*9.3,.5,4,.5,'#d9b24c');
+    EMS.push({geo:B,pos:[D.x,rt+TWC.H+40.6,D.z],scale:[.6,.6,.6],color:'#ffffff'});tw.col=colB(D.x-16,D.x+16,D.z-16,D.z+16,255);}
+  else tw.col=NVX.towerCol;
+  const m=new T.Mesh(buildVC(VC),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.2}));m.castShadow=Q.shadows;m.receiveShadow=Q.shadows;TWG.add(m);
+  TWG.add(new T.Mesh(buildVC(EMS),new T.MeshStandardMaterial({color:lin('#202020'),emissive:lin('#ffe2a8'),emissiveIntensity:1.4})));
+  {const fr=tw.frame(tw.F[tw.F.length-1]),H=TWC.H+.2,LIT=[],E2=[],lt=(x,y,z,sx,sy,sz,c)=>LIT.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c});twrShell(lt,H);
     lt(0,H+.12,0,2*TWC.C+.3,.24,2*TWC.C+.3,'#3d434b');E2.push({geo:B,pos:[0,H+.32,0],scale:[2*TWC.C+.1,.18,2*TWC.C+.1],color:'#ffffff'});
-    const rg=new T.Group();rg.add(new T.Mesh(buildVC(LIT),new T.MeshBasicMaterial({vertexColors:true})));rg.add(new T.Mesh(buildVC(E2),new T.MeshStandardMaterial({color:lin('#202020'),emissive:lin('#7fe8ff'),emissiveIntensity:1.6})));
-    rg.position.set(D.x,fr.y,D.z);rg.rotation.y=fr.f;G.add(rg);}
-  SKYT.door={x:D.x,z:D.z+21.6};}
+    const rg=new T.Group();rg.add(new T.Mesh(buildVC(LIT),new T.MeshBasicMaterial({vertexColors:true})));rg.add(new T.Mesh(buildVC(E2),new T.MeshStandardMaterial({color:lin('#202020'),emissive:lin(tw.id==='tv'?'#7fe8ff':'#ffcf6b'),emissiveIntensity:1.6})));
+    rg.position.set(D.x,fr.y,D.z);rg.rotation.y=fr.f;TWG.add(rg);}
+  tw.door={x:D.x,z:D.z+HB+2.6};tw.out=HB+3.6;}
 /* the lobby rope queue (the lobby is not twisted, so these are plain local boxes) and the ticket desk */
 const TWQ=[[-6,6,10.95,11.05],[-4,6,8.95,9.05],[-6,4,6.95,7.05],[-6,-1.3,4.95,5.05],[1.3,6,4.95,5.05],[-6.05,-5.95,5,11],[5.95,6.05,5,9],[-3.65,-3.55,3.2,5],[3.55,3.65,3.2,5]];
 const TWDESK=[8,13.5,8.6,10.4];
-function twrFloorG(i){if(SKYT.G[i])return SKYT.G[i];const F=SKYT.F[i],fr=twrFrame(i),W=fr.w,g=new T.Group(),VC=[],EMS=[],LIT=[],B=new T.BoxGeometry(1,1,1),CY=new T.CylinderGeometry(1,1,1,8),IC=new T.IcosahedronGeometry(1,0);
+function twrFloorG(i){const tw=SKYT.T;if(tw.G[i])return tw.G[i];const F=tw.F[i],fr=twrFrame(i),W=fr.w,g=new T.Group(),VC=[],EMS=[],LIT=[],B=new T.BoxGeometry(1,1,1),CY=new T.CylinderGeometry(1,1,1,8),IC=new T.IcosahedronGeometry(1,0);
   const bx=(x,y,z,sx,sy,sz,c)=>VC.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c}),gl=(x,y,z,sx,sy,sz)=>EMS.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:'#ffffff'}),lt=(x,y,z,sx,sy,sz,c)=>LIT.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c});
   const H=F.roof?TWC.H+.2:F.lobby?5.6:4.7,glass=[],C=TWC.C;
   if(!F.roof){twrShell(lt,H);const fy=F.lobby?-.5:-.16,fh=F.lobby?1:.3;bx(0,fy,0,2*W,fh,2*W,F.lobby?'#e4ded3':'#d8d2c8');bx(0,-.005,0,2*W-6,.02,2*W-6,F.lobby?'#cbbfa9':'#bdb3a3');lt(0,H+.1,0,2*W,.2,2*W,'#d9d5cc');
@@ -6154,24 +6179,24 @@ function twrFloorG(i){if(SKYT.G[i])return SKYT.G[i];const F=SKYT.F[i],fr=twrFram
     bx((x0+x1)/2,2.6,z0-1.4,x1-x0,2.6,.2,'#2b2f36');
     for(const q of TWQ){const cx=(q[0]+q[1])/2,cz=(q[2]+q[3])/2,lx=q[1]-q[0],lz=q[3]-q[2];bx(cx,.85,cz,Math.max(lx,.05),.05,Math.max(lz,.05),'#9e1b2a');
       const len=Math.max(lx,lz),n=Math.max(1,Math.round(len/2));for(let j=0;j<=n;j++){const x=lx>lz?q[0]+lx*j/n:cx,z=lx>lz?cz:q[2]+lz*j/n;VC.push({geo:CY,pos:[x,.5,z],scale:[.06,1,.06],color:'#c9a96e'});VC.push({geo:CY,pos:[x,.02,z],scale:[.2,.04,.2],color:'#c9a96e'});}}
-    bx(0,.01,17.2,4,.02,2.4,'#6b1f2a');}
+    bx(0,.01,tw.lobW-1.4,4,.02,2.4,'#6b1f2a');}
   const m=new T.Mesh(buildVC(VC),new T.MeshStandardMaterial({vertexColors:true,roughness:.55}));m.receiveShadow=Q.shadows;g.add(m);
   if(LIT.length)g.add(new T.Mesh(buildVC(LIT),new T.MeshBasicMaterial({vertexColors:true})));
   if(EMS.length)g.add(new T.Mesh(buildVC(EMS),new T.MeshStandardMaterial({color:lin('#303030'),emissive:lin('#fff1d6'),emissiveIntensity:1.2})));
   {const gh=F.roof?1.15:H,pos=[];for(const[[ax,az],[bx2,bz2]]of glass){pos.push(ax,0,az,bx2,0,bz2,bx2,gh,bz2,ax,0,az,bx2,gh,bz2,ax,gh,az);}
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));geo.computeVertexNormals();
     const gm=new T.Mesh(geo,new T.MeshStandardMaterial({color:lin('#a9dcff'),transparent:true,opacity:F.roof?.22:.1,roughness:.05,metalness:.3,side:T.DoubleSide,depthWrite:false}));gm.renderOrder=2;g.add(gm);}
-  const alt=Math.round(fr.y-(SKYT.y0||3));
+  const alt=Math.round(fr.y-tw.y0);
   g.add(sign(L(F.n[0],F.n[1])+(F.lobby?'':' · '+alt+' m'),0,TWC.H+.55,C+.09,0,4.4,.62,{fg:'#ffe7a8',bg:'#14181e',size:44,w:1024,h:150}));
   if(F.lobby){const D2=TWDESK;g.add(sign(L('QUẦY VÉ SKYDECK · ','SKYDECK TICKETS · ')+fmt$(SKYT.price),(D2[0]+D2[1])/2,2.6,D2[2]-1.28,0,5.4,.9,{fg:'#ffe7a8',bg:'#14181e',size:56,w:1024,h:170}));
     g.add(sign(L('XẾP HÀNG VÀO THANG MÁY →','QUEUE FOR THE LIFT →'),6.15,1.6,10,-Math.PI/2,3.4,.5,{fg:'#ffffff',bg:'#9e1b2a',size:40,w:900,h:130}));
     g.add(sign(L('XẾP HÀNG VÀO THANG MÁY →','QUEUE FOR THE LIFT →'),6.25,1.6,10,Math.PI/2,3.4,.5,{fg:'#ffffff',bg:'#9e1b2a',size:40,w:900,h:130}));
-    g.add(sign(L('LỐI RA','EXIT'),0,3.2,18.55,Math.PI,2.4,.5,{fg:'#ffffff',bg:'#0d6b3a',size:46,w:600,h:130}));
-    const cs=makeHuman(randomLook('ped'));scene.remove(cs.root);cs.root.position.set((D2[0]+D2[1])/2,0,D2[2]-.55);g.add(cs.root);SKYT.cashier=cs;}
-  if(F.obs||F.roof){const tg=[[L('NEXUS CITY','NEXUS CITY'),250,-260],[L('NÚI NOVATERRA','NOVATERRA PEAK'),NV.MC.x,NV.MC.z],[L('KHU OFF-ROAD','MUD PARK'),(NV.OR.x0+NV.OR.x1)/2,(NV.OR.z0+NV.OR.z1)/2]];
-    for(const[t,x,z]of tg){const dx=x-NV.D.x,dz=z-NV.D.z,d=Math.hypot(dx,dz),c=Math.cos(fr.f),s=Math.sin(fr.f);let lx=(dx*c-dz*s)/d,lz=(dx*s+dz*c)/d;const k=(W-(F.roof?1.2:.9))/Math.max(Math.abs(lx),Math.abs(lz));
+    g.add(sign(L('LỐI RA','EXIT'),0,3.2,tw.lobW-.05,Math.PI,2.4,.5,{fg:'#ffffff',bg:'#0d6b3a',size:46,w:600,h:130}));
+    const cs=makeHuman(randomLook('ped'));scene.remove(cs.root);cs.root.position.set((D2[0]+D2[1])/2,0,D2[2]-.55);g.add(cs.root);tw.cashier=cs;}
+  if(F.obs||F.roof){const tg=tw.signs.map(q=>[L(q[0],q[1]),q[2],q[3]]);
+    for(const[t,x,z]of tg){const dx=x-tw.D.x,dz=z-tw.D.z,d=Math.hypot(dx,dz),c=Math.cos(fr.f),s=Math.sin(fr.f);let lx=(dx*c-dz*s)/d,lz=(dx*s+dz*c)/d;const k=(W-(F.roof?1.2:.9))/Math.max(Math.abs(lx),Math.abs(lz));
       const sx=lx*k,sz=lz*k,ry=Math.atan2(-lx,-lz);const km=(d/1000).toFixed(1).replace('.',L(',','.'));g.add(sign(t+' → '+km+' km',sx,F.roof?1.7:2.55,sz,ry,3.4,.5,{fg:'#ffffff',bg:'#1f4a7a',size:40,w:900,h:130}));}}
-  g.position.set(NV.D.x,fr.y,NV.D.z);g.rotation.y=fr.f;g.visible=false;NVX.grp.add(g);SKYT.G[i]=g;return g;}
+  g.position.set(tw.D.x,fr.y,tw.D.z);g.rotation.y=fr.f;g.visible=false;TWG.add(g);tw.G[i]=g;return g;}
 /* the lift cabin: one group that rides between floors. Two sliding door panels; the screens and the button panel are canvases */
 function twrCabin(){if(SKYT.cab)return SKYT.cab;const g=new T.Group(),LIT=[],B=new T.BoxGeometry(1,1,1),CI=TWC.CI,Hc=TWC.H,DW=TWC.DW,lt=(x,y,z,sx,sy,sz,c)=>LIT.push({geo:B,pos:[x,y,z],scale:[sx,sy,sz],color:c});
   lt(0,-.04,0,2*CI,.1,2*CI,'#3b3330');lt(0,.012,0,2*CI-.5,.01,2*CI-.5,'#5a4a3e');
@@ -6186,77 +6211,78 @@ function twrCabin(){if(SKYT.cab)return SKYT.cab;const g=new T.Group(),LIT=[],B=n
   const scr=mkC(256,112),sm=new T.Mesh(new T.PlaneGeometry(1.1,.48),new T.MeshBasicMaterial({map:scr.t,toneMapped:false}));sm.position.set(0,Hc-.62,CI-.01);sm.rotation.y=Math.PI;g.add(sm);
   const scr2=mkC(256,112),sm2=new T.Mesh(new T.PlaneGeometry(.8,.35),new T.MeshBasicMaterial({map:scr2.t,toneMapped:false}));sm2.position.set(CI-.01,1.95,1.6);sm2.rotation.y=-Math.PI/2;g.add(sm2);
   const pan=mkC(128,256),pm=new T.Mesh(new T.PlaneGeometry(.42,.84),new T.MeshBasicMaterial({map:pan.t,toneMapped:false}));pm.position.set(CI-.01,1.2,1.6);pm.rotation.y=-Math.PI/2;g.add(pm);
-  g.visible=false;NVX.grp.add(g);SKYT.cab={g,dL,dR,scr,scr2,pan,door:1,st:'idle',to:null,last:''};twrScreen(true);return SKYT.cab;}
-function twrFloorAt(y){const y0=SKYT.y0||3;if(y<y0+3)return L('S','L');if(y>3+64*5-1)return L('ST','R');return String(Math.max(1,Math.round((y-3)/5)+1));}
-function twrScreen(force){const C=SKYT.cab;if(!C)return;const y=SKYT.y,alt=Math.max(0,Math.round(y-(SKYT.y0||3))),fl=twrFloorAt(y),st=C.st,dir=st==='moving'?(C.ty>C.from?'▲ ':'▼ '):'';const key=fl+'|'+alt+'|'+dir+'|'+st+'|'+SKYT.fl+'|'+C.to;
+  g.visible=false;TWG.add(g);SKYT.cab={g,dL,dR,scr,scr2,pan,door:1,st:'idle',to:null,last:''};twrScreen(true);return SKYT.cab;}
+function twrFloorAt(y){const tw=SKYT.T,y0=tw.y0;if(y<y0+3)return L('S','L');if(y>tw.frame(tw.F[tw.F.length-1]).y-1)return L('ST','R');const b=tw.id==='tv'?3:.25;return String(Math.max(1,Math.round((y-b)/5)+1));}
+function twrScreen(force){const C=SKYT.cab;if(!C)return;const y=SKYT.y,alt=Math.max(0,Math.round(y-SKYT.T.y0)),fl=twrFloorAt(y),st=C.st,dir=st==='moving'?(C.ty>C.from?'▲ ':'▼ '):'';const key=fl+'|'+alt+'|'+dir+'|'+st+'|'+SKYT.fl+'|'+C.to;
   if(!force&&key===C.last)return;C.last=key;
   for(const S of[C.scr,C.scr2]){const g=S.x;g.fillStyle='#05070a';g.fillRect(0,0,256,112);g.strokeStyle='#d9b24c';g.lineWidth=3;g.strokeRect(2,2,252,108);
     g.fillStyle='#ffb347';g.font='700 50px "Space Grotesk",Inter,sans-serif';g.textBaseline='middle';g.textAlign='left';g.fillText(dir+fl,14,44);
     g.fillStyle='#7fe8ff';g.font='700 30px "Space Grotesk",Inter,sans-serif';g.textAlign='right';g.fillText(alt+' m',242,44);
-    g.fillStyle='#9aa3b0';g.font='600 18px Inter,sans-serif';g.textAlign='center';g.fillText(st==='moving'?L('Đang di chuyển','Moving'):st==='closing'?L('Đóng cửa','Doors closing'):st==='opening'?L('Mở cửa','Doors opening'):L('Tháp Thiên Vân','Thien Van Tower'),128,90);S.t.needsUpdate=true;}
+    g.fillStyle='#9aa3b0';g.font='600 18px Inter,sans-serif';g.textAlign='center';g.fillText(st==='moving'?L('Đang di chuyển','Moving'):st==='closing'?L('Đóng cửa','Doors closing'):st==='opening'?L('Mở cửa','Doors opening'):L(SKYT.T.n[0],SKYT.T.n[1]),128,90);S.t.needsUpdate=true;}
   {const g=C.pan.x;g.fillStyle='#2b2f36';g.fillRect(0,0,128,256);g.strokeStyle='#c9a96e';g.lineWidth=4;g.strokeRect(2,2,124,252);const lab=[L('S','L'),'10','25','40','60',L('ST','R')];
     for(let i=0;i<6;i++){const k=5-i,cy=30+i*39,on=C.to===k,here=SKYT.fl===k&&st==='idle';g.beginPath();g.arc(64,cy,16,0,7);g.fillStyle=on?'#ffb347':here?'#7fe8ff':'#c9ced3';g.fill();g.fillStyle='#14181e';g.font='700 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lab[k],64,cy+1);}
     C.pan.t.needsUpdate=true;}}
 function twrTicketMesh(){if(SKYT.tk)return SKYT.tk;const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.fillStyle='#f2c14e';g.fillRect(0,0,128,64);g.fillStyle='#14181e';g.fillRect(0,0,26,64);
-  g.font='700 19px Inter,sans-serif';g.textBaseline='middle';g.fillText('SKYDECK',32,22);g.font='600 13px Inter,sans-serif';g.fillText('323 m · 1x',32,45);
+  g.font='700 19px Inter,sans-serif';g.textBaseline='middle';g.fillText(SKYT.tkName||'SKYDECK',32,22);g.font='600 13px Inter,sans-serif';g.fillText('SKYDECK · 1x',32,45);
   const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const m=new T.Mesh(new T.BoxGeometry(.008,.08,.16),new T.MeshBasicMaterial({map:t}));m.position.set(-.025,-.1,.05);SKYT.tk=m;return m;}
 function twrTicket(on){const m=twrTicketMesh();if(on){if(m.parent!==P.H.wrL)P.H.wrL.add(m);}else if(m.parent)m.parent.remove(m);}
 function twrInCab(x,z){const[lx,lz]=twrLoc(x,z,SKYT.f);return Math.abs(lx)<TWC.C&&Math.abs(lz)<TWC.C;}
 function twrOption(){if(!NVX.built||P.inside||P.car||P.boat||P.plane)return null;
-  if(!SKYT.on){const b=SKYT.door;if(!b||Math.abs(P.x-b.x)>3||Math.abs(P.z-b.z)>2.6)return null;return{k:'E',txt:L('Vào Tháp Thiên Vân · Skydeck','Enter Thien Van Tower · Skydeck'),fn:twrEnter};}
-  const C=SKYT.cab;if(!C)return null;const F=SKYT.F[SKYT.fl],[lx,lz]=twrLoc(P.x,P.z,SKYT.f);
+  if(!SKYT.on){for(const id in TWR){const tw=TWR[id],b=tw.door;if(!b||Math.abs(P.x-b.x)>3||Math.abs(P.z-b.z)>2.6)continue;return{k:'E',txt:L('Vào '+tw.n[0]+' · Skydeck','Enter '+tw.n[1]+' · Skydeck'),fn:()=>twrEnter(tw)};}return null;}
+  const C=SKYT.cab;if(!C)return null;const F=SKYT.T.F[SKYT.fl],[lx,lz]=twrLoc(P.x,P.z,SKYT.f);
   if(twrInCab(P.x,P.z)){if(C.st!=='idle')return null;return{k:'E',txt:L('Bảng bấm tầng','Floor buttons'),fn:twrOpen};}
   if(F.lobby){const D2=TWDESK;if(lx>D2[0]-.3&&lx<D2[1]+.3&&lz>D2[3]&&lz<D2[3]+2.4)return{k:'E',txt:SKYT.ticket?L('Bạn đã có vé · xếp hàng vào thang máy','You have a ticket · queue for the lift'):L('Mua vé Skydeck · ','Buy a Skydeck ticket · ')+fmt$(SKYT.price),fn:twrBuy};
-    if(lz>15.6&&Math.abs(lx)<2.6)return{k:'E',txt:L('Ra khỏi tháp','Leave the tower'),fn:twrLeave};
+    if(lz>SKYT.T.lobW-3&&Math.abs(lx)<2.6)return{k:'E',txt:L('Ra khỏi tháp','Leave the tower'),fn:twrLeave};
     if(!SKYT.ticket&&!SKYT.used&&Math.abs(lx)<1.6&&lz>TWC.C&&lz<TWC.C+1.8)return{k:'E',txt:L('Cần vé · mua ở quầy vé','Ticket needed · buy one at the desk'),fn:()=>showPrompt(L('Mua vé ở quầy vé trước đã','Buy a ticket at the desk first'),2)};}
   return null;}
-function twrEnter(){if(stars>0){showPrompt(L('Cắt đuôi cảnh sát trước đã','Lose the police first'),1.8);return;}
-  fade(()=>{const fr=twrFrame(0);SKYT.on=true;SKYT.fl=0;SKYT.y=fr.y;SKYT.f=fr.f;SKYT.w=fr.w;SKYT.ticket=false;SKYT.used=false;if(NVX.towerCol)NVX.towerCol.off=true;
-    for(const g of SKYT.G)if(g)g.visible=false;twrFloorG(0).visible=true;const C=twrCabin();C.door=0;C.st='idle';C.to=null;C.g.visible=true;C.g.position.set(NV.D.x,fr.y,NV.D.z);C.g.rotation.y=fr.f;twrScreen(true);
-    const[x,z]=twrW(0,16.2,0);P.x=x;P.z=z;P.y=fr.y;P.vy=0;P.h=Math.PI;cam.yaw=Math.PI;camera.position.set(x,fr.y+2.4,z+3.5);sfx('door');
-    showPrompt(L('Chào mừng đến Tháp Thiên Vân · quầy vé ở bên phải','Welcome to Thien Van Tower · tickets on your right'),3);});}
-function twrLeave(){fade(()=>{twrOff();P.x=NV.D.x;P.z=NV.D.z+22.6;P.h=0;cam.yaw=0;P.y=heightAt(P.x,P.z);P.vy=0;sfx('door');});}
+function twrEnter(tw){if(stars>0){showPrompt(L('Cắt đuôi cảnh sát trước đã','Lose the police first'),1.8);return;}
+  fade(()=>{if(SKYT.T&&SKYT.T!==tw)for(const g of SKYT.T.G)if(g)g.visible=false;SKYT.T=tw;SKYT.tkName=tw.n[1].toUpperCase();if(SKYT.tk&&SKYT.tk.parent)SKYT.tk.parent.remove(SKYT.tk);SKYT.tk=null;
+    const fr=twrFrame(0);SKYT.on=true;SKYT.fl=0;SKYT.y=fr.y;SKYT.f=fr.f;SKYT.w=fr.w;SKYT.ticket=false;SKYT.used=false;if(tw.col)tw.col.off=true;
+    for(const g of tw.G)if(g)g.visible=false;twrFloorG(0).visible=true;const C=twrCabin();C.door=0;C.st='idle';C.to=null;C.g.visible=true;C.g.position.set(tw.D.x,fr.y,tw.D.z);C.g.rotation.y=fr.f;twrScreen(true);
+    const[x,z]=twrW(0,tw.lobW-2.4,0);P.x=x;P.z=z;P.y=fr.y;P.vy=0;P.h=Math.PI;cam.yaw=Math.PI;camera.position.set(x,fr.y+2.4,z+3.5);sfx('door');
+    showPrompt(L('Chào mừng đến '+tw.n[0]+' · quầy vé ở bên phải','Welcome to '+tw.n[1]+' · tickets on your right'),3);});}
+function twrLeave(){fade(()=>{const tw=SKYT.T;twrOff();P.x=tw.D.x;P.z=tw.D.z+tw.out;P.h=0;cam.yaw=0;P.y=heightAt(P.x,P.z);P.vy=0;sfx('door');});}
 function twrBuy(){if(SKYT.ticket){showPrompt(L('Bạn đã có vé · xếp hàng vào thang máy','You have a ticket · queue for the lift'),2);return;}
   if(save.money<SKYT.price){showPrompt(L('Không đủ tiền mua vé ','Not enough money for a ticket ')+'('+fmt$(SKYT.price)+')',2);return;}
   save.money-=SKYT.price;SKYT.ticket=true;SKYT.used=false;twrTicket(true);try{sfx('cash');}catch(_){}writeSave();
   banner(L('ĐÃ MUA VÉ SKYDECK','SKYDECK TICKET BOUGHT'),L('Vé dùng 1 lần · xếp hàng rồi vào thang máy','Single-use ticket · join the queue, then take the lift'),3.2);}
 function twrUI(){if(SKYT.el)return;tuneBuild();SKYT.el=document.createElement('div');SKYT.el.className='nc-tn';SKYT.el.hidden=true;hudEl.appendChild(SKYT.el);}
 function twrOpen(){if(shopOpen||mapOpen)return;const C=SKYT.cab;if(!C||C.st!=='idle')return;twrUI();SKYT.open=true;freeMouse();keys.clear();const e=invEsc,cur=SKYT.fl;
-  let h=`<div class="nc-tnbox" style="width:min(520px,95vw);border-color:rgba(217,178,76,.55)"><div class="nc-tnhead"><h3><small style="color:#d9b24c">${e(L('Thang máy · bấm chọn tầng','Lift · choose a floor'))}</small>${e(L('Tháp Thiên Vân','Thien Van Tower'))}</h3><span>${e(SKYT.ticket?L('🎫 Có vé','🎫 Ticket'):'')}</span></div><div class="nc-tnlist">`;
-  SKYT.F.forEach((F,j)=>{const on=j===cur,m=Math.round(twrFrame(j).y-(SKYT.y0||3));h+=`<button type="button" class="nc-tnit${on?' on':''}" data-j="${j}"${on?' disabled':''}><span class="k">${j+1}</span><span><b>${e(L(F.n[0],F.n[1]))}</b><small>${e(on?L('Bạn đang ở đây','You are here'):L(F.d[0],F.d[1]))}</small></span><span class="p">${m} m</span></button>`;});
+  let h=`<div class="nc-tnbox" style="width:min(520px,95vw);border-color:rgba(217,178,76,.55)"><div class="nc-tnhead"><h3><small style="color:#d9b24c">${e(L('Thang máy · bấm chọn tầng','Lift · choose a floor'))}</small>${e(L(SKYT.T.n[0],SKYT.T.n[1]))}</h3><span>${e(SKYT.ticket?L('🎫 Có vé','🎫 Ticket'):'')}</span></div><div class="nc-tnlist">`;
+  SKYT.T.F.forEach((F,j)=>{const on=j===cur,m=Math.round(twrFrame(j).y-SKYT.T.y0);h+=`<button type="button" class="nc-tnit${on?' on':''}" data-j="${j}"${on?' disabled':''}><span class="k">${j+1}</span><span><b>${e(L(F.n[0],F.n[1]))}</b><small>${e(on?L('Bạn đang ở đây','You are here'):L(F.d[0],F.d[1]))}</small></span><span class="p">${m} m</span></button>`;});
   h+=`</div><div class="nc-tnfoot"><p>${e(L('Bấm số 1-6 hoặc chạm để chọn tầng · E để đóng','Press 1-6 or tap a floor · E to close'))}</p><button type="button" class="nc-tnx">${e(L('Đóng','Close'))}</button></div></div>`;
   SKYT.el.innerHTML=h;SKYT.el.querySelectorAll('[data-j]').forEach(b=>b.addEventListener('click',()=>twrPick(+b.dataset.j)));SKYT.el.querySelector('.nc-tnx').addEventListener('click',()=>twrClose());SKYT.el.hidden=false;sfx('door');}
 function twrClose(){if(!SKYT.open)return;SKYT.open=false;if(SKYT.el)SKYT.el.hidden=true;backMouse();}
 function twrKeyIn(k){if(k==='e'||k==='escape'||k==='backspace'){twrClose();return;}if(/^[1-6]$/.test(k))twrPick(+k-1);}
 function twrPick(j){twrClose();twrGo(j);}
-function twrGo(j){const C=SKYT.cab;if(!SKYT.on||!C||C.st!=='idle'||j===SKYT.fl||!SKYT.F[j])return;
+function twrGo(j){const C=SKYT.cab;if(!SKYT.on||!C||C.st!=='idle'||j===SKYT.fl||!SKYT.T.F[j])return;
   if(!SKYT.used){if(!SKYT.ticket){showPrompt(L('Cần vé để đi thang máy','You need a ticket for the lift'),2);return;}SKYT.ticket=false;SKYT.used=true;twrTicket(false);showPrompt(L('Đã soát vé · chúc bạn ngắm cảnh vui!','Ticket checked · enjoy the view!'),2.2);}
   C.to=j;C.st='closing';try{sfx('door');}catch(_){}twrScreen(true);}
-function twrOff(){if(!SKYT.on&&!SKYT.ticket)return;for(const g of SKYT.G)if(g)g.visible=false;if(SKYT.cab){SKYT.cab.g.visible=false;SKYT.cab.st='idle';SKYT.cab.to=null;}
-  SKYT.on=false;SKYT.fl=-1;SKYT.ticket=false;SKYT.used=false;twrTicket(false);if(NVX.towerCol)NVX.towerCol.off=false;twrClose();}
+function twrOff(){if(!SKYT.on&&!SKYT.ticket)return;const tw=SKYT.T;if(tw)for(const g of tw.G)if(g)g.visible=false;if(SKYT.cab){SKYT.cab.g.visible=false;SKYT.cab.st='idle';SKYT.cab.to=null;}
+  SKYT.on=false;SKYT.fl=-1;SKYT.ticket=false;SKYT.used=false;twrTicket(false);if(tw&&tw.col)tw.col.off=false;twrClose();}
 /* keep a point on the floor: glass walls, the lift core (open at its door while the doors are open), the cabin, and in the lobby the
    ticket desk and the rope queue (the queue ropes stop mattering once the ticket has been used) */
-function twrClamp(i,x,z,m,camMode){const F=SKYT.F[i],f=SKYT.f,W=SKYT.w-(F.roof?1:.75)-m,C=TWC.C,CI=TWC.CI,DW=TWC.DW,cab=SKYT.cab,open=cab&&cab.door>.85;let[lx,lz]=twrLoc(x,z,f);
+function twrClamp(i,x,z,m,camMode){const F=SKYT.T.F[i],f=SKYT.f,W=SKYT.w-(F.roof?1:.75)-m,C=TWC.C,CI=TWC.CI,DW=TWC.DW,cab=SKYT.cab,open=cab&&cab.door>.85;let[lx,lz]=twrLoc(x,z,f);
   const box=(x0,x1,z0,z1)=>{x0-=m;x1+=m;z0-=m;z1+=m;if(lx>x0&&lx<x1&&lz>z0&&lz<z1){const a=lx-x0,b=x1-lx,c=lz-z0,d=z1-lz,mn=Math.min(a,b,c,d);if(mn===a)lx=x0;else if(mn===b)lx=x1;else if(mn===c)lz=z0;else lz=z1;}};
   if(Math.abs(lx)<C&&Math.abs(lz)<C&&(Math.abs(lx)<CI&&Math.abs(lz)<CI||open&&Math.abs(lx)<DW-m)){const door=open&&Math.abs(lx)<DW-m;lx=clamp(lx,-CI+m,CI-m);lz=clamp(lz,-CI+m,door?C+1:CI-m);if(lz>CI-m)lx=clamp(lx,-DW+m,DW-m);return twrW(lx,lz,f);}
   lx=clamp(lx,-W,W);lz=clamp(lz,-W,W);
   if(open){box(-C,-DW,-C,C);box(DW,C,-C,C);box(-C,C,-C,CI);}else box(-C,C,-C,C);
   if(F.lobby&&!camMode){const D2=TWDESK;box(D2[0],D2[1],D2[2]-1.5,D2[3]);if(!SKYT.used)for(const q of TWQ)box(q[0],q[1],q[2],q[3]);}
   return twrW(lx,lz,f);}
-function twrTick(dt){if(!NVX.built)return;if(!SKYT.built)twrBuild();
+function twrTick(dt){if(!NVX.built)return;if(!SKYT.built){SKYT.built=true;for(const id in TWR)twrBuild(TWR[id]);}
   if(!SKYT.on){if(SKYT.ticket)twrOff();return;}
-  if(P.car||P.inside||P.plane||P.boat||hyp(P.x-NV.D.x,P.z-NV.D.z)>SKYT.w*1.5+3||P.hp<=0){twrOff();return;}
-  const C=SKYT.cab,F=SKYT.F[SKYT.fl];if(SKYT.cashier&&F&&F.lobby)animHuman(SKYT.cashier,dt,0,time);
+  const tw=SKYT.T;if(P.car||P.inside||P.plane||P.boat||hyp(P.x-tw.D.x,P.z-tw.D.z)>Math.max(SKYT.w,tw.lobW)*1.5+3||P.hp<=0){twrOff();return;}
+  const C=SKYT.cab,F=tw.F[SKYT.fl];if(tw.cashier&&F&&F.lobby)animHuman(tw.cashier,dt,0,time);
   if(C){const inCab=twrInCab(P.x,P.z);
     if(C.st==='idle'){const want=F.lobby&&!SKYT.ticket&&!SKYT.used&&!inCab?0:1;C.door+=(want>C.door?1:-1)*Math.min(Math.abs(want-C.door),dt*1.3);}
-    else if(C.st==='closing'){C.door=Math.max(0,C.door-dt*1.1);if(C.door<=0){if(!inCab){C.st='idle';C.to=null;}else{const a=twrFrame(SKYT.fl),b=twrFrame(C.to);C.from=a.y;C.ty=b.y;C.f0=a.f;C.f1=b.f;C.t=0;C.dur=Math.min(9,2.2+Math.abs(b.y-a.y)/45);C.st='moving';if(SKYT.G[SKYT.fl])SKYT.G[SKYT.fl].visible=false;}}}
+    else if(C.st==='closing'){C.door=Math.max(0,C.door-dt*1.1);if(C.door<=0){if(!inCab){C.st='idle';C.to=null;}else{const a=twrFrame(SKYT.fl),b=twrFrame(C.to);C.from=a.y;C.ty=b.y;C.f0=a.f;C.f1=b.f;C.t=0;C.dur=Math.min(9,2.2+Math.abs(b.y-a.y)/45);C.st='moving';if(tw.G[SKYT.fl])tw.G[SKYT.fl].visible=false;}}}
     else if(C.st==='moving'){C.t+=dt;const k=clamp(C.t/C.dur,0,1),e=k*k*(3-2*k),[lx,lz]=twrLoc(P.x,P.z,SKYT.f);const y1=C.from+(C.ty-C.from)*e,f1=C.f0+(C.f1-C.f0)*e;{const[ax,az]=twrLoc(camera.position.x,camera.position.z,SKYT.f),cq=twrW(ax,az,f1);camera.position.set(cq[0],camera.position.y+y1-SKYT.y,cq[1]);}SKYT.y=y1;SKYT.f=f1;
       const q=twrW(lx,lz,SKYT.f);P.x=q[0];P.z=q[1];P.y=SKYT.y;P.vy=0;C.g.position.y=SKYT.y;C.g.rotation.y=SKYT.f;if(k>.04&&k<.96)cam.shake=Math.max(cam.shake||0,.01);
       if(k>=1){const fr=twrFrame(C.to);SKYT.fl=C.to;SKYT.y=fr.y;SKYT.f=fr.f;SKYT.w=fr.w;twrFloorG(C.to).visible=true;C.st='opening';try{robDing();}catch(_){}}}
-    else if(C.st==='opening'){C.door=Math.min(1,C.door+dt*1.1);if(C.door>=1){C.st='idle';const Fn=SKYT.F[SKYT.fl];C.to=null;banner(L(Fn.n[0],Fn.n[1]),L(Fn.d[0],Fn.d[1]),3);}}
+    else if(C.st==='opening'){C.door=Math.min(1,C.door+dt*1.1);if(C.door>=1){C.st='idle';const Fn=tw.F[SKYT.fl];C.to=null;banner(L(Fn.n[0],Fn.n[1]),L(Fn.d[0],Fn.d[1]),3);}}
     const o=C.door*(TWC.DW-.05);C.dL.position.x=-TWC.DW/2-o;C.dR.position.x=TWC.DW/2+o;twrScreen(false);}
   const q=twrClamp(SKYT.fl,P.x,P.z,.35);P.x=q[0];P.z=q[1];if(P.y<SKYT.y-.5){P.y=SKYT.y;P.vy=0;}}
-function twrCam(cx,cy,cz,t){const F=SKYT.F[SKYT.fl];if(twrInCab(P.x,P.z)){const[tx,tz]=twrLoc(t.x,t.z,SKYT.f);let[lx,lz]=twrLoc(cx,cz,SKYT.f);const CI=TWC.CI-.25;
+function twrCam(cx,cy,cz,t){const F=SKYT.T.F[SKYT.fl];if(twrInCab(P.x,P.z)){const[tx,tz]=twrLoc(t.x,t.z,SKYT.f);let[lx,lz]=twrLoc(cx,cz,SKYT.f);const CI=TWC.CI-.25;
     const dx=lx-tx,dz=lz-tz;let k=1;if(Math.abs(dx)>1e-3)k=Math.min(k,Math.max(0,((dx>0?CI:-CI)-tx)/dx));if(Math.abs(dz)>1e-3)k=Math.min(k,Math.max(0,((dz>0?CI:-CI)-tz)/dz));
     lx=tx+dx*k;lz=tz+dz*k;const q=twrW(lx,lz,SKYT.f);return[q[0],clamp(t.y+(cy-t.y)*Math.max(k,.5),SKYT.y+.8,SKYT.y+TWC.H-.3),q[1]];}
   let k=1;for(;k>.15;k-=.05){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,q=twrClamp(SKYT.fl,x,z,.2,true);if(Math.hypot(q[0]-x,q[1]-z)<.01)break;}
@@ -6304,7 +6330,7 @@ function nvAI(c,dt){const a=c.nv;let R=a.R,n=R.pts.length;const near=j=>{const p
 const NVS={here:null,mtTip:false,sumIn:false,mudT:0};
 const NV_OFFR={jeep:1,pickup:1,suv:1,p_raptor:1,p_titan:1};
 function nvMud(x,z){if(x<NV.OR.x0-22||x>NV.OR.x1+22||z<NV.OR.z0-22||z>NV.OR.z1+22)return 0;const dx=Math.max(NV.OR.x0-x,x-NV.OR.x1,0),dz=Math.max(NV.OR.z0-z,z-NV.OR.z1,0);let k=1-nvSm(Math.hypot(dx,dz)/22);if(k<=0)return 0;for(const m of NVX.MUD)if(m.h<0&&Math.hypot(x-m.x,z-m.z)<m.r)k+=1.2;return k;}
-function nvTick(dt){if(!NVX.built)return;const t=P.inside&&P.outside?P.outside:(P.car||P);NVX.grp.visible=!P.inside&&(camera.position.x>560||t.x>560);if(NVX.brg)NVX.brg.visible=!P.inside;
+function nvTick(dt){if(!NVX.built)return;const t=P.inside&&P.outside?P.outside:(P.car||P);NVX.grp.visible=!P.inside&&(camera.position.x>560||t.x>560||SKYT.on&&SKYT.y>40);if(NVX.brg)NVX.brg.visible=!P.inside;
   const here=nvHere();if(NVS.here===null)NVS.here=here;else if(here!==NVS.here){NVS.here=here;if(!P.inside){if(here)banner('NOVATERRA CITY',L('Thành phố tương lai · bấm M để xem bản đồ mới','City of the future · press M for the new map'),3.6);else banner('NEXUS CITY',L('Chào mừng trở lại · bấm M để xem bản đồ','Welcome back · press M for the map'),3);}}
   if(P.inside)return;
   const c=P.car;
@@ -6899,7 +6925,7 @@ function playerUpdate(dt){
   const p=resolve(P.x,P.z,.38);if(p){P.x+=p[0];P.z+=p[1];}
   for(const c of cars){const dx=P.x-c.x,dz=P.z-c.z;if(dx*dx+dz*dz>16)continue;const fx2=Math.sin(c.h),fz2=Math.cos(c.h),lz=dx*fx2+dz*fz2,lx=dx*-fz2+dz*fx2;if(Math.abs(lx)<1.35&&Math.abs(lz)<2.6){const sp=Math.abs(c.vf);if(sp>6&&c!==P.car){hurtPlayer(sp*2.4,c);if(P.hp>0){P.koT=1.4;P.H.ko=1;setTimeout(()=>{P.H.ko=0;},1100);}P.x+=fx2*Math.sign(c.vf)*2;P.z+=fz2*Math.sign(c.vf)*2;}else{const ox=1.35-Math.abs(lx),oz=2.6-Math.abs(lz);if(ox<oz){P.x+=-fz2*Math.sign(lx)*ox;P.z+=fx2*Math.sign(lx)*ox;}else{P.x+=fx2*Math.sign(lz)*oz;P.z+=fz2*Math.sign(lz)*oz;}}}}
   for(const n2 of npcs){if(n2.state==='down')continue;const dx=P.x-n2.x,dz=P.z-n2.z,d=hyp(dx,dz);if(d<.7&&d>0){P.x+=dx/d*(.7-d)*.5;P.z+=dz/d*(.7-d)*.5;n2.x-=dx/d*(.7-d)*.5;n2.z-=dz/d*(.7-d)*.5;}}
-  const hws=!P.inside&&HWY.built?hwySurf(P.x,P.z,P.y):null;const ground=MALLS[P.inside]?mallGround(P.x,P.z,P.y):HGROUND[P.inside]?HGROUND[P.inside](P.x,P.z,P.y):hws!=null?hws:(()=>{const b=blockAt(P.x,P.z);return b&&P.x>b.x0&&P.x<b.x1&&P.z>b.z0&&P.z<b.z1&&!inCut(b,P.x,P.z)?.25:seaGround(P.x,P.z);})();
+  const hws=!P.inside&&HWY.built?hwySurf(P.x,P.z,P.y):null;const ground=SKYT.on&&!P.inside&&twrIn(P.x,P.z)?SKYT.y:MALLS[P.inside]?mallGround(P.x,P.z,P.y):HGROUND[P.inside]?HGROUND[P.inside](P.x,P.z,P.y):hws!=null?hws:(()=>{const b=blockAt(P.x,P.z);return b&&P.x>b.x0&&P.x<b.x1&&P.z>b.z0&&P.z<b.z1&&!inCut(b,P.x,P.z)?.25:seaGround(P.x,P.z);})();
   if(jump&&P.y<=ground+.001)P.vy=6.5;P.vy-=20*dt;P.y+=P.vy*dt;if(P.y<ground){P.y=ground;P.vy=0;}
   const near=npcs.some(n2=>n2.state==='fight'&&hyp(n2.x-P.x,n2.z-P.z)<4);P.H.guard=near||time-P.lastPunch<1.2?1:0;
   P.H.root.position.set(P.x,P.y,P.z);P.H.root.rotation.y=P.h;animHuman(P.H,dt,spd,time);trayUpdate();
@@ -8697,7 +8723,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{nv:{SKYT,TWC,twrGo,twrOpen,twrBuy,twrOption,twrFrame,twrEnter,twrLeave,twrLoc,twrW,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{nv:{SKYT,TWC,TWR,twrGo,twrOpen,twrBuy,twrOption,twrFrame,twrEnter,twrLeave,twrLoc,twrW,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
