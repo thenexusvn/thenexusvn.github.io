@@ -226,7 +226,7 @@ function facade(style,p){
   },{aniso:16});
   const emi=makeTex(S,S,(g)=>{g.fillStyle='#000';g.fillRect(0,0,S,S);for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(lit[r*4+c]){const[wx,wy,ww,wh]=win,X=c*C+wx*C,Y=r*C+wy*C,W=ww*C,H=wh*C;const tint=pick(style==='glass'?['#a88050','#8a7450','#7f8ea8','#b08a58']:['#ffbf70','#ffd394','#ffe2b5','#f4a95c','#bcd6ff','#ffc98a']),k=rnd(.55,1);const gr=g.createLinearGradient(0,Y,0,Y+H);gr.addColorStop(0,tint);gr.addColorStop(1,shadeHex(tint,-38*k));g.globalAlpha=k;g.fillStyle=gr;g.fillRect(X,Y,W,H);const v=Math.random();g.fillStyle='rgba(0,0,0,.55)';if(v<.25){for(let y=Y+H*.06;y<Y+H*.6;y+=H*.09)g.fillRect(X,y,W,H*.035);}else if(v<.5){g.fillRect(X,Y,W*rnd(.2,.38),H);g.fillRect(X+W*rnd(.62,.8),Y,W,H);}else if(v<.62){g.fillRect(X+W*.3,Y+H*.45,W*.22,H*.55);g.beginPath();g.arc(X+W*.41,Y+H*.38,W*.08,0,7);g.fill();}g.globalAlpha=1;}});
   const fm=new T.MeshStandardMaterial({map,emissiveMap:emi,emissive:new T.Color(1,1,1),emissiveIntensity:style==='glass'?.5:.75,roughness:style==='glass'?(ENV_OK?.18:.4):.85,metalness:style==='glass'&&ENV_OK?.55:0,envMapIntensity:style==='glass'?1:.4});
-  fm.userData.style=style;fm.userData.wall=p.wall||(style==='brick'?'#7d4535':p.frame);fm.userData.trim=p.trim;fm.userData.frame=p.frame;fm.userData.baseE=fm.emissiveIntensity;fm.userData.baseEnv=fm.envMapIntensity;NIGHTM.push(fm);return fm;
+  fm.userData.style=style;fm.userData.lit=lit;fm.userData.win=win;fm.userData.p=p;fm.userData.wall=p.wall||(style==='brick'?'#7d4535':p.frame);fm.userData.trim=p.trim;fm.userData.frame=p.frame;fm.userData.baseE=fm.emissiveIntensity;fm.userData.baseEnv=fm.envMapIntensity;NIGHTM.push(fm);return fm;
 }
 const NIGHTM=[];
 const FAC={
@@ -252,6 +252,94 @@ const FAC={
   white:facade('stone',{wall:'#d6d6d2',trim:'#e8e8e4'}),
   policeBlue:facade('apt',{wall:'#3f63a8',trim:'#e9eef8'})
 };
+/* ---------- MELTDOWN REAL CITY: walls become real photos (Poly Haven, CC0): red and brown brick, plaster, stucco, sandstone, concrete,
+   with deep-set windows (frames, glazing bars, stone sills and lintels, curtains and blinds, air-con boxes, rain streaks),
+   a relief map so windows sit inside the wall, and a gloss map so only the glass reflects the sky. Meltdown only. ---------- */
+const RFAC=INSANE&&!MOBILE?{
+  aptPink:{ph:'red_brick_03',wall:'#7e4637',trim:'#c8c0b0',fr:'#ebe7df'},
+  aptMint:{ph:'brown_brick_02',wall:'#6a5244',trim:'#b9ae9c',fr:'#2f2b27'},
+  aptPeach:{ph:'yellow_brick',wall:'#a08a68',trim:'#d9d2c4',fr:'#f0ece4'},
+  aptCream:{ph:'beige_wall_001',wall:'#b3a993',trim:'#d6cfc0',fr:'#3a3632'},
+  aptLav:{ph:'grey_plaster',wall:'#8d8b86',trim:'#c9c6bf',fr:'#e9e7e2'},
+  decoPink:{ph:'sandstone_brick_wall_01',wall:'#a8916f',trim:'#cbbd9f',fr:'#2c2a27'},
+  decoTeal:{ph:'concrete_wall_008',wall:'#8e8d88',trim:'#b5b3ac',fr:'#26282a'},
+  decoYellow:{ph:'yellow_plaster',wall:'#b49d6a',trim:'#dcd3bd',fr:'#f0ede6'},
+  decoWhite:{ph:'white_stucco',wall:'#c4beb2',trim:'#e0dbd0',fr:'#2c2c2c'},
+  brick:{ph:'dark_brick_wall',wall:'#5a3a30',trim:'#a59c8c',fr:'#1f1f1f'},
+  houseWhite:{ph:'white_plaster_rough_01',wall:'#cfcac0',trim:'#ebe8e1',fr:'#f2f0ea'},
+  houseBlue:{ph:'painted_plaster_wall',wall:'#7d93a6',trim:'#e6e4de',fr:'#f2f0ea',tint:'#6f8aa3'},
+  houseYellow:{ph:'yellow_plaster_02',wall:'#b9a46f',trim:'#e8e1d0',fr:'#f2f0ea'},
+  houseSage:{ph:'plastered_wall_02',wall:'#959f88',trim:'#e6e4dc',fr:'#f2f0ea',tint:'#8c9a80'},
+  stone:{ph:'stone_brick_wall_001',wall:'#9c917c',trim:'#c6bca6',fr:'#2a2826'},
+  white:{ph:'concrete_wall_008',wall:'#a9a7a1',trim:'#c9c7c1',fr:'#2a2c2e'},
+  policeBlue:{ph:'plastered_wall',wall:'#3d5a92',trim:'#e4e8f0',fr:'#f0f2f6',tint:'#3a5a9a'}
+}:null;
+if(RFAC)for(const k in RFAC){const m=FAC[k];if(!m)continue;m.userData.wall=RFAC[k].wall;m.userData.trim=RFAC[k].trim;}
+function rfDraw(m,R,dif,nor){const g=m.map.image.getContext('2d'),st=m.userData.style,lit=m.userData.lit,win=m.userData.win,u=C;
+  let sd=(m.id*7919)%2147483647||1;const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  // 1. the photo wall, tiled about every 2.6 m, then tinted for painted plaster
+  const TL=5,ts=S/TL;g.globalCompositeOperation='source-over';g.globalAlpha=1;for(let y=0;y<TL;y++)for(let x=0;x<TL;x++)g.drawImage(dif,x*ts,y*ts,ts+1,ts+1);
+  if(R.tint){g.globalCompositeOperation='color';g.globalAlpha=.55;g.fillStyle=R.tint;g.fillRect(0,0,S,S);g.globalCompositeOperation='multiply';g.globalAlpha=.35;g.fillRect(0,0,S,S);g.globalCompositeOperation='source-over';g.globalAlpha=1;}
+  // soft dirt and damp patches
+  for(let i=0;i<26;i++){const x=r()*S,y=r()*S,rr=u*(.15+r()*.5),gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,'rgba(35,30,24,.16)');gr.addColorStop(1,'rgba(35,30,24,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2);}
+  // floor bands: a thin stone string course every storey on brick/stone
+  if(st==='brick'||st==='stone'||st==='deco'){for(let rw=0;rw<4;rw++){const y=rw*u+u*.955;g.fillStyle=R.trim;g.fillRect(0,y,S,u*.03);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,y+u*.03,S,u*.012);}}
+  // 2. normal map (relief) and gloss map at half size
+  const H2=S/2,nc=document.createElement('canvas');nc.width=nc.height=H2;const n=nc.getContext('2d');n.fillStyle='rgb(128,128,255)';n.fillRect(0,0,H2,H2);
+  if(nor){n.globalAlpha=.85;const t2=H2/TL;for(let y=0;y<TL;y++)for(let x=0;x<TL;x++)n.drawImage(nor,x*t2,y*t2,t2+1,t2+1);n.globalAlpha=1;}
+  const rc=document.createElement('canvas');rc.width=rc.height=H2;const q=rc.getContext('2d');q.fillStyle='rgb(235,235,235)';q.fillRect(0,0,H2,H2);
+  const K=.5,NR=(x,y,w,h,c)=>{n.fillStyle=c;n.fillRect(x*K,y*K,w*K,h*K);},RO=(x,y,w,h,v)=>{q.fillStyle=`rgb(${v},${v},${v})`;q.fillRect(x*K,y*K,w*K,h*K);};
+  const UP='rgb(128,222,212)',DN='rgb(128,34,212)',LT='rgb(34,128,212)',RT='rgb(222,128,212)',FL='rgb(128,128,255)';
+  const curt=['#d9cfbd','#c9b79a','#e8e2d6','#a8b4bf','#b59a8a','#8c7b6a','#d4c6a8'];
+  for(let rw=0;rw<4;rw++)for(let c=0;c<4;c++){const[wx,wy,ww,wh]=win,X=c*u+wx*u,Y=rw*u+wy*u,W=ww*u,Hh=wh*u,L=lit[rw*4+c];
+    const rv=u*.028,fr=Math.max(3,u*.016);
+    // lintel above and sill below (stone or painted)
+    const lx=X-u*.035,lw=W+u*.07;
+    if(st!=='deco'){g.fillStyle=R.trim;g.fillRect(lx,Y-u*.06,lw,u*.06);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(lx,Y-u*.06,lw,u*.008);
+      if(st==='brick'||st==='apt'){g.fillStyle='rgba(0,0,0,.12)';for(let k=1;k<7;k++)g.fillRect(lx+lw*k/7,Y-u*.06,1.5,u*.06);}
+      NR(lx,Y-u*.064,lw,u*.01,UP);NR(lx,Y-u*.004,lw,u*.008,DN);}
+    // the dark opening with the reveal (wall thickness)
+    g.fillStyle='#141312';g.fillRect(X,Y,W,Hh);
+    const gx=X+rv,gy=Y+rv,gw=W-rv*2,gh=Hh-rv;
+    // glass: sky reflection at the top, darker room below
+    const sky=r(),gr=g.createLinearGradient(0,gy,0,gy+gh);gr.addColorStop(0,sky<.5?'#9aabba':'#b8c2c8');gr.addColorStop(.35,'#56646f');gr.addColorStop(1,'#1d2227');g.fillStyle=gr;g.fillRect(gx,gy,gw,gh);
+    // inside the room: curtains, blinds, or a dark room with a lamp shape
+    const v=r();if(v<.4){const cc=curt[(r()*curt.length)|0];g.fillStyle=cc;g.globalAlpha=.78;const side=r();if(side<.5){g.fillRect(gx,gy,gw*.32,gh);g.fillRect(gx+gw*.68,gy,gw*.32,gh);}else g.fillRect(gx,gy,gw,gh*(.4+r()*.5));
+      g.globalAlpha=.25;g.fillStyle='#000';for(let k=0;k<8;k++)g.fillRect(gx+gw*k/8,gy,1.5,gh);g.globalAlpha=1;}
+    else if(v<.62){g.fillStyle='rgba(225,220,205,.7)';const bh=gh*(.3+r()*.6);g.fillRect(gx,gy,gw,bh);g.fillStyle='rgba(0,0,0,.22)';for(let y=gy;y<gy+bh;y+=Math.max(3,u*.012))g.fillRect(gx,y,gw,1.2);}
+    else if(v<.72){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(gx+gw*.2,gy+gh*.5,gw*.25,gh*.5);}
+    // sky reflection streak
+    g.save();g.beginPath();g.rect(gx,gy,gw,gh);g.clip();g.fillStyle='rgba(255,255,255,.10)';g.beginPath();const sx=gx+gw*(r()*.6);g.moveTo(sx,gy+gh);g.lineTo(sx+gw*.35,gy);g.lineTo(sx+gw*.55,gy);g.lineTo(sx+gw*.2,gy+gh);g.fill();g.restore();
+    // frames and glazing bars
+    g.fillStyle=R.fr;g.fillRect(gx,gy,gw,fr);g.fillRect(gx,gy+gh-fr,gw,fr);g.fillRect(gx,gy,fr,gh);g.fillRect(gx+gw-fr,gy,fr,gh);
+    const nb=st==='deco'?3:1;for(let k=1;k<=nb;k++)g.fillRect(gx+gw*k/(nb+1)-fr/2,gy,fr,gh);
+    if(st!=='deco'&&st!=='stone'){g.fillRect(gx,gy+gh*.32,gw,fr);}
+    if(st==='stone'){g.fillRect(gx,gy+gh*.25,gw,fr);g.fillRect(gx,gy+gh*.6,gw,fr);}
+    // reveal shadows: the top and one side of the opening are in shade
+    const sh=g.createLinearGradient(0,Y,0,Y+u*.09);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(X,Y,W,u*.09);
+    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(X,Y,rv,Hh);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(X+W-rv,Y,rv,Hh);
+    NR(X,Y,W,rv,DN);NR(X,Y,rv,Hh,RT);NR(X+W-rv,Y,rv,Hh,LT);NR(gx,gy,gw,gh,FL);
+    RO(gx,gy,gw,gh,L?60:22);RO(gx,gy,gw,fr,150);RO(gx,gy+gh-fr,gw,fr,150);
+    // sill: lit top, shadow under, rain streaks
+    const sy=Y+Hh;g.fillStyle=R.trim;g.fillRect(X-u*.045,sy,W+u*.09,u*.04);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(X-u*.045,sy,W+u*.09,u*.008);
+    g.fillStyle='rgba(0,0,0,.4)';g.fillRect(X-u*.04,sy+u*.04,W+u*.08,u*.014);
+    NR(X-u*.045,sy,W+u*.09,u*.012,UP);NR(X-u*.045,sy+u*.03,W+u*.09,u*.01,DN);
+    for(let k=0;k<7;k++){const x=X+r()*W,len=u*(.12+r()*.45),sg=g.createLinearGradient(0,sy+u*.05,0,sy+u*.05+len);sg.addColorStop(0,'rgba(30,26,22,.3)');sg.addColorStop(1,'rgba(30,26,22,0)');g.fillStyle=sg;g.fillRect(x,sy+u*.05,1+r()*3,len);}
+    // window air-con box on some flats
+    if((st==='apt'||st==='brick')&&r()<.16){const aw=W*.34,ah=u*.11,ax=X+W*(r()<.5?.1:.56),ay=sy-ah*.95;g.fillStyle='#bdbab2';g.fillRect(ax,ay,aw,ah);g.fillStyle='rgba(0,0,0,.35)';for(let k=0;k<6;k++)g.fillRect(ax+aw*.08,ay+ah*(.15+k*.12),aw*.84,1.5);g.fillStyle='rgba(0,0,0,.5)';g.fillRect(ax,ay+ah,aw,u*.02);
+      NR(ax,ay,aw,ah*.12,UP);NR(ax,ay,aw*.06,ah,LT);NR(ax+aw*.94,ay,aw*.06,ah,RT);RO(ax,ay,aw,ah,120);}
+    // apartment balconies keep their railings
+    if(st==='apt'&&rw%2===0&&m.userData.p&&m.userData.p.balcony){const bx=c*u+u*.1,bw=u*.8,by=rw*u+u*.8;g.fillStyle='#24252a';g.fillRect(bx,by,bw,u*.022);for(let k=0;k<=14;k++)g.fillRect(bx+k*bw/14,by,2.2,u*.13);g.fillRect(bx,by+u*.13,bw,u*.03);
+      g.fillStyle='rgba(0,0,0,.3)';g.fillRect(bx,by+u*.16,bw,u*.03);NR(bx,by+u*.13,bw,u*.012,UP);RO(bx,by,bw,u*.16,90);}
+  }
+  m.map.needsUpdate=true;
+  const mk=cv=>{const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=MAXANISO?Math.min(16,MAXANISO):16;return t;};
+  const nt=mk(nc),rt=mk(rc);nt.repeat.copy(m.map.repeat);rt.repeat.copy(m.map.repeat);
+  m.normalMap=nt;m.normalScale=new T.Vector2(1.1,1.1);m.roughnessMap=rt;m.roughness=1;m.envMapIntensity=.9;m.userData.baseEnv=.9;m.needsUpdate=true;}
+async function rfLoad(){if(!RFAC)return;const base=n=>'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/'+n+'/'+n+'_';const cache={};
+  for(const k in RFAC){const m=FAC[k];if(!m||!m.userData.lit)continue;const n=RFAC[k].ph;
+    try{if(!cache[n])cache[n]=Promise.all([pbrImg(base(n)+'diff_1k.jpg'),pbrImg(base(n)+'nor_gl_1k.jpg').catch(()=>null)]);const[d,nm]=await cache[n];rfDraw(m,RFAC[k],d,nm);}catch(e){console.warn('realfac',k,e);}}}
+if(RFAC)setTimeout(rfLoad,1200);
 /* ---------- foliage: alpha-tested leaf cards (much fuller and softer than solid blobs) ---------- */
 const LEAFTX=makeTex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);
   for(let i=0;i<340;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*112,x=128+Math.cos(a)*rr,y=128+Math.sin(a)*rr*.92,l=5+Math.random()*9,v=150+Math.random()*95|0;
@@ -6653,7 +6741,7 @@ function adapt(raw){if(lowQ||paused||ULTRA)return;perfT+=raw;perfN++;if(perfT>4)
    vignette, film grain and FXAA. Off on phones and switched off automatically if the frame rate drops. ---------- */
 const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',w:1,h:1,ao:ULTRA,gr:ULTRA,dof:0,focus:20};
   const depthOK=gl2||!!renderer.extensions.get('WEBGL_depth_texture');if(!depthOK){o.ao=o.gr=false;}
-  const AOS=INSANE?28:12,GRS=INSANE?96:48;
+  const AOS=INSANE?28:12,GRS=INSANE?96:48,HZB=lin('#b6ae9a');
   const mkRT=(w,h,ms,depth)=>{const opt={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.UnsignedByteType};
     const rt=ms&&gl2&&T.WebGLMultisampleRenderTarget?new T.WebGLMultisampleRenderTarget(w,h,opt):new T.WebGLRenderTarget(w,h,opt);if(rt.samples!==undefined&&ms)rt.samples=4;
     if(depth){rt.depthTexture=new T.DepthTexture(w,h);rt.depthTexture.type=gl2?T.UnsignedIntType:T.UnsignedShortType;}return rt;};
@@ -6686,7 +6774,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
     {tDiffuse:{value:null},tDepth:{value:null},sun:{value:new T.Vector2(.5,.5)},aspect:{value:1}});
   const grBlur=pass(`uniform sampler2D tDiffuse;uniform vec2 sun;varying vec2 vUv;
     void main(){vec2 d=(vUv-sun)/${GRS}.*.9;vec2 uv=vUv;vec3 c=vec3(0.);float w=1.;for(int i=0;i<${GRS};i++){uv-=d;c+=texture2D(tDiffuse,uv).rgb*w;w*=${INSANE?'.98':'.96'};}gl_FragColor=vec4(c/${INSANE?'36.':'18.'},1.);}`,{tDiffuse:{value:null},sun:{value:new T.Vector2(.5,.5)}});
-  const fin=pass(`uniform sampler2D tDiffuse,tB1,tB2,tAO,tGR,tDOF,tDepth;uniform vec2 px;uniform float bloom,time,grade,night,grain,aa,aoOn,grI,dof,focus;varying vec2 vUv;${LIN}
+  const fin=pass(`uniform sampler2D tDiffuse,tB1,tB2,tAO,tGR,tDOF,tDepth;uniform vec2 px;uniform float bloom,time,grade,night,grain,aa,aoOn,grI,dof,focus,real,hzK;uniform vec3 hzC;varying vec2 vUv;${LIN}
     float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     vec3 fxaa(vec2 uv){vec3 rgbM=texture2D(tDiffuse,uv).rgb;if(aa<.5)return rgbM;vec3 L=vec3(.299,.587,.114);
       float lM=dot(rgbM,L),lNW=dot(texture2D(tDiffuse,uv+vec2(-1.,-1.)*px).rgb,L),lNE=dot(texture2D(tDiffuse,uv+vec2(1.,-1.)*px).rgb,L),lSW=dot(texture2D(tDiffuse,uv+vec2(-1.,1.)*px).rgb,L),lSE=dot(texture2D(tDiffuse,uv+vec2(1.,1.)*px).rgb,L);
@@ -6699,16 +6787,21 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
       if(dof>.01){float z=-viewZ(texture2D(tDepth,vUv).x);float coc=clamp(abs(z-focus)/max(2.,focus*.6),0.,1.)*dof;c=mix(c,texture2D(tDOF,vUv).rgb,coc);}
       c+=(texture2D(tB1,vUv).rgb*.75+texture2D(tB2,vUv).rgb*.9)*bloom;
       if(grI>.001)c+=texture2D(tGR,vUv).rgb*grI*vec3(1.,.86,.62);
+      // Meltdown: city smog (aerial haze by distance) like a real hazy afternoon
+      if(real>.5){float dd=texture2D(tDepth,vUv).x;if(dd<.99999){float z=-viewZ(dd);float hz=(1.-exp(-max(z-12.,0.)*hzK))*.82;c=mix(c,hzC,hz);}}
       float l=dot(c,vec3(.2126,.7152,.0722));
       // colour grade: richer colour, cool blue-grey shadows, warm amber highlights, a little smog lift
       vec3 g=mix(vec3(l),c,1.06);g*=mix(vec3(.9,.95,1.06),vec3(1.09,1.,.84),smoothstep(.02,.6,l));g=g*.95+vec3(.02,.016,.009);
       c=mix(c,g,grade);
+      // Meltdown: photographic grade, less saturated, olive-grey shadows and warm yellow sunlight
+      if(real>.5){float l3=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l3),c,.72);c*=mix(vec3(.94,.95,.97),vec3(1.08,1.01,.85),smoothstep(0.,.5,l3));}
       c=toS(c);
       // filmic S-curve contrast in display space
       c=mix(c,c*c*(3.-2.*c),.26*grade);
-      vec2 q=vUv-.5;float v=smoothstep(.85,.25,length(q*vec2(1.15,1.)));c*=mix(1.,v,.4+night*.12);
+      if(real>.5){c=mix(c,c*c*(3.-2.*c),.2);c=c*.93+vec3(.042,.038,.03);}
+      vec2 q=vUv-.5;float v=smoothstep(.85,.25,length(q*vec2(1.15,1.)));c*=mix(1.,v,.4+night*.12+real*.14);
       c+=(hash(vUv*vec2(1931.,1213.)+fract(time*7.))-.5)*grain;
-      gl_FragColor=vec4(c,1.);}`,{tDiffuse:{value:null},tB1:{value:null},tB2:{value:null},tAO:{value:null},tGR:{value:null},tDOF:{value:null},tDepth:{value:null},px:{value:new T.Vector2()},bloom:{value:.55},time:{value:0},grade:{value:1},night:{value:0},grain:{value:.03},
+      gl_FragColor=vec4(c,1.);}`,{tDiffuse:{value:null},tB1:{value:null},tB2:{value:null},tAO:{value:null},tGR:{value:null},tDOF:{value:null},tDepth:{value:null},px:{value:new T.Vector2()},bloom:{value:.55},time:{value:0},grade:{value:1},night:{value:0},grain:{value:INSANE?.035:.03},real:{value:0},hzK:{value:.0026},hzC:{value:new T.Color()},
       aa:{value:main.samples?0:1},aoOn:{value:0},grI:{value:0},dof:{value:0},focus:{value:20},cNear:{value:.2},cFar:{value:2800}});
   o.setSize=(w,h)=>{o.w=w;o.h=h;main.setSize(w,h);const w2=Math.max(1,w>>1),h2=Math.max(1,h>>1),w4=Math.max(1,w>>2),h4=Math.max(1,h>>2),w8=Math.max(1,w>>3),h8=Math.max(1,h>>3);
     b1.setSize(w4,h4);b2.setSize(w4,h4);b3.setSize(w8,h8);b4.setSize(w8,h8);aoA.setSize(INSANE?w:w2,INSANE?h:h2);aoB.setSize(INSANE?w:w2,INSANE?h:h2);grA.setSize(INSANE?w2:w4,INSANE?h2:h4);grB.setSize(INSANE?w2:w4,INSANE?h2:h4);dfA.setSize(w4,h4);dfB.setSize(w4,h4);};
@@ -6729,7 +6822,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
     // depth of field in film scenes
     u.dof.value=0;if(dt&&o.dof>.01){run(copy,main,dfA);blur2(dfA,dfB);blur2(dfA,dfB);u.tDOF.value=dfA.texture;u.tDepth.value=dt;u.dof.value=o.dof;u.focus.value=o.focus;}
     if(dt)u.tDepth.value=dt;
-    u.tDiffuse.value=main.texture;u.tB1.value=b1.texture;u.tB2.value=b3.texture;u.px.value.set(1/o.w,1/o.h);u.time.value=time;u.night.value=nk;u.bloom.value=.42+nk*.45;
+    u.tDiffuse.value=main.texture;u.tB1.value=b1.texture;u.tB2.value=b3.texture;u.px.value.set(1/o.w,1/o.h);u.time.value=time;u.night.value=nk;u.bloom.value=.42+nk*.45+(INSANE?.14:0);u.real.value=INSANE&&dt?1:0;if(INSANE){u.hzK.value=P.inside?0:.0024*(1+weather.w*.8);u.hzC.value.copy(scene.fog.color).lerp(HZB,.5).multiplyScalar(.55+.45*tod.day);}
     renderer.setRenderTarget(null);renderer.render(fin.sc,cam);};
   return o;})();
 /* ================= STORY MODE: "Lật đổ Ông Trùm" =================
