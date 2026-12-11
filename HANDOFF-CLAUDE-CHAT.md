@@ -662,3 +662,7 @@ Python helper scripts used during development:
 - `robReg`: every store pays $2k–$10k per robbery (till 1k–3k + safe 1k–7k; till-only stores 2k–10k). Per-shop `pay`/`spay` values are now overridden.
 - Cooldown per store `ROB_CD` = 60 s (was 150 s). `robTick` resets a 'done' store in the current room once its cooldown passes, so the player can rob it again without leaving.
 - `_dbg.rob` {ROBS, robStart, robNear, robReset, ROB} for tests. 69 robbable stores.
+
+## 2026-12-11 — Back-to-back robberies, PVP knockout takes 10% cash
+- `robStart`: if another store is still in 'regdone' (till robbed, safe skipped) it is closed ('done' + ROB_CD) instead of blocking the new robbery. Fixes robbing mall/plaza units one after another (same room). Wanted stars never blocked store robberies.
+- `pvpDown` (victim): loses floor(10% of save.money), cash only; sends it as `kb.a`. `pvpMsgs` (attacker): credits `kb.a` once per kb id (dedupe list `save.kbGot`, last 30), banner "HẠ GỤC! +$…".
