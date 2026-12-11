@@ -666,3 +666,8 @@ Python helper scripts used during development:
 ## 2026-12-11 — Back-to-back robberies, PVP knockout takes 10% cash
 - `robStart`: if another store is still in 'regdone' (till robbed, safe skipped) it is closed ('done' + ROB_CD) instead of blocking the new robbery. Fixes robbing mall/plaza units one after another (same room). Wanted stars never blocked store robberies.
 - `pvpDown` (victim): loses floor(10% of save.money), cash only; sends it as `kb.a`. `pvpMsgs` (attacker): credits `kb.a` once per kb id (dedupe list `save.kbGot`, last 30), banner "HẠ GỤC! +$…".
+
+## 2026-12-11 — Police raid indoors after a store robbery
+- Snippet before `function robTick`: `RAID` {room,t,waves,cops}, `raidArm(r)` (called in `robStart`), `raidBreach`, `raidTick` (in `shopsTick`), `raidSpot`, `raidSee` (rayHit clear shot), `raidClear`.
+- 9–13 s after a robbery starts, 3 'cop' NPCs (flag `raid`, fixed `n.y` for mall floors) burst in at the door (crash sound, shake, banner "CẢNH SÁT ẬP VÀO!"), stars ≥3. Another wave of 2 every 22–30 s while the player stays, max 6 alive. Leaving the room or losing stars removes them.
+- `npcShoot`: raid cops shoot with <3 stars too, aim at P.y, only with a clear shot. `rayHit` can hit the player indoors when `RAID.room===P.inside` (y relative to P.y). NPC render uses `n.y` when set.
