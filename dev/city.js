@@ -3849,7 +3849,10 @@ function makeSafe(x,y,z,h){const g=new T.Group();g.position.set(x,y,z);g.rotatio
   return{g,piv,dg,loot,lootM,led};}
 /* ---------- robbable shops ---------- */
 const ROBS=[],EXTRA_ACTS=[];let ROB=null,robLast=null,robAim=0;
-function robReg(o){const r=Object.assign({st:'idle',t:0,cool:0,y:0,pay:[160,420],spay:[700,1800]},o);ROBS.push(r);return r;}
+const ROB_CD=60000;
+function robReg(o){const r=Object.assign({st:'idle',t:0,cool:0,y:0,pay:[160,420],spay:[700,1800]},o);
+  // every store pays $2k-$10k per robbery: till alone, or till + safe
+  if(r.safe){r.pay=[1000,3000];r.spay=[1000,7000];}else r.pay=[2000,10000];ROBS.push(r);return r;}
 function robNear(){if(!P.inside||P.car)return null;let best=null,bd=1e9;for(const r of ROBS){if(r.room!==P.inside||Math.abs((r.y||0)-P.y)>2.2)continue;const d=hyp(P.x-r.cx,P.z-r.cz);if(d<bd){bd=d;best=r;}}return best?{r:best,d:bd}:null;}
 function robPose(r,k){const H=r.cash;if(!H)return;if(k==='rest'){H.root.rotation.x=0;H.root.position.y=r.y;H.armL.rotation.set(-.08,0,-.07);H.armR.rotation.set(-.08,0,.07);H.elL.rotation.x=H.elR.rotation.x=-.2;H.spine.rotation.x=0;H.head.rotation.x=0;}
   else if(k==='up'){H.armL.rotation.set(-2.95,0,-.25);H.armR.rotation.set(-2.95,0,.25);H.elL.rotation.x=H.elR.rotation.x=-.15;}}
@@ -3882,6 +3885,7 @@ function robOption(){const n=robNear();if(!n)return null;const r=n.r;
 function robDecor(o){const n=robNear();if(n&&n.r.st==='idle'&&n.d<3.4&&!MOBILE)o.txt+=' · X: '+L('cướp tiệm','rob the store');return o;}
 function robTick(dt){const u=robUI||(hudEl?robUIEl():null);if(!u)return;
   if(robLast!==P.inside){robLast=P.inside;for(const r of ROBS)if(r.room===P.inside&&r.st!=='idle'&&(r.st!=='done'||Date.now()>=r.cool))robReset(r);if(ROB&&ROB.room!==P.inside){if(ROB.st!=='done'&&ROB.st!=='regdone')robReset(ROB);ROB=null;}}
+  for(const q of ROBS)if(q.st==='done'&&q!==ROB&&q.room===P.inside&&Date.now()>=q.cool)robReset(q);
   const n=robNear();
   // gun pointed at the cashier for half a second starts a robbery too
   if(!ROB&&n&&n.r.st==='idle'&&n.d<5&&P.aiming&&Date.now()>=n.r.cool){const c=n.r.cash.root.position;if(Math.abs(angD(Math.atan2(c.x-P.x,c.z-P.z),cam.yaw))<.32){robAim+=dt;if(robAim>.5){robAim=0;robStart(n.r,true);}}else robAim=0;}else robAim=0;
@@ -3893,14 +3897,14 @@ function robTick(dt){const u=robUI||(hudEl?robUIEl():null);if(!u)return;
     else if(r.st==='bag'){const s=r.t*9;H.armR.rotation.set(-1.05+Math.sin(s)*.45,0,.1);H.armL.rotation.set(-1.0+Math.cos(s)*.45,0,-.1);H.elL.rotation.x=H.elR.rotation.x=-.9;H.head.rotation.x=.35;H.spine.rotation.x=.18;
       if(r.bag)r.bag.scale.setScalar(.2+.8*Math.min(1,r.t/3.2));if(Math.random()<dt*3)sfx('swing');bar=[L('Thu ngân đang bỏ tiền vào túi...','The cashier is filling the bag...'),r.t/3.2];
       if(r.t>=3.2){const pay=Math.round(rnd(r.pay[0],r.pay[1])/10)*10;const from=r.bag?r.bag.getWorldPosition(new T.Vector3()):H.root.position.clone().setY(r.y+1.1);if(r.bag)r.bag.visible=false;robFly(from,pay,SAFE_M.bag);H.spine.rotation.x=0;H.head.rotation.x=0;robPose(r,'up');
-        r.st='regdone';r.t=0;banner('+'+fmt$(pay),r.safe?L('Két sắt ở phía sau · lại gần bấm E để phá','The safe is in the back · walk up and press E to crack it'):L('Chạy đi trước khi cảnh sát tới!','Run before the cops arrive!'),2.8);if(!r.safe){r.st='done';r.cool=Date.now()+150000;ROB=null;}}}
+        r.st='regdone';r.t=0;banner('+'+fmt$(pay),r.safe?L('Két sắt ở phía sau · lại gần bấm E để phá','The safe is in the back · walk up and press E to crack it'):L('Chạy đi trước khi cảnh sát tới!','Run before the cops arrive!'),2.8);if(!r.safe){r.st='done';r.cool=Date.now()+ROB_CD;ROB=null;}}}
     else if(r.st==='fight'){P.h=lerpA(P.h,Math.atan2(H.root.position.x-P.x,H.root.position.z-P.z),.3);for(const tt of[0,.42,.84])if(r.t-dt<tt&&r.t>=tt){P.punchCD=0;playerPunch();}
       for(const tt of[.18,.6,1.02])if(r.t-dt<tt&&r.t>=tt){sfx('hit');r.hit=.25;cam.shake=Math.max(cam.shake,.07);}
       if(r.hit>0){r.hit-=dt;const j=Math.max(0,r.hit)/.25;H.spine.rotation.x=-.35*j;H.head.rotation.x=-.4*j;H.armL.rotation.x=H.armR.rotation.x=-.5*j-.08;}
       if(r.t>1.2){const k=Math.min(1,(r.t-1.2)/.45),e=k*k;H.root.rotation.x=-Math.PI/2*e;H.root.position.y=r.y+.16*e;H.armL.rotation.x=H.armR.rotation.x=-2.2*e;if(r.t-dt<1.2)sfx('heavy');}
       bar=r.t<1.2?null:[L('Vét tiền trong quầy...','Emptying the till...'),(r.t-1.2)/1.1];
       if(r.t>=2.3){const pay=Math.round(rnd(r.pay[0],r.pay[1])/10)*10;robFly(new T.Vector3(r.cx,r.y+1.1,r.cz),Math.round(pay/2));robFly(new T.Vector3(r.cx+.2,r.y+1.15,r.cz),pay-Math.round(pay/2));
-        r.st='regdone';r.t=0;banner('+'+fmt$(pay),r.safe?L('Két sắt ở phía sau · lại gần bấm E để phá','The safe is in the back · walk up and press E to crack it'):L('Chạy đi trước khi cảnh sát tới!','Run before the cops arrive!'),2.8);if(!r.safe){r.st='done';r.cool=Date.now()+150000;ROB=null;}}}
+        r.st='regdone';r.t=0;banner('+'+fmt$(pay),r.safe?L('Két sắt ở phía sau · lại gần bấm E để phá','The safe is in the back · walk up and press E to crack it'):L('Chạy đi trước khi cảnh sát tới!','Run before the cops arrive!'),2.8);if(!r.safe){r.st='done';r.cool=Date.now()+ROB_CD;ROB=null;}}}
     else if(r.st==='regdone'){if(r.safe){MK_SAFE.visible=true;MK_SAFE.position.set(r.sx,r.y+.05,r.sz);MK_SAFE.children[0].rotation.z+=dt;}}
     else if(r.st==='crack'){const near=hyp(P.x-r.sx,P.z-r.sz)<2.6;if(near){r.t+=0;r.ck=(r.ck||0)+dt;}else r.t-=dt;
       const p=Math.min(1,(r.ck||0)/5);r.safe.dg.rotation.z+=dt*(Math.sin(r.ck*3)>0?7:-5);if(Math.floor(r.ck*5)!==Math.floor((r.ck-dt)*5)&&near)robClick();
@@ -3909,7 +3913,7 @@ function robTick(dt){const u=robUI||(hudEl?robUIEl():null);if(!u)return;
       if(p>=1){r.st='open';r.t=0;robClick(2600);setTimeout(()=>robClick(3100),120);r.safe.led.material=SAFE_M.gold;}}
     else if(r.st==='open'){const k=Math.min(1,r.t/1.1),e=1-Math.pow(1-k,3);r.safe.piv.rotation.y=-1.95*e;if(r.t-dt<.05)sfx('heavy');
       if(r.t>.7&&!r.paid){r.paid=1;const tot=Math.round(rnd(r.spay[0],r.spay[1])/10)*10;r.lastPay=tot;const L2=r.safe.loot;const each=Math.floor(tot/L2.length);r.safe.g.updateMatrixWorld();const wps=L2.map(l=>l.p.clone().applyMatrix4(r.safe.g.matrixWorld));for(const m of r.safe.lootM)if(m)m.visible=false;L2.forEach((l,i)=>setTimeout(()=>robFly(wps[i],i===L2.length-1?tot-each*(L2.length-1):each,l.m),i*110));}
-      if(r.t>2.4){r.st='done';r.paid=0;r.cool=Date.now()+150000;ROB=null;stars=Math.max(stars,3);evadeT=0;lastSeen={x:P.x,z:P.z};robAlarm();
+      if(r.t>2.4){r.st='done';r.paid=0;r.cool=Date.now()+ROB_CD;ROB=null;stars=Math.max(stars,3);evadeT=0;lastSeen={x:P.x,z:P.z};robAlarm();
         banner(L('PHÁ KÉT THÀNH CÔNG','SAFE CRACKED')+' +'+fmt$(r.lastPay||0),L('3 sao truy nã · chạy ra ngoài và cắt đuôi cảnh sát','3 wanted stars · get out and lose the cops'),3.4);}}}
   u.bar.hidden=!bar;if(bar){u.barT.textContent=bar[0];u.barI.style.width=Math.round(clamp(bar[1],0,1)*100)+'%';}
   flyUpdate(dt);}
