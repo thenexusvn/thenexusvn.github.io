@@ -6029,6 +6029,8 @@ const NVX=(()=>{
         vbox(cx+b.tz*sd*(hw-.2),b.y+1,cz-b.tx*sd*(hw-.2),.1,.1,b.len,f,'#9aa1a8');}
       if(b.big)X.pois.push({n:L('Cầu Vòm Novaterra','Novaterra Arch Bridge'),x:cx,z:cz,i:'#e9edf2'});}}
   /* ---------- the long bridge from Nexus City: deck, barriers, piers, lamps, two cable-stayed pylons, gantry signs ---------- */
+  /* the bridge has its own group so it stays visible from Nexus City (the island group hides west of x 560) */
+  const BG=new T.Group();scene.add(BG);X.brg=BG;const v0=VC.length,e0={};for(const c in EM)e0[c]=EM[c].length;
   {const DK=new GB(),SL=new GB(),MW=new GB(),MY=new GB(),BW=NVBR.W,len=NVBR.len;const pt=(s,o,y)=>{const p=brAt(s);return[p.x-p.dz*o,y,p.z+p.dx*o];};
     const yS=s=>s<60?Math.max(.05,beachH(brAt(s).x,brAt(s).z))+.05:brY(s)+.07;
     for(let s=36;s<len;s+=4){const s2=Math.min(len,s+4),a=yS(s),b=yS(s2);const A0=pt(s,-BW,a),A1=pt(s,BW,a),B0=pt(s2,-BW,b),B1=pt(s2,BW,b);
@@ -6038,9 +6040,9 @@ const NVX=(()=>{
         SL.quad(pt(s,-BW,a-1.6),pt(s,BW,a-1.6),pt(s2,BW,b-1.6),pt(s2,-BW,b-1.6),[0,-1,0],[[0,0],[1,0],[1,1],[0,1]]);}
       const ln=(gb,o0,o1,skip)=>{if(skip)return;gb.quad(pt(s,o0,a+.03),pt(s,o1,a+.03),pt(s2,o1,b+.03),pt(s2,o0,b+.03),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);};
       if(s>=60){ln(MY,-.3,-.12);ln(MY,.12,.3);ln(MW,-4.3,-4.05,Math.floor(s/8)%2);ln(MW,4.05,4.3,Math.floor(s/8)%2);ln(MW,-BW+.7,-BW+.9);ln(MW,BW-.9,BW-.7);}}
-    const dm=new T.Mesh(DK.geo(),new T.MeshStandardMaterial({map:TX.asphalt,roughness:.93}));dm.receiveShadow=Q.shadows;grp.add(dm);
-    grp.add(new T.Mesh(SL.geo(),new T.MeshStandardMaterial({color:lin('#c4c1ba'),roughness:.85,side:T.DoubleSide})));
-    const mk=(gb,c)=>grp.add(new T.Mesh(gb.geo(),new T.MeshStandardMaterial({color:lin(c),roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})));mk(MW,'#ecebe6');mk(MY,'#e8c24a');
+    const dm=new T.Mesh(DK.geo(),new T.MeshStandardMaterial({map:TX.asphalt,roughness:.93}));dm.receiveShadow=Q.shadows;BG.add(dm);
+    BG.add(new T.Mesh(SL.geo(),new T.MeshStandardMaterial({color:lin('#c4c1ba'),roughness:.85,side:T.DoubleSide})));
+    const mk=(gb,c)=>BG.add(new T.Mesh(gb.geo(),new T.MeshStandardMaterial({color:lin(c),roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})));mk(MW,'#ecebe6');mk(MY,'#e8c24a');
     for(let s=150;s<len-30;s+=42){const p=brAt(s),y=brY(s);if(y<2)continue;const f=Math.atan2(p.dx,p.dz);for(const sd of[-1,1]){const q=pt(s,sd*5.2,0);vcyl(q[0],-14,y-1.6,q[2],1.1,'#bdb9b2');}VC.push({geo:BOX1,pos:[p.x,y-2.2,p.z],scale:[2*BW+1,1.2,2.4],rot:f,color:'#b5b1aa'});}
     for(let s=90,k=0;s<len-20;s+=44,k++){const sd=k%2?1:-1,p=brAt(s),y=yS(s),q=pt(s,sd*(BW-.3),y),f=Math.atan2(p.dx,p.dz)+(sd>0?-Math.PI/2:Math.PI/2);vcyl(q[0],y,y+9,q[2],.12,'#3b4148',CYL6);vbox(q[0]+Math.sin(f)*1.2,y+9,q[2]+Math.cos(f)*1.2,.18,.14,2.5,f,'#3b4148');glow('#fff1cc',q[0]+Math.sin(f)*2.3,y+8.85,q[2]+Math.cos(f)*2.3,.5,.12,.9,f);}
     /* cable-stayed pylons: an A frame over the deck, cables fanned both ways */
@@ -6049,20 +6051,22 @@ const NVX=(()=>{
       VC.push({geo:BOX1,pos:[TP[0],y+14,TP[2]],scale:[2*BW+3,1.4,1.6],rot:Math.atan2(p.dx,p.dz),color:'#eef1f3'});glow('#ff3b3b',TP[0],top+1.2,TP[2],1,1,1);
       for(const dir of[-1,1])for(let k=1;k<=9;k++){const s2=ps+dir*k*16;for(const sd of[-1,1]){const A=pt(s2,sd*(BW-.2),brY(s2)+.9),B=pt(ps,sd*.4,top-14-k*2.2);const nx=B[0]-A[0],ny=B[1]-A[1],nz=B[2]-A[2],l=Math.hypot(nx,ny,nz),px=-nz/l*.07,pz=nx/l*.07;
           CB.quad([A[0]-px,A[1],A[2]-pz],[A[0]+px,A[1],A[2]+pz],[B[0]+px,B[1],B[2]+pz],[B[0]-px,B[1],B[2]-pz],[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);CB.quad([A[0],A[1]-.07,A[2]],[A[0],A[1]+.07,A[2]],[B[0],B[1]+.07,B[2]],[B[0],B[1]-.07,B[2]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);}}}
-    grp.add(new T.Mesh(CB.geo(),new T.MeshStandardMaterial({color:lin('#f2f4f6'),roughness:.4,metalness:.3,side:T.DoubleSide})));
+    BG.add(new T.Mesh(CB.geo(),new T.MeshStandardMaterial({color:lin('#f2f4f6'),roughness:.4,metalness:.3,side:T.DoubleSide})));
     /* gantry signs */
     const gantry=(s,face,txt,txt2,col)=>{const p=brAt(s),y=yS(s),f=Math.atan2(p.dx,p.dz)+(face<0?Math.PI:0);for(const sd of[-1,1]){const q=pt(s,sd*(BW+.4),y);vcyl(q[0],y,y+7.6,q[2],.2,'#8a939c',CYL6);}
       VC.push({geo:BOX1,pos:[p.x,y+7.5,p.z],scale:[2*BW+1.4,.35,.35],rot:Math.atan2(p.dx,p.dz)+Math.PI/2,color:'#8a939c'});
-      const fx=Math.sin(f),fz=Math.cos(f);grp.add(sign(txt,p.x+fx*.3,y+6.2,p.z+fz*.3,f,12,1.9,{fg:'#ffffff',bg:col||'#0d6b3a',size:62,w:1024,h:160}));if(txt2)grp.add(sign(txt2,p.x+fx*.3,y+4.7,p.z+fz*.3,f,12,1.1,{fg:'#ffffff',bg:col||'#0d6b3a',size:50,w:1024,h:96}));};
+      const fx=Math.sin(f),fz=Math.cos(f);BG.add(sign(txt,p.x+fx*.3,y+6.2,p.z+fz*.3,f,12,1.9,{fg:'#ffffff',bg:col||'#0d6b3a',size:62,w:1024,h:160}));if(txt2)BG.add(sign(txt2,p.x+fx*.3,y+4.7,p.z+fz*.3,f,12,1.1,{fg:'#ffffff',bg:col||'#0d6b3a',size:50,w:1024,h:96}));};
     gantry(110,-1,'NOVATERRA CITY ↑',L('Cao tốc vượt biển · 1,2 km','Sea bridge highway · 1.2 km'));gantry(560,-1,'NOVATERRA CITY  0,7 km',L('Giữ làn · tối đa 120 km/h','Keep in lane · max 120 km/h'));
     gantry(len-120,1,'NEXUS CITY ↑',L('Cao tốc vượt biển · 1,2 km','Sea bridge highway · 1.2 km'));gantry(500,1,'NEXUS CITY  0,4 km','');
     /* welcome arch where the bridge reaches the island */
     {const s=len-34,p=brAt(s),y=brY(s),f=Math.atan2(p.dx,p.dz);for(const sd of[-1,1]){const q=pt(s,sd*(BW+1.8),y);VC.push({geo:BOX1,pos:[q[0],y+6,q[2]],scale:[1.6,12,1.6],rot:f,color:'#e9eef2'});glow('#7fe8ff',q[0],y+6,q[2],1.7,11,.3,f);}
       VC.push({geo:BOX1,pos:[p.x,y+12.4,p.z],scale:[2*BW+5,2.6,1.4],rot:f+Math.PI/2,color:'#14324a'});
-      grp.add(sign(L('CHÀO MỪNG ĐẾN NOVATERRA CITY','WELCOME TO NOVATERRA CITY'),p.x-p.dx*.8,y+12.4,p.z-p.dz*.8,f+Math.PI,2*BW+4,2.2,{fg:'#ffffff',bg:'#14324a',size:60,w:1400,h:150}));
-      grp.add(sign(L('HẸN GẶP LẠI · NEXUS CITY ←','SEE YOU SOON · NEXUS CITY ←'),p.x+p.dx*.8,y+12.4,p.z+p.dz*.8,f,2*BW+4,2.2,{fg:'#ffffff',bg:'#14324a',size:60,w:1400,h:150}));}
+      BG.add(sign(L('CHÀO MỪNG ĐẾN NOVATERRA CITY','WELCOME TO NOVATERRA CITY'),p.x-p.dx*.8,y+12.4,p.z-p.dz*.8,f+Math.PI,2*BW+4,2.2,{fg:'#ffffff',bg:'#14324a',size:60,w:1400,h:150}));
+      BG.add(sign(L('HẸN GẶP LẠI · NEXUS CITY ←','SEE YOU SOON · NEXUS CITY ←'),p.x+p.dx*.8,y+12.4,p.z+p.dz*.8,f,2*BW+4,2.2,{fg:'#ffffff',bg:'#14324a',size:60,w:1400,h:150}));}
     /* in Nexus City: a sign at the end of the avenue pointing to the bridge */
     {const sx=438,sz=-256+9;vcyl(sx,0,4.6,sz,.09,'#8a939c',CYL6);sign(L('→ CẦU CAO TỐC NOVATERRA CITY','→ NOVATERRA CITY BRIDGE'),sx,4.2,sz-.12,Math.PI,6.4,1,{fg:'#ffffff',bg:'#0d6b3a',size:50,w:1024,h:160});sign(L('→ CẦU CAO TỐC NOVATERRA CITY','→ NOVATERRA CITY BRIDGE'),sx,4.2,sz+.12,0,6.4,1,{fg:'#ffffff',bg:'#0d6b3a',size:50,w:1024,h:160});}}
+  {const BV=VC.splice(v0);if(BV.length){const m=new T.Mesh(vcBuild(BV),new T.MeshStandardMaterial({vertexColors:true,roughness:.65}));m.castShadow=Q.shadows;m.receiveShadow=Q.shadows;BG.add(m);}
+    for(const c in EM){const BE=EM[c].splice(e0[c]||0);if(BE.length)BG.add(new T.Mesh(vcBuild(BE),new T.MeshStandardMaterial({color:lin('#202020'),emissive:lin(c),emissiveIntensity:1.6,roughness:.4})));}}
   /* ---------- mountain: summit platform, flags, mast, warning signs; mud park gate, tyres and fences ---------- */
   {const S=X.sum;vcyl(S.x,S.y-2,S.y+.25,S.z,18,'#9c958c');for(let k=0;k<10;k++){const a=k/10*Math.PI*2;vcyl(S.x+17.6*Math.sin(a),S.y,S.y+1,S.z+17.6*Math.cos(a),.12,'#c9ced3',CYL6);}
     {const e=MTR.pts[MTR.pts.length-1],ux=MC.x-e[0],uz=MC.z-e[1],ul=Math.hypot(ux,uz)||1,px=S.x+ux/ul*30,pz=S.z+uz/ul*30;VC.push({geo:CONE,pos:[px,S.y+16,pz],scale:[13,38,13],color:'#7b7066'});VC.push({geo:CONE,pos:[px+7,S.y+9,pz-5],scale:[9,22,9],color:'#857a6f'});VC.push({geo:CONE,pos:[px,S.y+31,pz],scale:[5,9,5],color:'#eef1f4'});addCol({t:'c',x:px,z:pz,r:11});}
@@ -6238,7 +6242,7 @@ function nvAI(c,dt){const a=c.nv;let R=a.R,n=R.pts.length;const near=j=>{const p
 const NVS={here:null,mtTip:false,sumIn:false,mudT:0};
 const NV_OFFR={jeep:1,pickup:1,suv:1,p_raptor:1,p_titan:1};
 function nvMud(x,z){if(x<NV.OR.x0-22||x>NV.OR.x1+22||z<NV.OR.z0-22||z>NV.OR.z1+22)return 0;const dx=Math.max(NV.OR.x0-x,x-NV.OR.x1,0),dz=Math.max(NV.OR.z0-z,z-NV.OR.z1,0);let k=1-nvSm(Math.hypot(dx,dz)/22);if(k<=0)return 0;for(const m of NVX.MUD)if(m.h<0&&Math.hypot(x-m.x,z-m.z)<m.r)k+=1.2;return k;}
-function nvTick(dt){if(!NVX.built)return;const t=P.inside&&P.outside?P.outside:(P.car||P);NVX.grp.visible=!P.inside&&(camera.position.x>560||t.x>560);
+function nvTick(dt){if(!NVX.built)return;const t=P.inside&&P.outside?P.outside:(P.car||P);NVX.grp.visible=!P.inside&&(camera.position.x>560||t.x>560);if(NVX.brg)NVX.brg.visible=!P.inside;
   const here=nvHere();if(NVS.here===null)NVS.here=here;else if(here!==NVS.here){NVS.here=here;if(!P.inside){if(here)banner('NOVATERRA CITY',L('Thành phố tương lai · bấm M để xem bản đồ mới','City of the future · press M for the new map'),3.6);else banner('NEXUS CITY',L('Chào mừng trở lại · bấm M để xem bản đồ','Welcome back · press M for the map'),3);}}
   if(P.inside)return;
   const c=P.car;
