@@ -651,3 +651,9 @@ Python helper scripts used during development:
 - Stage 4 (same day): `MELTDOWN REAL CARS` block just above `function makeCar`. `RCAR` (Meltdown, not mobile) gives types sports/super/hyper/coupe a real glTF body: `models/concept.glb` (Khronos "Car Concept", CC-BY 4.0, credit in `models/CREDITS.txt`; logos scrubbed, simplified + meshopt, 4.2 MB). `rcarLoad` pulls GLTFLoader + meshopt_decoder (three 0.128 on jsdelivr) on first use; `rcarPrep` turns it to face +z and lifts the 4 wheel nodes into holders; `rcarApply(o)` (called at the end of makeCar via `rcarUse`) scales the body to the car's wheelbase, uses the car's own `paint` material on `Paint*` meshes (colour, liveries still apply), hides the old body meshes (door/hole/driver kept) and puts a model wheel inside each old wheel mesh (old wheel material set invisible) so spin and steering still work. Physics unchanged.
 - 11 Dec: tuning prices now round(base*6.76/1000)*1000 → best part in all 6 categories = $2,000,000 (cheapest $14k).
 - 11 Dec: prices reverted to price[i]*3 ($6k–$300k, full best set $888k).
+
+## Sell back owned items (11 Dec 2026)
+- Inventory (I) has a "💰 Bán lại đồ" toggle: `SELL` {on, arm, rate .75}, `sellItems()` builds sections (homes + apartment, garage cars + yachts, guns + parachute, outfits/tops/bots + accessories), `sellP(p)` = floor(75%). Tap twice to confirm (`SELL.arm`).
+- Blocked while inside an interior (homes, cars), while driving that car, or aboard that yacht. Prize cars with price 0 (Legend) are not listed.
+- `sellCar(i)` removes the parked world car and shifts `c.owned` indexes, fixes `save.gIdx`, clears `GAR.list`. Selling a house calls `houseSigns()` (sale sign back, heli lock).
+- Tuning/paint spending is not refunded (base price only).
