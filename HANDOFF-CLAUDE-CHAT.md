@@ -657,3 +657,8 @@ Python helper scripts used during development:
 - Blocked while inside an interior (homes, cars), while driving that car, or aboard that yacht. Prize cars with price 0 (Legend) are not listed.
 - `sellCar(i)` removes the parked world car and shifts `c.owned` indexes, fixes `save.gIdx`, clears `GAR.list`. Selling a house calls `houseSigns()` (sale sign back, heli lock).
 - Tuning/paint spending is not refunded (base price only).
+
+## 2026-12-11 — Store robberies pay more, repeatable
+- `robReg`: every store pays $2k–$10k per robbery (till 1k–3k + safe 1k–7k; till-only stores 2k–10k). Per-shop `pay`/`spay` values are now overridden.
+- Cooldown per store `ROB_CD` = 60 s (was 150 s). `robTick` resets a 'done' store in the current room once its cooldown passes, so the player can rob it again without leaving.
+- `_dbg.rob` {ROBS, robStart, robNear, robReset, ROB} for tests. 69 robbable stores.
