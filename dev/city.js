@@ -2774,7 +2774,7 @@ function fireWeapon(){const w=P.weapon,W=WEAP[w];if(!W)return;if(save.ammo[w]<=0
   if(!W.auto)P.trigger=false;if(save.ammo[w]<=0)hudT=0;}
 function bailOut(c){c.kind='parked';c.ai=null;c.driver=false;if(c.m.rider)c.m.rider.root.visible=false;const lx=Math.cos(c.h),lz=-Math.sin(c.h);const n=newNPC('ped',c.x+lx*2,c.z+lz*2,{state:'flee',t:8});n.b=blockAt(n.x,n.z);}
 // cops with guns (3+ stars) and the helicopter (5 stars) shoot back
-function npcShoot(n,dt){if(!n.gun||(stars<3&&n.kind!=='guard'&&!n.raid)||P.koT>0||(P.inside&&n.x<2500))return false;const dp=hyp(n.x-P.x,n.z-P.z);if(dp>(n.story?46:32)||dp<2.2)return false;if(!los(n.x,n.z,P.x,P.z))return false;
+function npcShoot(n,dt){if(!n.gun||(stars<3&&n.kind!=='guard'&&!n.raid)||P.koT>0||(P.inside&&n.x<2500))return false;const dp=hyp(n.x-P.x,n.z-P.z);if(dp>(n.story?46:32)||dp<2.2)return false;if(!los(n.x,n.z,P.x,P.z))return false;if(n.raid&&!raidSee(n.x,n.y||0,n.z))return false;
   n.H.aim=1;n.scd=(n.scd||rnd(.6,1.2))-dt;if(n.scd>0)return true;if(n.story&&n.boss){n.bn=(n.bn|0)+1;n.scd=n.bn%3?.13:rnd(.6,1.0);}else n.scd=n.story?rnd(.42,.75):rnd(.8,1.4);
   muzzlePos(n.H,_o);const t=P.car||P;_d.set(t.x-_o.x,(n.raid?(P.y||0):0)+1.2-_o.y,t.z-_o.z).normalize();let pHit=(n.story?.58:.42)-(P.car?Math.min(.25,Math.abs(P.car.vf)*.01):0)-(P.moving>7?.15:0)+(dp<10?.15:0);
   const miss=Math.random()>pHit;if(miss){_d.x+=rnd(-.08,.08);_d.y+=rnd(-.04,.06);_d.z+=rnd(-.08,.08);_d.normalize();}
@@ -3887,10 +3887,13 @@ function robDecor(o){const n=robNear();if(n&&n.r.st==='idle'&&n.d<3.4&&!MOBILE)o
 const RAID={room:null,t:0,waves:0,cops:[]};
 function raidArm(r){if(RAID.room!==r.room){raidClear();RAID.room=r.room;}if(RAID.t<=0)RAID.t=rnd(9,13);}
 function raidClear(){for(const n of RAID.cops)if(npcs.includes(n))removeNPC(n);RAID.cops.length=0;RAID.room=null;RAID.t=0;RAID.waves=0;}
-// ground floor: just inside the front door; upper mall floors: a free spot 7-11 m from the player on the same level
-function raidSpot(R){const py=P.y||0;if(Math.abs(py)<2&&R.door)return{x:R.door.x,z:R.door.z-1.2,y:0};
-  for(let k=0;k<40;k++){const a=rnd(0,6.28),d=rnd(7,11),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(R.x0!==undefined&&(x<R.x0+.6||x>R.x1-.6||z<R.z0+.6||z>R.z1-.6))continue;if(!resolve(x,z,.45))return{x,z,y:py};}
-  return{x:P.x+3,z:P.z+3,y:py};}
+// a clear shot from (x,y,z) to the player: no wall, shelf or counter in between
+function raidSee(x,y,z){_o2.set(x,y+1.4,z);_d2.set(P.x-x,(P.y||0)+1.2-_o2.y,P.z-z).normalize();return rayHit(_o2,_d2,40,null).kind==='player';}
+const _o2=new T.Vector3(),_d2=new T.Vector3();
+// the front door if it has a clear view of the player, else a free spot 4-9 m away on the player's level with a clear view
+function raidSpot(R){const py=P.y||0;if(Math.abs(py)<2&&R.door&&hyp(R.door.x-P.x,R.door.z-.8-P.z)<16&&raidSee(R.door.x,0,R.door.z-.8))return{x:R.door.x,z:R.door.z-.8,y:0};
+  let fb=null;for(let k=0;k<80;k++){const a=rnd(0,6.28),d=rnd(4,9),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(R.x0!==undefined&&(x<R.x0+.6||x>R.x1-.6||z<R.z0+.6||z>R.z1-.6))continue;if(resolve(x,z,.45))continue;if(!fb)fb={x,z,y:py};if(raidSee(x,py,z))return{x,z,y:py};}
+  return fb||{x:P.x+2,z:P.z+2,y:py};}
 function raidBreach(){const R=ROOMS[RAID.room];if(!R)return;const s=raidSpot(R),cnt=RAID.waves?2:3;
   const alive=RAID.cops.filter(n=>n.state!=='down').length;let made=0;
   for(let i=0;i<cnt&&alive+i<6;i++){const n=newNPC('cop',s.x+(i-1)*.9,s.z-i*.5,{state:'fight',t:999,raid:1,y:s.y,h:Math.atan2(P.x-s.x,P.z-s.z)});RAID.cops.push(n);made++;}
