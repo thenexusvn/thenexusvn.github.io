@@ -6788,7 +6788,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
       c+=(texture2D(tB1,vUv).rgb*.75+texture2D(tB2,vUv).rgb*.9)*bloom;
       if(grI>.001)c+=texture2D(tGR,vUv).rgb*grI*vec3(1.,.86,.62);
       // Meltdown: city smog (aerial haze by distance) like a real hazy afternoon
-      if(real>.5){float dd=texture2D(tDepth,vUv).x;if(dd<.99999){float z=-viewZ(dd);float hz=(1.-exp(-max(z-12.,0.)*hzK))*.82;c=mix(c,hzC,hz);}}
+      if(real>.5){float dd=texture2D(tDepth,vUv).x;if(dd<.99999){float z=-viewZ(dd);float hz=(1.-exp(-max(z-12.,0.)*hzK))*.74;c=mix(c,hzC,hz);}}
       float l=dot(c,vec3(.2126,.7152,.0722));
       // colour grade: richer colour, cool blue-grey shadows, warm amber highlights, a little smog lift
       vec3 g=mix(vec3(l),c,1.06);g*=mix(vec3(.9,.95,1.06),vec3(1.09,1.,.84),smoothstep(.02,.6,l));g=g*.95+vec3(.02,.016,.009);
@@ -6822,7 +6822,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
     // depth of field in film scenes
     u.dof.value=0;if(dt&&o.dof>.01){run(copy,main,dfA);blur2(dfA,dfB);blur2(dfA,dfB);u.tDOF.value=dfA.texture;u.tDepth.value=dt;u.dof.value=o.dof;u.focus.value=o.focus;}
     if(dt)u.tDepth.value=dt;
-    u.tDiffuse.value=main.texture;u.tB1.value=b1.texture;u.tB2.value=b3.texture;u.px.value.set(1/o.w,1/o.h);u.time.value=time;u.night.value=nk;u.bloom.value=.42+nk*.45+(INSANE?.14:0);u.real.value=INSANE&&dt?1:0;if(INSANE){u.hzK.value=P.inside?0:.0024*(1+weather.w*.8);u.hzC.value.copy(scene.fog.color).lerp(HZB,.5).multiplyScalar(.55+.45*tod.day);}
+    u.tDiffuse.value=main.texture;u.tB1.value=b1.texture;u.tB2.value=b3.texture;u.px.value.set(1/o.w,1/o.h);u.time.value=time;u.night.value=nk;u.bloom.value=.42+nk*.45+(INSANE?.14:0);u.real.value=INSANE&&dt?1:0;if(INSANE){u.hzK.value=P.inside?0:.0019*(1+weather.w*.8);u.hzC.value.copy(scene.fog.color).lerp(HZB,.5).multiplyScalar(.55+.45*tod.day);}
     renderer.setRenderTarget(null);renderer.render(fin.sc,cam);};
   return o;})();
 /* ================= STORY MODE: "Lật đổ Ông Trùm" =================
