@@ -50,7 +50,7 @@ const renderer=new T.WebGLRenderer({antialias:!MOBILE,powerPreference:'high-perf
 renderer.setPixelRatio(Q.pr);renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=!!Q.shadow;renderer.shadowMap.type=T.PCFSoftShadowMap;view.appendChild(renderer.domElement);
 const scene=new T.Scene();const FOGC=lin('#b9cbd8');scene.fog=new T.Fog(FOGC,120,Q.far);
-const camera=new T.PerspectiveCamera(70,1,.1,3000);
+const camera=new T.PerspectiveCamera(70,1,.1,3000);const XMS=window.NexusXmas&&window.NexusXmas.on?window.NexusXmas.snow(T,scene,{n:4500,S:60,H:30,size:.15}):null;/* Christmas snow */
 const sunDir=new T.Vector3(.55,.62,.35).normalize();
 const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sunDir:{value:sunDir},ct:{value:0}},
   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -980,7 +980,7 @@ function audioUpdate(){if(!AC)return;loopsInit();const t=AC.currentTime,on=runni
   const c=P.car;LP.eo.frequency.setTargetAtTime(c?45+Math.abs(c.spd)*4:40,t,.1);LP.eg.gain.setTargetAtTime(on&&c?.07:0,t,.1);}
 let capNext=0;
 function frame(now){raf=requestAnimationFrame(frame);if(Q.cap){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;const dt=Math.min(.05,raw);last=now;
-  if(running){if(phase==='match'||phase==='result'){if(phase==='match')step(dt);else{for(const b of bots)if(b.dead)animHuman(b.H,dt,{dead:true});fxUpdate(dt);}camUpdate(dt);hudUpdate(dt);if(Math.random()<.25&&phase==='match')drawMini();PP.render();}
+  if(running){if(phase==='match'||phase==='result'){if(phase==='match')step(dt);else{for(const b of bots)if(b.dead)animHuman(b.H,dt,{dead:true});fxUpdate(dt);}camUpdate(dt);if(XMS)XMS.tick(dt,camera,false,1,renderer);hudUpdate(dt);if(Math.random()<.25&&phase==='match')drawMini();PP.render();}
     else{lobby.t+=dt;const L=lobby;if(L.H){L.H.root.rotation.y=Math.sin(L.t*.35)*.5+.3;animHuman(L.H,dt,{spd:0,aim:true,pitch:-.05});}L.ring2.rotation.z+=dt*.2;L.dust.rotation.y+=dt*.02;
       const a=L.t*.08;L.cam.position.set(Math.sin(a)*.6+.8,1.55,4.6);L.cam.lookAt(.2,1.15,0);renderer.render(L.scene,L.cam);}
     if(raw>0&&raw<.5&&!lowered&&GFX==='mid'){perfT+=raw;perfN++;if(perfN>=180){const avg=perfT/perfN;perfT=0;perfN=0;if(avg>.034){lowered=true;if(avg>.042)PP.on=false;renderer.setPixelRatio(1);if(grass){grass.visible=false;}if(avg>.045&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);});}resize();}}}}}

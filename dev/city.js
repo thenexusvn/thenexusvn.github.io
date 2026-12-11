@@ -1667,7 +1667,7 @@ function poolShow(i,on){if(!POOLG)return;const a=POOLG.attributes.position,st=PO
 /* ---------- knock-down street lamps ---------- */
 const _lq=new T.Quaternion(),_lqy=new T.Quaternion(),_lm=new T.Matrix4(),_lv=new T.Vector3(),_ls=new T.Vector3(1,1,1),_lz=new T.Matrix4().makeScale(0,0,0),_UP=new T.Vector3(0,1,0);
 function lampPose(L){_lqy.setFromAxisAngle(_UP,L.yaw);if(L.ang>0){_lq.setFromAxisAngle(L.ax,L.ang).multiply(_lqy);}else _lq.copy(_lqy);
-  _lm.compose(_lv.set(L.x,.25,L.z),_lq,_ls);LIM.pole.setMatrixAt(L.i,_lm);LIM.arm.setMatrixAt(L.i,_lm);
+  _lm.compose(_lv.set(L.x,.25,L.z),_lq,_ls);LIM.pole.setMatrixAt(L.i,_lm);LIM.arm.setMatrixAt(L.i,_lm);for(const k of['xd','xb'])if(LIM[k]){LIM[k].setMatrixAt(L.i,_lm);LIM[k].instanceMatrix.needsUpdate=true;}
   if(L.down){LIM.head.setMatrixAt(L.i,_lz);LIM.off.setMatrixAt(L.i,_lm);}else{LIM.head.setMatrixAt(L.i,_lm);LIM.off.setMatrixAt(L.i,_lz);}
   for(const k of['pole','arm','head','off'])LIM[k].instanceMatrix.needsUpdate=true;}
 const LDOWN=[];
@@ -5762,6 +5762,50 @@ function accTick(dt){const t=P.car||P;
 for(const c of cars)c.driver=false;
 MK.bank.position.set(SP.bank.door.x,.27,SP.bank.door.z);MK.house.position.set(SP.house.door.x,.27,SP.house.door.z);
 bag=makeBag(SP.house.bag.x,SP.house.bag.z);
+/* ===== CHRISTMAS (XMAS): snowy grass, falling snow, decorated lamp posts, Christmas trees with presents. On while window.NexusXmas.on ===== */
+const XMAS=!!(window.NexusXmas&&window.NexusXmas.on);let XMS=null;const XMT=[];
+function xmMerge(list,basic){const p=[],n=[],c=[],cc=new T.Color();for(const[g0,col]of list){const g=g0.index?g0.toNonIndexed():g0;const a=g.attributes.position.array,b=g.attributes.normal.array;cc.set(col);if(!basic)cc.convertSRGBToLinear();for(let k=0;k<a.length;k++){p.push(a[k]);n.push(b[k]);}for(let k=0;k<a.length/3;k++)c.push(cc.r,cc.g,cc.b);}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('normal',new T.Float32BufferAttribute(n,3));geo.setAttribute('color',new T.Float32BufferAttribute(c,3));geo.computeBoundingSphere();return geo;}
+function xmTree(x,z,s,y){y=y||.27;const G=[],B=[],R=(a,b)=>a+Math.random()*(b-a);
+  {const t=new T.CylinderGeometry(.35*s,.5*s,2.2*s,8);t.translate(x,y+1.1*s,z);G.push([t,'#5a3a22']);}
+  const lay=[[4.2,3.6,1.6],[3.4,3.2,3.9],[2.6,2.9,6],[1.8,2.6,7.9],[1,2.2,9.6]];
+  for(const[r,h,yy]of lay){const c=new T.ConeGeometry(r*s,h*s,14);c.translate(x,y+(yy+h/2)*s,z);G.push([c,'#1f6b3a']);
+    const tip=new T.ConeGeometry(r*s*.98,h*s*.25,14,1,true);tip.translate(x,y+(yy+h*.87)*s+.02,z);G.push([tip,'#eef3f7']);
+    const k=Math.round(r*3.2);for(let i=0;i<k;i++){const a=i/k*6.283+yy,rr=r*s*.62,hh=(yy+h*.3)*s;const o=new T.SphereGeometry(.2*s,8,6);o.translate(x+Math.cos(a)*rr,y+hh,z+Math.sin(a)*rr);G.push([o,['#d62839','#f4c542','#3a7bd5','#e8e8f0'][i%4]]);}
+    for(let i=0;i<k*2;i++){const a=i/(k*2)*6.283+yy*2.1,u=R(.15,.85),rr=r*s*(1-u)*.98,hh=(yy+h*u)*s;const b=new T.SphereGeometry(.09*s,6,4);b.translate(x+Math.cos(a)*rr,y+hh,z+Math.sin(a)*rr);B.push([b,['#ffdf6e','#ff5a5a','#7fdcff','#9dff8a','#ffffff'][i%5]]);}}
+  {const st=new T.OctahedronGeometry(.75*s,0);st.scale(1,1.3,.45);st.translate(x,y+12.2*s,z);B.push([st,'#ffd23f']);}
+  const gc=[['#d62839','#f4c542'],['#1f8a4c','#e63946'],['#3a7bd5','#ffffff'],['#f4c542','#d62839'],['#8e44ad','#f4c542']];
+  for(let i=0;i<9;i++){const a=i/9*6.283+.3,rr=s*R(2.4,3.6),w=s*R(.7,1.3),h=s*R(.5,1.1),gx=x+Math.cos(a)*rr,gz=z+Math.sin(a)*rr,q=gc[i%5];
+    const bx=new T.BoxGeometry(w,h,w);bx.rotateY(a);bx.translate(gx,y+h/2,gz);G.push([bx,q[0]]);
+    const r1=new T.BoxGeometry(w*1.02,h*1.02,w*.18);r1.rotateY(a);r1.translate(gx,y+h/2,gz);G.push([r1,q[1]]);
+    const r2=new T.BoxGeometry(w*.18,h*1.02,w*1.02);r2.rotateY(a);r2.translate(gx,y+h/2,gz);G.push([r2,q[1]]);}
+  const m1=new T.Mesh(xmMerge(G),new T.MeshStandardMaterial({vertexColors:true,roughness:.75}));m1.castShadow=m1.receiveShadow=Q.shadows;scene.add(m1);
+  const m2=new T.Mesh(xmMerge(B,true),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}));scene.add(m2);XMT.push(m2);
+  addCol({t:'c',x,z,r:Math.min(4.3,1.6*s+.4)});}
+if(XMAS){
+  /* snow on the grass: paint the grass texture white, lighten tinted grass materials (vertex-coloured hills are whitened where built) */
+  try{const cv=TX.grass.image,g=cv.getContext('2d'),w=cv.width,h=cv.height;g.fillStyle='rgba(240,245,250,.9)';g.fillRect(0,0,w,h);
+    for(let i=0;i<9000;i++){g.fillStyle=Math.random()<.5?'rgba(205,215,228,.35)':'rgba(255,255,255,.6)';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*3,2+Math.random()*3);}
+    TX.grass.needsUpdate=true;const wh=new T.Color(1,1,1);scene.traverse(o=>{const m=o.material;if(m&&m.map===TX.grass&&m.color){m.color.lerp(wh,.85);if(m.vertexColors&&o.geometry.attributes.color){const c=o.geometry.attributes.color;for(let i=0;i<c.count;i++){c.setXYZ(i,c.getX(i)*.2+.8,c.getY(i)*.2+.8,c.getZ(i)*.2+.82);}c.needsUpdate=true;}}});}catch(e){console.warn('xmas grass',e);}
+  /* lamp posts: red and white candy stripe, a wreath with a red bow facing the road, little coloured bulbs */
+  if(props.lamp.length){const D=[],Bl=[];
+    {const pts=[];for(let i=0;i<=120;i++){const a=i/120*6.283*9,yy=.6+i/120*4.6;pts.push(new T.Vector3(Math.cos(a)*.12,yy,Math.sin(a)*.12));}
+      D.push([new T.TubeGeometry(new T.CatmullRomCurve3(pts),240,.035,4,false),'#e01e2e']);}
+    {const w=new T.TorusGeometry(.42,.13,6,16);w.translate(0,4.3,.2);D.push([w,'#1d6b35']);
+      for(let i=0;i<6;i++){const a=i/6*6.283,b=new T.SphereGeometry(.06,6,4);b.translate(Math.cos(a)*.42,4.3+Math.sin(a)*.42,.33);D.push([b,i%2?'#f4c542':'#d62839']);}
+      const b1=new T.ConeGeometry(.12,.24,4);b1.rotateZ(Math.PI/2);b1.translate(-.12,3.86,.34);D.push([b1,'#d62839']);const b2=b1.clone();b2.rotateZ(Math.PI);b2.translate(0,7.72,0);D.push([b2,'#d62839']);
+      const kn=new T.SphereGeometry(.07,6,4);kn.translate(0,3.86,.35);D.push([kn,'#b01828']);}
+    for(let i=0;i<7;i++){const u=i/6,b=new T.SphereGeometry(.07,6,4);b.translate(0,6.05-Math.sin(u*Math.PI)*.22,.1+u*1.3);Bl.push([b,['#ff4d4d','#ffd23f','#5fd3ff','#7dff7a'][i%4]]);}
+    const place=(p,d)=>{d.position.set(p[0],.25,p[1]);d.rotation.y=p[2]===0?Math.PI:p[2]===1?0:p[2]===2?-Math.PI/2:Math.PI/2;};
+    LIM.xd=inst(xmMerge(D),new T.MeshStandardMaterial({vertexColors:true,roughness:.6}),props.lamp,place,false);
+    LIM.xb=inst(xmMerge(Bl,true),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),props.lamp,place,false);XMT.push(LIM.xb);
+    for(const k of['xd','xb'])if(LIM[k]){LIM[k].frustumCulled=false;LIM[k].instanceMatrix.setUsage(T.DynamicDrawUsage);}}
+  /* Christmas trees: a giant one in the Central Park, smaller ones in the other parks */
+  for(const k in SP){if(!/^park\d+$/.test(k))continue;const p=SP[k];if(SP.parkMain&&p.x===SP.parkMain.x&&p.z===SP.parkMain.z)continue;if((COURTS||[]).some(c=>Math.abs(c.cx-p.x)<1&&Math.abs(c.cz-p.z)<1))continue;xmTree(p.x,p.z,.8);}
+  if(SP.parkMain)xmTree(SP.parkMain.x,SP.parkMain.z,1.55);
+  XMS=window.NexusXmas.snow(T,scene,{n:GFX==='low'?3000:5000,S:60,H:30,size:.15});}
+function xmTick(dt){if(!XMAS)return;const day=tod.day==null?1:tod.day;XMS.tick(dt,camera,!!P.inside,.25+.75*day,renderer);
+  const tw=.75+.25*Math.sin(time*3.1);for(const m of XMT)m.material.color.setScalar(tw);}
 spawnAt(SP.house.door.x,SP.house.door.z-1.5,0);
 placeGivers();
 for(let k=0;k<Q.traffic;k++)spawnTraffic(false);
@@ -6832,7 +6876,7 @@ function step(dt){
   carPairs();
   for(const n of npcs.slice())npcUpdate(n,dt);
   wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);mgUpdate(dt);heliTick(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
-  tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);dragTick(dt);skyTick(dt);
+  tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();xmTick(dt);interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);dragTick(dt);skyTick(dt);
   hwyTick(dt);tollTick(dt);seaTick(dt);tuneTick(dt);
   if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic'&&!c.hwy).length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
   if(npcs.filter(n=>n.kind==='ped').length<Q.peds&&Math.random()<dt*3)spawnPed();}
@@ -8095,7 +8139,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }

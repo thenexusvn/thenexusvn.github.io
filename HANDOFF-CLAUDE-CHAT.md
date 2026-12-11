@@ -671,3 +671,11 @@ Python helper scripts used during development:
 - Snippet before `function robTick`: `RAID` {room,t,waves,cops}, `raidArm(r)` (called in `robStart`), `raidBreach`, `raidTick` (in `shopsTick`), `raidSpot`, `raidSee` (rayHit clear shot), `raidClear`.
 - 9–13 s after a robbery starts, 3 'cop' NPCs (flag `raid`, fixed `n.y` for mall floors) burst in at the door (crash sound, shake, banner "CẢNH SÁT ẬP VÀO!"), stars ≥3. Another wave of 2 every 22–30 s while the player stays, max 6 alive. Leaving the room or losing stars removes them.
 - `npcShoot`: raid cops shoot with <3 stars too, aim at P.y, only with a clear shot. `rayHit` can hit the player indoors when `RAID.room===P.inside` (y relative to P.y). NPC render uses `n.y` when set.
+
+## 11 Dec 2026 · Christmas theme (site + games)
+- New `xmas.js` (loaded by index.html). On from 1 Dec to 6 Jan by device date; `localStorage['nexus-xmas']='on'|'off'` forces it.
+  - Site: `body.xmas` red accent (admin gold kept), santa hat on logos, string lights, snow canvas (hidden while a 3D game is open), home card `.xm-card`, welcome card `.xm-hi` once a day (`nexus-xmas-hi`, waits for onboarding), and a welcome card the first time Solaria / Last Zone / Nexus Legends opens in a visit (`watchGames`).
+  - `window.NexusXmas.snow(T,scene,opts)` = shader snow that wraps round the camera; `tick(dt,cam,hide,bright,renderer,center)`.
+- city.js `CHRISTMAS (XMAS)` block before the first `spawnAt`: snowy grass (repaints `TX.grass`, whitens grass materials/vertex colours), lamp decorations `LIM.xd` (candy stripe + wreath) and `LIM.xb` (bulbs) that follow `lampPose`, `xmTree` (giant tree in Central Park, smaller ones in other parks, presents), `xmTick` in `step`. `_dbg.xm`.
+- lastzone.js / moba.js: `XMS` snow after the camera is made, ticked in the frame loop.
+- To switch off after the season: nothing to do (date check). To remove: drop the xmas.js script tag.

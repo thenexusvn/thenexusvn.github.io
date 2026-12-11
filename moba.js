@@ -99,7 +99,7 @@ renderer.setPixelRatio(Q.dpr);renderer.outputEncoding=T.sRGBEncoding;renderer.to
 renderer.shadowMap.enabled=Q.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;
 view.appendChild(renderer.domElement);renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
 const scene=new T.Scene();scene.background=new T.Color('#9ec3d6');scene.fog=new T.Fog('#9ec3d6',110,320);
-const camera=new T.PerspectiveCamera(42,1,.5,400);
+const camera=new T.PerspectiveCamera(42,1,.5,400);const XMS=window.NexusXmas&&window.NexusXmas.on?window.NexusXmas.snow(T,scene,{n:5000,S:90,H:30,size:.2}):null,XMC=new T.Vector3();/* Christmas snow */
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const hemi=new T.HemisphereLight(0xcfe6ff,0x3a4a2a,.75);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff1d6,1.55);sun.position.set(-30,60,25);sun.castShadow=Q.shadows;
@@ -1117,7 +1117,7 @@ function dynRes(dt){if(dt>.25||document.hidden){perf.t=0;perf.n=0;return;}perf.t
 function frame(ts){if(!running)return;raf=requestAnimationFrame(frame);let dt=(ts-last)/1000||.016;
   if(SET.fps<60){acc+=dt;last=ts;if(acc<1/SET.fps-.004)return;dt=acc;acc=0;}else last=ts;
   dynRes(dt);dt=Math.min(.05,dt);
-  if(state==='match'&&M){if(!PAUSED){step(dt);if(!M)return;}syncModels(PAUSED?0:dt);camUpdate(dt);aimTick();if(H.bars)hudUpdate(dt);if(aimMesh&&aimMesh.visible)aimMesh.position.set(M.me.x,.12,M.me.z);if(GRASS)GRASS.count=Math.floor(GRASS.instanceMatrix.count*Math.min(1,Q.grass/1.6));present(scene,camera);}
+  if(state==='match'&&M){if(!PAUSED){step(dt);if(!M)return;}syncModels(PAUSED?0:dt);camUpdate(dt);aimTick();if(H.bars)hudUpdate(dt);if(aimMesh&&aimMesh.visible)aimMesh.position.set(M.me.x,.12,M.me.z);if(XMS&&CF)XMS.tick(dt,camera,false,1,renderer,XMC.set(CF.x,10.5,CF.z));if(GRASS)GRASS.count=Math.floor(GRASS.instanceMatrix.count*Math.min(1,Q.grass/1.6));present(scene,camera);}
   else if(state==='end'&&M){step(dt);syncModels(dt);present(scene,camera);}
   else{if(state==='select')selectTick(dt);if(state==='loading')loadingTick(dt);lobbyFrame(dt);LS.cam.aspect=camera.aspect;LS.cam.updateProjectionMatrix();renderer.domElement.style.filter='';present(LS.scene,LS.cam);}}
 ppSetup();screenLobby();
