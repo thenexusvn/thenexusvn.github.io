@@ -2200,6 +2200,8 @@ CAR_T.legend.top=500/3.6;CAR_T.legend.max=500/3.6*1.08;CAR_T.legend.acc=60;CAR_T
 const isPrem=t=>!!PREM[t];
 const CARC=['#c0392b','#f4f4f2','#1d3557','#2a9d8f','#e9c46a','#111418','#8d99ae','#6c757d','#3a86ff','#ff8fab','#7b2cbf','#e76f51','#264653','#d4d8dd','#ffb703'];
 const CG={};
+// Meltdown: street traffic in real-world car colours (silver, greys, black, white, dark blue, maroon, beige)
+if(INSANE)CARC.splice(0,CARC.length,'#b8bcc2','#8d9299','#5b6066','#2a2d31','#111316','#f1f1ee','#e8e6df','#1f2d44','#2b3a52','#5a1a1e','#7a2328','#a99f8a','#3f4a3c','#6b6f73','#c9c4b6','#14233a');
 /* ---------- car bodies: lofted from the side profile, with rounded plan view, tumblehome and real cross-sections ---------- */
 function carLoft(poly,hw0,opt){// poly: side-view points [z,y]; returns indexed geometry + sampler
   const P=poly;const zs=P.map(p=>p[0]),zmin=Math.min(...zs),zmax=Math.max(...zs),zc=(zmin+zmax)/2,hl=(zmax-zmin)/2;
@@ -2319,6 +2321,8 @@ function makeCar(type,color){
   if(type==='bike')return makeBike(color);
   const b=CAR_BODY[type],s=CAR_T[b],M=carMeshes(b),g=new T.Group(),bg=new T.Group();g.add(bg);
   const pc={color:lin(type==='police'?'#14171d':type==='taxi'?'#f5c518':color),roughness:ENV_OK?.3:.35,metalness:ENV_OK?.5:.15};const paint=!MOBILE&&(ENV_OK||HDR.on)?new T.MeshPhysicalMaterial(Object.assign(pc,{clearcoat:.8,clearcoatRoughness:.04,envMapIntensity:.5,roughness:.42,metalness:.12})):new T.MeshStandardMaterial(pc);if(paint.isMeshPhysicalMaterial){paint.userData.envBase=.5;hdrReg(paint);}
+  // Meltdown: showroom paint, a thick glossy clear coat over metallic paint that mirrors the sky and the street
+  if(INSANE&&paint.isMeshPhysicalMaterial){paint.clearcoat=1;paint.clearcoatRoughness=.03;paint.roughness=.3;paint.metalness=.42;paint.envMapIntensity=1.25;paint.userData.envBase=1.25;}
   if(PREM[type]||type==='legend'){if(paint.isMeshPhysicalMaterial){paint.clearcoat=1;paint.clearcoatRoughness=.02;paint.roughness=.22;paint.metalness=.6;}else{paint.roughness=.25;paint.metalness=.55;}}
   const body=new T.Mesh(M.paint,paint);body.castShadow=Q.shadows;bg.add(body);
   const gl=new T.Mesh(M.glass,PREM[type]?PGLASS:GLASS);gl.castShadow=Q.shadows;bg.add(gl);bg.add(new T.Mesh(M.detail,DETAILM));if(M.trim)bg.add(new T.Mesh(M.trim,TRIMM));
