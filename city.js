@@ -2586,7 +2586,7 @@ function npcUpdate(n,dt){
     const p=resolve(n.x,n.z,.35);if(p){n.x+=p[0];n.z+=p[1];if(n.state==='walk'&&n.b){n.dir=-n.dir;}}
   }
   n.onRoad=!blockAt(n.x,n.z)||(()=>{const b=blockAt(n.x,n.z);return n.x<b.x0||n.x>b.x1||n.z<b.z0||n.z>b.z1;})();
-  if(vis){H.root.position.set(n.x,n.onRoad?heightAt(n.x,n.z):groundY(n.x,n.z),n.z);H.root.rotation.y=n.h;animHuman(H,dt,spd,time);}
+  if(vis){H.root.position.set(n.x,n.y!==undefined?n.y:n.onRoad?heightAt(n.x,n.z):groundY(n.x,n.z),n.z);H.root.rotation.y=n.h;animHuman(H,dt,spd,time);}
 }
 
 /* ---------- player combat & damage ---------- */
@@ -2774,9 +2774,9 @@ function fireWeapon(){const w=P.weapon,W=WEAP[w];if(!W)return;if(save.ammo[w]<=0
   if(!W.auto)P.trigger=false;if(save.ammo[w]<=0)hudT=0;}
 function bailOut(c){c.kind='parked';c.ai=null;c.driver=false;if(c.m.rider)c.m.rider.root.visible=false;const lx=Math.cos(c.h),lz=-Math.sin(c.h);const n=newNPC('ped',c.x+lx*2,c.z+lz*2,{state:'flee',t:8});n.b=blockAt(n.x,n.z);}
 // cops with guns (3+ stars) and the helicopter (5 stars) shoot back
-function npcShoot(n,dt){if(!n.gun||(stars<3&&n.kind!=='guard')||P.koT>0||(P.inside&&n.x<2500))return false;const dp=hyp(n.x-P.x,n.z-P.z);if(dp>(n.story?46:32)||dp<2.2)return false;if(!los(n.x,n.z,P.x,P.z))return false;
+function npcShoot(n,dt){if(!n.gun||(stars<3&&n.kind!=='guard'&&!n.raid)||P.koT>0||(P.inside&&n.x<2500))return false;const dp=hyp(n.x-P.x,n.z-P.z);if(dp>(n.story?46:32)||dp<2.2)return false;if(!los(n.x,n.z,P.x,P.z))return false;
   n.H.aim=1;n.scd=(n.scd||rnd(.6,1.2))-dt;if(n.scd>0)return true;if(n.story&&n.boss){n.bn=(n.bn|0)+1;n.scd=n.bn%3?.13:rnd(.6,1.0);}else n.scd=n.story?rnd(.42,.75):rnd(.8,1.4);
-  muzzlePos(n.H,_o);const t=P.car||P;_d.set(t.x-_o.x,1.2-_o.y,t.z-_o.z).normalize();let pHit=(n.story?.58:.42)-(P.car?Math.min(.25,Math.abs(P.car.vf)*.01):0)-(P.moving>7?.15:0)+(dp<10?.15:0);
+  muzzlePos(n.H,_o);const t=P.car||P;_d.set(t.x-_o.x,(n.raid?(P.y||0):0)+1.2-_o.y,t.z-_o.z).normalize();let pHit=(n.story?.58:.42)-(P.car?Math.min(.25,Math.abs(P.car.vf)*.01):0)-(P.moving>7?.15:0)+(dp<10?.15:0);
   const miss=Math.random()>pHit;if(miss){_d.x+=rnd(-.08,.08);_d.y+=rnd(-.04,.06);_d.z+=rnd(-.08,.08);_d.normalize();}
   const r=rayHit(_o,_d,40,n),end=_o.clone().addScaledVector(_d,r.t);addTracer(_o,end);fx3(_o.x,_o.y,_o.z,false);sfx('pistol');
   if(!miss&&P.car&&hyp(t.x-n.x,t.z-n.z)<40){P.car.hp-=4;if(Math.random()<.3)hurtPlayer(4,null);}else if(r.kind==='player'){hurtPlayer(n.story?(n.boss?19:10+(STORY?Math.min(6,SS.ch|0):0)):7,n);P.H.hitT=.25;}else if(r.kind){sfx('ric');}
@@ -3873,7 +3873,7 @@ function robUIEl(){if(robUI)return robUI;const d=document.createElement('div');d
   hudEl.appendChild(d);const b=d.querySelector('.rbtn');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sfxInit();robKey();});if(MOBILE)b.querySelector('kbd').remove();
   robUI={bar:d.querySelector('.rb'),barT:d.querySelector('.rb b'),barI:d.querySelector('.rb i'),btn:b,btnT:b.querySelector('span'),flash:d.querySelector('.rflash')};return robUI;}
 function robStart(r,armed){if(Date.now()<r.cool){showPrompt(L('Tiệm vừa bị cướp · quay lại sau ','This store was just robbed · come back in ')+Math.ceil((r.cool-Date.now())/60000)+L(' phút',' min'),2);return;}
-  if(ROB&&ROB!==r){if(ROB.st!=='regdone')return;ROB.st='done';ROB.cool=Date.now()+ROB_CD;}ROB=r;r.armed=armed;r.st=armed?'hold':'fight';r.t=0;r.hit=0;P.h=Math.atan2(r.cash.root.position.x-P.x,r.cash.root.position.z-P.z);cam.shake=.18;robAlarm();crime(2,true);
+  if(ROB&&ROB!==r){if(ROB.st!=='regdone')return;ROB.st='done';ROB.cool=Date.now()+ROB_CD;}ROB=r;r.armed=armed;r.st=armed?'hold':'fight';r.t=0;r.hit=0;P.h=Math.atan2(r.cash.root.position.x-P.x,r.cash.root.position.z-P.z);cam.shake=.18;robAlarm();crime(2,true);raidArm(r);
   const u=robUIEl();u.flash.classList.add('on');setTimeout(()=>u.flash.classList.remove('on'),900);
   banner(L('CƯỚP TIỆM!','STICK-UP!'),armed?L('Chĩa súng · thu ngân đang bỏ tiền vào túi','Gun out · the cashier is filling a bag'):L('Hạ gục thu ngân rồi vét quầy tiền','Knock the cashier out and empty the till'),2.6);}
 function robKey(){const n=robNear();if(!n)return;const r=n.r;if(r.st==='idle'&&n.d<3.4)robStart(r,P.weapon!=='fist'&&!!save.weapons[P.weapon]);
@@ -3883,6 +3883,21 @@ function robOption(){const n=robNear();if(!n)return null;const r=n.r;
   if(r.st==='regdone'&&r.safe&&hyp(P.x-r.sx,P.z-r.sz)<2.2)return{k:'E',txt:L('Phá két sắt','Crack the safe'),fn:()=>robCrack(r)};
   if(r.st==='crack'||r.st==='open')return{k:'E',txt:L('Đang phá két...','Cracking the safe...'),fn:()=>{}};return null;}
 function robDecor(o){const n=robNear();if(n&&n.r.st==='idle'&&n.d<3.4&&!MOBILE)o.txt+=' · X: '+L('cướp tiệm','rob the store');return o;}
+/* ---------- police raid: rob a store indoors and the police kick the door in and come in shooting (no blood: hits knock you out) ---------- */
+const RAID={room:null,t:0,waves:0,cops:[]};
+function raidArm(r){if(RAID.room!==r.room){raidClear();RAID.room=r.room;}if(RAID.t<=0)RAID.t=rnd(9,13);}
+function raidClear(){for(const n of RAID.cops)if(npcs.includes(n))removeNPC(n);RAID.cops.length=0;RAID.room=null;RAID.t=0;RAID.waves=0;}
+// ground floor: just inside the front door; upper mall floors: a free spot 7-11 m from the player on the same level
+function raidSpot(R){const py=P.y||0;if(Math.abs(py)<2&&R.door)return{x:R.door.x,z:R.door.z-1.2,y:0};
+  for(let k=0;k<40;k++){const a=rnd(0,6.28),d=rnd(7,11),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(R.x0!==undefined&&(x<R.x0+.6||x>R.x1-.6||z<R.z0+.6||z>R.z1-.6))continue;if(!resolve(x,z,.45))return{x,z,y:py};}
+  return{x:P.x+3,z:P.z+3,y:py};}
+function raidBreach(){const R=ROOMS[RAID.room];if(!R)return;const s=raidSpot(R),cnt=RAID.waves?2:3;
+  const alive=RAID.cops.filter(n=>n.state!=='down').length;let made=0;
+  for(let i=0;i<cnt&&alive+i<6;i++){const n=newNPC('cop',s.x+(i-1)*.9,s.z-i*.5,{state:'fight',t:999,raid:1,y:s.y,h:Math.atan2(P.x-s.x,P.z-s.z)});RAID.cops.push(n);made++;}
+  if(!made)return;RAID.waves++;stars=Math.max(stars,3);evadeT=0;sfx('crash');setTimeout(()=>sfx('heavy'),140);cam.shake=Math.max(cam.shake,.35);fx3(s.x,1.2+s.y,s.z,false);
+  banner(L('CẢNH SÁT ẬP VÀO!','POLICE RAID!'),RAID.waves>1?L('Thêm cảnh sát xông vào','More police storm in'):L('Cảnh sát đạp cửa xông vào · chạy hoặc đánh trả','The police kicked the door in · run or fight back'),2.6);}
+function raidTick(dt){if(!RAID.room)return;if(P.inside!==RAID.room||stars<=0){raidClear();return;}
+  RAID.cops=RAID.cops.filter(n=>npcs.includes(n));RAID.t-=dt;if(RAID.t<=0){raidBreach();RAID.t=rnd(22,30);}}
 function robTick(dt){const u=robUI||(hudEl?robUIEl():null);if(!u)return;
   if(robLast!==P.inside){robLast=P.inside;for(const r of ROBS)if(r.room===P.inside&&r.st!=='idle'&&(r.st!=='done'||Date.now()>=r.cool))robReset(r);if(ROB&&ROB.room!==P.inside){if(ROB.st!=='done'&&ROB.st!=='regdone')robReset(ROB);ROB=null;}}
   for(const q of ROBS)if(q.st==='done'&&q!==ROB&&q.room===P.inside&&Date.now()>=q.cool)robReset(q);
@@ -4188,7 +4203,7 @@ const SHOP2POI=[];
   for(const t in SIGNGB){const m=new T.Mesh(SIGNGB[t].geo(),signMat(t));scene.add(m);}
   for(const p of doorParts)IM.push({geo:_bx.g||(_bx.g=new T.BoxGeometry(1,1,1)),pos:[p[0],p[1]+p[4]/2,p[2]],scale:[p[3],p[4],p[5]],color:p[6]});
   console.log('[nexus] doors added',nAll,'shops',nShop);}
-function shopsTick(dt){mallTick(dt);houseTick(dt);robTick(dt);ceoTick(dt);hrTick(dt);sjTick(dt);}
+function shopsTick(dt){mallTick(dt);houseTick(dt);robTick(dt);raidTick(dt);ceoTick(dt);hrTick(dt);sjTick(dt);}
 
 /* ================= THE SECRET JET: black market key card → Nexus Tower 40th floor → CEO safe → secret key → locked hangar at the airport → NEXUS ONE =================
    save.towerCard, save.secretKey, save.hangarOpen and save.ceoCool persist, so the chain is only done once. */
@@ -8077,7 +8092,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{rob:{ROBS,robStart,robNear,robReset,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
