@@ -774,3 +774,8 @@ Python helper scripts used during development:
 ## Flight film for gate tickets + car fix at Novaterra Airport (2026-12-12, v ap7)
 - Cars sank at the airport: `syncCar` put the mesh at y 0 outside inHills. It now also uses heightAt when `inNAP` (inHills itself is unchanged, because it also drives the grass).
 - `napFly` (not in multiplayer) plays `flyFilm(to,done)` through the story film player `playFilm`: walk from the gate desk to the jet bridge (attendant line), the plane at the bridge, seated in a cabin set (`flyCab`, built once, floats at y 420 above the departure gate) with the captain's welcome, takeoff on the departure runway, cruise card, landing at the other airport, then the teleport. Hold Space to skip. Ends come from `flySite('nx'|'nv')`; Novaterra uses `NAP.board` (gate 1 desk, inside, door, parked plane). Film state is `NAPFL`. CAST gets `me`, `att`, `pilot`, `pax0..5`.
+
+## CourtDraft: "Khác" court with address (12 Dec 2026)
+- index.html (and dev/): `#mCourt` select gains `<option value="other">Khác</option>`; choosing it shows `#mCourtAddr` (max 120 chars) + `#mCourtHint`. Submit requires an address (`#mCourtErr`) and stores it as `court`.
+- Match card: Gym/Outdoor show as before; any other court shows the address as a Google Maps search link.
+- Dictionary entries added for the new texts. Firestore rules unchanged (court is free text).
