@@ -794,3 +794,7 @@ Python helper scripts used during development:
 - To bust the SW cache for everyone, change `CACHE` in sw.js.
 - Follow-up: the owner couldn't find the button, so it is now also in the mobile top bar (lime, icon-only under 420 px) and in the home hero ("Cài app lên điện thoại"). pwa.js?v=20261212app2.
 - 12 Dec: the owner's desktop Chrome showed a blank grey "Untitled" page right after release. The service worker is now OFF: sw.js unregisters itself and deletes its cache, pwa.js unregisters any worker. Old full worker saved in git history (commit e0e5165). Install still works from the manifest.
+
+## CourtDraft: contact phone for "Khác" courts (12 Dec 2026)
+- `#mPhoneF`/`#mPhone` shows only when `#mCourt` is `other`; required, 9–11 digits (`#mPhoneErr`). Saved as `phone` on the match (Gym/Outdoor send none).
+- Match card shows `📞 phone` as a `tel:` link after the court. The hint warns that everyone who sees the game sees the number.
