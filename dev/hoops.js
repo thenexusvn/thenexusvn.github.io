@@ -205,7 +205,7 @@ function saveNow(){try{localStorage.setItem(SK,JSON.stringify(SAVE));}catch(_){}
 function refGift(){if(refGift.busy||!window.NexusRef)return;refGift.busy=1;
   window.NexusRef.claim('hoops').then(ok=>{refGift.busy=0;if(!ok)return;const n=window.NexusRef.REW.gems||1000;SAVE.dia+=n;saveNow();SFX.coin();
     const e=document.createElement('div');e.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:2147483000;background:#121826;color:#fff;border:2px solid #ffd23f;border-radius:16px;padding:16px 22px;font:600 16px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:90vw;cursor:pointer';
-    e.innerHTML=`<div style="font-size:34px">🎁</div><div style="font-size:19px;color:#ffd23f">${L('Quà mã mời bạn bè','Invite code gift')}</div><div style="margin-top:6px">${L('Bạn nhận','You got')} ${n.toLocaleString('vi-VN')} ${L('kim cương','diamonds')} 💎</div>`;
+    e.innerHTML=`<div style="font-size:34px">🎁</div><div style="font-size:19px;color:#ffd23f">${L('Quà mã mời bạn bè','Invite code gift')}</div><div style="margin-top:6px">${L('Bạn nhận','You got')} ${n.toLocaleString(L('vi-VN','en-US'))} ${L('kim cương','diamonds')} 💎</div>`;
     document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.remove(),8000);try{if(document.querySelector('.sz-menu'))showMenu();}catch(_){}}).catch(()=>{refGift.busy=0;});}
 addEventListener('nexus-ref',refGift);setTimeout(refGift,3000);
 if(!document.getElementById('sz-css')){const st=document.createElement('style');st.id='sz-css';st.textContent=CSS;document.head.appendChild(st);}
