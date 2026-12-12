@@ -9480,7 +9480,7 @@ function adminGift(){if(STORY||save.adminGift)return true;const u=window.NexusDa
 function refGift(){if(STORY||save.refGift||refGift.busy||!window.NexusRef)return;refGift.busy=1;
   window.NexusRef.claim('city').then(ok=>{refGift.busy=0;if(!ok||save.refGift)return;save.refGift=1;save.money+=(window.NexusRef.REW.money||80000);if(!Array.isArray(save.nvApt))save.nvApt=[];
     const u=APX.list.find(x=>x.t==='s2'&&!apOwn(x.id))||APX.list.find(x=>!apOwn(x.id));if(u)save.nvApt.push(u.id);writeSave();sfx('cash');
-    banner(L('🎁 QUÀ MÃ MỜI BẠN BÈ','🎁 INVITE CODE GIFT'),L('Bạn nhận 80.000$ và căn hộ 2 phòng ngủ ','You got $80,000 and 2-bedroom flat ')+(u?u.lab:'')+L(' tại Novaterra Residences. Thẻ căn hộ đã vào túi đồ (I).',' at Novaterra Residences. The key card is in your bag (I).'),9);}).catch(()=>{refGift.busy=0;});}
+    banner(L('🎁 QUÀ MÃ MỜI BẠN BÈ','🎁 INVITE CODE GIFT'),L('Bạn nhận 80.000$ và căn hộ 2 phòng ngủ ','You got $80,000 and 2-bedroom flat no. ')+(u?u.lab:'')+L(' tại Novaterra Residences. Thẻ căn hộ đã vào túi đồ (I).',' at Novaterra Residences. The key card is in your bag (I).'),9);}).catch(()=>{refGift.busy=0;});}
 addEventListener('nexus-ref',refGift);setTimeout(refGift,4000);
 /* DAILY LOGIN REWARD: day 1 $1k, doubling each consecutive day; day 7 $100k plus (first cycle only) a mid-speed car in the garage; a missed day restarts at day 1 */
 const DLY_CASH=[1000,2000,4000,8000,16000,32000,100000],DLY_CARS=['p_volt','p_classic','p_shark','p_royal','p_storm'];

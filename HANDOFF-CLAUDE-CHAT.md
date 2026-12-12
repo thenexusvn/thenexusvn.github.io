@@ -779,3 +779,11 @@ Python helper scripts used during development:
 - index.html (and dev/): `#mCourt` select gains `<option value="other">Khác</option>`; choosing it shows `#mCourtAddr` (max 120 chars) + `#mCourtHint`. Submit requires an address (`#mCourtErr`) and stores it as `court`.
 - Match card: Gym/Outdoor show as before; any other court shows the address as a Google Maps search link.
 - Dictionary entries added for the new texts. Firestore rules unchanged (court is free text).
+
+## Invite codes · Mã mời bạn bè (Solaria + Rim Rush, 12 Dec 2026, v ref2)
+- Owner's rules: one code per account; a code works for one person only; whoever enters a friend's code gets the gift, the code owner gets nothing. An account can enter only one code. Gift: Solaria $80,000 + a 2-bedroom flat at Novaterra Residences; Rim Rush 1,000 diamonds (owner picked).
+- Firestore (rules published 12 Dec): `refcodes/{CODE}` {uid,at,by,byAt}, `refowner/{uid}` {code}, `refuse/{uid}` {code,at,city,hoops}. Create code = batch refcodes+refowner; redeem = batch update refcodes.by + create refuse (rules check with getAfter/exists). Claim per game adds `city`/`hoops` once (transaction). Rules tested on the Firestore emulator (all cases).
+- index.html: `NexusData.refMine/refStatus/refRedeem/refClaim`; overlay module `window.NexusRef` {open, close, claim(g), REW} (after the Rim Rush launcher), opened by any `[data-nref]` (button on the Solaria start screen). Code = up to 5 letters of the name + 3–4 digits (e.g. SAM123). Fires `nexus-ref` window event after redeem and after sign-in.
+- city.js: `refGift()` after the adminGift poller: skips story mode; on claim adds money, first free `s2` unit of `APX.list` to `save.nvApt`, `save.refGift=1`, banner.
+- hoops.js: `refGift()` after `saveNow`: +`REW.gems` to `SAVE.dia`, gift popup; menu button `data-a="ref"`.
+- Test: `python3 tools/test_ref.py <repo>` (fake Firebase; `fakefb.js` gained `batch()`).
