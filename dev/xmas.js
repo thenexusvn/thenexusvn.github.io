@@ -82,7 +82,7 @@ function boot(){
 function homeCard(){const v=document.querySelector('[data-view="home"] .wrap');if(!v)return;
   try{if(sessionStorage.getItem('nexus-xmas-card')==='x')return;}catch(_){}
   const c=document.createElement('div');c.className='xm-card';
-  c.innerHTML=`<div class="xm-big" aria-hidden="true">🎄</div><div><b>${L('Giáng sinh an lành từ Nexus!','Merry Christmas from Nexus!')}</b><span>${L('Solaria, Last Zone và Nexus Legends đang phủ tuyết. Ghé Solaria ngắm cây thông lớn và phố xá lên đèn nhé.','Solaria, Last Zone and Nexus Legends are covered in snow. Visit Solaria to see the big tree and the lit-up streets.')}</span></div><button class="xm-x" type="button" aria-label="${L('Đóng','Close')}">×</button>`;
+  c.innerHTML=`<div class="xm-big" aria-hidden="true">🎄</div><div><b>${L('Giáng sinh an lành từ Nexus!','Merry Christmas from Nexus!')}</b><span>${L('Solaria và Last Zone đang phủ tuyết, Rim Rush vừa mở sân bóng rổ mới. Ghé Solaria ngắm cây thông lớn và phố xá lên đèn nhé.','Solaria and Last Zone are covered in snow, and Rim Rush just opened a new basketball court. Visit Solaria to see the big tree and the lit-up streets.')}</span></div><button class="xm-x" type="button" aria-label="${L('Đóng','Close')}">×</button>`;
   c.querySelector('.xm-x').onclick=()=>{c.remove();try{sessionStorage.setItem('nexus-xmas-card','x');}catch(_){}};
   v.insertBefore(c,v.firstChild);}
 
