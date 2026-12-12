@@ -45,7 +45,8 @@ const css=`
 .pwa-ban .x{background:none;border:0;color:var(--mfg,#9b9ea6);font-size:22px;padding:4px 6px;cursor:pointer}
 @keyframes pwaIn{from{opacity:0}}@keyframes pwaUp{from{transform:translateY(30px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pwa-m,.pwa-ban{animation:none}}
-.pwa-standalone [data-pwa-install]{display:none!important}`;
+.pwa-standalone [data-pwa-install]{display:none!important}
+@media (max-width:420px){.topbar [data-pwa-open] .pwa-t{display:none}.topbar [data-pwa-open]{padding:0 9px}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 if(STANDALONE())document.documentElement.classList.add('pwa-standalone');
 
