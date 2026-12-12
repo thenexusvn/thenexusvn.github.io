@@ -745,3 +745,6 @@ Python helper scripts used during development:
 ## Novaterra Airport made smaller (2026-12-12, v ap5)
 - Owner said the airport was bigger than the city. Platform is now local x 1320..2320, z −555..420 (about 1000 × 975 m, island is 1170 m). OX back to 3275, so world x 2720..3695, z −1910..−910; causeway x 2150..2725.
 - Runways RX [1395,2245] (taxiways RX±52), RZ −480..380; links at z −100 and 260. Landside moved 100 m closer (ring road −538..−522, car parks −505..−410). Garden strip is one tree row (z 150..185), hangar apron 185..330, hangars/VIP hz0 330..400, tanks z 355/385, tower z 365. Remote stands at z −50/25/95.
+
+## Longer Novaterra runways (2026-12-12, v ap6)
+- Owner asked for longer runways and a slightly bigger airport. Platform local z −585..650 (≈1000 × 1235 m), runways RZ −540..610 (1150 m), causeway cw.z1 −580, socks moved, NVMB x1 3990. World platform x 2690..3925.

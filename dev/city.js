@@ -36,8 +36,8 @@ function onDock(x,z){const d=WILD.dock;return d&&x>d.x0&&x<d.x1&&z>d.z0&&z<d.z1;
 /* ===== NOVATERRA CITY: a second city on an island across the sea, joined to the east beach (road j=3) by a 1.2 km bridge highway.
    Constants and height lookups live here; the world is built in "NOVATERRA BUILD". ===== */
 const NV={x0:1305,x1:2475,z0:-1895,z1:-725,gx0:1180,gx1:2560,gz0:-1985,gz1:-640,D:{x:1560,z:-1200},MC:{x:2160,z:-1580,H:320,R:340},HC:{x:2010,z:-890,H:44,R:175},OR:{x0:2190,x1:2460,z0:-1090,z1:-745},CW:22};
-const NAP={x0:1320,x1:2320,z0:-555,z1:420,y:3,fare:300,cw:{x0:1547,x1:1573,z0:-1125,z1:-550},OX:3275,OZ:410,C:{x:1820,z:-200},RH:52,RX:[1395,2245],RW:30,RZ0:-480,RZ1:380,hz0:330,hz1:400,
-  tower:{x:1820,z:365},vip:{x:1990,w:52,zf:330,open:0,doors:[]},tanks:[[2070,355],[2100,355],[2130,355],[2160,355],[2085,385],[2115,385],[2145,385]],socks0:[[1350,-520],[2290,400]],
+const NAP={x0:1320,x1:2320,z0:-585,z1:650,y:3,fare:300,cw:{x0:1547,x1:1573,z0:-1125,z1:-580},OX:3275,OZ:410,C:{x:1820,z:-200},RH:52,RX:[1395,2245],RW:30,RZ0:-540,RZ1:610,hz0:330,hz1:400,
+  tower:{x:1820,z:365},vip:{x:1990,w:52,zf:330,open:0,doors:[]},tanks:[[2070,355],[2100,355],[2130,355],[2160,355],[2085,385],[2115,385],[2145,385]],socks0:[[1350,-560],[2290,630]],
   gates:[],pgates:[],planes:[],piers:[],arrive:null,built:false,grp:null};
 /* the airport is laid out in its own frame (x along the runways, terminal at NAP.C) and turned a quarter round, east of the island: world = (OX+z, OZ-x) */
 NAP.toW=(x,z)=>({x:NAP.OX+z,z:NAP.OZ-x});NAP.W={x0:NAP.OX+NAP.z0,x1:NAP.OX+NAP.z1,z0:NAP.OZ-NAP.x1,z1:NAP.OZ-NAP.x0};NAP.cww={x0:NAP.OX+NAP.cw.z0,x1:NAP.OX+NAP.cw.z1,z0:NAP.OZ-NAP.cw.x1,z1:NAP.OZ-NAP.cw.x0};
@@ -6601,7 +6601,7 @@ function twrCam(cx,cy,cz,t){const F=SKYT.T.F[SKYT.fl];if(twrInCab(P.x,P.z)){cons
     lx=tx+dx*k;lz=tz+dz*k;const q=twrW(lx,lz,SKYT.f);return[q[0],clamp(t.y+(cy-t.y)*Math.max(k,.5),SKYT.y+.8,SKYT.y+TWC.H-.3),q[1]];}
   let k=1;for(;k>.15;k-=.05){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,q=twrClamp(SKYT.fl,x,z,.2,true);if(Math.hypot(q[0]-x,q[1]-z)<.01)break;}
   cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=t.y+(cy-t.y)*k;if(!F.roof)cy=Math.min(cy,SKYT.y+(F.lobby?5.2:4.35));return[cx,Math.max(cy,SKYT.y+.6),cz];}
-const NVMB={x0:980,x1:3760,z0:-2110,z1:-640,c:null};
+const NVMB={x0:980,x1:3990,z0:-2110,z1:-640,c:null};
 function nvMap(){if(NVMB.c)return NVMB;const c=document.createElement('canvas'),K=MK1;c.width=Math.ceil((NVMB.x1-NVMB.x0)*K);c.height=Math.ceil((NVMB.z1-NVMB.z0)*K);const g=c.getContext('2d'),X=x=>(x-NVMB.x0)*K,Z=z=>(z-NVMB.z0)*K;
   g.fillStyle='#2b86a3';g.fillRect(0,0,c.width,c.height);const G=NVG,S=4;
   for(let z=NVMB.z0;z<NVMB.z1;z+=S)for(let x=NV.gx0;x<NV.gx1;x+=S){const y=heightAt(x,z);if(y<.2)continue;let col;const can=Math.abs(x-nvCanX(z))<NV.CW;
