@@ -770,3 +770,7 @@ Python helper scripts used during development:
 - `aptTick(dt)` (called from shopsTick) runs rides, doors, LEDs, day/night window view, unit animations. Test hooks: `_dbg.ap`.
 - Note: `apRide(kind,f0,f1,cb)` refuses while `APX.ride` is set.
 
+
+## Flight film for gate tickets + car fix at Novaterra Airport (2026-12-12, v ap7)
+- Cars sank at the airport: `syncCar` put the mesh at y 0 outside inHills. It now also uses heightAt when `inNAP` (inHills itself is unchanged, because it also drives the grass).
+- `napFly` (not in multiplayer) plays `flyFilm(to,done)` through the story film player `playFilm`: walk from the gate desk to the jet bridge (attendant line), the plane at the bridge, seated in a cabin set (`flyCab`, built once, floats at y 420 above the departure gate) with the captain's welcome, takeoff on the departure runway, cruise card, landing at the other airport, then the teleport. Hold Space to skip. Ends come from `flySite('nx'|'nv')`; Novaterra uses `NAP.board` (gate 1 desk, inside, door, parked plane). Film state is `NAPFL`. CAST gets `me`, `att`, `pilot`, `pax0..5`.
