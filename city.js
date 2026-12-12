@@ -5941,7 +5941,7 @@ const NVX=(()=>{
   const oset=(x,z)=>{const i=Math.floor((x-NV.gx0)/OC),j=Math.floor((z-NV.gz0)/OC);if(i>=0&&j>=0&&i<ONX&&j<ONZ)OCC[j*ONX+i]=1;};
   const oget=(x,z)=>{const i=Math.floor((x-NV.gx0)/OC),j=Math.floor((z-NV.gz0)/OC);return i<0||j<0||i>=ONX||j>=ONZ?1:OCC[j*ONX+i];};
   for(let j=0;j<ONZ;j++)for(let i=0;i<ONX;i++){const x=NV.gx0+(i+.5)*OC,z=NV.gz0+(j+.5)*OC;
-    if(x<NV.x0+14||x>NV.x1-14||z<NV.z0+14||z>NV.z1-14||Math.abs(x-nvCanX(z))<CW+7||Math.hypot(x-MC.x,z-MC.z)<MC.R-25||orK(x,z)>.02||Math.hypot(x-D.x,z-D.z)<159||Math.hypot(x-X.hillTop.x,z-X.hillTop.z)<30)OCC[j*ONX+i]=1;else{const q=roadNear(x,z,3);if(q)OCC[j*ONX+i]=1;}}
+    if(x<NV.x0+14||x>NV.x1-14||z<NV.z0+14||z>NV.z1-14||Math.abs(x-nvCanX(z))<CW+7||Math.hypot(x-MC.x,z-MC.z)<MC.R-25||orK(x,z)>.02||Math.hypot(x-D.x,z-D.z)<159||Math.hypot(x-X.hillTop.x,z-X.hillTop.z)<30||(x>NAP.cw.x0-6&&x<NAP.cw.x1+6&&z>NAP.cw.z0-2))OCC[j*ONX+i]=1;else{const q=roadNear(x,z,3);if(q)OCC[j*ONX+i]=1;}}
   const fpCells=(cx,cz,f,hw,hd,m,cb)=>{const sf=Math.sin(f),cf=Math.cos(f);for(let a=-hw-m;a<=hw+m;a+=2)for(let b=-hd-m;b<=hd+m;b+=2){if(cb(cx+cf*a+sf*b,cz-sf*a+cf*b))return true;}return false;};
   /* ---------- the shops: same interiors as Nexus City ---------- */
   const SN=k=>{try{return String(TT(SHOPS[k].n));}catch(_){return k;}};
@@ -6191,12 +6191,13 @@ function napBuild(){
     const pg=new T.CylinderGeometry(.14,.14,Y,6);pg.translate(0,Y/2,0);const pp=[];for(let x=2500;x<=2720;x+=20)pp.push([x,RZ]);for(let x=920;x<=1140;x+=20)pp.push([x,RZ]);ig(pg,mat('#6a6e75',.6),pp,(p,d)=>d.position.set(p[0],0,p[1]),false);}
   /* ---- terminal: glass hall under a wave roof ---- */
   const RX0=TM.x0-12,RX1=TM.x1+12,RZ0=-622,RZ1=-530;
-  const ry=(x,z)=>Y+17+2.4*Math.sin((x-RX0)/(RX1-RX0)*Math.PI*3)+4.5*Math.sin(Math.PI*clamp((z-RZ0)/(RZ1-RZ0),0,1));A.roofY=ry;
+  const ry=(x,z)=>Y+17.5+3.2*Math.sin((x-RX0)/(RX1-RX0)*Math.PI*3)+4.5*Math.sin(Math.PI*clamp((z-RZ0)/(RZ1-RZ0),0,1));A.roofY=ry;
   {const pg=new T.PlaneGeometry(RX1-RX0,RZ1-RZ0,96,22);pg.rotateX(-Math.PI/2);pg.translate((RX0+RX1)/2,0,(RZ0+RZ1)/2);const pa=pg.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,ry(pa.getX(i),pa.getZ(i)));pg.computeVertexNormals();
-    am(pg,new T.MeshStandardMaterial({color:lin('#eef2f5'),roughness:.32,metalness:.55,envMapIntensity:1.1}),true);
+    const rt=makeTex(256,256,(g,w,h)=>{g.fillStyle='#b9c6d2';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(i,0,3,h);g.fillStyle='rgba(30,50,70,.28)';g.fillRect(i+3,0,2,h);}});rt.repeat.set(60,1);
+    am(pg,new T.MeshStandardMaterial({map:rt,color:lin('#dfe8ef'),roughness:.28,metalness:.6,envMapIntensity:1.2}),true);
     const ug=pg.clone();ug.translate(0,-.45,0);
     const wood=makeTex(256,256,(g,w,h)=>{g.fillStyle='#b98250';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=16){g.fillStyle=i%32?'#a87344':'#c99462';g.fillRect(i,0,10,h);g.fillStyle='rgba(40,25,10,.45)';g.fillRect(i+10,0,6,h);}});wood.repeat.set(40,6);
-    am(ug,new T.MeshStandardMaterial({map:wood,roughness:.6,side:T.BackSide}),false);
+    am(ug,new T.MeshStandardMaterial({map:wood,roughness:.6,side:T.BackSide,emissive:lin('#6b4526'),emissiveIntensity:.55}),false);
     // roof edges (fascia) and the glowing strip along the landside edge
     const FS=new GB(),GS=new GB(),st=(RX1-RX0)/96;
     const rib=(gb,pts,d0,d1)=>{for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];gb.quad([a[0],ry(a[0],a[1])-d1,a[1]],[b[0],ry(b[0],b[1])-d1,b[1]],[b[0],ry(b[0],b[1])-d0,b[1]],[a[0],ry(a[0],a[1])-d0,a[1]],[0,0,-1],[[0,0],[1,0],[1,1],[0,1]]);}};
@@ -6263,7 +6264,7 @@ function napBuild(){
     P.push({geo:new T.CylinderGeometry(3.6,5.2,H-7,20),pos:[x,Y+7+(H-7)/2,z],color:'#f1f5f9'});for(let k=1;k<6;k++)P.push({geo:new T.CylinderGeometry(5.25-k*.27,5.3-k*.27,.4,20),pos:[x,Y+7+k*9,z],color:'#0f766e'});
     P.push({geo:new T.CylinderGeometry(7.4,4.2,3,16),pos:[x,Y+H+1.5,z],color:'#e2e8f0'},{geo:new T.CylinderGeometry(9.6,10.2,.6,16),pos:[x,Y+H+9.4,z],color:'#e2e8f0'},{geo:new T.CylinderGeometry(4,9.6,2.2,16),pos:[x,Y+H+10.8,z],color:'#cbd5e1'},{geo:new T.CylinderGeometry(.18,.18,10,6),pos:[x,Y+H+17,z],color:'#94a3b8'},{geo:new T.BoxGeometry(5,.3,.3),pos:[x,Y+H+14.5,z],color:'#94a3b8'});
     am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.25}),true);
-    const cab=new T.Mesh(new T.CylinderGeometry(10,7.4,6.2,16,1,true),new T.MeshStandardMaterial({color:lin('#1e3a4c'),roughness:.08,metalness:.8,envMapIntensity:1.5,side:T.DoubleSide}));cab.position.set(x,Y+H+6.1,z);G.add(cab);
+    const cab=new T.Mesh(new T.CylinderGeometry(10,7.4,6.2,16,1,true),new T.MeshStandardMaterial({color:lin('#4d9cc0'),roughness:.08,metalness:.7,envMapIntensity:1.5,emissive:lin('#0e4d5e'),emissiveIntensity:.6,side:T.DoubleSide}));cab.position.set(x,Y+H+6.1,z);G.add(cab);
     const rim=new T.Mesh(new T.CylinderGeometry(10.05,10.05,.25,16,1,true),glowM('#5eead4'));rim.position.set(x,Y+H+9.05,z);G.add(rim);
     const bc=new T.Mesh(new T.SphereGeometry(.55,10,8),glowM('#ff3b3b').clone());bc.position.set(x,Y+H+22.3,z);G.add(bc);A.beacon=bc;
     cb(x-9,x+9,z-9,z+9,H+10);sg(L('ĐÀI KIỂM SOÁT KHÔNG LƯU','AIR TRAFFIC CONTROL'),x,Y+5,z+9.1,0,12,1.2,{fg:'#fff',bg:'#0f766e',size:48,w:1024,h:100});}
@@ -6288,6 +6289,7 @@ function napBuild(){
     for(let x=x0+6;x<x1-3;x+=10)box(glowM('#fff1d6'),x-2.5,x+2.5,H-.3,H-.15,z0+6,z1-6);
     {const tx=textTex('NEXUS ONE',{fg:'#c9a24a',bg:'rgba(0,0,0,0)',size:110,w:1024,h:180,glow:'#c9a24a'});const m=new T.Mesh(new T.PlaneGeometry(16,2.8),new T.MeshBasicMaterial({map:tx,transparent:true,toneMapped:false}));m.position.set(V.x,Y+9,z0+.05);G.add(m);}
     sg(L('NEXUS ONE · NHÀ CHỨA VIP','NEXUS ONE · VIP HANGAR'),V.x,Y+12.8,z1+.65,0,16,1.6,{fg:'#c9a24a',bg:'#0f1115',size:54,w:1024,h:110});
+    sg('NEXUS ONE',V.x,Y+H+3.4,z1+.2,0,30,4.4,{fg:'#e8c46a',bg:'rgba(0,0,0,0)',size:120,w:1400,h:190,glow:'#c9a24a'});for(const zz of[z0+8,z0+22,z0+36,z0+50])for(const xx of[x0-.65,x1+.65])box(trimM,xx-.04,xx+.04,0,H+1,zz-.25,zz+.25);for(const xx of[x0-.6,x1+.6])box(trimM,xx-.3,xx+.3,0,H+1,z1+.6,z1+.9);
     const dm=new T.MeshStandardMaterial({color:lin('#23262d'),roughness:.3,metalness:.75});for(const s of[-1,1]){const d=new T.Mesh(new T.BoxGeometry(gap,11.6,.4),dm);d.position.set(V.x+s*gap/2,Y+5.8,z1+.9);d.castShadow=Q.shadows;G.add(d);
       for(let k=1;k<5;k++){const r=new T.Mesh(new T.BoxGeometry(gap-.4,.08,.45),trimM);r.position.y=-5.8+k*2.3;d.add(r);}V.doors.push({m:d,s});}
     V.col=addCol({t:'b',x0:V.x-gap,x1:V.x+gap,z0:z1+.6,z1:z1+1.2,h:11.6});
