@@ -23,6 +23,6 @@ const auth={get currentUser(){return cur;},onAuthStateChanged(f){al.push(f);setT
   async signInWithRedirect(){},async signOut(){cur=null;fire();},
   async signInWithEmailAndPassword(){},async createUserWithEmailAndPassword(){}};
 function GoogleAuthProvider(){this.params=null;}GoogleAuthProvider.prototype.setCustomParameters=function(p){this.params=p;};
-const fs={collection:coll,async runTransaction(fn){return fn({get:r=>r.get(),update:(r,d)=>r.update(d)});}};
+const fs={collection:coll,batch(){const ops=[];return{set(r,d,o){ops.push(()=>r.set(d,o));},update(r,d){ops.push(()=>r.update(d));},delete(r){ops.push(()=>r.delete());},async commit(){for(const f of ops)await f();}};},async runTransaction(fn){return fn({get:r=>r.get(),update:(r,d)=>r.update(d)});}};
 window.firebase={initializeApp(){},auth:Object.assign(()=>auth,{GoogleAuthProvider}),firestore:Object.assign(()=>fs,{FieldValue:{serverTimestamp:()=>({__st:1}),increment:n=>({__inc:n})}})};
 })();
