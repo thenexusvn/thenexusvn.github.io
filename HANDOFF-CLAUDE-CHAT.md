@@ -787,3 +787,8 @@ Python helper scripts used during development:
 - city.js: `refGift()` after the adminGift poller: skips story mode; on claim adds money, first free `s2` unit of `APX.list` to `save.nvApt`, `save.refGift=1`, banner.
 - hoops.js: `refGift()` after `saveNow`: +`REW.gems` to `SAVE.dia`, gift popup; menu button `data-a="ref"`.
 - Test: `python3 tools/test_ref.py <repo>` (fake Firebase; `fakefb.js` gained `batch()`).
+
+## 12 Dec 2026: Nexus as a phone app (PWA)
+- New files: `manifest.webmanifest` (name Nexus, standalone, dark #08090c), `icons/` (icon-192/512, maskable-512, apple-touch-icon 180, logo-256 from the project's nexus-logo), `sw.js` (cache `nexus-v1`: pages network-first so updates still show at once; `?v=` js, three r128 and Google fonts cache-first; version.json, Firebase, music untouched), `pwa.js?v=20261212app1` (`window.NexusPWA.open()`, install guide modal `.pwa-m` with iPhone/Android/Computer tabs, warns about Facebook/Zalo/TikTok in-app browsers, one-time phone banner `.pwa-ban` hidden 14 days via `nexus-pwa-hide`, uses `beforeinstallprompt` for a one-tap "Cài ngay" on Android/Chrome).
+- index.html: head meta (manifest, theme-color, apple-mobile-web-app-*), `#appSplash` (shown only in display-mode standalone, removed after load), "Cài app" button in the sidebar footer and a "Cài Nexus lên điện thoại" home card (`data-pwa-install`, hidden when already opened as the app). Old canvas-made apple-touch-icon removed.
+- To bust the SW cache for everyone, change `CACHE` in sw.js.
