@@ -746,10 +746,9 @@ Python helper scripts used during development:
 - Owner said the airport was bigger than the city. Platform is now local x 1320..2320, z −555..420 (about 1000 × 975 m, island is 1170 m). OX back to 3275, so world x 2720..3695, z −1910..−910; causeway x 2150..2725.
 - Runways RX [1395,2245] (taxiways RX±52), RZ −480..380; links at z −100 and 260. Landside moved 100 m closer (ring road −538..−522, car parks −505..−410). Garden strip is one tree row (z 150..185), hangar apron 185..330, hangars/VIP hz0 330..400, tanks z 355/385, tower z 365. Remote stands at z −50/25/95.
 
-<<<<<<< HEAD
 ## Longer Novaterra runways (2026-12-12, v ap6)
 - Owner asked for longer runways and a slightly bigger airport. Platform local z −585..650 (≈1000 × 1235 m), runways RZ −540..610 (1150 m), causeway cw.z1 −580, socks moved, NVMB x1 3990. World platform x 2690..3925.
-=======
+
 ## 12 Dec 2026: Slam Zone (basketball) replaces Last Zone on the site
 - New file `hoops.js` (`window.SlamZone.create(opt)`), launcher block `SLAM ZONE launcher` in index.html (`#sz` overlay, `[data-hoops]` button, `window.NexusSlam`), cover art `k==='hoops'` in `drawArtHD`. Last Zone card and home live card removed; `lastzone.js` and its launcher are kept (hidden) so it can come back.
 - 10 players with real names (owner chose this): Curry, Jordan, Kobe, LeBron, Shaq, Giannis, Kyrie, Durant, Iverson, Rodman (`HEROES`, each has stats + signature skill on F, `ab.k`). Upgrades `UPG`/`UCOST` cost diamonds. Save is local only: localStorage `slamzone-save` (not in cloud SAVEKEYS because firestore.rules `saves` only allows lastzone/city).
@@ -760,4 +759,14 @@ Python helper scripts used during development:
 
 - Same day: owner changed their mind. Last Zone card is back in TheArena; the Nexus Legends card is removed instead (moba.js and its launcher kept, hidden). Basketball rename pending.
 - Basketball renamed to **Rim Rush** (owner pick). Only shown text changed: `GAME` in hoops.js, card, cover art, xmas banner. Code names `SlamZone`, `NexusSlam`, save key `slamzone-save` kept so saves stay.
->>>>>>> b90a955cab09329bd0c11a016b3e6a83e74e5fe6
+
+## Novaterra bigger + Novaterra Residences (2026-12-12, v nv1)
+- Owner asked: Novaterra bigger than the airport, more places to visit, 2 apartment towers over a mall, ~100 flats to buy (Metropole Thu Thiem style shared vs private lifts).
+- `NV` now z −2450..−380 (grid gz −2540..−290). New roads `riv` (riverside blvd), `rivc` loop, `south`, `sgard`; towns nv_riv, nv_south. Reserved areas `nvaRes`; lake carved in `nat()` via `nvaLakeK`.
+- Attractions (`NVA` object, build snippet before the trees block, logic `nvaTick/nvaOption/nvaRideEnd` before `const NVMB`): musical fountain lake (night show), Sun Wheel ($50 ride, `NVA.ride` lifts the player via `heightAt`), glass dome garden, flower clock, open-air theatre, lighthouse with beam, pier + beach bar ($15, +30 HP).
+- Residences: podium "Aurora Mall" (`buildMall('nvmall',14000,...)`) + towers Aurora (A, 30 fl) and Celeste (B, 24 fl), sky bridge; doors `nvmall`, `nvresA`, `nvresB` (`tw`).
+- Flats: `APX` (not `AP`, that is the airport). 99 units in `APX.by` / `APX.list`, types s1..ph = 1–5 BR + penthouse at 100k/170k/230k/390k/480k/650k; owned ids in `save.nvApt`; inventory shows a key card per flat (`apMine`).
+- Rooms: `nvlobby` (reception → `openShop('apbuy')`, show-flat tours `SHOPS['ap_'+t]`, common lifts left, private gold lifts right), `nvliftc`/`nvliftp` cabins (`apRide`, `apRideTick`, floor counter + ding), `nvcor` corridor (6 door slots, `apCorDraw`, swipe `apSlotUse`), units `nvu1..nvu6` built by `apUnit` from `AP_MOD` modules + `AK` kits (private copies via `hsRoom` regex `/^nvu\d/`). 1–3 BR: shared lift → corridor → swipe card; 4–5 BR + penthouse: private lift opens straight into the flat (`apEnterUnit`).
+- `aptTick(dt)` (called from shopsTick) runs rides, doors, LEDs, day/night window view, unit animations. Test hooks: `_dbg.ap`.
+- Note: `apRide(kind,f0,f1,cb)` refuses while `APX.ride` is set.
+
