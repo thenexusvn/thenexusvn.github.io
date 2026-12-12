@@ -734,3 +734,10 @@ Python helper scripts used during development:
 - Two runways north-south at `NAP.RX` [1240,2400] (z `RZ0`..`RZ1`), parallel taxiways, links to the apron. Landside: ring road from the causeway, boulevard x 1820 with tree median, drop-off canopy, car parks P1/P2.
 - Hangars NV-1/NV-2, tower (`NAP.tower`) and Nexus One VIP hangar (`NAP.vip`, doors face north at `zf`) sit at the back (z 425..495); SJ home there faces north (h=π). Fuel farm `NAP.tanks`.
 - `NAP.tr` now lands on the east runway from the south. Map (`nvMap`) redrawn; `NVMB.z1` 740; `nvHere`/`planRoute`/heightAt use z<725; airspace check centre (1800,-500) r 2000.
+
+## Novaterra Airport moved east of the island, nicer apron (2026-12-12, v ap4)
+- The airport keeps its own local layout (same numbers as before) but `napBuild` turns the group a quarter round: `G.rotation.y=π/2`, `G.position=(NAP.OX=3475,0,NAP.OZ=410)`. World = `NAP.toW(x,z)` = (OX+z, OZ−x); headings +π/2.
+- World rects: `NAP.W` (platform x 2820..4195, z −2080..−740) and `NAP.cww` (causeway x 2150..2825, z ≈ −1150, joins the island 'off' road). `inNAP`, AREAS, heightAt, seaZone, seaFloorAt, resolve (`x<4300&&z<-600&&z>-2200`), nvHere, NVMB, planRoute (CWP) and the NVX OCC reserve use them.
+- Colliders inside napBuild go through `AC` → `napCol()` (box axes swapped, 'o' colliders ca/sa turned). Gates, arrive, VIP pad/front, POIs, WILD place, flyable planes, `sjBase` home are converted to world; the traffic airliner lives inside G (local coords). Water patch `NAP.wat` is world-space and shown with G.
+- nvMap draws the airport with a canvas translate+rotate(−π/2) so the old local drawing code still works.
+- Apron: new slab texture `APM` (7.5 m slabs, joints, stains, tyre marks). Terminal apron is local z −400..150, hangar apron 230..425, a garden strip with trees/flower beds between them. Per gate: yellow lead-in + stop bar, red safety box, painted number, belt loader, tractor+carts, catering truck, cones. Taxilanes round the piers, hold lines, service road, zebra crossing, flood-light masts, 6 remote stands R1–R6 with airliners, stairs trucks and buses.
