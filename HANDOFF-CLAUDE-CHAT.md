@@ -753,3 +753,5 @@ Python helper scripts used during development:
 - Core fns: `startGather/releaseGather`, `startDrive` (lay/dnk), `startMove` + `ankleCheck`, `doRel` (block + make chance), `doPass`, `doSteal`, `ballStep` (rim/backboard physics, tip-ins, out of bounds), `rules`, `aiTick/aiHandler`, `finish` (MVP `mvpOf`, diamonds, daily missions `MISS`).
 - Online reuses the existing RTDB tree, no rules change: `lz/q/{sid}` presence with `g:'bb'` and ring `r`; leader creates `lz/m/{mid}` with `g:'bb'`, `lz/inv/{sid}`. Host-authoritative ball (`NET`, `netTick`, `netEvent`, `ballClient`); each client owns its own position. Tested with a fake RTDB (two pages) in /tmp only.
 - Test hooks: `game._dbg` (`sim(dt)`, `startSingle`, `humanKey`, `G`, `B`, `enterLobby`, `LOB`).
+
+- Same day: owner changed their mind. Last Zone card is back in TheArena; the Nexus Legends card is removed instead (moba.js and its launcher kept, hidden). Basketball rename pending.
