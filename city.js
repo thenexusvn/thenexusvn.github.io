@@ -36,6 +36,10 @@ function onDock(x,z){const d=WILD.dock;return d&&x>d.x0&&x<d.x1&&z>d.z0&&z<d.z1;
 /* ===== NOVATERRA CITY: a second city on an island across the sea, joined to the east beach (road j=3) by a 1.2 km bridge highway.
    Constants and height lookups live here; the world is built in "NOVATERRA BUILD". ===== */
 const NV={x0:1305,x1:2475,z0:-1895,z1:-725,gx0:1180,gx1:2560,gz0:-1985,gz1:-640,D:{x:1560,z:-1200},MC:{x:2160,z:-1580,H:320,R:340},HC:{x:2010,z:-890,H:44,R:175},OR:{x0:2190,x1:2460,z0:-1090,z1:-745},CW:22};
+const NAP={x0:1150,x1:2490,z0:-655,z1:-250,y:3,RZ:-330,RW:30,TZ:-405,fare:300,cw:{x0:1547,x1:1573,z0:-786,z1:-650},T:{x0:1470,x1:1850,z0:-602,z1:-540},
+  gates0:[1500,1580,1660,1740,1820],gates:[],planes:[],vip:{x:2270,w:52,z:-612,z1:-578,open:0,doors:[]},arrive:null,built:false,grp:null};
+function inNAP(x,z){return(x>NAP.x0&&x<NAP.x1&&z>NAP.z0&&z<NAP.z1)||(x>NAP.cw.x0&&x<NAP.cw.x1&&z>NAP.cw.z0&&z<NAP.cw.z1);}
+AREAS.push({x0:NAP.x0,x1:NAP.x1,z0:NAP.z0,z1:NAP.z1},{x0:NAP.cw.x0,x1:NAP.cw.x1,z0:NAP.cw.z0,z1:NAP.cw.z1});
 let NVG=null;const NVBD=[];
 const nvSm=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t);};
 const NVBR=(()=>{const A={x:452,z:-256},L1=130,R=300,AN=50*Math.PI/180,C={x:A.x+L1,z:A.z-R},E={x:C.x+R*Math.sin(AN),z:C.z+R*Math.cos(AN)},dx=Math.sin(Math.PI/2+AN),dz=Math.cos(Math.PI/2+AN),L2=(1334-E.x)/dx,LA=R*AN;return{A,L1,R,AN,C,E,dx,dz,L2,LA,len:L1+LA+L2,W:9};})();
@@ -78,7 +82,7 @@ function twrFrame(i){return SKYT.T.frame(SKYT.T.F[i]);}
 function twrLoc(x,z,f){const D=SKYT.T.D,dx=x-D.x,dz=z-D.z,c=Math.cos(f),s=Math.sin(f);return[dx*c-dz*s,dx*s+dz*c];}
 function twrW(lx,lz,f){const D=SKYT.T.D,c=Math.cos(f),s=Math.sin(f);return[D.x+lx*c+lz*s,D.z-lx*s+lz*c];}
 function twrIn(x,z){const[lx,lz]=twrLoc(x,z,SKYT.f);return Math.abs(lx)<SKYT.w+1&&Math.abs(lz)<SKYT.w+1;}
-function heightAt(x,z){if(SKYT.on&&twrIn(x,z))return SKYT.y;if(x>440){const bd=brDeck(x,z);if(bd!=null)return bd;if(inNVR(x,z))return nvH(x,z);}for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.y;}if(z>CW.z0&&inAirport(x,z))return AP.y;let G=null;if(inHZ(x,z))G=HGRID;else if(inWild(x,z)){G=WGRID;if(G&&onDock(x,z))return Math.max(WILD.dock.y,gridH(G,x,z));}return G?gridH(G,x,z):0;}
+function heightAt(x,z){if(SKYT.on&&twrIn(x,z))return SKYT.y;if(x>440){if(x>1140&&z>-790&&z<-245&&inNAP(x,z))return NAP.y;const bd=brDeck(x,z);if(bd!=null)return bd;if(inNVR(x,z))return nvH(x,z);}for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.y;}if(z>CW.z0&&inAirport(x,z))return AP.y;let G=null;if(inHZ(x,z))G=HGRID;else if(inWild(x,z)){G=WGRID;if(G&&onDock(x,z))return Math.max(WILD.dock.y,gridH(G,x,z));}return G?gridH(G,x,z):0;}
 function gridH(G,x,z){const fx=(x-G.X0)/G.ST,fz=(z-G.Z0)/G.ST,ix=clamp(Math.floor(fx),0,G.NX-2),iz=clamp(Math.floor(fz),0,G.NZ-2),tx=fx-ix,tz=fz-iz,H=G.H,a=H[iz*G.NX+ix],b=H[iz*G.NX+ix+1],c=H[(iz+1)*G.NX+ix],d=H[(iz+1)*G.NX+ix+1];return(a*(1-tx)+b*tx)*(1-tz)+(c*(1-tx)+d*tx)*tz;}
 const FLOOR=3.6,BAY=3.2,FT_W=4*BAY,FT_H=4*FLOOR;
 // a river runs west to east through block row RIVER_J and out to the sea; every north-south road crosses it on a bridge
@@ -771,8 +775,8 @@ const SEA={x0:WX0+40,x1:WX1-40,z0:WZ0+40,z1:WZ1-40,uw:false,reefs:[],kelp:null,k
 function seaWave(x,z){return Math.sin(x*.06+time*1.3)*.08+Math.cos(z*.05+time*.9)*.06+Math.sin((x+z)*.13+time*2.1)*.04+.02;}
 function onPad(x,z){for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0-.3&&x<p.x1+.3&&z>p.z0-.3&&z<p.z1+.3)return true;}return false;}
 /* the height of the sea floor at x,z, or null where it is land, a quay, a pier, the river or the airport */
-function seaZone(x,z){if(x>NV.x0-40&&nvOnLand(x,z))return false;if(x>SEA.x1||z>SEA.z1||x<SEA.x0||z<SEA.z0||(x<SAND0&&z<CZ1))return false;if(z>RZ0-3&&z<RZ1+3&&x<WATER+60)return false;return!(inAirport(x,z)||inHZ(x,z)||(inWild(x,z)&&beachH(x,z)>-.06)||onPad(x,z));}
-function seaFloorAt(x,z){if(x>440&&(brDeck(x,z)!=null||x>NV.x0-40&&nvOnLand(x,z)))return null;if(x>SEA.x1||z>SEA.z1||x<SEA.x0||z<SEA.z0)return null;if(x<SAND0&&z<CZ1)return null;
+function seaZone(x,z){if(x>1140&&inNAP(x,z))return false;if(x>NV.x0-40&&nvOnLand(x,z))return false;if(x>SEA.x1||z>SEA.z1||x<SEA.x0||z<SEA.z0||(x<SAND0&&z<CZ1))return false;if(z>RZ0-3&&z<RZ1+3&&x<WATER+60)return false;return!(inAirport(x,z)||inHZ(x,z)||(inWild(x,z)&&beachH(x,z)>-.06)||onPad(x,z));}
+function seaFloorAt(x,z){if(x>440&&(brDeck(x,z)!=null||x>1140&&inNAP(x,z)||x>NV.x0-40&&nvOnLand(x,z)))return null;if(x>SEA.x1||z>SEA.z1||x<SEA.x0||z<SEA.z0)return null;if(x<SAND0&&z<CZ1)return null;
   if(z>RZ0-3&&z<RZ1+3&&x<WATER+60)return null;if(inAirport(x,z)||inHZ(x,z)||onPad(x,z))return null;
   const y=beachH(x,z);return y<-.06?y:null;}
 /* deep floor mesh beyond the beach strips: sand in the shallows, blue-green silt further out */
@@ -6125,6 +6129,213 @@ const NVX=(()=>{
   AREAS.push({x0:NV.x0,x1:NV.x1,z0:NV.z0,z1:NV.z1});
   TOWNS.push({id:'nv_down',x:D.x,z:D.z,r:240},{id:'nv_north',x:1560,z:-1640,r:180},{id:'nv_sw',x:1560,z:-900,r:150},{id:'nv_comm',x:1930,z:-1200,r:110});
   X.built=true;return X;})();
+/* ===================== NOVATERRA AIRPORT (NAP): Sân bay Quốc tế Novaterra on reclaimed land south of the island, joined to the sw road by a
+   causeway at x 1560. Glass terminal under a wave roof (walk in), 5 gates with jet bridges and parked airliners (2 widebodies), a 1.3 km
+   runway 09/27 with a parallel taxiway, a 70 m control tower, 2 hangars of flyable planes, the Nexus One VIP hangar (sjBase moves the jet
+   between the two airports), flights between the cities at the gate desks (napFly, $300) and an airliner that lands and takes off (NAP.tr).
+   Constants (NAP, inNAP) sit at the top of the file because heightAt uses them. ===================== */
+function napBuild(){
+  const G=new T.Group();scene.add(G);NAP.grp=G;const Y=NAP.y,A=NAP,RZ=A.RZ,RW=A.RW,TZ=A.TZ,TM=A.T;
+  const am=(geo,m,cast)=>{const me=new T.Mesh(geo,m);me.castShadow=!!cast&&Q.shadows;me.receiveShadow=Q.shadows;G.add(me);return me;};
+  const sg=(...a)=>{const m=sign(...a);scene.remove(m);G.add(m);return m;};
+  const ig=(...a)=>{const m=inst(...a);if(m){scene.remove(m);G.add(m);m.frustumCulled=false;}return m;};
+  const cb=(x0,x1,z0,z1,h)=>addCol({t:'b',x0,x1,z0,z1,h});
+  const GLM={},glowM=c=>GLM[c]||(GLM[c]=new T.MeshBasicMaterial({color:c,toneMapped:false}));
+  const conc=makeTex(512,512,(g,w,h)=>{speckle(g,w,h,'#b7b3aa',9000,.09);g.strokeStyle='rgba(60,55,50,.28)';g.lineWidth=2;for(let i=0;i<=w;i+=128){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}});
+  const CONC=new T.MeshStandardMaterial({map:conc,roughness:.88}),RWM=new T.MeshStandardMaterial({map:TX.asphalt,color:lin('#6c6c70'),roughness:.95});
+  /* ---- platform, sea wall, grass ---- */
+  {const gb=new GB();gb.box(A.x0,A.x1,-6,Y-.02,A.z0,A.z1,{uw:6,uh:6,ts:6});am(gb.geo(),CONC,false);
+    const gr=new GB();gr.flat(A.x0+2,A.x1-2,Y,A.z0+2,A.z1-2,8);am(gr.geo(),new T.MeshStandardMaterial({map:TX.grass,color:lin('#a9c08a'),roughness:1}),false);
+    const cap=new GB();for(const[a,b,c,d]of[[A.x0-.4,A.cw.x0,A.z0-.4,A.z0+.6],[A.cw.x1,A.x1+.4,A.z0-.4,A.z0+.6],[A.x0-.4,A.x1+.4,A.z1-.6,A.z1+.4],[A.x0-.4,A.x0+.6,A.z0,A.z1],[A.x1-.6,A.x1+.4,A.z0,A.z1]])cap.box(a,b,Y-.02,Y+.35,c,d,{uw:2,uh:2,ts:2});am(cap.geo(),mat('#d9d6cf',.7),false);}
+  {const gb=new GB(),st=50;for(let x=1900;x<3700;x+=st)for(let z=-2400;z<700;z+=st){if(z<-400&&x<2900)continue;gb.flat(x,x+st,.02,z,z+st,8);}const w=new T.Mesh(gb.geo(),water.material);w.receiveShadow=Q.shadows;G.add(w);}
+  /* ---- causeway from the island: deck, road, walks, rails, lamps ---- */
+  {const C=A.cw,cx=(C.x0+C.x1)/2,dk=new GB();dk.box(C.x0-1,C.x1+1,-5,Y-.01,-745,A.z0+1,{uw:6,uh:6,ts:6});am(dk.geo(),CONC,true);
+    const rd=new GB();rd.flat(cx-8,cx+8,Y+.05,C.z0,A.z0+5,8);am(rd.geo(),ASPH,false);
+    const sw=new GB();sw.box(C.x0,cx-8,Y,Y+.18,C.z0,A.z0+2,{uw:4,uh:4,ts:4});sw.box(cx+8,C.x1,Y,Y+.18,C.z0,A.z0+2,{uw:4,uh:4,ts:4});am(sw.geo(),new T.MeshStandardMaterial({map:TX.walk,roughness:.9}),false);
+    const rl=new GB();for(const s of[-1,1])rl.box(cx+s*(C.x1-cx)-.1,cx+s*(C.x1-cx)+.1,Y+.18,Y+1.15,-742,A.z0,{uw:2,uh:2,ts:2});am(rl.geo(),mat('#c9ccd1',.4,.6),false);
+    const ym=new GB();for(let z=C.z0;z<A.z0;z+=6)ym.flat(cx-.12,cx+.12,Y+.07,z,z+3.5,2);am(ym.geo(),mat('#f2c230',.6),false);
+    const P=[],LI=[];for(let z=-760;z<A.z0;z+=28)for(const s of[-1,1]){const x=cx+s*(C.x1-cx-1);P.push({geo:new T.CylinderGeometry(.12,.16,8,8),pos:[x,Y+4,z],color:'#3b4048'},{geo:new T.BoxGeometry(2.4,.18,.5),pos:[x-s*1,Y+8,z],color:'#3b4048'});LI.push({geo:new T.BoxGeometry(1.4,.08,.4),pos:[x-s*1.4,Y+7.88,z],color:'#fff4d6'});addCol({t:'c',x,z,r:.2,lamp:1});}
+    am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.5}),false);am(buildVC(LI),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),false);
+    sg(L('↓ SÂN BAY QUỐC TẾ NOVATERRA','↓ NOVATERRA INTERNATIONAL AIRPORT'),cx,Y+8.2,-770,Math.PI,15,1.4,{fg:'#fff',bg:'#0f766e',size:44,w:1024,h:100});
+    sg(L('↓ SÂN BAY QUỐC TẾ NOVATERRA','↓ NOVATERRA INTERNATIONAL AIRPORT'),cx,Y+8.2,-769.9,0,15,1.4,{fg:'#fff',bg:'#0f766e',size:44,w:1024,h:100});
+    {const m=new T.Mesh(new T.BoxGeometry(.3,8.2,.3),mat('#8a8f96',.5,.6));for(const s of[-7.2,7.2]){const c=m.clone();c.position.set(cx+s,Y+4.1,-770);G.add(c);addCol({t:'c',x:cx+s,z:-770,r:.25});}}}
+  /* ---- paving: landside road, kerb, car park, apron, hangar fronts; asphalt runway, taxiway, links ---- */
+  const CG=new GB(),AG=new GB(),RG=new GB();
+  RG.flat(1440,1885,Y+.06,-650,-628,8);CG.flat(1440,1885,Y+.07,-628,-603,8);CG.flat(1885,2005,Y+.05,-650,-576,8);
+  CG.flat(1440,2440,Y+.07,-540,-428,10);CG.flat(2008,2332,Y+.06,-578,-540,10);CG.flat(2340,2470,Y+.05,-650,-578,10);
+  AG.flat(1170,2470,Y+.09,RZ-RW,RZ+RW,10);AG.flat(1190,2450,Y+.085,TZ-11.5,TZ+11.5,10);for(const x of[1190,1560,1900,2250,2450])AG.flat(x-11.5,x+11.5,Y+.08,TZ+11.5,RZ-RW,10);
+  for(const x of[1500,1820,2170])AG.flat(x-11.5,x+11.5,Y+.075,-428,TZ-11.5,10);
+  am(CG.geo(),CONC,false);am(AG.geo(),RWM,false);am(RG.geo(),ASPH,false);
+  /* ---- markings ---- */
+  {const WM=new GB(),YM=new GB(),y1=Y+.12;
+    for(let x=1260;x<2400;x+=50)WM.flat(x,x+30,y1,RZ-.5,RZ+.5,2);
+    WM.flat(1170,2470,y1,RZ-RW+1,RZ-RW+2,2);WM.flat(1170,2470,y1,RZ+RW-2,RZ+RW-1,2);
+    for(const[xa,dir]of[[1176,1],[2464,-1]]){for(let k=0;k<16;k++){const z0=RZ-RW+3+k*3.4+(k>7?4:0);WM.flat(Math.min(xa,xa+dir*34),Math.max(xa,xa+dir*34),y1,z0,z0+1.8,2);}
+      for(const off of[170,330,480])for(const s of[-1,1]){const x0=xa+dir*off;WM.flat(Math.min(x0,x0+dir*(off===330?48:22)),Math.max(x0,x0+dir*(off===330?48:22)),y1,RZ+s*(off===330?10:8)-(off===330?2.4:1.2),RZ+s*(off===330?10:8)+(off===330?2.4:1.2),2);}}
+    for(let x=1190;x<2450;x+=6)YM.flat(x,x+4,y1-.01,TZ-.16,TZ+.16,2);
+    for(const x of[1190,1560,1900,2250,2450]){YM.flat(x-.16,x+.16,y1-.01,TZ,RZ-RW,2);for(let k=0;k<4;k++)YM.flat(x-11,x+11,y1-.01,RZ-RW-8+k*.7,RZ-RW-7.7+k*.7,2);}
+    for(const g of A.gates0)YM.flat(g-.16,g+.16,y1-.02,-540,TZ,2);
+    for(const x of[1500,1820,2170])YM.flat(x-.16,x+.16,y1-.02,-428,TZ,2);
+    for(let x=1890;x<2000;x+=5.5)WM.flat(x-.1,x+.1,Y+.08,-648,-640,2),WM.flat(x-.1,x+.1,Y+.08,-588,-580,2);
+    for(let x=1450;x<1880;x+=8)WM.flat(x,x+4,Y+.08,-639.2,-638.8,2);
+    am(WM.geo(),mat('#eeeeea',.6),false);am(YM.geo(),mat('#f2c230',.6),false);
+    for(const[x,t,ry]of[[1222,'09',-Math.PI/2],[2418,'27',Math.PI/2]]){const pl=new T.Mesh(new T.PlaneGeometry(30,17),new T.MeshStandardMaterial({map:textTex(t,{w:256,h:150,size:140,fg:'#f2f2ee'}),transparent:true,roughness:.6}));pl.rotation.order='YXZ';pl.rotation.set(-Math.PI/2,ry,0);pl.position.set(x,Y+.125,RZ);G.add(pl);}}
+  /* ---- runway, threshold, taxiway and approach lights ---- */
+  {const W=[],GN=[],RD=[],BL=[],CL=[];for(let x=1170;x<=2470;x+=50)for(const s of[-1,1])W.push([x,RZ+s*(RW+.8),Y]);
+    for(let z=RZ-RW;z<=RZ+RW;z+=4){GN.push([1166,z,Y]);RD.push([2474,z,Y]);}
+    for(let x=1190;x<=2450;x+=25)for(const s of[-1,1])BL.push([x,TZ+s*12.2,Y]);
+    for(let x=1200;x<=2440;x+=15)CL.push([x,RZ+.9,Y-.2]);
+    for(let x=2500;x<=2720;x+=20)for(const dz of[-8,-4,0,4,8])W.push([x,RZ+dz,Y]);for(let x=920;x<=1140;x+=20)for(const dz of[-8,-4,0,4,8])W.push([x,RZ+dz,Y]);
+    const lg=new T.BoxGeometry(.5,.35,.5);lg.translate(0,.18,0);
+    for(const[LST,c]of[[W,'#fff6dc'],[GN,'#40ff70'],[RD,'#ff4040'],[BL,'#4f7dff'],[CL,'#bfe3ff']])ig(lg,glowM(c),LST,(p,d)=>d.position.set(p[0],p[2],p[1]),false);
+    const pg=new T.CylinderGeometry(.14,.14,Y,6);pg.translate(0,Y/2,0);const pp=[];for(let x=2500;x<=2720;x+=20)pp.push([x,RZ]);for(let x=920;x<=1140;x+=20)pp.push([x,RZ]);ig(pg,mat('#6a6e75',.6),pp,(p,d)=>d.position.set(p[0],0,p[1]),false);}
+  /* ---- terminal: glass hall under a wave roof ---- */
+  const RX0=TM.x0-12,RX1=TM.x1+12,RZ0=-622,RZ1=-530;
+  const ry=(x,z)=>Y+17+2.4*Math.sin((x-RX0)/(RX1-RX0)*Math.PI*3)+4.5*Math.sin(Math.PI*clamp((z-RZ0)/(RZ1-RZ0),0,1));A.roofY=ry;
+  {const pg=new T.PlaneGeometry(RX1-RX0,RZ1-RZ0,96,22);pg.rotateX(-Math.PI/2);pg.translate((RX0+RX1)/2,0,(RZ0+RZ1)/2);const pa=pg.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,ry(pa.getX(i),pa.getZ(i)));pg.computeVertexNormals();
+    am(pg,new T.MeshStandardMaterial({color:lin('#eef2f5'),roughness:.32,metalness:.55,envMapIntensity:1.1}),true);
+    const ug=pg.clone();ug.translate(0,-.45,0);
+    const wood=makeTex(256,256,(g,w,h)=>{g.fillStyle='#b98250';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=16){g.fillStyle=i%32?'#a87344':'#c99462';g.fillRect(i,0,10,h);g.fillStyle='rgba(40,25,10,.45)';g.fillRect(i+10,0,6,h);}});wood.repeat.set(40,6);
+    am(ug,new T.MeshStandardMaterial({map:wood,roughness:.6,side:T.BackSide}),false);
+    // roof edges (fascia) and the glowing strip along the landside edge
+    const FS=new GB(),GS=new GB(),st=(RX1-RX0)/96;
+    const rib=(gb,pts,d0,d1)=>{for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];gb.quad([a[0],ry(a[0],a[1])-d1,a[1]],[b[0],ry(b[0],b[1])-d1,b[1]],[b[0],ry(b[0],b[1])-d0,b[1]],[a[0],ry(a[0],a[1])-d0,a[1]],[0,0,-1],[[0,0],[1,0],[1,1],[0,1]]);}};
+    const ex=[],ez=[];for(let x=RX0;x<=RX1+.01;x+=st)ex.push(x);for(let z=RZ0;z<=RZ1+.01;z+=(RZ1-RZ0)/22)ez.push(z);
+    rib(FS,ex.map(x=>[x,RZ0]),-.02,.6);rib(FS,ex.map(x=>[x,RZ1]).reverse(),-.02,.6);rib(FS,ez.map(z=>[RX0,z]).reverse(),-.02,.6);rib(FS,ez.map(z=>[RX1,z]),-.02,.6);
+    rib(GS,ex.map(x=>[x,RZ0-.03]),.62,.9);rib(GS,ex.map(x=>[x,RZ1+.03]).reverse(),.62,.9);
+    am(FS.geo(),new T.MeshStandardMaterial({color:lin('#dfe4ea'),roughness:.4,metalness:.5,side:T.DoubleSide}),false);const gm=am(GS.geo(),new T.MeshBasicMaterial({color:'#5eead4',toneMapped:false,side:T.DoubleSide}),false);}
+  {const glassM=new T.MeshStandardMaterial({color:lin('#a8d5e2'),roughness:.06,metalness:.6,transparent:true,opacity:.34,envMapIntensity:1.4,side:T.DoubleSide,depthWrite:false});
+    const GW=new GB(),MU=[],wy=(x,z)=>ry(x,z)-.5;
+    const wallZ=(z,gaps,hw)=>{let cur=TM.x0;const segs=[];for(const g of gaps.slice().sort((a,b)=>a-b)){segs.push([cur,g-hw]);cur=g+hw;}segs.push([cur,TM.x1]);
+      for(const[a,b]of segs){if(b-a<.5)continue;for(let x=a;x<b-.01;x+=4){const x2=Math.min(b,x+4);GW.quad([x,Y+.1,z],[x2,Y+.1,z],[x2,wy(x2,z),z],[x,wy(x,z),z],[0,0,1],[[0,0],[1,0],[1,1],[0,1]]);const h=wy(x,z)-Y;MU.push({geo:new T.BoxGeometry(.16,h,.3),pos:[x,Y+h/2,z],color:'#4b535c'});}
+        const h=wy(b,z)-Y;MU.push({geo:new T.BoxGeometry(.3,h,.36),pos:[b,Y+h/2,z],color:'#4b535c'});for(const yy of[6,12])MU.push({geo:new T.BoxGeometry(b-a,.14,.3),pos:[(a+b)/2,Y+yy,z],color:'#4b535c'});cb(a,b,z-.3,z+.3,15);}
+      for(const g of gaps){MU.push({geo:new T.BoxGeometry(2*hw,.5,.5),pos:[g,Y+4.2,z],color:'#4b535c'});const h=wy(g,z)-Y-4.45;GW.quad([g-hw,Y+4.45,z],[g+hw,Y+4.45,z],[g+hw,wy(g+hw,z),z],[g-hw,wy(g-hw,z),z],[0,0,1],[[0,0],[1,0],[1,1],[0,1]]);}};
+    wallZ(TM.z0,[1540,1660,1780],4);wallZ(TM.z1,A.gates0,3);
+    for(const x of[TM.x0,TM.x1]){for(let z=TM.z0;z<TM.z1-.01;z+=4){const z2=Math.min(TM.z1,z+4);GW.quad([x,Y+.1,z],[x,Y+.1,z2],[x,wy(x,z2),z2],[x,wy(x,z),z],[1,0,0],[[0,0],[1,0],[1,1],[0,1]]);const h=wy(x,z)-Y;MU.push({geo:new T.BoxGeometry(.3,h,.16),pos:[x,Y+h/2,z],color:'#4b535c'});}cb(x-.3,x+.3,TM.z0,TM.z1,15);}
+    am(GW.geo(),glassM,false).renderOrder=2;am(buildVC(MU),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.7}),false);}
+  // polished floor, ceiling light strips
+  {const ft=makeTex(512,512,(g,w,h)=>{speckle(g,w,h,'#e6e2da',5000,.05);g.strokeStyle='rgba(120,115,105,.3)';g.lineWidth=2;for(let i=0;i<=w;i+=128){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}});
+    const fl=new GB();fl.flat(TM.x0,TM.x1,Y+.06,TM.z0,TM.z1,8);am(fl.geo(),new T.MeshStandardMaterial({map:ft,roughness:.18,metalness:.1,emissive:lin('#4a4840'),emissiveIntensity:.3,envMapIntensity:.9}),false);
+    const LI=[];for(let x=TM.x0+6;x<TM.x1-4;x+=9)for(const z of[-592,-571,-550])LI.push({geo:new T.BoxGeometry(5,.08,.45),pos:[x,ry(x,z)-.62,z],color:'#fff4e0'});
+    for(let x=RX0+5;x<RX1-3;x+=10)LI.push({geo:new T.BoxGeometry(4,.08,.4),pos:[x,ry(x,-612)-.62,-612],color:'#fff4e0'});
+    am(buildVC(LI),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),false);}
+  // tree columns: a trunk that splits into four branches holding the roof
+  {const P=[],up=new T.Vector3(0,1,0),q=new T.Quaternion(),m4=new T.Matrix4();
+    const branch=(ax,ay,az,bx,by,bz,r0,r1)=>{const v=new T.Vector3(bx-ax,by-ay,bz-az),l=v.length();v.normalize();q.setFromUnitVectors(up,v);const g=new T.CylinderGeometry(r1,r0,l,10);g.applyMatrix4(m4.makeRotationFromQuaternion(q));P.push({geo:g,pos:[(ax+bx)/2,(ay+by)/2,(az+bz)/2],color:'#f4f6f8'});};
+    const tree=(x,z,h)=>{P.push({geo:new T.CylinderGeometry(.5,.62,h,14),pos:[x,Y+h/2,z],color:'#f4f6f8'});for(const[dx,dz]of[[-4.5,-3.5],[4.5,-3.5],[-4.5,3.5],[4.5,3.5]])branch(x,Y+h-.4,z,x+dx,ry(x+dx,z+dz)-.45,z+dz,.32,.2);addCol({t:'c',x,z,r:.75});};
+    for(let x=TM.x0+30;x<TM.x1-10;x+=40)for(const z of[-584,-556])tree(x,z,9.5);for(let x=RX0+12;x<RX1-5;x+=50)tree(x,-614,8);
+    am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.3}),true);}
+  // check-in islands, gate desks, café, duty free, seats
+  {const P=[];['A','B','C','D','E','F'].forEach((k,i)=>{const x=1505+i*58;P.push({geo:new T.BoxGeometry(24,1.1,2.2),pos:[x,Y+.66,-585],color:'#334155'},{geo:new T.BoxGeometry(24,.12,1.2),pos:[x,Y+1.27,-585],color:'#e9ecef'},{geo:new T.BoxGeometry(24,.5,1),pos:[x,Y+.38,-583],color:'#1f2937'},{geo:new T.BoxGeometry(24.4,.35,2.6),pos:[x,Y+3.4,-585.6],color:'#0f766e'});cb(x-12,x+12,-586.2,-582.4,1.3);
+      for(const s of[-1,1])P.push({geo:new T.BoxGeometry(.2,2.4,.2),pos:[x+s*11.8,Y+2.2,-585.6],color:'#9aa3ad'});
+      sg(L('QUẦY ','CHECK-IN ')+k,x,Y+4.6,-586.95,Math.PI,6,1.1,{fg:'#fff',bg:'#0f766e',size:56,w:512,h:96});});
+    A.gates0.forEach((gx,i)=>{P.push({geo:new T.BoxGeometry(4,1.1,1.2),pos:[gx-7,Y+.66,-545],color:'#1e293b'},{geo:new T.BoxGeometry(4.1,.08,1.3),pos:[gx-7,Y+1.25,-545],color:'#e2e8f0'});cb(gx-9,gx-5,-545.6,-544.4,1.2);
+      const fl=i===2;sg(L('CỬA ','GATE ')+(i+1)+(fl?L(' · BAY VỀ NEXUS CITY',' · TO NEXUS CITY'):''),gx,Y+5.6,-540.7,Math.PI,fl?10:4,1.1,{fg:'#111',bg:'#f2c230',size:fl?44:56,w:fl?1024:512,h:100});
+      A.gates.push({x:gx-7,z:-546.6,fly:fl});});
+    P.push({geo:new T.BoxGeometry(10,1.1,2),pos:[1832,Y+.66,-575],color:'#6b4a32'},{geo:new T.BoxGeometry(10,.1,2.2),pos:[1832,Y+1.25,-575],color:'#e8e2d6'});cb(1827,1837,-576,-574,1.2);
+    sg('NOVA CAFÉ',1832,Y+3.8,-576.2,Math.PI,5,1,{fg:'#fff',bg:'#6b4a32',size:56,w:512,h:100});
+    P.push({geo:new T.BoxGeometry(18,3.4,5),pos:[1495,Y+1.8,-568],color:'#efe7d6'},{geo:new T.BoxGeometry(18.4,.3,5.4),pos:[1495,Y+3.6,-568],color:'#c9a24a'});cb(1486,1504,-570.5,-565.5,3.4);sg('DUTY FREE',1495,Y+4.4,-570.7,Math.PI,7,1.2,{fg:'#111',bg:'#f6f1e6',size:60,w:512,h:96});
+    // a planter strip down the hall
+    for(const x of[1580,1740]){P.push({geo:new T.BoxGeometry(14,.7,2.4),pos:[x,Y+.47,-568],color:'#e5e1d8'},{geo:new T.BoxGeometry(13.4,.12,1.9),pos:[x,Y+.85,-568],color:'#4d7c3a'});cb(x-7,x+7,-569.2,-566.8,.8);
+      for(let k=-2;k<=2;k++)P.push({geo:new T.IcosahedronGeometry(.9,0),pos:[x+k*2.6,Y+1.6,-568],color:k%2?'#3f7d3a':'#2f6a30'});}
+    const hm=am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.55}),true);
+    const seat=buildVC([{geo:new T.BoxGeometry(6,.12,.6),pos:[0,.48,0],color:'#0f766e'},{geo:new T.BoxGeometry(6,.6,.1),pos:[0,.8,-.28],color:'#0f766e'},{geo:new T.BoxGeometry(.1,.46,.5),pos:[-2.8,.23,0],color:'#94a3b8'},{geo:new T.BoxGeometry(.1,.46,.5),pos:[2.8,.23,0],color:'#94a3b8'}]);
+    const seats=[];for(const gx of A.gates0)for(const dx of[-14,14,21])for(const z of[-556,-552.5])seats.push([gx+dx,z]);ig(seat,new T.MeshStandardMaterial({vertexColors:true,roughness:.6}),seats,(p,d)=>d.position.set(p[0],Y+.12,p[1]),true);
+    seats.forEach(p=>cb(p[0]-3,p[0]+3,p[1]-.4,p[1]+.4,1));}
+  // departures board (both sides)
+  {const bt=makeTex(1024,512,(g,w,h)=>{g.fillStyle='#071018';g.fillRect(0,0,w,h);g.fillStyle='#5eead4';g.font='700 46px Inter,sans-serif';g.fillText(L('KHỞI HÀNH · NOVATERRA','DEPARTURES · NOVATERRA'),30,60);g.font='600 34px "Courier New",monospace';
+      const rows=[['08:20','NV101','Nexus City',L('Cửa 3','Gate 3'),L('Lên máy bay','Boarding')],['09:05','NV230',L('Hà Nội','Hanoi'),'2',L('Đúng giờ','On time')],['10:40','NV318','Singapore','4',L('Đúng giờ','On time')],['11:15','NV404','Tokyo','5',L('Trễ 15p','Delayed 15m')],['12:30','NV512','Seoul','1',L('Đúng giờ','On time')],['14:00','NV660','Sydney','4',L('Đúng giờ','On time')],['15:25','NV101','Nexus City',L('Cửa 3','Gate 3'),L('Mở bán vé','Tickets on sale')]];
+      rows.forEach((r,i)=>{const y=120+i*54;g.fillStyle=i%2?'#0e1a24':'#0a141d';g.fillRect(20,y-38,w-40,50);g.fillStyle='#ffe9a6';g.fillText(r[0],34,y);g.fillStyle='#5eead4';g.fillText(r[1],170,y);g.fillStyle='#fff';g.fillText(r[2],330,y);g.fillStyle='#5eead4';g.fillText(r[3],660,y);g.fillStyle=/Trễ|Delayed/.test(r[4])?'#ff7a7a':'#7ef9a0';g.fillText(r[4],780,y);});},{repeat:false});
+    const b=new T.Mesh(new T.PlaneGeometry(18,9),new T.MeshBasicMaterial({map:bt,toneMapped:false}));b.position.set(1660,Y+10.5,-575.2);b.rotation.y=Math.PI;G.add(b);const b2=b.clone();b2.rotation.y=0;b2.position.z=-574.8;G.add(b2);
+    const fr=new T.Mesh(new T.BoxGeometry(18.6,9.6,.3),mat('#1f2937',.5,.5));fr.position.set(1660,Y+10.5,-575);G.add(fr);
+    const ca=new T.Mesh(new T.BoxGeometry(.1,ry(1660,-575)-Y-15.3,.1),mat('#9aa3ad',.4,.6));for(const s of[-8,8]){const c=ca.clone();c.position.set(1660+s,(Y+15.3+ry(1660,-575))/2,-575);G.add(c);}}
+  // the name on the landside edge, departures signs under the canopy
+  sg(L('SÂN BAY QUỐC TẾ NOVATERRA','NOVATERRA INTERNATIONAL AIRPORT'),1660,ry(1660,RZ0)+3.4,RZ0-.6,Math.PI,58,4.4,{fg:'#ffffff',bg:'rgba(0,0,0,0)',size:72,w:1800,h:140,glow:'#5eead4'});
+  for(const x of[1540,1660,1780])sg(L('GA ĐI · DEPARTURES','DEPARTURES'),x,Y+7.6,TM.z0-.5,Math.PI,9,1.2,{fg:'#fff',bg:'#0f766e',size:50,w:1024,h:120});
+  /* ---- jet bridges and parked airliners (gates 2 and 4 are widebodies) ---- */
+  {const jm=mat('#d5dae0',.45,.45),jg=mat('#334155',.4,.5);const liv=[['#0d9488','#f5b301'],['#1d4ed8','#1d4ed8'],['#0d9488','#f5b301'],['#be123c','#be123c'],['#0d9488','#f5b301']];
+    A.gates0.forEach((gx,i)=>{const P=[];P.push({geo:new T.BoxGeometry(4,3.4,20),pos:[gx,Y+6.4,-529],color:'#d5dae0'},{geo:new T.BoxGeometry(4.1,.9,20),pos:[gx,Y+6.2,-529],color:'#334155'},{geo:new T.CylinderGeometry(3,3,4,16),pos:[gx,Y+6.4,-519],color:'#e2e8f0'},{geo:new T.BoxGeometry(5,3.6,3),pos:[gx,Y+6.4,-516],color:'#d5dae0'},{geo:new T.CylinderGeometry(.5,.5,4.7,10),pos:[gx,Y+2.35,-519],color:'#94a3b8'},{geo:new T.BoxGeometry(3.4,.8,1.8),pos:[gx,Y+.5,-519],color:'#475569'});
+      am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.4}),true);addCol({t:'c',x:gx,z:-519,r:1.2});
+      const big=i===1||i===3,s=big?1.25:1,p=makePlane('airliner',liv[i][0],liv[i][1]);scene.remove(p.g);G.add(p.g);p.inner.scale.setScalar(s);p.x=gx;p.z=big?-496:-501;p.y=Y;p.h=Math.PI;p.g.position.set(p.x,p.y,p.z);p.g.rotation.y=p.h;
+      addCol({t:'b',x0:gx-2.2*s,x1:gx+2.2*s,z0:p.z-17.5*s,z1:p.z+22*s,h:7*s});});}
+  /* ---- control tower ---- */
+  {const x=1935,z=-600,P=[],H=62;P.push({geo:new T.BoxGeometry(18,7,18),pos:[x,Y+3.5,z],color:'#e2e8f0'},{geo:new T.BoxGeometry(18.4,.5,18.4),pos:[x,Y+7.2,z],color:'#0f766e'});
+    P.push({geo:new T.CylinderGeometry(3.6,5.2,H-7,20),pos:[x,Y+7+(H-7)/2,z],color:'#f1f5f9'});for(let k=1;k<6;k++)P.push({geo:new T.CylinderGeometry(5.25-k*.27,5.3-k*.27,.4,20),pos:[x,Y+7+k*9,z],color:'#0f766e'});
+    P.push({geo:new T.CylinderGeometry(7.4,4.2,3,16),pos:[x,Y+H+1.5,z],color:'#e2e8f0'},{geo:new T.CylinderGeometry(9.6,10.2,.6,16),pos:[x,Y+H+9.4,z],color:'#e2e8f0'},{geo:new T.CylinderGeometry(4,9.6,2.2,16),pos:[x,Y+H+10.8,z],color:'#cbd5e1'},{geo:new T.CylinderGeometry(.18,.18,10,6),pos:[x,Y+H+17,z],color:'#94a3b8'},{geo:new T.BoxGeometry(5,.3,.3),pos:[x,Y+H+14.5,z],color:'#94a3b8'});
+    am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.25}),true);
+    const cab=new T.Mesh(new T.CylinderGeometry(10,7.4,6.2,16,1,true),new T.MeshStandardMaterial({color:lin('#1e3a4c'),roughness:.08,metalness:.8,envMapIntensity:1.5,side:T.DoubleSide}));cab.position.set(x,Y+H+6.1,z);G.add(cab);
+    const rim=new T.Mesh(new T.CylinderGeometry(10.05,10.05,.25,16,1,true),glowM('#5eead4'));rim.position.set(x,Y+H+9.05,z);G.add(rim);
+    const bc=new T.Mesh(new T.SphereGeometry(.55,10,8),glowM('#ff3b3b').clone());bc.position.set(x,Y+H+22.3,z);G.add(bc);A.beacon=bc;
+    cb(x-9,x+9,z-9,z+9,H+10);sg(L('ĐÀI KIỂM SOÁT KHÔNG LƯU','AIR TRAFFIC CONTROL'),x,Y+5,z+9.1,0,12,1.2,{fg:'#fff',bg:'#0f766e',size:48,w:1024,h:100});}
+  /* ---- hangars A and B with planes you can fly ---- */
+  {const hm=new T.MeshStandardMaterial({color:lin('#e8ecef'),roughness:.45,metalness:.45,side:T.DoubleSide}),z0=-645,z1=-578,Wd=80,H=16,CR=8;A.hangars=[];
+    for(const[i,cx]of[2060,2150].entries()){const P=[];P.push({geo:new T.BoxGeometry(Wd,H,.6),pos:[cx,Y+H/2,z0],color:'#e8ecef'});for(const s of[-1,1])P.push({geo:new T.BoxGeometry(.8,H,z1-z0),pos:[cx+s*(Wd/2-.4),Y+H/2,(z0+z1)/2],color:'#e8ecef'},{geo:new T.BoxGeometry(1.6,H+.5,1.6),pos:[cx+s*(Wd/2-.8),Y+(H+.5)/2,z1],color:'#0f766e'});
+      P.push({geo:new T.BoxGeometry(Wd,2.2,1.6),pos:[cx,Y+H-1.1,z1],color:'#0f766e'},{geo:new T.BoxGeometry(Wd-2,.06,z1-z0-1),pos:[cx,Y+.14,(z0+z1)/2],color:'#5b6470'});
+      am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.35}),true);
+      const arch=new T.CylinderGeometry(1,1,z1-z0+1.6,32,1,true,-Math.PI/2,Math.PI);arch.rotateX(-Math.PI/2);const m=am(arch,hm,true);m.scale.set(Wd/2,CR,1);m.position.set(cx,Y+H,(z0+z1)/2);
+      const back=new T.Mesh(new T.CircleGeometry(1,32,0,Math.PI),hm);back.scale.set(Wd/2,CR,1);back.position.set(cx,Y+H,z0);G.add(back);const fr=back.clone();fr.position.z=z1+.8;G.add(fr);
+      const LI=[];for(let x=cx-30;x<=cx+30;x+=15)LI.push({geo:new T.BoxGeometry(6,.1,.6),pos:[x,Y+H-.2,(z0+z1)/2],color:'#fff6e0'},{geo:new T.BoxGeometry(6,.1,.6),pos:[x,Y+H-.2,z0+14],color:'#fff6e0'});am(buildVC(LI),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),false);
+      cb(cx-Wd/2,cx-Wd/2+1.2,z0,z1+.8,H);cb(cx+Wd/2-1.2,cx+Wd/2,z0,z1+.8,H);cb(cx-Wd/2,cx+Wd/2,z0-.4,z0+.4,H);
+      sg(L('NHÀ CHỨA ','HANGAR ')+'NV-'+(i+1),cx,Y+H-1.1,z1+.85,0,14,1.6,{fg:'#fff',bg:'rgba(0,0,0,0)',size:64,w:768,h:110});A.hangars.push({x:cx,z:(z0+z1)/2});}}
+  /* ---- the Nexus One VIP hangar: black gloss, gold trim, doors open when the jet is yours ---- */
+  {const V=A.vip,x0=V.x-V.w/2,x1=V.x+V.w/2,z0=-645,z1=V.z1,H=14,gap=13;
+    const wallM=new T.MeshStandardMaterial({color:lin('#15171c'),roughness:.18,metalness:.65,envMapIntensity:1.3}),trimM=new T.MeshStandardMaterial({color:lin('#c9a24a'),roughness:.25,metalness:1});
+    const box=(m,a,b,y0,y1,c,d)=>{const me=new T.Mesh(new T.BoxGeometry(b-a,y1-y0,d-c),m);me.position.set((a+b)/2,Y+(y0+y1)/2,(c+d)/2);me.castShadow=me.receiveShadow=Q.shadows;G.add(me);return me;};
+    box(wallM,x0,x1,0,H,z0-.6,z0);box(wallM,x0-.6,x0,0,H,z0,z1);box(wallM,x1,x1+.6,0,H,z0,z1);box(wallM,x0-.6,x1+.6,H,H+1,z0-.6,z1+.4);
+    box(wallM,x0,V.x-gap,0,H,z1,z1+.6);box(wallM,V.x+gap,x1,0,H,z1,z1+.6);box(wallM,V.x-gap,V.x+gap,11.6,H,z1,z1+.6);box(trimM,x0-.6,x1+.6,H+1,H+1.25,z1+.3,z1+.55);box(trimM,x0-.6,x1+.6,.0,.3,z1+.6,z1+.75);
+    cb(x0-.6,x1+.6,z0-.6,z0,H);cb(x0-.6,x0,z0,z1,H);cb(x1,x1+.6,z0,z1,H);cb(x0,V.x-gap,z1,z1+.6,H);cb(V.x+gap,x1,z1,z1+.6,H);
+    box(new T.MeshStandardMaterial({color:lin('#30333a'),roughness:.12,metalness:.35,envMapIntensity:1.3}),x0,x1,.1,.15,z0,z1);
+    for(let x=x0+6;x<x1-3;x+=10)box(glowM('#fff1d6'),x-2.5,x+2.5,H-.3,H-.15,z0+6,z1-6);
+    {const tx=textTex('NEXUS ONE',{fg:'#c9a24a',bg:'rgba(0,0,0,0)',size:110,w:1024,h:180,glow:'#c9a24a'});const m=new T.Mesh(new T.PlaneGeometry(16,2.8),new T.MeshBasicMaterial({map:tx,transparent:true,toneMapped:false}));m.position.set(V.x,Y+9,z0+.05);G.add(m);}
+    sg(L('NEXUS ONE · NHÀ CHỨA VIP','NEXUS ONE · VIP HANGAR'),V.x,Y+12.8,z1+.65,0,16,1.6,{fg:'#c9a24a',bg:'#0f1115',size:54,w:1024,h:110});
+    const dm=new T.MeshStandardMaterial({color:lin('#23262d'),roughness:.3,metalness:.75});for(const s of[-1,1]){const d=new T.Mesh(new T.BoxGeometry(gap,11.6,.4),dm);d.position.set(V.x+s*gap/2,Y+5.8,z1+.9);d.castShadow=Q.shadows;G.add(d);
+      for(let k=1;k<5;k++){const r=new T.Mesh(new T.BoxGeometry(gap-.4,.08,.45),trimM);r.position.y=-5.8+k*2.3;d.add(r);}V.doors.push({m:d,s});}
+    V.col=addCol({t:'b',x0:V.x-gap,x1:V.x+gap,z0:z1+.6,z1:z1+1.2,h:11.6});
+    const pad=new T.Mesh(new T.BoxGeometry(.5,.8,.15),new T.MeshStandardMaterial({color:lin('#111'),roughness:.4}));pad.position.set(V.x+gap+1.4,Y+1.4,z1+.7);G.add(pad);
+    V.led=new T.Mesh(new T.BoxGeometry(.3,.08,.04),new T.MeshBasicMaterial({color:0xff2a2a,toneMapped:false}));V.led.position.set(V.x+gap+1.4,Y+1.7,z1+.79);G.add(V.led);V.pad={x:V.x+gap+1.4,z:z1+2};}
+  /* ---- fuel farm, windsocks, ground vehicles ---- */
+  {const P=[];for(const[x,z]of[[2365,-628],[2395,-628],[2425,-628],[2455,-628],[2380,-600],[2410,-600],[2440,-600]]){P.push({geo:new T.CylinderGeometry(10,10,10,24),pos:[x,Y+5,z],color:'#eef0f2'},{geo:new T.CylinderGeometry(10.2,10.2,.6,24),pos:[x,Y+10.2,z],color:'#0f766e'});addCol({t:'c',x,z,r:10.2});}
+    for(const[x,z]of[[1215,-440],[2430,-445]])P.push({geo:new T.CylinderGeometry(.12,.12,7,6),pos:[x,Y+3.5,z],color:'#d8dbe0'});
+    for(const[x,z,c]of[[1540,-470,'#f2c230'],[1610,-466,'#f2c230'],[1700,-472,'#e8e9eb'],[1780,-468,'#0f766e'],[2100,-520,'#f2c230'],[2230,-515,'#e8e9eb']]){P.push({geo:new T.BoxGeometry(2.4,1.6,5),pos:[x,Y+1.2,z],color:c},{geo:new T.BoxGeometry(2.2,1.1,1.8),pos:[x,Y+2.3,z+1.4],color:'#2b3440'});cb(x-1.2,x+1.2,z-2.5,z+2.5,2.5);}
+    am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.2}),true);
+    A.socks=[];for(const[x,z]of[[1215,-440],[2430,-445]]){const sock=new T.Mesh(new T.ConeGeometry(.75,4.2,12,1,true),new T.MeshStandardMaterial({color:lin('#ff7a1a'),side:T.DoubleSide,roughness:.8}));sock.rotation.z=Math.PI/2;sock.position.set(x+2,Y+6.6,z);G.add(sock);A.socks.push(sock);}}
+  /* ---- flyable planes: Cessnas and jets in hangars NV-1 and NV-2 and on the apron ---- */
+  for(const[t,x,z,h,c]of[['cessna',2045,-606,0,'#0d9488'],['cessna',2078,-606,0,'#f59e0b'],['jet',2150,-606,0,'#e5e7eb'],['jet',2020,-480,Math.PI/2,'#7c3aed'],['cessna',1960,-480,Math.PI/2,'#dc2626']]){
+    const p=makePlane(t,c,c);p.x=x;p.z=z;p.h=h;p.y=Y;p.home={x,z,h,y:Y};p.flyable=true;poseP(p);AIR.planes.push(p);A.planes.push(p);}
+  /* ---- a Novaterra Air airliner that lands from the east, turns round and takes off again ---- */
+  {const p=makePlane('airliner','#0d9488','#f5b301');p.inner.scale.setScalar(1.15);p.st='wait';p.t=20;p.g.visible=false;p.bot=true;p.type='airliner';A.tr=p;}
+  NVX.pois.push({n:L('✈ Sân bay Quốc tế Novaterra','✈ Novaterra International Airport'),x:1660,z:-626,i:'#5eead4'},{n:L('Nexus One · nhà chứa VIP','Nexus One · VIP hangar'),x:A.vip.x,z:A.vip.z1+4,i:'#c9a24a'});
+  WILD.places.push({id:'nvairport',n:'Sân bay Quốc tế Novaterra',en:'Novaterra International Airport',x:1800,z:-500,r:60,rw:400});
+  A.arrive={x:1660,z:-566};A.built=true;
+  if(save.sjNV)sjBase(true,true);}
+/* where the Nexus One lives: its own hangar in Nexus City or the VIP hangar in Novaterra. go = move it there now (when it is parked) */
+function sjBase(nv,go){save.sjNV=!!nv;const V=NAP.vip,h=nv?{x:V.x,z:V.z-2,h:0,y:NAP.y}:{x:HANG.x,z:HANG.z-2,h:0,y:AP.y};SJ.home=h;
+  if(go&&P.plane!==SJ&&!SJ.mpBy){SJ.x=h.x;SJ.z=h.z;SJ.h=h.h;SJ.y=h.y;SJ.p=SJ.r=0;SJ.spd=SJ.thr=0;SJ.air=false;SJ.down=null;SJ.wreck=0;SJ.g.visible=true;poseP(SJ);}}
+function sjCall(nv){if(P.plane===SJ||SJ.air||SJ.mpBy){showPrompt(L('Nexus One đang bay','The Nexus One is flying'),1.6);return;}
+  fade(()=>{sjBase(nv,true);writeSave();banner('NEXUS ONE',nv?L('Đã đưa về nhà chứa VIP ở Novaterra','Brought to the VIP hangar in Novaterra'):L('Đã đưa về nhà chứa ở sân bay Nexus','Brought to its hangar at Nexus Airport'),3);});}
+/* flights between the two airports, from a gate desk */
+function napFly(to){if(stars>0){showPrompt(L('Cắt đuôi cảnh sát trước đã','Lose the police first'),1.6);return;}if(save.money<NAP.fare){showPrompt(L('Không đủ tiền · vé $','Not enough money · ticket $')+NAP.fare,1.6);return;}
+  save.money-=NAP.fare;sfx('cash');fade(()=>{const a=to==='nv'?NAP.arrive:AIR.arrive;P.x=a.x;P.z=a.z;P.y=heightAt(a.x,a.z);writeSave();
+    banner(to==='nv'?'NOVATERRA CITY':'NEXUS CITY',to==='nv'?L('Chuyến NX318 đã hạ cánh · chào mừng đến Novaterra','Flight NX318 has landed · welcome to Novaterra'):L('Chuyến NV101 đã hạ cánh · chào mừng về Nexus City','Flight NV101 has landed · welcome back to Nexus City'),3.6);});}
+function napOption(){if(!NAP.built||P.car||P.inside||P.plane)return null;const near=(p,r)=>hyp(P.x-p.x,P.z-p.z)<r;
+  for(const g of NAP.gates)if(g.fly&&near(g,2.8))return{k:'E',txt:L('Bay về Nexus City · $','Fly to Nexus City · $')+NAP.fare,fn:()=>napFly('nx')};
+  if(AIR.gates[0]&&near(AIR.gates[0],2.8))return{k:'E',txt:L('Bay đến Novaterra · $','Fly to Novaterra · $')+NAP.fare,fn:()=>napFly('nv')};
+  const V=NAP.vip;if(near(V.pad,3.4)||near({x:V.x,z:V.z1+3},6)){if(!save.hangarOpen)return{k:'E',txt:L('Nhà chứa VIP · đang khoá','VIP hangar · locked'),fn:()=>showPrompt(L('Chỉ dành cho chủ Nexus One · tìm chìa khoá bí mật để mở nhà chứa 0 ở sân bay Nexus trước','Only for the owner of the Nexus One · open Hangar 0 at Nexus Airport with the secret key first'),3.2)};
+    if(!save.sjNV)return{k:'E',txt:L('Đưa Nexus One về nhà chứa VIP này','Bring the Nexus One to this VIP hangar'),fn:()=>sjCall(true)};}
+  if(save.hangarOpen&&save.sjNV&&near({x:HANG.x,z:HANG.z1+3},7))return{k:'E',txt:L('Đưa Nexus One về nhà chứa này','Bring the Nexus One back to this hangar'),fn:()=>sjCall(false)};
+  return null;}
+function napTick(dt){if(!NAP.built)return;const G=NAP.grp;G.visible=!P.inside&&(camera.position.x>640||!!P.plane||SKYT.on&&SKYT.y>40);if(!G.visible&&NAP.tr.st==='wait')return;
+  const blink=Math.floor(time*1.3)%2===0;NAP.beacon.material.color.setHex(Math.floor(time*1.6)%2?0xff3b3b:0xffffff);for(const s of NAP.socks)s.rotation.y=Math.sin(time*.7+s.position.x)*.4;
+  const V=NAP.vip,op=save.hangarOpen?1:0;V.open+=(op-V.open)*Math.min(1,dt*.6);for(const d of V.doors)d.m.position.x=V.x+d.s*(6.5+V.open*12.5);V.col.off=V.open>.5;V.led.material.color.setHex(save.hangarOpen?0x30ff60:0xff2a2a);
+  const tr=NAP.tr,Y=NAP.y,RZ=NAP.RZ;if(tr.down||tr.gone>0)return;tr.t-=dt;
+  if(tr.st==='wait'){if(tr.t<=0){tr.st='land';tr.k=0;tr.g.visible=true;tr.spd=72;}}
+  else if(tr.st==='land'){tr.k+=dt*72/1500;const k=Math.min(1,tr.k);tr.x=3800-1500*k;tr.z=RZ;tr.y=Y+220*(1-k)*(1-k*.25);tr.h=-Math.PI/2;tr.p=.04;tr.r=0;if(k>=1){tr.st='roll';tr.y=Y;tr.p=0;}}
+  else if(tr.st==='roll'){tr.spd=Math.max(0,tr.spd-4.2*dt);tr.x-=tr.spd*dt;if(tr.spd<=0){tr.st='hold';tr.t=12;}}
+  else if(tr.st==='hold'){if(tr.t<=0){tr.st='pivot';tr.t=9;}}
+  else if(tr.st==='pivot'){tr.h=-Math.PI/2+Math.PI*(1-Math.max(0,tr.t)/9);if(tr.t<=0){tr.st='takeoff';tr.spd=0;tr.h=Math.PI/2;}}
+  else if(tr.st==='takeoff'){tr.spd=Math.min(84,tr.spd+3*dt);tr.x+=tr.spd*dt;if(tr.spd>60){tr.p+=(.13-tr.p)*Math.min(1,dt);tr.y+=Math.sin(tr.p)*tr.spd*dt;}if(tr.x>4200){tr.st='wait';tr.t=55;tr.g.visible=false;}}
+  if(tr.st!=='wait'){poseP(tr);tr.strobe.visible=blink;}}
+napBuild();
 /* the map of Novaterra (M) and its minimap background, drawn once on first use */
 /* ===== SKY TOWER: Tháp Thiên Vân, the twisted tower in Novaterra. Walk in at its south door (twrOption → twrEnter) to a glass lobby
    with a ticket desk ($1,000 single-use ticket held in the left hand), a rope queue and the lift. The lift is a real cabin (twrCabin) that
@@ -6297,18 +6508,24 @@ function twrCam(cx,cy,cz,t){const F=SKYT.T.F[SKYT.fl];if(twrInCab(P.x,P.z)){cons
     lx=tx+dx*k;lz=tz+dz*k;const q=twrW(lx,lz,SKYT.f);return[q[0],clamp(t.y+(cy-t.y)*Math.max(k,.5),SKYT.y+.8,SKYT.y+TWC.H-.3),q[1]];}
   let k=1;for(;k>.15;k-=.05){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,q=twrClamp(SKYT.fl,x,z,.2,true);if(Math.hypot(q[0]-x,q[1]-z)<.01)break;}
   cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=t.y+(cy-t.y)*k;if(!F.roof)cy=Math.min(cy,SKYT.y+(F.lobby?5.2:4.35));return[cx,Math.max(cy,SKYT.y+.6),cz];}
-const NVMB={x0:980,x1:2560,z0:-1990,z1:-640,c:null};
+const NVMB={x0:980,x1:2560,z0:-1990,z1:-200,c:null};
 function nvMap(){if(NVMB.c)return NVMB;const c=document.createElement('canvas'),K=MK1;c.width=Math.ceil((NVMB.x1-NVMB.x0)*K);c.height=Math.ceil((NVMB.z1-NVMB.z0)*K);const g=c.getContext('2d'),X=x=>(x-NVMB.x0)*K,Z=z=>(z-NVMB.z0)*K;
   g.fillStyle='#2b86a3';g.fillRect(0,0,c.width,c.height);const G=NVG,S=4;
   for(let z=NVMB.z0;z<NVMB.z1;z+=S)for(let x=NV.gx0;x<NV.gx1;x+=S){const y=heightAt(x,z);if(y<.2)continue;let col;const can=Math.abs(x-nvCanX(z))<NV.CW;
     if(can)col='#2b86a3';else if(x>NV.OR.x0-6&&x<NV.OR.x1+6&&z>NV.OR.z0-6&&z<NV.OR.z1+6)col='#7a5532';else if(Math.hypot(x-NV.D.x,z-NV.D.z)<146)col='#a39d94';else if(y<1.3)col='#d9c08c';else{const k=Math.min(1,y/260);col=y>232?'#e8eaec':`rgb(${85+k*80|0},${110+k*30|0},${63+k*50|0})`;}
     g.fillStyle=col;g.fillRect(X(x),Z(z),S*K+1,S*K+1);}
+  {const A=NAP,R=(c,x0,x1,z0,z1)=>{g.fillStyle=c;g.fillRect(X(x0),Z(z0),(x1-x0)*K,(z1-z0)*K);};R('#8d8a84',A.x0,A.x1,A.z0,A.z1);R('#7d9a5a',A.x0+3,A.x1-3,A.z0+3,A.z1-3);
+    R('#b9b5ad',1440,1885,-628,-603);R('#b9b5ad',1440,2440,-540,-428);R('#b9b5ad',2008,2332,-578,-540);R('#3b3a40',1440,1885,-650,-628);R('#3b3a40',A.cw.x0+5,A.cw.x1-5,A.cw.z0,A.z0+5);
+    R('#46454b',1170,2470,A.RZ-A.RW,A.RZ+A.RW);R('#46454b',1190,2450,A.TZ-11.5,A.TZ+11.5);for(const x of[1190,1560,1900,2250,2450])R('#46454b',x-11.5,x+11.5,A.TZ,A.RZ);for(let x=1260;x<2400;x+=50)R('#f4f4f0',x,x+30,A.RZ-1,A.RZ+1);
+    R('#dfe9f2',A.T.x0,A.T.x1,A.T.z0,A.T.z1);R('#0f766e',A.T.x0,A.T.x1,A.T.z0-2,A.T.z0);for(const x of[2060,2150])R('#d6dbe0',x-40,x+40,-645,-578);R('#1b1d22',A.vip.x-26,A.vip.x+26,-645,-578);R('#c9a24a',A.vip.x-26,A.vip.x+26,-580,-578);
+    for(const[x,z]of[[2365,-628],[2395,-628],[2425,-628],[2455,-628],[2380,-600],[2410,-600],[2440,-600]]){g.fillStyle='#eef0f2';g.beginPath();g.arc(X(x),Z(z),10*K,0,7);g.fill();}
+    g.fillStyle='#0f766e';g.beginPath();g.arc(X(1935),Z(-600),9*K,0,7);g.fill();}
   g.lineJoin='round';g.lineCap='round';
   {g.beginPath();for(let s=0;s<=NVBR.len;s+=8){const p=brAt(s);s?g.lineTo(X(p.x),Z(p.z)):g.moveTo(X(p.x),Z(p.z));}g.strokeStyle='#e8a33d';g.lineWidth=18*K;g.stroke();g.strokeStyle='#fff3d6';g.lineWidth=1.2*K;g.stroke();}
   for(const R of NVX.roads){if(R.kind==='bridge')continue;g.beginPath();R.pts.forEach((p,k)=>k?g.lineTo(X(p[0]),Z(p[1])):g.moveTo(X(p[0]),Z(p[1])));if(R.loop)g.closePath();g.strokeStyle=R.kind==='mtn'?'#6b4a2b':'#3b3a40';g.lineWidth=R.w*K;g.stroke();if(R.kind==='mtn'){g.strokeStyle='#ffd166';g.lineWidth=1.5*K;g.stroke();}}
   for(const b of NVX.blds){g.save();g.translate(X(b.x),Z(b.z));g.rotate(-b.f);g.fillStyle=b.h>60?'#57545e':'#6f6b74';g.fillRect(-b.hw*K,-b.hd*K,2*b.hw*K,2*b.hd*K);g.restore();}
   NVMB.c=c;return NVMB;}
-function nvHere(){const t=P.inside&&P.outside?P.outside:(P.car||P);return t.x>990&&t.x<2600&&t.z<-450&&t.z>-2100;}
+function nvHere(){const t=P.inside&&P.outside?P.outside:(P.car||P);return t.x>990&&t.x<2600&&(t.z<-450||t.x>1100&&t.z<-200)&&t.z>-2100;}
 /* old map: the first part of the bridge and an arrow to Novaterra */
 let nvOldDrawn=false;
 function mapCur(){if(nvHere()){const m=nvMap();return{c:m.c,x0:m.x0,z0:m.z0,t:'NOVATERRA CITY',nv:1};}
@@ -6340,7 +6557,7 @@ function nvAI(c,dt){const a=c.nv;let R=a.R,n=R.pts.length;const near=j=>{const p
 const NVS={here:null,mtTip:false,sumIn:false,mudT:0};
 const NV_OFFR={jeep:1,pickup:1,suv:1,p_raptor:1,p_titan:1};
 function nvMud(x,z){if(x<NV.OR.x0-22||x>NV.OR.x1+22||z<NV.OR.z0-22||z>NV.OR.z1+22)return 0;const dx=Math.max(NV.OR.x0-x,x-NV.OR.x1,0),dz=Math.max(NV.OR.z0-z,z-NV.OR.z1,0);let k=1-nvSm(Math.hypot(dx,dz)/22);if(k<=0)return 0;for(const m of NVX.MUD)if(m.h<0&&Math.hypot(x-m.x,z-m.z)<m.r)k+=1.2;return k;}
-function nvTick(dt){if(!NVX.built)return;const t=P.inside&&P.outside?P.outside:(P.car||P);NVX.grp.visible=!P.inside&&(camera.position.x>560||t.x>560||SKYT.on&&SKYT.y>40);if(NVX.brg)NVX.brg.visible=!P.inside;
+function nvTick(dt){if(!NVX.built)return;napTick(dt);const t=P.inside&&P.outside?P.outside:(P.car||P);NVX.grp.visible=!P.inside&&(camera.position.x>560||t.x>560||SKYT.on&&SKYT.y>40);if(NVX.brg)NVX.brg.visible=!P.inside;
   const here=nvHere();if(NVS.here===null)NVS.here=here;else if(here!==NVS.here){NVS.here=here;if(!P.inside){if(here)banner('NOVATERRA CITY',L('Thành phố tương lai · bấm M để xem bản đồ mới','City of the future · press M for the new map'),3.6);else banner('NEXUS CITY',L('Chào mừng trở lại · bấm M để xem bản đồ','Welcome back · press M for the map'),3);}}
   if(P.inside)return;
   const c=P.car;
@@ -6890,7 +7107,7 @@ function interactOption(){if(P.fall)return null;if(MP.on){const ro=mpRideOpt();i
   if(P.tour)return{k:'F',txt:L('Kết thúc chuyến bay','End the flight'),fn:toggleCar,noE:true};
   if(P.plane)return P.plane.air||P.plane.spd>4?null:{k:'F',txt:L('Xuống máy bay','Leave the plane'),fn:toggleCar,noE:true};
   if(!P.car)for(const g of AIR.gates)if(g.tour&&near(g,2.8))return{k:'E',txt:L('Bay ngắm cảnh Nexus · $250','Nexus sightseeing flight · $250'),fn:bookTour};
-  {const so=secretOption();if(so)return so;}{const dr=dragOption();if(dr)return dr;}
+  {const so=secretOption()||napOption();if(so)return so;}{const dr=dragOption();if(dr)return dr;}
   if(!P.car){const pl=nearPlane();if(pl)return{k:'F',txt:pl.type==='heli'?L('Lái trực thăng','Fly the helicopter'):L('Lên máy bay','Board the plane'),fn:toggleCar,noE:true};}
   if(!P.car&&near(SP.house.door,2.6))return{k:'E',txt:L('Vào nhà','Enter house'),fn:()=>enterInterior('house')};
   if(!P.car&&near(SP.bank.door,2.6))return{k:'E',txt:L('Vào ngân hàng','Enter bank'),fn:()=>enterInterior('bank')};
@@ -7211,7 +7428,7 @@ function wildPath(a,b){const R=WILD.roads,seg=(ri,i0,i1)=>{const P=R[ri].P,o=[],
   const ca=chain(a),cb=chain(b);let ia=-1,ib=-1;for(let x=0;x<ca.length&&ia<0;x++)for(let y=0;y<cb.length;y++)if(ca[x][0]===cb[y][0]){ia=x;ib=y;break;}
   if(ia<0){const ra=ca[ca.length-1][0],rb=cb[cb.length-1][0],ga=R[ra].gate,gb=R[rb].gate;let o=[];for(let x=0;x<ca.length;x++)o=o.concat(seg(ca[x][0],ca[x][1],0));o=o.concat(planRouteCity(ga[0],ga[1],gb[0],gb[1]));let t=[];for(let y=0;y<cb.length;y++)t=seg(cb[y][0],0,cb[y][1]).concat(t);return o.concat(t);}
   let o=[];for(let x=0;x<ia;x++)o=o.concat(seg(ca[x][0],ca[x][1],0));o=o.concat(seg(ca[ia][0],ca[ia][1],cb[ib][1]));let t=[];for(let y=0;y<ib;y++)t=seg(cb[y][0],0,cb[y][1]).concat(t);return o.concat(t);}
-function planRoute(fx,fz,tx,tz){{const nf=fx>990&&fz<-450,nt=tx>990&&tz<-450;if(nf||nt){if(nf&&nt)return[[fx,fz],[tx,tz]];const B=[];for(let s=0;s<=NVBR.len;s+=24){const p=brAt(s);B.push([p.x,p.z]);}if(nt)return planRoute(fx,fz,NVBR.A.x-10,NVBR.A.z).concat(B,[[tx,tz]]);return[[fx,fz]].concat(B.slice().reverse(),planRoute(NVBR.A.x-10,NVBR.A.z,tx,tz));}}const fa=inAirport(fx,fz)&&fz>CW.z0+20,ta=inAirport(tx,tz)&&tz>CW.z0+20;if(fa&&ta)return[[fx,fz],[tx,tz]];if(ta)return planRoute(fx,fz,0,HALF-3).concat([[0,CW.z0+4],[0,AP.z0+8],[tx,tz]]);if(fa)return[[fx,fz],[0,AP.z0+8],[0,CW.z0+4]].concat(planRoute(0,HALF-3,tx,tz));
+function planRoute(fx,fz,tx,tz){{const nv=(x,z)=>x>990&&(z<-450||x>1100&&z<-200),ap=(x,z)=>x>1100&&z>-660&&inNAP(x,z),CWP=[[1560,-806],[1560,-655]],CWR=CWP.slice().reverse();const nf=nv(fx,fz),nt=nv(tx,tz);if(nf||nt){if(nf&&nt){const a=ap(fx,fz),b=ap(tx,tz);if(a===b)return[[fx,fz],[tx,tz]];return[[fx,fz]].concat(a?CWR:CWP,[[tx,tz]]);}const B=[];for(let s=0;s<=NVBR.len;s+=24){const p=brAt(s);B.push([p.x,p.z]);}if(nt)return planRoute(fx,fz,NVBR.A.x-10,NVBR.A.z).concat(B,ap(tx,tz)?CWP:[],[[tx,tz]]);return[[fx,fz]].concat(ap(fx,fz)?CWR:[],B.slice().reverse(),planRoute(NVBR.A.x-10,NVBR.A.z,tx,tz));}}const fa=inAirport(fx,fz)&&fz>CW.z0+20,ta=inAirport(tx,tz)&&tz>CW.z0+20;if(fa&&ta)return[[fx,fz],[tx,tz]];if(ta)return planRoute(fx,fz,0,HALF-3).concat([[0,CW.z0+4],[0,AP.z0+8],[tx,tz]]);if(fa)return[[fx,fz],[0,AP.z0+8],[0,CW.z0+4]].concat(planRoute(0,HALF-3,tx,tz));
   const fw=inWildArea(fx,fz),tw=inWildArea(tx,tz);if(!WILD.roads||(!fw&&!tw))return planRouteCity(fx,fz,tx,tz);
   const rootOf=n=>{let r=n.ri;while(WILD.roads[r].par!=null)r=WILD.roads[r].par;return r;};let pts;
   if(fw&&tw)pts=[[fx,fz]].concat(wildPath(wildNearest(fx,fz),wildNearest(tx,tz)),[[tx,tz]]);
@@ -7229,7 +7446,7 @@ function enterPlane(p){P.plane=p;p.thr=0;p.spd=0;planeEngineOn(p);P.H.root.visib
 function exitPlane(){const p=P.plane;if(!p)return;if(p.type==='heli'&&p.roof&&!p.air){showPrompt(L('Đáp xuống mặt đất rồi mới xuống được','Land on the ground to get out'),1.8);return;}if(p.air||p.spd>4){if(p.air&&save.para){bailOut(p,false,false);return;}showPrompt(p.air?L('Hạ cánh rồi mới xuống được · hoặc mua dù ở Súng Tầm Xa để nhảy dù','Land before getting out · or buy a parachute at Long Range Guns to jump'):L('Hạ cánh và dừng hẳn rồi mới xuống được','Land and stop before getting out'),2.2);return;}
   const s=PT[p.type].side;for(const d of[s,-s]){const x=p.x+Math.cos(p.h)*d,z=p.z-Math.sin(p.h)*d;if(!resolve(x,z,.4)){P.x=x;P.z=z;break;}}P.plane=null;p.thr=0;P.H.root.visible=true;P.y=planeGround(P.x,P.z).y;P.h=p.h;}
 function crashPlane(p,water){p.wreck=30;p.air=false;p.spd=0;p.thr=0;for(let k=0;k<6;k++)fx3(p.x+rnd(-4,4),p.y+rnd(0,4),p.z+rnd(-4,4),true);sfx('crash');cam.shake=Math.max(cam.shake,.6);p.g.visible=false;
-  if(P.plane===p){P.plane=null;P.H.root.visible=true;const g=planeGround(p.x,p.z);if(water||!g.land){P.x=AIR.arrive.x;P.z=AIR.arrive.z;banner(L('MÁY BAY RƠI XUỐNG NƯỚC','PLANE DITCHED'),L('Cứu hộ đã đưa bạn về sân bay','Rescuers brought you back to the airport'),3);}else{P.x=p.x;P.z=p.z;const q=resolve(P.x,P.z,.4);if(q){P.x+=q[0];P.z+=q[1];}banner(L('MÁY BAY RƠI','PLANE DOWN'),L('Máy bay sẽ được đưa về nhà chứa','The plane will be back in its hangar'),3);}
+  if(P.plane===p){P.plane=null;P.H.root.visible=true;const g=planeGround(p.x,p.z);if(water||!g.land){const ar=p.x>900&&NAP.arrive?NAP.arrive:AIR.arrive;P.x=ar.x;P.z=ar.z;banner(L('MÁY BAY RƠI XUỐNG NƯỚC','PLANE DITCHED'),L('Cứu hộ đã đưa bạn về sân bay','Rescuers brought you back to the airport'),3);}else{P.x=p.x;P.z=p.z;const q=resolve(P.x,P.z,.4);if(q){P.x+=q[0];P.z+=q[1];}banner(L('MÁY BAY RƠI','PLANE DOWN'),L('Máy bay sẽ được đưa về nhà chứa','The plane will be back in its hangar'),3);}
     P.y=planeGround(P.x,P.z).y;hurtPlayer(55);P.koT=2.2;P.H.ko=1;P.getUp=true;}}
 function planeStep(p,dt,inp){if(p.type==='heli'){heliFly(p,dt,inp);return;}const S=PT[p.type],ox=p.x,oz=p.z,oy=p.y;
   p.thr=clamp(p.thr+inp.thr*.5*dt,0,1);const tgt=p.thr*S.max;p.spd+=(tgt-p.spd)*(tgt>p.spd?S.acc:.25)*dt;
@@ -7242,7 +7459,7 @@ function planeStep(p,dt,inp){if(p.type==='heli'){heliFly(p,dt,inp);return;}const
     const lift=clamp((p.spd-S.stall)/(S.vr-S.stall),0,1);if(lift<1){p.p-=(1-lift)*.7*dt;if(!p.toldStall&&p.spd<S.stall){p.toldStall=1;showPrompt(L('Mất lực nâng · tăng ga, chúi mũi xuống','Stalling · more throttle, nose down'),1.6);}}else p.toldStall=0;
     p.spd-=Math.sin(p.p)*9.8*.55*dt;p.spd=Math.max(0,p.spd);p.y+=(Math.sin(p.p)*p.spd-(1-lift)*12)*dt;p.y=Math.min(p.y,1100);}
   const cp=Math.cos(p.p);p.x+=Math.sin(p.h)*cp*p.spd*dt;p.z+=Math.cos(p.h)*cp*p.spd*dt;
-  if(hyp(p.x,p.z)>2700){p.h=lerpA(p.h,Math.atan2(-p.x,-p.z),Math.min(1,.9*dt));if(!p.toldEdge){p.toldEdge=1;showPrompt(L('Hết vùng bay · quay lại thành phố','Edge of the airspace · turning back'),2);}}else p.toldEdge=0;
+  if(hyp(p.x,p.z)>2700&&hyp(p.x-1800,p.z+1000)>1650){p.h=lerpA(p.h,Math.atan2(-p.x,-p.z),Math.min(1,.9*dt));if(!p.toldEdge){p.toldEdge=1;showPrompt(L('Hết vùng bay · quay lại thành phố','Edge of the airspace · turning back'),2);}}else p.toldEdge=0;
   const g=planeGround(p.x,p.z);
   // landing assist: close to solid ground the wings level, the nose flares and the sink rate is held to a gentle touchdown
   if(p.air&&g.land){const agl=p.y-g.y;if(agl<32){const k=1-agl/32;
@@ -7319,7 +7536,7 @@ const _bm=new T.Matrix4(),_bq=new T.Quaternion(),_be=new T.Euler(),_bp=new T.Vec
 function skyVel(p){if(p.R)return[-Math.sin(p.a)*p.R*p.w,Math.cos(p.a)*p.R*p.w];const s=p.spd||0,c=Math.cos(p.p||0);return[Math.sin(p.h)*c*s,Math.cos(p.h)*c*s];}
 /* a plane breaks up and falls; on the ground it blows up. bots come back later, free planes go back to their hangar */
 function skyDown(p,vx,vz){if(p.down)return;p.down={vx,vz,vy:-2,sp:rnd(-1.4,1.4),sr:rnd(1.2,2.6)*(Math.random()<.5?-1:1),st:0};p.air=false;if(!p.bot){p.wreck=999;p.spd=p.thr=0;}BOOM.down.push(p);}
-function skyHome(p){p.x=p.home.x;p.z=p.home.z;p.h=p.home.h;p.y=AP.y;p.p=p.r=0;p.spd=p.thr=0;p.air=false;p.down=null;p.wreck=0;p.g.visible=true;poseP(p);}
+function skyHome(p){p.x=p.home.x;p.z=p.home.z;p.h=p.home.h;p.y=p.home.y??AP.y;p.p=p.r=0;p.spd=p.thr=0;p.air=false;p.down=null;p.wreck=0;p.g.visible=true;poseP(p);}
 function skyTick(dt){
   // the low bot planes fly their circuits
   for(const p of AIR.bots){if(p.gone>0){p.gone-=dt;if(p.gone>0)continue;p.gone=0;p.down=null;p.g.visible=true;}if(p.down)continue;p.a+=p.w*dt;p.x=p.cx+Math.cos(p.a)*p.R;p.z=p.cz+Math.sin(p.a)*p.R;p.h=Math.atan2(-Math.sin(p.a)*p.w,Math.cos(p.a)*p.w);p.y=p.alt+Math.sin(time*.2+p.R)*12;p.r=p.w>0?-.22:.22;p.p=0;poseP(p);}
@@ -8749,7 +8966,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{hun:{HUN,hungerTick,eat,PACK,packEat,packItem,packInv},nv:{SKYT,TWC,TWR,twrGo,twrOpen,twrBuy,twrOption,twrFrame,twrEnter,twrLeave,twrLoc,twrW,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{nap:{NAP,napTick,napOption,napFly,sjBase,sjCall,inNAP,SJ,HANG,AIR},hun:{HUN,hungerTick,eat,PACK,packEat,packItem,packInv},nv:{SKYT,TWC,TWR,twrGo,twrOpen,twrBuy,twrOption,twrFrame,twrEnter,twrLeave,twrLoc,twrW,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
