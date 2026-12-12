@@ -741,3 +741,7 @@ Python helper scripts used during development:
 - Colliders inside napBuild go through `AC` → `napCol()` (box axes swapped, 'o' colliders ca/sa turned). Gates, arrive, VIP pad/front, POIs, WILD place, flyable planes, `sjBase` home are converted to world; the traffic airliner lives inside G (local coords). Water patch `NAP.wat` is world-space and shown with G.
 - nvMap draws the airport with a canvas translate+rotate(−π/2) so the old local drawing code still works.
 - Apron: new slab texture `APM` (7.5 m slabs, joints, stains, tyre marks). Terminal apron is local z −400..150, hangar apron 230..425, a garden strip with trees/flower beds between them. Per gate: yellow lead-in + stop bar, red safety box, painted number, belt loader, tractor+carts, catering truck, cones. Taxilanes round the piers, hold lines, service road, zebra crossing, flood-light masts, 6 remote stands R1–R6 with airliners, stairs trucks and buses.
+
+## Novaterra Airport made smaller (2026-12-12, v ap5)
+- Owner said the airport was bigger than the city. Platform is now local x 1320..2320, z −555..420 (about 1000 × 975 m, island is 1170 m). OX back to 3275, so world x 2720..3695, z −1910..−910; causeway x 2150..2725.
+- Runways RX [1395,2245] (taxiways RX±52), RZ −480..380; links at z −100 and 260. Landside moved 100 m closer (ring road −538..−522, car parks −505..−410). Garden strip is one tree row (z 150..185), hangar apron 185..330, hangars/VIP hz0 330..400, tanks z 355/385, tower z 365. Remote stands at z −50/25/95.

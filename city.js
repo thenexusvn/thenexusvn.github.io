@@ -36,8 +36,8 @@ function onDock(x,z){const d=WILD.dock;return d&&x>d.x0&&x<d.x1&&z>d.z0&&z<d.z1;
 /* ===== NOVATERRA CITY: a second city on an island across the sea, joined to the east beach (road j=3) by a 1.2 km bridge highway.
    Constants and height lookups live here; the world is built in "NOVATERRA BUILD". ===== */
 const NV={x0:1305,x1:2475,z0:-1895,z1:-725,gx0:1180,gx1:2560,gz0:-1985,gz1:-640,D:{x:1560,z:-1200},MC:{x:2160,z:-1580,H:320,R:340},HC:{x:2010,z:-890,H:44,R:175},OR:{x0:2190,x1:2460,z0:-1090,z1:-745},CW:22};
-const NAP={x0:1150,x1:2490,z0:-655,z1:720,y:3,fare:300,cw:{x0:1547,x1:1573,z0:-1325,z1:-650},OX:3475,OZ:410,C:{x:1820,z:-200},RH:52,RX:[1240,2400],RW:30,RZ0:-560,RZ1:640,hz0:425,hz1:495,
-  tower:{x:1820,z:460},vip:{x:1990,w:52,zf:425,open:0,doors:[]},tanks:[[2070,445],[2100,445],[2130,445],[2160,445],[2085,475],[2115,475],[2145,475]],socks0:[[1290,-580],[2340,660]],
+const NAP={x0:1320,x1:2320,z0:-555,z1:420,y:3,fare:300,cw:{x0:1547,x1:1573,z0:-1125,z1:-550},OX:3275,OZ:410,C:{x:1820,z:-200},RH:52,RX:[1395,2245],RW:30,RZ0:-480,RZ1:380,hz0:330,hz1:400,
+  tower:{x:1820,z:365},vip:{x:1990,w:52,zf:330,open:0,doors:[]},tanks:[[2070,355],[2100,355],[2130,355],[2160,355],[2085,385],[2115,385],[2145,385]],socks0:[[1350,-520],[2290,400]],
   gates:[],pgates:[],planes:[],piers:[],arrive:null,built:false,grp:null};
 /* the airport is laid out in its own frame (x along the runways, terminal at NAP.C) and turned a quarter round, east of the island: world = (OX+z, OZ-x) */
 NAP.toW=(x,z)=>({x:NAP.OX+z,z:NAP.OZ-x});NAP.W={x0:NAP.OX+NAP.z0,x1:NAP.OX+NAP.z1,z0:NAP.OZ-NAP.x1,z1:NAP.OZ-NAP.x0};NAP.cww={x0:NAP.OX+NAP.cw.z0,x1:NAP.OX+NAP.cw.z1,z0:NAP.OZ-NAP.cw.x1,z1:NAP.OZ-NAP.cw.x0};
@@ -6175,40 +6175,40 @@ function napBuild(){
     const wg=new GB(),st=50;for(let x=1900;x<4800;x+=st)for(let z=-2900;z<1400;z+=st){if(z<-400&&x<2900)continue;wg.flat(x,x+st,.02,z,z+st,8);}
     const w=new T.Mesh(wg.geo(),water.material);w.receiveShadow=Q.shadows;w.frustumCulled=false;scene.add(w);A.wat=w;}
   /* ---- causeway from the island: deck, road, walks, rails, lamps ---- */
-  {const Cw=A.cw,cx=(Cw.x0+Cw.x1)/2,dk=new GB();dk.box(Cw.x0-1,Cw.x1+1,-5,Y-.01,-1010,A.z0+1,{uw:6,uh:6,ts:6});am(dk.geo(),CONC,true);
+  {const Cw=A.cw,cx=(Cw.x0+Cw.x1)/2,dk=new GB();dk.box(Cw.x0-1,Cw.x1+1,-5,Y-.01,-812,A.z0+1,{uw:6,uh:6,ts:6});am(dk.geo(),CONC,true);
     const rd=new GB();rd.flat(cx-8,cx+8,Y+.05,Cw.z0,A.z0+5,8);am(rd.geo(),ASPH,false);
     const sw=new GB();sw.box(Cw.x0,cx-8,Y,Y+.18,Cw.z0,A.z0+2,{uw:4,uh:4,ts:4});sw.box(cx+8,Cw.x1,Y,Y+.18,Cw.z0,A.z0+2,{uw:4,uh:4,ts:4});am(sw.geo(),new T.MeshStandardMaterial({map:TX.walk,roughness:.9}),false);
-    const rl=new GB();for(const s of[-1,1])rl.box(cx+s*(Cw.x1-cx)-.1,cx+s*(Cw.x1-cx)+.1,Y+.18,Y+1.15,-1006,A.z0,{uw:2,uh:2,ts:2});am(rl.geo(),mat('#c9ccd1',.4,.6),false);
+    const rl=new GB();for(const s of[-1,1])rl.box(cx+s*(Cw.x1-cx)-.1,cx+s*(Cw.x1-cx)+.1,Y+.18,Y+1.15,-808,A.z0,{uw:2,uh:2,ts:2});am(rl.geo(),mat('#c9ccd1',.4,.6),false);
     const ym=new GB();for(let z=Cw.z0;z<A.z0;z+=6)ym.flat(cx-.12,cx+.12,Y+.07,z,z+3.5,2);am(ym.geo(),mat('#f2c230',.6),false);
-    const P=[],LI=[];for(let z=-1310;z<A.z0;z+=28)for(const s of[-1,1]){const x=cx+s*(Cw.x1-cx-1);P.push({geo:new T.CylinderGeometry(.12,.16,8,8),pos:[x,Y+4,z],color:'#3b4048'},{geo:new T.BoxGeometry(2.4,.18,.5),pos:[x-s*1,Y+8,z],color:'#3b4048'});LI.push({geo:new T.BoxGeometry(1.4,.08,.4),pos:[x-s*1.4,Y+7.88,z],color:'#fff4d6'});AC({t:'c',x,z,r:.2,lamp:1});}
+    const P=[],LI=[];for(let z=-1110;z<A.z0;z+=28)for(const s of[-1,1]){const x=cx+s*(Cw.x1-cx-1);P.push({geo:new T.CylinderGeometry(.12,.16,8,8),pos:[x,Y+4,z],color:'#3b4048'},{geo:new T.BoxGeometry(2.4,.18,.5),pos:[x-s*1,Y+8,z],color:'#3b4048'});LI.push({geo:new T.BoxGeometry(1.4,.08,.4),pos:[x-s*1.4,Y+7.88,z],color:'#fff4d6'});AC({t:'c',x,z,r:.2,lamp:1});}
     am(buildVC(P),VCM,false);am(buildVC(LI),BASM,false);
-    for(const[ry,dz]of[[Math.PI,0],[0,.1]])sg(L('↓ SÂN BAY QUỐC TẾ NOVATERRA','↓ NOVATERRA INTERNATIONAL AIRPORT'),cx,Y+8.2,-1300+dz,ry,15,1.4,{fg:'#fff',bg:'#0f766e',size:44,w:1024,h:100});
-    {const m=new T.Mesh(new T.BoxGeometry(.3,8.2,.3),mat('#8a8f96',.5,.6));for(const s of[-7.2,7.2]){const c=m.clone();c.position.set(cx+s,Y+4.1,-1300);G.add(c);AC({t:'c',x:cx+s,z:-1300,r:.25});}}}
+    for(const[ry,dz]of[[Math.PI,0],[0,.1]])sg(L('↓ SÂN BAY QUỐC TẾ NOVATERRA','↓ NOVATERRA INTERNATIONAL AIRPORT'),cx,Y+8.2,-1100+dz,ry,15,1.4,{fg:'#fff',bg:'#0f766e',size:44,w:1024,h:100});
+    {const m=new T.Mesh(new T.BoxGeometry(.3,8.2,.3),mat('#8a8f96',.5,.6));for(const s of[-7.2,7.2]){const c=m.clone();c.position.set(cx+s,Y+4.1,-1100);G.add(c);AC({t:'c',x:cx+s,z:-1100,r:.25});}}}
   /* ---- landside: ring road, central boulevard with a garden median, drop-off, two car-park buildings ---- */
   {const RG=new GB(),CG=new GB(),GN=new GB(),WM=new GB();
-    RG.flat(A.cw.x0+5,A.cw.x1-5,Y+.06,A.z0,-622,8);RG.flat(1450,2190,Y+.06,-638,-622,8);RG.flat(1800,1812,Y+.06,-622,-300,8);RG.flat(1828,1840,Y+.06,-622,-300,8);RG.flat(1760,1880,Y+.06,-312,-292,8);
-    CG.flat(1450,2190,Y+.05,-622,-616,8);CG.flat(1750,1890,Y+.07,-292,-282,8);GN.flat(1812,1828,Y+.08,-610,-318,8);
-    for(let z=-620;z<-300;z+=8)WM.flat(1805.8,1806.2,Y+.08,z,z+4,2),WM.flat(1833.8,1834.2,Y+.08,z,z+4,2);for(let x=1452;x<2188;x+=8)WM.flat(x,x+4,Y+.08,-630.2,-629.8,2);
+    RG.flat(A.cw.x0+5,A.cw.x1-5,Y+.06,A.z0,-522,8);RG.flat(1450,2190,Y+.06,-538,-522,8);RG.flat(1800,1812,Y+.06,-522,-300,8);RG.flat(1828,1840,Y+.06,-522,-300,8);RG.flat(1760,1880,Y+.06,-312,-292,8);
+    CG.flat(1450,2190,Y+.05,-522,-516,8);CG.flat(1750,1890,Y+.07,-292,-282,8);GN.flat(1812,1828,Y+.08,-510,-318,8);
+    for(let z=-520;z<-300;z+=8)WM.flat(1805.8,1806.2,Y+.08,z,z+4,2),WM.flat(1833.8,1834.2,Y+.08,z,z+4,2);for(let x=1452;x<2188;x+=8)WM.flat(x,x+4,Y+.08,-530.2,-529.8,2);
     am(RG.geo(),ASPH,false);am(CG.geo(),CONC,false);am(GN.geo(),new T.MeshStandardMaterial({map:TX.grass,color:lin('#7fb069'),roughness:1}),false);am(WM.geo(),mat('#eeeeea',.6),false);
-    const P=[],LI=[];for(let z=-600;z<-320;z+=14){P.push({geo:new T.CylinderGeometry(.18,.25,3,6),pos:[1820,Y+1.6,z],color:'#6b4a2b'},{geo:new T.IcosahedronGeometry(2.2,0),pos:[1820,Y+4.3,z],color:z%28?'#3f7d3a':'#2f6a30'});AC({t:'c',x:1820,z,r:.4});}
+    const P=[],LI=[];for(let z=-500;z<-320;z+=14){P.push({geo:new T.CylinderGeometry(.18,.25,3,6),pos:[1820,Y+1.6,z],color:'#6b4a2b'},{geo:new T.IcosahedronGeometry(2.2,0),pos:[1820,Y+4.3,z],color:z%28?'#3f7d3a':'#2f6a30'});AC({t:'c',x:1820,z,r:.4});}
     // car-park buildings with glowing bands, like the long lit blocks in front of the terminal
-    for(const cx of[1700,1940]){const x0=cx-60,x1=cx+60,z0=-605,z1=-470,H=15;P.push({geo:new T.BoxGeometry(x1-x0,H,z1-z0),pos:[cx,Y+H/2,(z0+z1)/2],color:'#d9dde2'});
+    for(const cx of[1700,1940]){const x0=cx-60,x1=cx+60,z0=-505,z1=-410,H=15;P.push({geo:new T.BoxGeometry(x1-x0,H,z1-z0),pos:[cx,Y+H/2,(z0+z1)/2],color:'#d9dde2'});
       for(let k=1;k<=4;k++)for(const z of[z0-.05,z1+.05])LI.push({geo:new T.BoxGeometry(x1-x0-2,.5,.12),pos:[cx,Y+k*3.4,z],color:'#ffe2b0'});for(let k=1;k<=4;k++)for(const x of[x0-.05,x1+.05])LI.push({geo:new T.BoxGeometry(.12,.5,z1-z0-2),pos:[x,Y+k*3.4,(z0+z1)/2],color:'#ffe2b0'});
       P.push({geo:new T.BoxGeometry(x1-x0+1,.6,z1-z0+1),pos:[cx,Y+H+.3,(z0+z1)/2],color:'#0f766e'});cb(x0,x1,z0,z1,H);
       sg(L('BÃI ĐỖ XE','CAR PARK')+' '+(cx<1820?'P1':'P2'),cx,Y+H-2,z1+.2,0,16,2,{fg:'#fff',bg:'#0f766e',size:60,w:1024,h:128});}
     am(buildVC(P),VCM,true);am(buildVC(LI),BASM,false);}
   /* ---- runways (north-south, both sides of the terminal), taxiways, links, apron ---- */
-  const RX=A.RX,RW=A.RW,R0=A.RZ0,R1=A.RZ1,TXX=[RX[0]+80,RX[1]-80];
+  const RX=A.RX,RW=A.RW,R0=A.RZ0,R1=A.RZ1,TXX=[RX[0]+52,RX[1]-52];
   {const AG=new GB(),CG=new GB(),WMk=new GB(),YM=new GB(),y1=Y+.12;
     for(const x of RX)AG.flat(x-RW,x+RW,Y+.09,R0,R1,10);for(const x of TXX)AG.flat(x-11.5,x+11.5,Y+.085,R0+20,R1-20,10);
-    for(const z of[R0+40,-100,250,R1-40]){AG.flat(RX[0]+RW,TXX[0]-11.5,Y+.08,z-11.5,z+11.5,10);AG.flat(TXX[1]+11.5,RX[1]-RW,Y+.08,z-11.5,z+11.5,10);AG.flat(TXX[0]+11.5,1460,Y+.08,z-11.5,z+11.5,10);AG.flat(2180,TXX[1]-11.5,Y+.08,z-11.5,z+11.5,10);}
-    CG.flat(1460,2180,Y+.07,-275,150,30);CG.flat(1460,2180,Y+.07,230,425,30);CG.flat(1460,1760,Y+.07,-400,-275,30);CG.flat(1880,2180,Y+.07,-400,-275,30);
+    for(const z of[R0+40,-100,260,R1-40]){AG.flat(RX[0]+RW,TXX[0]-11.5,Y+.08,z-11.5,z+11.5,10);AG.flat(TXX[1]+11.5,RX[1]-RW,Y+.08,z-11.5,z+11.5,10);AG.flat(TXX[0]+11.5,1460,Y+.08,z-11.5,z+11.5,10);AG.flat(2180,TXX[1]-11.5,Y+.08,z-11.5,z+11.5,10);}
+    CG.flat(1460,2180,Y+.07,-275,150,30);CG.flat(1460,2180,Y+.07,185,330,30);CG.flat(1460,1760,Y+.07,-400,-275,30);CG.flat(1880,2180,Y+.07,-400,-275,30);
     am(AG.geo(),RWM,false);am(CG.geo(),APM,false);
     for(const x of RX){for(let z=R0+90;z<R1-90;z+=50)WMk.flat(x-.5,x+.5,y1,z,z+30,2);WMk.flat(x-RW+1,x-RW+2,y1,R0,R1,2);WMk.flat(x+RW-2,x+RW-1,y1,R0,R1,2);
       for(const[za,dir]of[[R0+6,1],[R1-6,-1]]){for(let k=0;k<16;k++){const x0=x-RW+3+k*3.4+(k>7?4:0);WMk.flat(x0,x0+1.8,y1,Math.min(za,za+dir*34),Math.max(za,za+dir*34),2);}
         for(const off of[170,330,480])for(const s of[-1,1]){const z0=za+dir*off,L2=off===330?48:22,w=off===330?2.4:1.2,o=off===330?10:8;WMk.flat(x+s*o-w,x+s*o+w,y1,Math.min(z0,z0+dir*L2),Math.max(z0,z0+dir*L2),2);}}}
     for(const x of TXX){for(let z=R0+20;z<R1-20;z+=6)YM.flat(x-.16,x+.16,y1-.01,z,z+4,2);}
-    for(const z of[R0+40,-100,250,R1-40]){YM.flat(RX[0]+RW,1460,y1-.01,z-.16,z+.16,2);YM.flat(2180,RX[1]-RW,y1-.01,z-.16,z+.16,2);}
+    for(const z of[R0+40,-100,260,R1-40]){YM.flat(RX[0]+RW,1460,y1-.01,z-.16,z+.16,2);YM.flat(2180,RX[1]-RW,y1-.01,z-.16,z+.16,2);}
     am(WMk.geo(),mat('#eeeeea',.6),false);am(YM.geo(),mat('#f2c230',.6),false);
     for(const x of RX)for(const[z,t,ry]of[[R1-30,x<1820?'36L':'36R',0],[R0+30,x<1820?'18R':'18L',Math.PI]]){const pl=new T.Mesh(new T.PlaneGeometry(26,15),new T.MeshStandardMaterial({map:textTex(t,{w:256,h:150,size:120,fg:'#f2f2ee'}),transparent:true,roughness:.6}));pl.rotation.order='YXZ';pl.rotation.set(-Math.PI/2,ry,0);pl.position.set(x,Y+.125,z);G.add(pl);}
     const W=[],GN=[],RD=[],BL=[],CL=[];for(const x of RX){for(let z=R0;z<=R1;z+=50)for(const s of[-1,1])W.push([x+s*(RW+.8),z,Y]);for(let xx=x-RW;xx<=x+RW;xx+=4){GN.push([xx,R1+4,Y]);RD.push([xx,R0-4,Y]);}for(let z=R0+30;z<=R1-30;z+=15)CL.push([x+.9,z,Y-.2]);
@@ -6289,7 +6289,7 @@ function napBuild(){
   /* ---- apron dressing: stand markings (lead-in line, stop bar, red safety box, painted number), taxilanes round the piers,
      hold lines, service road, ground service vehicles at every gate, landscaped islands with flood-light masts ---- */
   {const PM=[],GS=[],y=Y+.1,PIX=(L,w,len,x,z,f,c)=>rb(L,new T.BoxGeometry(w,.03,len),x,y,z,f,c);
-    const inApron=(x,z)=>x>1466&&x<2174&&(z>-269&&z<144||z>-394&&z<=-269&&(x<1754||x>1886)||z>236&&z<419);
+    const inApron=(x,z)=>x>1466&&x<2174&&(z>-269&&z<144||z>-394&&z<=-269&&(x<1754||x>1886)||z>191&&z<324);
     const nearPier=(x,z,r)=>A.piers.some(q=>q.pts.some(o=>Math.abs(o.x-x)<r&&Math.abs(o.z-z)<r&&Math.hypot(o.x-x,o.z-z)<r))||Math.hypot(x-C.x,z-C.z)<RH+r;
     const stands=[];
     for(const gt of A.pgates){const{p,n}=gt,nx=p.nx,nz=p.nz,tx=p.tx,tz=p.tz,fh=Math.atan2(nx,nz),sc=n%3===2?1.25:1,d0=PW/2+21.5+17.2*sc,P2=(d,l)=>[p.x+nx*d+tx*l,p.z+nz*d+tz*l];
@@ -6310,11 +6310,11 @@ function napBuild(){
         if(!inApron(bx,bz)||nearPier(bx,bz,PW/2+30))continue;let cl=false;for(const q of A.piers)if(q!==pr){for(let k=0;k<q.pts.length;k+=3){const o=q.pts[k];if(Math.hypot(o.x-bx,o.z-bz)<off-8){cl=true;break;}}if(cl)break;}if(cl)continue;
         PIX(PM,.45,4.2,bx,bz,Math.atan2(a.tx,a.tz),'#f2c230');}}
     // lanes from the runway links across the apron
-    for(const z of[-100,250]){for(let x=1466;x<2174;x+=4){if(nearPier(x,z,PW/2+30)||stands.some(s=>Math.hypot(s.x-x,s.z-z)<s.r+6))continue;PIX(PM,4.2,.45,x+2,z,0,'#f2c230');}}
+    for(const z of[-100,260]){for(let x=1466;x<2174;x+=4){if(nearPier(x,z,PW/2+30)||stands.some(s=>Math.hypot(s.x-x,s.z-z)<s.r+6))continue;PIX(PM,4.2,.45,x+2,z,0,'#f2c230');}}
     // hold lines where each link meets a runway (two solid, two dashed)
-    for(const z of[R0+40,-100,250,R1-40])for(const[x0,dir]of[[RX[0]+RW+9,1],[RX[1]-RW-9,-1]]){for(let k=0;k<2;k++)PIX(PM,.3,23,x0+dir*k*.9,z,0,'#f2c230');for(let k=2;k<4;k++)for(let zz=z-11;zz<z+11;zz+=3)PIX(PM,.3,1.8,x0+dir*k*.9,zz+.9,0,'#f2c230');}
+    for(const z of[R0+40,-100,260,R1-40])for(const[x0,dir]of[[RX[0]+RW+5,1],[RX[1]-RW-5,-1]]){for(let k=0;k<2;k++)PIX(PM,.3,23,x0+dir*k*.9,z,0,'#f2c230');for(let k=2;k<4;k++)for(let zz=z-11;zz<z+11;zz+=3)PIX(PM,.3,1.8,x0+dir*k*.9,zz+.9,0,'#f2c230');}
     // apron edge line, and a service road with white lines inside the north and side edges
-    {const E=[[1466,1466,-394,144],[2174,2174,-394,144],[1466,2174,144,144],[1466,1754,-394,-394],[1886,2174,-394,-394],[1754,1754,-394,-269],[1886,1886,-394,-269],[1754,1886,-269,-269],[1466,2174,236,236],[1466,1466,236,419],[2174,2174,236,419]];
+    {const E=[[1466,1466,-394,144],[2174,2174,-394,144],[1466,2174,144,144],[1466,1754,-394,-394],[1886,2174,-394,-394],[1754,1754,-394,-269],[1886,1886,-394,-269],[1754,1886,-269,-269],[1466,2174,191,191],[1466,1466,191,324],[2174,2174,191,324]];
       for(const[x0,x1,z0,z1]of E){if(x0===x1)PIX(PM,.5,z1-z0,x0,(z0+z1)/2,0,'#f2c230');else PIX(PM,x1-x0,.5,(x0+x1)/2,z0,0,'#f2c230');}
       const SR=new GB();SR.flat(1470,1482,Y+.075,-390,140,8);SR.flat(2158,2170,Y+.075,-390,140,8);SR.flat(1482,2158,Y+.075,128,140,8);am(SR.geo(),ASPH,false);
       for(const x of[1470.4,1481.6,2158.4,2169.6])PIX(PM,.25,530,x,-125,0,'#f4f4f0');for(const z of[128.4,139.6])PIX(PM,676,.25,1820,z,0,'#f4f4f0');
@@ -6323,7 +6323,7 @@ function napBuild(){
     for(let x=1805;x<1836;x+=1.6)PIX(PM,.8,18,x,-302,0,'#f4f4f0');
     // remote stands on both sides of the north piers: airliners with stairs trucks and apron buses
     {let rn=0;const LV=[['#be123c','#be123c'],['#0d9488','#f5b301'],['#1d4ed8','#1d4ed8'],['#7c3aed','#7c3aed'],['#0d9488','#f5b301'],['#ea580c','#ea580c']];
-      for(const sx of[1575,2065])for(const z of[-40,40,115]){const dir=sx<C.x?1:-1,sc=rn%3===1?1.25:1,h=Math.atan2(dir,0),fh=Math.atan2(-dir,0);rn++;
+      for(const sx of[1575,2065])for(const z of[-50,25,95]){const dir=sx<C.x?1:-1,sc=rn%3===1?1.25:1,h=Math.atan2(dir,0),fh=Math.atan2(-dir,0);rn++;
         {const a=sx-dir*48,b=sx+dir*(17.2*sc+2);PIX(PM,Math.abs(b-a),.45,(a+b)/2,z,0,'#f2c230');PIX(PM,.6,7,b,z,0,'#f2c230');}
         {const x0=sx-21*sc,x1=sx+21*sc,hw=16.5*sc;for(const sd of[-1,1])PIX(PM,x1-x0,.35,sx,z+sd*hw,0,'#d6312b');for(const x of[x0,x1])PIX(PM,.35,hw*2,x,z,0,'#d6312b');}
         {const pl=new T.Mesh(new T.PlaneGeometry(9,4.5),new T.MeshStandardMaterial({map:textTex('R'+rn,{w:256,h:128,size:100,fg:'#f2c230'}),transparent:true,roughness:.7,depthWrite:false}));pl.rotation.order='YXZ';pl.rotation.set(-Math.PI/2,fh+Math.PI,0);pl.position.set(sx-dir*(21*sc+7),Y+.11,z);G.add(pl);}
@@ -6333,8 +6333,8 @@ function napBuild(){
         stands.push({x:sx,z,r:24*sc});}}
     am(buildVC(PM),new T.MeshStandardMaterial({vertexColors:true,roughness:.7}),false);am(buildVC(GS),VCM,true);
     // a garden strip with trees and flower beds between the terminal apron and the hangar apron, flood-light masts round the apron
-    {const ISL=[],LT=[],FB=new GB();for(let x=1478;x<2166;x+=15)for(const z of[168,212]){const k=(x/15|0)%2;ISL.push({geo:new T.CylinderGeometry(.25,.35,3.2,6),pos:[x,Y+1.6,z],color:'#6b4a2b'},{geo:new T.IcosahedronGeometry(k?2.6:2.2,0),pos:[x,Y+4.6,z],color:k?'#3f7d3a':'#2f6a30'});AC({t:'c',x,z,r:.4});}
-      for(let x=1478;x<2160;x+=30){const c=['#e11d48','#f59e0b','#f472b6','#facc15'][(x/30|0)%4];for(let k=0;k<12;k++)ISL.push({geo:new T.SphereGeometry(.5,6,4),pos:[x+3+(k%6)*3.6,Y+.5,188+Math.floor(k/6)*4],color:c});FB.flat(x+1,x+23,Y+.02,185,195,4);}
+    {const ISL=[],LT=[],FB=new GB();for(let x=1478;x<2166;x+=15)for(const z of[160]){const k=(x/15|0)%2;ISL.push({geo:new T.CylinderGeometry(.25,.35,3.2,6),pos:[x,Y+1.6,z],color:'#6b4a2b'},{geo:new T.IcosahedronGeometry(k?2.6:2.2,0),pos:[x,Y+4.6,z],color:k?'#3f7d3a':'#2f6a30'});AC({t:'c',x,z,r:.4});}
+      for(let x=1478;x<2160;x+=30){const c=['#e11d48','#f59e0b','#f472b6','#facc15'][(x/30|0)%4];for(let k=0;k<12;k++)ISL.push({geo:new T.SphereGeometry(.5,6,4),pos:[x+3+(k%6)*3.6,Y+.5,172+Math.floor(k/6)*4],color:c});FB.flat(x+1,x+23,Y+.02,169,179,4);}
       const mast=(x,z)=>{ISL.push({geo:new T.CylinderGeometry(.35,.5,26,8),pos:[x,Y+13,z],color:'#9aa3ad'},{geo:new T.BoxGeometry(4.4,.8,1.2),pos:[x,Y+26,z],color:'#4b535c'});LT.push({geo:new T.BoxGeometry(4,.12,1),pos:[x,Y+25.55,z],color:'#fff6dc'});AC({t:'c',x,z,r:.6});};
       for(let z=-380;z<=140;z+=104){mast(1455,z);mast(2185,z);}for(let x=1560;x<2100;x+=130)mast(x,152);
       am(FB.geo(),new T.MeshStandardMaterial({color:lin('#5b3a22'),roughness:1}),false);am(buildVC(ISL),VCM,true);am(buildVC(LT),BASM,false);}}
@@ -6389,11 +6389,11 @@ function napBuild(){
   /* ---- fuel farm, windsocks, ground vehicles ---- */
   {const P=[];for(const[x,z]of A.tanks){P.push({geo:new T.CylinderGeometry(10,10,10,24),pos:[x,Y+5,z],color:'#eef0f2'},{geo:new T.CylinderGeometry(10.2,10.2,.6,24),pos:[x,Y+10.2,z],color:'#0f766e'});AC({t:'c',x,z,r:10.2});}
     for(const[x,z]of A.socks0)P.push({geo:new T.CylinderGeometry(.12,.12,7,6),pos:[x,Y+3.5,z],color:'#d8dbe0'});
-    for(const[x,z,c]of[[1820,-60,'#f2c230'],[1790,30,'#f2c230'],[1850,30,'#e8e9eb'],[1700,-300,'#0f766e'],[1940,-300,'#f2c230'],[1610,380,'#e8e9eb'],[2010,380,'#f2c230']]){P.push({geo:new T.BoxGeometry(2.4,1.6,5),pos:[x,Y+1.2,z],color:c},{geo:new T.BoxGeometry(2.2,1.1,1.8),pos:[x,Y+2.3,z+1.4],color:'#2b3440'});cb(x-1.2,x+1.2,z-2.5,z+2.5,2.5);}
+    for(const[x,z,c]of[[1820,-60,'#f2c230'],[1790,30,'#f2c230'],[1850,30,'#e8e9eb'],[1700,-300,'#0f766e'],[1940,-300,'#f2c230'],[1610,290,'#e8e9eb'],[2050,290,'#f2c230']]){P.push({geo:new T.BoxGeometry(2.4,1.6,5),pos:[x,Y+1.2,z],color:c},{geo:new T.BoxGeometry(2.2,1.1,1.8),pos:[x,Y+2.3,z+1.4],color:'#2b3440'});cb(x-1.2,x+1.2,z-2.5,z+2.5,2.5);}
     am(buildVC(P),VCM,true);
     A.socks=[];for(const[x,z]of A.socks0){const sock=new T.Mesh(new T.ConeGeometry(.75,4.2,12,1,true),new T.MeshStandardMaterial({color:lin('#ff7a1a'),side:T.DoubleSide,roughness:.8}));sock.rotation.z=Math.PI/2;sock.position.set(x+2,Y+6.6,z);G.add(sock);A.socks.push(sock);}}
   /* ---- flyable planes: Cessnas and a jet in hangars NV-1 and NV-2, a jet and a Cessna on the apron ---- */
-  for(const[t,x,z,h,c]of[['cessna',1545,A.hz0+24,Math.PI,'#0d9488'],['cessna',1578,A.hz0+24,Math.PI,'#f59e0b'],['jet',1650,A.hz0+26,Math.PI,'#e5e7eb'],['jet',2100,330,-Math.PI/2,'#7c3aed'],['cessna',1530,330,Math.PI/2,'#dc2626']]){
+  for(const[t,x,z,h,c]of[['cessna',1545,A.hz0+24,Math.PI,'#0d9488'],['cessna',1578,A.hz0+24,Math.PI,'#f59e0b'],['jet',1650,A.hz0+26,Math.PI,'#e5e7eb'],['jet',2100,250,-Math.PI/2,'#7c3aed'],['cessna',1530,250,Math.PI/2,'#dc2626']]){
     const p=makePlane(t,c,c),w=TW(x,z);p.x=w.x;p.z=w.z;p.h=h+Math.PI/2;p.y=Y;p.home={x:w.x,z:w.z,h:p.h,y:Y};p.flyable=true;poseP(p);AIR.planes.push(p);A.planes.push(p);}
   /* ---- a Novaterra Air airliner that lands on the east runway from the south, turns round and takes off again ---- */
   {const p=makePlane('airliner','#0d9488','#f5b301');p.inner.scale.setScalar(1.15);scene.remove(p.g);G.add(p.g);p.st='wait';p.t=20;p.g.visible=false;p.bot=true;p.type='airliner';A.tr=p;}
@@ -6601,17 +6601,17 @@ function twrCam(cx,cy,cz,t){const F=SKYT.T.F[SKYT.fl];if(twrInCab(P.x,P.z)){cons
     lx=tx+dx*k;lz=tz+dz*k;const q=twrW(lx,lz,SKYT.f);return[q[0],clamp(t.y+(cy-t.y)*Math.max(k,.5),SKYT.y+.8,SKYT.y+TWC.H-.3),q[1]];}
   let k=1;for(;k>.15;k-=.05){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,q=twrClamp(SKYT.fl,x,z,.2,true);if(Math.hypot(q[0]-x,q[1]-z)<.01)break;}
   cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=t.y+(cy-t.y)*k;if(!F.roof)cy=Math.min(cy,SKYT.y+(F.lobby?5.2:4.35));return[cx,Math.max(cy,SKYT.y+.6),cz];}
-const NVMB={x0:980,x1:4260,z0:-2110,z1:-640,c:null};
+const NVMB={x0:980,x1:3760,z0:-2110,z1:-640,c:null};
 function nvMap(){if(NVMB.c)return NVMB;const c=document.createElement('canvas'),K=MK1;c.width=Math.ceil((NVMB.x1-NVMB.x0)*K);c.height=Math.ceil((NVMB.z1-NVMB.z0)*K);const g=c.getContext('2d'),X=x=>(x-NVMB.x0)*K,Z=z=>(z-NVMB.z0)*K;
   g.fillStyle='#2b86a3';g.fillRect(0,0,c.width,c.height);const G=NVG,S=4;
   for(let z=NVMB.z0;z<NVMB.z1;z+=S)for(let x=NV.gx0;x<NV.gx1;x+=S){const y=heightAt(x,z);if(y<.2)continue;let col;const can=Math.abs(x-nvCanX(z))<NV.CW;
     if(can)col='#2b86a3';else if(x>NV.OR.x0-6&&x<NV.OR.x1+6&&z>NV.OR.z0-6&&z<NV.OR.z1+6)col='#7a5532';else if(Math.hypot(x-NV.D.x,z-NV.D.z)<146)col='#a39d94';else if(y<1.3)col='#d9c08c';else{const k=Math.min(1,y/260);col=y>232?'#e8eaec':`rgb(${85+k*80|0},${110+k*30|0},${63+k*50|0})`;}
     g.fillStyle=col;g.fillRect(X(x),Z(z),S*K+1,S*K+1);}
   {const X=x=>x*K,Z=z=>z*K;g.save();g.translate((NAP.OX-NVMB.x0)*K,(NAP.OZ-NVMB.z0)*K);g.rotate(-Math.PI/2);const A=NAP,R=(c,x0,x1,z0,z1)=>{g.fillStyle=c;g.fillRect(X(x0),Z(z0),(x1-x0)*K,(z1-z0)*K);};R('#8d8a84',A.x0,A.x1,A.z0,A.z1);R('#7d9a5a',A.x0+3,A.x1-3,A.z0+3,A.z1-3);
-    R('#b9b5ad',1460,2180,-275,150);R('#b9b5ad',1460,2180,230,425);R('#b9b5ad',1460,1760,-400,-275);R('#b9b5ad',1880,2180,-400,-275);
-    for(const[c,x0,x1,z0,z1]of[['#3b3a40',A.cw.x0+5,A.cw.x1-5,A.cw.z0,-622],['#3b3a40',1450,2190,-638,-622],['#3b3a40',1800,1840,-622,-300],['#3b3a40',1760,1880,-312,-292],['#d9dde2',1640,1760,-605,-470],['#d9dde2',1880,2000,-605,-470]])R(c,x0,x1,z0,z1);
-    for(const x of A.RX){R('#46454b',x-A.RW,x+A.RW,A.RZ0,A.RZ1);for(let z=A.RZ0+90;z<A.RZ1-90;z+=50)R('#f4f4f0',x-1,x+1,z,z+30);}for(const x of[A.RX[0]+80,A.RX[1]-80]){R('#46454b',x-11.5,x+11.5,A.RZ0+20,A.RZ1-20);}
-    for(const z of[A.RZ0+40,-100,250,A.RZ1-40]){R('#46454b',A.RX[0],1460,z-11.5,z+11.5);R('#46454b',2180,A.RX[1],z-11.5,z+11.5);}
+    R('#b9b5ad',1460,2180,-275,150);R('#b9b5ad',1460,2180,185,330);R('#b9b5ad',1460,1760,-400,-275);R('#b9b5ad',1880,2180,-400,-275);
+    for(const[c,x0,x1,z0,z1]of[['#3b3a40',A.cw.x0+5,A.cw.x1-5,A.cw.z0,-522],['#3b3a40',1450,2190,-538,-522],['#3b3a40',1800,1840,-522,-300],['#3b3a40',1760,1880,-312,-292],['#d9dde2',1640,1760,-505,-410],['#d9dde2',1880,2000,-505,-410]])R(c,x0,x1,z0,z1);
+    for(const x of A.RX){R('#46454b',x-A.RW,x+A.RW,A.RZ0,A.RZ1);for(let z=A.RZ0+90;z<A.RZ1-90;z+=50)R('#f4f4f0',x-1,x+1,z,z+30);}for(const x of[A.RX[0]+52,A.RX[1]-52]){R('#46454b',x-11.5,x+11.5,A.RZ0+20,A.RZ1-20);}
+    for(const z of[A.RZ0+40,-100,260,A.RZ1-40]){R('#46454b',A.RX[0],1460,z-11.5,z+11.5);R('#46454b',2180,A.RX[1],z-11.5,z+11.5);}
     g.lineCap='round';g.strokeStyle='#eef3f7';g.lineWidth=24*K;for(const pr of A.piers){g.beginPath();pr.pts.forEach((p,k)=>k?g.lineTo(X(p.x),Z(p.z)):g.moveTo(X(p.x),Z(p.z)));g.stroke();}
     g.fillStyle='#eef3f7';g.beginPath();g.arc(X(A.C.x),Z(A.C.z),(A.RH+6)*K,0,7);g.fill();g.fillStyle='#4d7c3a';g.beginPath();g.arc(X(A.C.x),Z(A.C.z),9*K,0,7);g.fill();
     for(const x of[1560,1650])R('#d6dbe0',x-40,x+40,A.hz0,A.hz1);R('#1b1d22',A.vip.x-26,A.vip.x+26,A.hz0,A.hz1);R('#c9a24a',A.vip.x-26,A.vip.x+26,A.hz0,A.hz0+2);
@@ -7525,7 +7525,7 @@ function wildPath(a,b){const R=WILD.roads,seg=(ri,i0,i1)=>{const P=R[ri].P,o=[],
   const ca=chain(a),cb=chain(b);let ia=-1,ib=-1;for(let x=0;x<ca.length&&ia<0;x++)for(let y=0;y<cb.length;y++)if(ca[x][0]===cb[y][0]){ia=x;ib=y;break;}
   if(ia<0){const ra=ca[ca.length-1][0],rb=cb[cb.length-1][0],ga=R[ra].gate,gb=R[rb].gate;let o=[];for(let x=0;x<ca.length;x++)o=o.concat(seg(ca[x][0],ca[x][1],0));o=o.concat(planRouteCity(ga[0],ga[1],gb[0],gb[1]));let t=[];for(let y=0;y<cb.length;y++)t=seg(cb[y][0],0,cb[y][1]).concat(t);return o.concat(t);}
   let o=[];for(let x=0;x<ia;x++)o=o.concat(seg(ca[x][0],ca[x][1],0));o=o.concat(seg(ca[ia][0],ca[ia][1],cb[ib][1]));let t=[];for(let y=0;y<ib;y++)t=seg(cb[y][0],0,cb[y][1]).concat(t);return o.concat(t);}
-function planRoute(fx,fz,tx,tz){{const nv=(x,z)=>x>990&&z<-450,ap=(x,z)=>x>2480&&inNAP(x,z),CWP=[[2140,-1150],[2840,-1150]],CWR=CWP.slice().reverse();const nf=nv(fx,fz),nt=nv(tx,tz);if(nf||nt){if(nf&&nt){const a=ap(fx,fz),b=ap(tx,tz);if(a===b)return[[fx,fz],[tx,tz]];return[[fx,fz]].concat(a?CWR:CWP,[[tx,tz]]);}const B=[];for(let s=0;s<=NVBR.len;s+=24){const p=brAt(s);B.push([p.x,p.z]);}if(nt)return planRoute(fx,fz,NVBR.A.x-10,NVBR.A.z).concat(B,ap(tx,tz)?CWP:[],[[tx,tz]]);return[[fx,fz]].concat(ap(fx,fz)?CWR:[],B.slice().reverse(),planRoute(NVBR.A.x-10,NVBR.A.z,tx,tz));}}const fa=inAirport(fx,fz)&&fz>CW.z0+20,ta=inAirport(tx,tz)&&tz>CW.z0+20;if(fa&&ta)return[[fx,fz],[tx,tz]];if(ta)return planRoute(fx,fz,0,HALF-3).concat([[0,CW.z0+4],[0,AP.z0+8],[tx,tz]]);if(fa)return[[fx,fz],[0,AP.z0+8],[0,CW.z0+4]].concat(planRoute(0,HALF-3,tx,tz));
+function planRoute(fx,fz,tx,tz){{const nv=(x,z)=>x>990&&z<-450,ap=(x,z)=>x>2480&&inNAP(x,z),CWP=[[2140,-1150],[2740,-1150]],CWR=CWP.slice().reverse();const nf=nv(fx,fz),nt=nv(tx,tz);if(nf||nt){if(nf&&nt){const a=ap(fx,fz),b=ap(tx,tz);if(a===b)return[[fx,fz],[tx,tz]];return[[fx,fz]].concat(a?CWR:CWP,[[tx,tz]]);}const B=[];for(let s=0;s<=NVBR.len;s+=24){const p=brAt(s);B.push([p.x,p.z]);}if(nt)return planRoute(fx,fz,NVBR.A.x-10,NVBR.A.z).concat(B,ap(tx,tz)?CWP:[],[[tx,tz]]);return[[fx,fz]].concat(ap(fx,fz)?CWR:[],B.slice().reverse(),planRoute(NVBR.A.x-10,NVBR.A.z,tx,tz));}}const fa=inAirport(fx,fz)&&fz>CW.z0+20,ta=inAirport(tx,tz)&&tz>CW.z0+20;if(fa&&ta)return[[fx,fz],[tx,tz]];if(ta)return planRoute(fx,fz,0,HALF-3).concat([[0,CW.z0+4],[0,AP.z0+8],[tx,tz]]);if(fa)return[[fx,fz],[0,AP.z0+8],[0,CW.z0+4]].concat(planRoute(0,HALF-3,tx,tz));
   const fw=inWildArea(fx,fz),tw=inWildArea(tx,tz);if(!WILD.roads||(!fw&&!tw))return planRouteCity(fx,fz,tx,tz);
   const rootOf=n=>{let r=n.ri;while(WILD.roads[r].par!=null)r=WILD.roads[r].par;return r;};let pts;
   if(fw&&tw)pts=[[fx,fz]].concat(wildPath(wildNearest(fx,fz),wildNearest(tx,tz)),[[tx,tz]]);
