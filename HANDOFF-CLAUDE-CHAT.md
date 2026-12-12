@@ -711,3 +711,9 @@ Python helper scripts used during development:
 - The block's downtown builder still runs (same random numbers, same door ids) but draws nothing: look for `TB` in the downtown branch; its office door is moved to x=1e6.
 - The tower code is now shared: `TWR` (declared before `heightAt`) has `tv` and `bm`, each with floors `F`, `frame(F)`, `D`, `lobW`, `y0`, `signs`, lazily built floor groups `G`. `SKYT.T` is the tower you are in; `twrEnter(tw)`; all `twr*` functions read `SKYT.T`. Groups live in `TWG` (scene). heightAt hook now runs for any x, and the foot ground uses `SKYT.y` inside a tower. Novaterra's group stays visible while on a skydeck.
 - Repo build helpers for this feature live outside the repo; the live code is the source of truth.
+
+## 12 Dec 2026: health + hunger bars (Nexus City)
+- Bug: the HUD health bar used class `.nc-hp`, which the basketball overlay also styles as `position:absolute;inset:0`, so the bars sat on top of the GPS street text above the minimap. HUD bars are now `.nc-bars` rows with `.nc-hpbar` (green ❤️ health `.nc-hpm`, blue 🍗 hunger `.nc-hu`, silver 🛡️ armour `.nc-ar` only when armour > 0).
+- Hunger: `save.hunger` 0–100 (default 100). `hungerTick(dt)` runs in `step()`: empties in ~15 min (x1.3 when running/boosted). Below 25: banner "BẠN ĐANG ĐÓI" + orange bar. At 0: banner "ĐÓI LẢ!", prompt every 6 s, bar pulses red, health −1.2/s, natural regen off, can knock you out (`wasted()`); `wasted()`/`pvpDown()` give back at least 50 hunger.
+- `eat(n)` = heal + hunger +n. Food/drink call sites use `eat` (restaurants via `takeFood`/table eating, bar, mart, 24h store, fridges, BBQ, pool bar, cinema popcorn, `ydrink`, vending). Medkits, rest, showers, spa etc. still only `heal`.
+- Test hook: `_dbg.hun {HUN,hungerTick,eat}`.
