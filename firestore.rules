@@ -245,5 +245,34 @@ service cloud.firestore {
       allow read: if true;
       allow write: if signedIn();
     }
+
+    // Mã mời bạn bè (Solaria, Rim Rush): mỗi tài khoản có đúng một mã; mỗi mã chỉ một người khác dùng được; mỗi tài khoản chỉ nhập một mã.
+    // Người nhập mã nhận quà trong game (mỗi game nhận một lần), chủ mã không nhận gì.
+    match /refcodes/{code} {
+      allow read: if signedIn();
+      allow create: if member() && code.matches('^[A-Z]{1,5}[0-9]{3,4}$')
+        && request.resource.data.keys().hasOnly(['uid', 'at']) && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/refowner/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/refowner/$(request.auth.uid)).data.code == code;
+      allow update: if member() && !('by' in resource.data) && resource.data.uid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['by', 'byAt'])
+        && request.resource.data.by == request.auth.uid
+        && !exists(/databases/$(database)/documents/refuse/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/refuse/$(request.auth.uid)).data.code == code;
+    }
+    match /refowner/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if member() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['code'])
+        && getAfter(/databases/$(database)/documents/refcodes/$(request.resource.data.code)).data.uid == uid;
+    }
+    match /refuse/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if member() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['code', 'at'])
+        && getAfter(/databases/$(database)/documents/refcodes/$(request.resource.data.code)).data.by == uid;
+      allow update: if member() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).changedKeys().size() == 0
+        && request.resource.data.diff(resource.data).removedKeys().size() == 0
+        && request.resource.data.diff(resource.data).addedKeys().hasOnly(['city', 'hoops']);
+    }
   }
 }

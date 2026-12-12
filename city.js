@@ -9476,6 +9476,12 @@ function adminGift(){if(STORY||save.adminGift)return true;const u=window.NexusDa
   save.adminGift=1;save.money+=10000000;for(const k of [...Object.keys(PREM),'legend'])if(!save.garage.some(o=>o.type===k))save.garage.push({type:k,color:PREM[k]?PREM[k].cols[0]:'#d4a017'});writeSave();
   setTimeout(()=>banner(L('Quà Admin','Admin gift'),L('+$10.000.000 và toàn bộ xe (kể cả Siêu xe Huyền Thoại) đã vào garage','+$10,000,000 and every car (Legend included) is now in your garage'),4),1500);return true;}
 {let tries=0;const tk=()=>{if(adminGift()||++tries>40)return;setTimeout(tk,3000);};setTimeout(tk,2500);}
+/* invite code gift (12 Dec 2026): whoever entered a friend's code gets $80,000 and a 2-bedroom flat at Novaterra Residences, once per account (NexusRef.claim) */
+function refGift(){if(STORY||save.refGift||refGift.busy||!window.NexusRef)return;refGift.busy=1;
+  window.NexusRef.claim('city').then(ok=>{refGift.busy=0;if(!ok||save.refGift)return;save.refGift=1;save.money+=(window.NexusRef.REW.money||80000);if(!Array.isArray(save.nvApt))save.nvApt=[];
+    const u=APX.list.find(x=>x.t==='s2'&&!apOwn(x.id))||APX.list.find(x=>!apOwn(x.id));if(u)save.nvApt.push(u.id);writeSave();sfx('cash');
+    banner(L('🎁 QUÀ MÃ MỜI BẠN BÈ','🎁 INVITE CODE GIFT'),L('Bạn nhận 80.000$ và căn hộ 2 phòng ngủ ','You got $80,000 and 2-bedroom flat ')+(u?u.lab:'')+L(' tại Novaterra Residences. Thẻ căn hộ đã vào túi đồ (I).',' at Novaterra Residences. The key card is in your bag (I).'),9);}).catch(()=>{refGift.busy=0;});}
+addEventListener('nexus-ref',refGift);setTimeout(refGift,4000);
 /* DAILY LOGIN REWARD: day 1 $1k, doubling each consecutive day; day 7 $100k plus (first cycle only) a mid-speed car in the garage; a missed day restarts at day 1 */
 const DLY_CASH=[1000,2000,4000,8000,16000,32000,100000],DLY_CARS=['p_volt','p_classic','p_shark','p_royal','p_storm'];
 const dlyToday=()=>{const d=new Date();return Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);};

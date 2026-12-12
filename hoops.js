@@ -201,6 +201,13 @@ function create(opt){
 const view=opt.view,root=opt.hudRoot,mobile=!!opt.mobile;
 let SAVE=loadSave();VOL=SAVE.vol;dailyFix(SAVE);
 function saveNow(){try{localStorage.setItem(SK,JSON.stringify(SAVE));}catch(_){}try{opt.onSave&&opt.onSave(SAVE);}catch(_){}}
+/* invite code gift (12 Dec 2026): whoever entered a friend's code gets diamonds once per account (NexusRef.claim('hoops')) */
+function refGift(){if(refGift.busy||!window.NexusRef)return;refGift.busy=1;
+  window.NexusRef.claim('hoops').then(ok=>{refGift.busy=0;if(!ok)return;const n=window.NexusRef.REW.gems||1000;SAVE.dia+=n;saveNow();SFX.coin();
+    const e=document.createElement('div');e.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:2147483000;background:#121826;color:#fff;border:2px solid #ffd23f;border-radius:16px;padding:16px 22px;font:600 16px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:90vw;cursor:pointer';
+    e.innerHTML=`<div style="font-size:34px">🎁</div><div style="font-size:19px;color:#ffd23f">${L('Quà mã mời bạn bè','Invite code gift')}</div><div style="margin-top:6px">${L('Bạn nhận','You got')} ${n.toLocaleString(L('vi-VN','en-US'))} ${L('kim cương','diamonds')} 💎</div>`;
+    document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.remove(),8000);try{if(document.querySelector('.sz-menu'))showMenu();}catch(_){}}).catch(()=>{refGift.busy=0;});}
+addEventListener('nexus-ref',refGift);setTimeout(refGift,3000);
 if(!document.getElementById('sz-css')){const st=document.createElement('style');st.id='sz-css';st.textContent=CSS;document.head.appendChild(st);}
 
 /* ---------- renderer ---------- */
@@ -725,7 +732,8 @@ function showMenu(){leaveLobby();clearMatch();const d=dailyFix(SAVE);const ready
   <button class="sz-b big" data-a="online">${L('Chơi online','Online')} <small>1v1 · 2v2 · 3v3</small></button>
   <button class="sz-b g" data-a="heroes">${L('Cầu thủ','Players')} <small>${L('10 người, miễn phí','10 players, all free')}</small></button>
   <button class="sz-b g" data-a="upgrade">${L('Nâng cấp cầu thủ','Upgrade players')} <small class="sz-gem">${SAVE.dia}</small></button>
-  <button class="sz-b g" data-a="daily">${L('Nhiệm vụ và quà','Missions and gifts')} <small>${ready?`<b style="color:#3dff7a">${ready} ${L('quà chờ nhận','to claim')}</b>`:L('mỗi ngày','daily')}</small></button></div>
+  <button class="sz-b g" data-a="daily">${L('Nhiệm vụ và quà','Missions and gifts')} <small>${ready?`<b style="color:#3dff7a">${ready} ${L('quà chờ nhận','to claim')}</b>`:L('mỗi ngày','daily')}</small></button>
+  <button class="sz-b g" data-a="ref">🎁 ${L('Mã mời bạn bè','Invite code')} <small>${L('nhập mã nhận quà','enter a code, get a gift')}</small></button></div>
   <div style="text-align:center;opacity:.7;font-size:13px">${SAVE.st.g} ${L('trận','matches')} · ${SAVE.st.w} ${L('thắng','wins')} · ${SAVE.st.mvp} MVP · ${L('nhiều điểm nhất','career high')} ${SAVE.st.hi}</div></div>`);}
 function showSingle(){const seg=(a,cur,key)=>`<div class="sz-seg">${a.map((x,i)=>`<button class="${x.v===cur?'on':''}" data-set="${key}" data-v="${x.v}">${x.t}${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div>`;
   screen(`<div class="sz-box"><div class="sz-h">${L('Chơi đơn','Single player')}</div>
@@ -923,6 +931,7 @@ hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   switch(t.dataset.a){
   case'menu':showMenu();break;case'single':showSingle();break;case'heroes':showHeroes();break;case'upgrade':showUpgrade();break;case'daily':showDaily();break;
   case'play':startSingle();break;case'online':netLeave();clearMatch();enterLobby();break;
+  case'ref':{if(window.NexusRef)window.NexusRef.open();break;}
   case'gift':{const d=dailyFix(SAVE);if(!d.gift){d.gift=true;SAVE.dia+=30;saveNow();SFX.coin();}showDaily();break;}
   case'mute':VOL=VOL?0:1;SAVE.vol=VOL;saveNow();topBar();break;
   case'resume':resume();break;case'help':helpOff=!helpOff;showPause();break;
