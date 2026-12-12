@@ -727,3 +727,10 @@ Python helper scripts used during development:
 - Flights: gate 3 desk in the new terminal and gate 1 desk in the old one, $300 (`NAP.fare`) → `napFly('nx'|'nv')` fade-teleports to the other terminal. `napOption` is chained after `secretOption` in `interactOption`.
 - `NAP.tr` Novaterra Air airliner lands from the east, rolls, pivots, takes off (`napTick`, called from `nvTick`).
 - Map: `NVMB.z1` → -200 and `nvMap` draws the airport; `nvHere` and `planRoute` count the airport as Novaterra (route goes via the causeway). POIs added to `NVX.pois`. Test hook `_dbg.nap`.
+
+## 12 Dec 2026 · Novaterra Airport redesigned as a lotus (owner's reference picture)
+- Same `NAP` system, new layout. Platform now z -655..720. `NAP.C` (1820,-200) hub, radius `NAP.RH` 52: round glass hall under a white shell roof (`hubY`, wood underside, oculus), indoor garden, 6 check-in islands, departures board, café, duty free, 10 tree columns.
+- `NAP.piers`: 4 curved piers (quadratic curves, angles ±48°→±22° front, ±112°→±140° back, ~200 m). Each has a shell roof (`pierY`), glass walls with rotated colliders (`t:'o'`), seats, columns, and 3 gates (`NAP.pgates`, 12 in all): desk, sign, jet bridge, parked airliner (every third a widebody). Gate 1 desk = flight to Nexus City (`NAP.gates[].fly`).
+- Two runways north-south at `NAP.RX` [1240,2400] (z `RZ0`..`RZ1`), parallel taxiways, links to the apron. Landside: ring road from the causeway, boulevard x 1820 with tree median, drop-off canopy, car parks P1/P2.
+- Hangars NV-1/NV-2, tower (`NAP.tower`) and Nexus One VIP hangar (`NAP.vip`, doors face north at `zf`) sit at the back (z 425..495); SJ home there faces north (h=π). Fuel farm `NAP.tanks`.
+- `NAP.tr` now lands on the east runway from the south. Map (`nvMap`) redrawn; `NVMB.z1` 740; `nvHere`/`planRoute`/heightAt use z<725; airspace check centre (1800,-500) r 2000.
