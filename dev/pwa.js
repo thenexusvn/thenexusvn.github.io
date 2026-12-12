@@ -14,7 +14,7 @@ let bip=window.__nexusBIP||null;
 const HIDE_KEY='nexus-pwa-hide';
 
 /* ---- service worker (makes it installable and faster the second time) ---- */
-if('serviceWorker' in navigator&&window.isSecureContext){addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});});}
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.forEach(k=>k.startsWith('nexus-')&&caches.delete(k))).catch(()=>{});}
 
 /* ---- splash (only drawn when opened as the app) ---- */
 (function(){const s=document.getElementById('appSplash');if(!s)return;const t0=window.__nexusT0||Date.now();

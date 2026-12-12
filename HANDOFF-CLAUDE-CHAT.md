@@ -793,3 +793,4 @@ Python helper scripts used during development:
 - index.html: head meta (manifest, theme-color, apple-mobile-web-app-*), `#appSplash` (shown only in display-mode standalone, removed after load), "Cài app" button in the sidebar footer and a "Cài Nexus lên điện thoại" home card (`data-pwa-install`, hidden when already opened as the app). Old canvas-made apple-touch-icon removed.
 - To bust the SW cache for everyone, change `CACHE` in sw.js.
 - Follow-up: the owner couldn't find the button, so it is now also in the mobile top bar (lime, icon-only under 420 px) and in the home hero ("Cài app lên điện thoại"). pwa.js?v=20261212app2.
+- 12 Dec: the owner's desktop Chrome showed a blank grey "Untitled" page right after release. The service worker is now OFF: sw.js unregisters itself and deletes its cache, pwa.js unregisters any worker. Old full worker saved in git history (commit e0e5165). Install still works from the manifest.
