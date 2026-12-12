@@ -2535,7 +2535,7 @@ const cars=[],npcs=[];
 let time=0;
 function newCar(type,x,z,h,kind,color){if(!color)color=type==='limo'?pick(['#111418','#111418','#f4f4f2']):type==='bus'?pick(['#f2b705','#2a9d8f','#d62828','#3a86ff']):pick(CARC);const m=makeCar(type,color);if(m.rider)m.rider.root.visible=kind==='traffic';const c={type,x,z,h,color,vx:0,vz:0,vf:0,steer:0,kind,m,mesh:m.g,wheels:m.wheels,steerW:m.steer,spec:m.spec,mass:m.spec.mass,driver:kind==='traffic'||kind==='police',ai:null,stuck:0,hp:100,doorA:0,doorT:0};cars.push(c);if(c.driver&&m.drv){c.look=randomLook(kind==='police'?'cop':'ped');setDriverLook(c,c.look);}syncCar(c);return c;}
 function syncCar(c){if(c.y>.25){const fx=Math.sin(c.h),fz=Math.cos(c.h),f=hwySurf(c.x+fx*1.4,c.z+fz*1.4,c.y),b=hwySurf(c.x-fx*1.4,c.z-fz*1.4,c.y),yf=f==null?c.y:f,yb=b==null?c.y:b;c.mesh.rotation.order='YXZ';c.mesh.position.set(c.x,c.y+.02,c.z);c.mesh.rotation.set(Math.atan2(yb-yf,2.8),c.h,0);return;}
-  if(!inHills(c.x,c.z)){c.mesh.position.set(c.x,0,c.z);c.mesh.rotation.set(0,c.h,0);return;}const fx=Math.sin(c.h),fz=Math.cos(c.h);
+  if(!inHills(c.x,c.z)&&!(c.x>2140&&inNAP(c.x,c.z))){c.mesh.position.set(c.x,0,c.z);c.mesh.rotation.set(0,c.h,0);return;}const fx=Math.sin(c.h),fz=Math.cos(c.h);
   const hf=heightAt(c.x+fx*1.4,c.z+fz*1.4),hb=heightAt(c.x-fx*1.4,c.z-fz*1.4),hr=heightAt(c.x+fz*.9,c.z-fx*.9),hl=heightAt(c.x-fz*.9,c.z+fx*.9);
   c.mesh.rotation.order='YXZ';c.mesh.position.set(c.x,(hf+hb+hr+hl)/4+.08,c.z);c.mesh.rotation.set(Math.atan2(hb-hf,2.8),c.h,Math.atan2(hr-hl,1.8));}
 function removeCar(c){c.mesh.visible=false;(carPool[c.type]=carPool[c.type]||[]).push(c.m);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}
@@ -6680,12 +6680,12 @@ function napBuild(){
     for(const gt of A.pgates){const{pr,s,p,n}=gt,nx=p.nx,nz=p.nz,fh=Math.atan2(nx,nz),gx=p.x+nx*(PW/2-3)-p.tx*6,gz=p.z+nz*(PW/2-3)-p.tz*6;
       rb(P,new T.BoxGeometry(4,1.1,1.2),gx,Y+.66,gz,fh,'#1e293b');oc(gx,gz,fh,2,.6);const fly=n===1;
       const sx=p.x+nx*(PW/2-.4),sz=p.z+nz*(PW/2-.4);sg(L('CỬA ','GATE ')+n+(fly?L(' · BAY VỀ NEXUS CITY',' · TO NEXUS CITY'):''),sx,Y+5.4,sz,Math.atan2(-nx,-nz),fly?10:4,1.1,{fg:'#111',bg:'#f2c230',size:fly?44:56,w:fly?1024:512,h:100});
-      A.gates.push({...TW(gx-nx*1.6,gz-nz*1.6),fly});
+      A.gates.push({...TW(gx-nx*1.6,gz-nz*1.6),fly});if(fly)A.board={desk:TW(gx-nx*1.6,gz-nz*1.6),inside:TW(p.x+nx*(PW/2-1.5),p.z+nz*(PW/2-1.5)),door:TW(p.x+nx*(PW/2+.8),p.z+nz*(PW/2+.8))};
       for(const off of[-10,-3,10,17])for(const row of[0,1]){const lat=-(PW/2-2.5-row*3),c=pr.at(s+off),cx=c.x+c.nx*lat,cz=c.z+c.nz*lat,R=Math.atan2(c.nx,c.nz);for(const q of seat)rb(P,q.geo,cx+c.nx*q.z,Y+.06+q.y,cz+c.nz*q.z,R,q.c);oc(cx,cz,R,3,.4);}
       const bx=p.x+nx*(PW/2+8),bz=p.z+nz*(PW/2+8);rb(P,new T.BoxGeometry(4,3.4,16),bx,Y+6.4,bz,fh,'#d5dae0');rb(P,new T.BoxGeometry(4.1,.9,16),bx,Y+6.2,bz,fh,'#334155');
       const rx=p.x+nx*(PW/2+17),rz=p.z+nz*(PW/2+17);P.push({geo:new T.CylinderGeometry(3,3,4,16),pos:[rx,Y+6.4,rz],color:'#e2e8f0'},{geo:new T.CylinderGeometry(.5,.5,4.7,10),pos:[rx,Y+2.35,rz],color:'#94a3b8'});rb(P,new T.BoxGeometry(5,3.6,3),p.x+nx*(PW/2+20),Y+6.4,p.z+nz*(PW/2+20),fh,'#d5dae0');AC({t:'c',x:rx,z:rz,r:1.2});
       const big=n%3===2,sc=big?1.25:1,pl=makePlane('airliner',liv[n%liv.length][0],liv[n%liv.length][1]);scene.remove(pl.g);G.add(pl.g);pl.inner.scale.setScalar(sc);
-      const d0=PW/2+21.5+17.2*sc;pl.x=p.x+nx*d0;pl.z=p.z+nz*d0;pl.y=Y;pl.h=Math.atan2(-nx,-nz);pl.g.position.set(pl.x,pl.y,pl.z);pl.g.rotation.y=pl.h;
+      const d0=PW/2+21.5+17.2*sc;pl.x=p.x+nx*d0;pl.z=p.z+nz*d0;pl.y=Y;pl.h=Math.atan2(-nx,-nz);pl.g.position.set(pl.x,pl.y,pl.z);pl.g.rotation.y=pl.h;if(n===1)A.board.plane={...TW(pl.x,pl.z),h:pl.h+Math.PI/2};
       oc(pl.x-Math.sin(pl.h)*2.5*sc,pl.z-Math.cos(pl.h)*2.5*sc,pl.h,2.2*sc,19.5*sc);}
     am(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.55}),true);}
   /* ---- apron dressing: stand markings (lead-in line, stop bar, red safety box, painted number), taxilanes round the piers,
@@ -6810,7 +6810,7 @@ function sjCall(nv){if(P.plane===SJ||SJ.air||SJ.mpBy){showPrompt(L('Nexus One đ
   fade(()=>{sjBase(nv,true);writeSave();banner('NEXUS ONE',nv?L('Đã đưa về nhà chứa VIP ở Novaterra','Brought to the VIP hangar in Novaterra'):L('Đã đưa về nhà chứa ở sân bay Nexus','Brought to its hangar at Nexus Airport'),3);});}
 /* flights between the two airports, from a gate desk */
 function napFly(to){if(stars>0){showPrompt(L('Cắt đuôi cảnh sát trước đã','Lose the police first'),1.6);return;}if(save.money<NAP.fare){showPrompt(L('Không đủ tiền · vé $','Not enough money · ticket $')+NAP.fare,1.6);return;}
-  save.money-=NAP.fare;sfx('cash');fade(()=>{const a=to==='nv'?NAP.arrive:AIR.arrive;P.x=a.x;P.z=a.z;P.y=heightAt(a.x,a.z);writeSave();
+  save.money-=NAP.fare;sfx('cash');(MP.on?fade:fn=>flyFilm(to,fn))(()=>{const a=to==='nv'?NAP.arrive:AIR.arrive;P.x=a.x;P.z=a.z;P.y=heightAt(a.x,a.z);cam.yaw=P.h;writeSave();
     banner(to==='nv'?'NOVATERRA CITY':'NEXUS CITY',to==='nv'?L('Chuyến NX318 đã hạ cánh · chào mừng đến Novaterra','Flight NX318 has landed · welcome to Novaterra'):L('Chuyến NV101 đã hạ cánh · chào mừng về Nexus City','Flight NV101 has landed · welcome back to Nexus City'),3.6);});}
 function napOption(){if(!NAP.built||P.car||P.inside||P.plane)return null;const near=(p,r)=>hyp(P.x-p.x,P.z-p.z)<r;
   for(const g of NAP.gates)if(g.fly&&near(g,2.8))return{k:'E',txt:L('Bay về Nexus City · $','Fly to Nexus City · $')+NAP.fare,fn:()=>napFly('nx')};
@@ -8877,6 +8877,65 @@ function movEnd(){voStop();PP.dof=0;if(gps.mesh)gps.mesh.visible=true;movClear()
   const K=MOV.keep;if(K){tod.hour=K.hour;todApply();camera.fov=K.fov;camera.updateProjectionMatrix();P.inside=K.inside;P.x=K.x;P.z=K.z;P.h=K.h;cam.yaw=K.h;P.H.root.visible=true;}
   cinDuck(false);keys.clear();const cb=MOV.cb;MOV.cb=null;if(cb)setTimeout(cb,60);}
 function movKey(k){if(!MOV.on)return false;if(k===' ')MOV.skipHeld=true;return true;}
+/* ======== FLIGHT FILM: booking a ticket at a gate plays a short in-engine film: walk to the gate, the plane at the jet bridge,
+   sitting down in the cabin with the captain's welcome, takeoff, cruise, landing at the other airport (hold Space to skip) ======== */
+const NAPFL={pl:null,cab:null};
+function flyCab(){if(NAPFL.cab)return NAPFL.cab;const g=new T.Group(),P=[],GL=[],LI=[];g.visible=false;scene.add(g);
+  P.push({geo:new T.BoxGeometry(24,.1,4.4),pos:[0,-.05,0],color:'#33415a'},{geo:new T.BoxGeometry(24,.02,.6),pos:[0,.01,0],color:'#6b7a90'},{geo:new T.BoxGeometry(24,.12,4.4),pos:[0,2.42,0],color:'#eef1f4'});
+  for(const s of[-1,1]){P.push({geo:new T.BoxGeometry(24,.95,.12),pos:[0,.47,s*2.2],color:'#e6e9ed'},{geo:new T.BoxGeometry(24,.75,.12),pos:[0,2.05,s*2.2],color:'#e6e9ed'});
+    for(let x=-11.5;x<=11.5;x+=1)P.push({geo:new T.BoxGeometry(.62,.55,.12),pos:[x,1.23,s*2.2],color:'#e6e9ed'});
+    for(let x=-11;x<11;x+=1)GL.push({geo:new T.BoxGeometry(.36,.5,.04),pos:[x,1.23,s*2.17],color:'#bfe6ff'});
+    P.push({geo:new T.BoxGeometry(24,.42,.75),pos:[0,1.98,s*1.75],color:'#f4f6f8'},{geo:new T.BoxGeometry(24,.06,.77),pos:[0,1.76,s*1.75],color:'#9aa3ad'});
+    LI.push({geo:new T.BoxGeometry(24,.04,.12),pos:[0,2.35,s*1.2],color:'#fff3dc'});}
+  for(const x of[-12,12])P.push({geo:new T.BoxGeometry(.12,2.5,4.4),pos:[x,1.2,0],color:x<0?'#d7dce2':'#0f766e'});
+  for(let x=-10;x<=10;x+=.86)for(const z of[-1.65,-1.15,-.65,.65,1.15,1.65]){P.push({geo:new T.BoxGeometry(.5,.14,.48),pos:[x,.45,z],color:'#1f4f8a'},{geo:new T.BoxGeometry(.1,.7,.48),pos:[x-.26,.85,z],color:'#1f4f8a'},{geo:new T.BoxGeometry(.11,.18,.4),pos:[x-.27,1.12,z],color:'#f1f5f9'});
+    if(z===-1.65||z===.65)P.push({geo:new T.BoxGeometry(.4,.05,.06),pos:[x,.62,z-.27],color:'#475569'});}
+  const m=new T.Mesh(buildVC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.65,emissive:lin('#2a2f36'),emissiveIntensity:.35}));g.add(m);
+  g.add(new T.Mesh(buildVC(GL),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})));g.add(new T.Mesh(buildVC(LI),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})));
+  return NAPFL.cab=g;}
+function flyPlane(){if(!NAPFL.pl){NAPFL.pl=makePlane('airliner','#0d9488','#f5b301');NAPFL.pl.inner.scale.setScalar(1.1);}NAPFL.pl.g.visible=true;return NAPFL.pl;}
+function flyCamSet(px,py,pz,lx,ly,lz){camera.position.set(px,py,pz);camera.lookAt(lx,ly,lz);sky.position.copy(camera.position);const Ld=tod.lightDir;sun.position.set(lx+Ld.x*220,Ld.y*220,lz+Ld.z*220);sun.target.position.set(lx,0,lz);sun.target.updateMatrixWorld();}
+/* the two ends: gate desk, door to the jet bridge, the parked plane, the runway (start for takeoff, touchdown for landing) */
+function flySite(k){if(k==='nv'){const B=NAP.board,W=NAP.toW,s0=W(NAP.RX[1],NAP.RZ1-20),td=W(NAP.RX[1],NAP.RZ1-70);return{name:L('Sân bay Quốc tế Novaterra','Novaterra International Airport'),city:'Novaterra',Y:NAP.y,desk:B.desk,inside:B.inside,door:B.door,plane:B.plane,rw:{x:s0.x,z:s0.z,h:Math.PI*1.5},td:{x:td.x,z:td.z,h:Math.PI*1.5},gate:L('Cửa 1','Gate 1')};}
+  const g=AIR.gates[0],gx=g.x+6,z1=AIR.term.z1;return{name:L('Sân bay Nexus','Nexus Airport'),city:'Nexus City',Y:AP.y,desk:{x:g.x,z:g.z},inside:{x:gx,z:z1-2.5},door:{x:gx,z:z1+.6},plane:{x:gx,z:z1+39,h:Math.PI},rw:{x:-540,z:AIR.RZ,h:Math.PI/2},td:{x:-450,z:AIR.RZ,h:Math.PI/2},gate:L('Cửa 1','Gate 1')};}
+function flyFilm(to,done){const A=flySite(to==='nv'?'nx':'nv'),B=flySite(to);
+  CAST.me={n:[L('Bạn','You'),'You'],look:playerLook(),col:'#c1f354'};
+  if(!CAST.att)CAST.att={n:['Tiếp viên','Flight attendant'],look:{female:true,skin:'#e9bf9b',hair:'#2a1a12',hairStyle:'bun',shirt:'#0f766e',pants:'#0f766e',shoes:'#111111'},col:'#5eead4',pitch:1.18,rate:1.04};
+  if(!CAST.pilot)CAST.pilot={n:['Cơ trưởng','Captain'],look:{female:false,skin:'#c08a62',hair:'#222222',hairStyle:'short',shirt:'#f4f4f2',pants:'#1f2937',shoes:'#111111'},col:'#ffd166',pitch:.82,rate:.98,male:true};
+  const cab=flyCab(),F=(h)=>[Math.sin(h),Math.cos(h)],hide=()=>{cab.visible=false;if(NAPFL.pl)NAPFL.pl.g.visible=false;};
+  const gd=Math.atan2(A.door.x-A.desk.x,A.door.z-A.desk.z);
+  const shots=[
+    {dur:5,px:A.desk.x,pz:A.desk.z,loc:[A.name,A.gate+' · '+L('Lên máy bay đi ','Boarding for ')+B.city],
+      setup(){hide();const m=actor('me','me',A.desk.x,A.desk.z,gd);walk(m,[[A.inside.x,A.inside.z],[A.door.x,A.door.z]],1.35);const a=actor('at','att',A.desk.x+Math.cos(gd)*1.6,A.desk.z-Math.sin(gd)*1.6,gd+Math.PI/2);a.face=gd+Math.PI/2;},
+      cam:[{p:[-Math.sin(gd)*3.6+Math.cos(gd)*1.4,A.Y+2.1,-Math.cos(gd)*3.6-Math.sin(gd)*1.4],l:[Math.sin(gd)*3,A.Y+1.3,Math.cos(gd)*3]},{p:[-Math.sin(gd)*3+Math.cos(gd)*1.2,A.Y+1.9,-Math.cos(gd)*3-Math.sin(gd)*1.2],l:[Math.sin(gd)*3,A.Y+1.3,Math.cos(gd)*3]}],follow:'me',hand:true,
+      lines:[['att','Chuyến bay đi '+B.city+' đang mời khách lên máy bay. Chúc quý khách thượng lộ bình an.','The flight to '+B.city+' is now boarding. Have a pleasant trip.',.8]]},
+    {dur:4.5,px:A.desk.x,pz:A.desk.z,
+      setup(){hide();},
+      cam:(()=>{const P0=A.plane,[fx,fz]=F(P0.h),rx=fz,rz=-fx;return[{p:[P0.x+rx*34-fx*14,A.Y+8,P0.z+rz*34-fz*14],l:[P0.x+fx*12,A.Y+5,P0.z+fz*12]},{p:[P0.x+rx*28+fx*4,A.Y+6,P0.z+rz*28+fz*4],l:[P0.x+fx*16,A.Y+5,P0.z+fz*16]}];})(),
+      lines:[['att','Kính chào quý khách lên chuyến bay của Nexus Air.','Welcome aboard Nexus Air.',1.2]]},
+    {dur:7,px:A.desk.x,pz:A.desk.z,tail:.8,
+      setup(){const O={x:A.desk.x,y:420,z:A.desk.z};cab.position.set(O.x,O.y,O.z);cab.rotation.set(0,0,0);cab.visible=true;if(NAPFL.pl)NAPFL.pl.g.visible=false;filmLight(O.x,O.y+2.2,O.z,'#fff4e0',2.2,26);filmLight(O.x-6,O.y+2.2,O.z,'#fff4e0',1.4,20);
+        const me=actor('me','me',O.x-.03,O.z-1.65,Math.PI/2,{y:O.y});me.sit=1;let k=0;for(const[dx,dz]of[[-.86,-1.15],[0,1.15],[.86,.65],[-1.72,1.65],[-.86,-1.65],[2.58,.65]]){CAST['pax'+k]=CAST['pax'+k]||{n:['Hành khách','Passenger'],look:randomLook('ped'),col:'#fff'};const a=actor('p'+k,'pax'+k,O.x+dx-.03,O.z+dz,Math.PI/2,{y:O.y});a.sit=1;k++;}
+        NAPFL.O=O;},
+      tick(){for(const k in MOV.cast){const a=MOV.cast[k];if(a.sit){sitPose(a.H);a.H.root.position.y=a.y-.02;}}const O=NAPFL.O,t=MOV.t;const sh=Math.sin(t*9)*.004;
+        flyCamSet(O.x+.9-t*.06,O.y+1.5+sh,O.z-.15,O.x-.15,O.y+1.05,O.z-1.75);},
+      lines:[['pilot','Xin chào quý khách, đây là cơ trưởng. Chúng ta chuẩn bị cất cánh đi '+B.city+'. Xin quý khách thắt dây an toàn.','Hello everyone, this is your captain. We are about to take off for '+B.city+'. Please fasten your seat belts.',1]]},
+    {dur:9,px:A.rw.x,pz:A.rw.z,
+      setup(){cab.visible=false;flyPlane();},
+      tick(){const pl=NAPFL.pl,t=MOV.t,[fx,fz]=F(A.rw.h),s=26*t+2.6*t*t,lift=clamp((s-210)/50,0,1),alt=s>210?Math.pow(s-210,1.25)*.09:0;
+        pl.x=A.rw.x+fx*s;pl.z=A.rw.z+fz*s;pl.y=A.Y+alt;pl.h=A.rw.h;pl.p=.15*lift;pl.r=0;poseP(pl);pl.strobe.visible=Math.floor(time*1.4)%2===0;
+        const rx=fz,rz=-fx,b=58-t*2;flyCamSet(pl.x-fx*b+rx*34,pl.y*.85+A.Y*.15+7,pl.z-fz*b+rz*34,pl.x+fx*10,pl.y+3,pl.z+fz*10);}},
+    {dur:5,px:A.rw.x,pz:A.rw.z,card:{kick:'Nexus Air',title:L('Đang bay đến ','Flying to ')+B.city,c:'#5eead4',c2:'#ffd166',at:.5},
+      setup(){flyPlane();NAPFL.h=Math.atan2(B.td.x-A.rw.x,B.td.z-A.rw.z);NAPFL.M={x:(A.rw.x+B.td.x)/2,z:(A.rw.z+B.td.z)/2};},
+      tick(){const pl=NAPFL.pl,t=MOV.t,[fx,fz]=F(NAPFL.h),M=NAPFL.M;pl.x=M.x+fx*(t-2.5)*85;pl.z=M.z+fz*(t-2.5)*85;pl.y=380;pl.h=NAPFL.h;pl.p=0;pl.r=Math.sin(t*.6)*.04;poseP(pl);pl.strobe.visible=Math.floor(time*1.4)%2===0;
+        const rx=fz,rz=-fx;flyCamSet(pl.x+rx*30-fx*(26-t*2),pl.y+5,pl.z+rz*30-fz*(26-t*2),pl.x+fx*4,pl.y,pl.z+fz*4);}},
+    {dur:9.5,px:B.td.x,pz:B.td.z,
+      setup(){flyPlane();},
+      tick(){const pl=NAPFL.pl,t=MOV.t,T0=6,[fx,fz]=F(B.td.h),rx=fz,rz=-fx;let s,y,p;if(t<T0){s=-70*(T0-t);y=B.Y+(T0-t)*70*.06;p=.06;}else{const u=t-T0;s=70*u-4.6*u*u;y=B.Y;p=Math.max(0,.06-u*.06);}
+        pl.x=B.td.x+fx*s;pl.z=B.td.z+fz*s;pl.y=y;pl.h=B.td.h;pl.p=p;pl.r=0;poseP(pl);pl.strobe.visible=Math.floor(time*1.4)%2===0;
+        const cx=B.td.x+rx*58-fx*20,cz=B.td.z+rz*58-fz*20;flyCamSet(cx,B.Y+7,cz,pl.x,pl.y+2,pl.z);},
+      lines:[['pilot','Chúng ta đã hạ cánh xuống '+B.city+'. Cảm ơn quý khách đã bay cùng Nexus Air.','We have landed in '+B.city+'. Thank you for flying Nexus Air.',6.6]]}];
+  playFilm(shots,()=>{hide();done&&done();});}
 /* ---- phone calls while you play ---- */
 const PH={q:[],cur:null,el:null};
 function phoneCall(who,lines){if(!STORY)return;PH.q.push({who,lines});if(!PH.cur)phNext();}
@@ -9486,7 +9545,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{ap:{APX,AP_CFG,apRide,apGo,apEnterUnit,apToCor,apToLobby,apLobbyLift,apSlotUse,apBuy,apMine,NVA,nvaTick,nvaOption,nvaRideEnd,apCorDraw},nap:{NAP,napTick,napOption,napFly,sjBase,sjCall,inNAP,SJ,HANG,AIR},hun:{HUN,hungerTick,eat,PACK,packEat,packItem,packInv},nv:{SKYT,TWC,TWR,twrGo,twrOpen,twrBuy,twrOption,twrFrame,twrEnter,twrLeave,twrLoc,twrW,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{ap:{APX,AP_CFG,apRide,apGo,apEnterUnit,apToCor,apToLobby,apLobbyLift,apSlotUse,apBuy,apMine,NVA,nvaTick,nvaOption,nvaRideEnd,apCorDraw},nap:{NAP,napTick,napOption,napFly,sjBase,sjCall,inNAP,SJ,HANG,AIR,flyFilm,movTick,MOV,inHills},hun:{HUN,hungerTick,eat,PACK,packEat,packItem,packInv},nv:{SKYT,TWC,TWR,twrGo,twrOpen,twrBuy,twrOption,twrFrame,twrEnter,twrLeave,twrLoc,twrW,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
