@@ -755,3 +755,4 @@ Python helper scripts used during development:
 - Test hooks: `game._dbg` (`sim(dt)`, `startSingle`, `humanKey`, `G`, `B`, `enterLobby`, `LOB`).
 
 - Same day: owner changed their mind. Last Zone card is back in TheArena; the Nexus Legends card is removed instead (moba.js and its launcher kept, hidden). Basketball rename pending.
+- Basketball renamed to **Rim Rush** (owner pick). Only shown text changed: `GAME` in hoops.js, card, cover art, xmas banner. Code names `SlamZone`, `NexusSlam`, save key `slamzone-save` kept so saves stay.

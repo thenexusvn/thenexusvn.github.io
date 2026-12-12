@@ -1,4 +1,4 @@
-/* Slam Zone: 3D basketball for Nexus.
+/* Rim Rush: 3D basketball for Nexus.
    Single player 1v1, 2v2, 3v3, 5v5 against AI with 4 difficulty levels.
    Online 1v1, 2v2, 3v3: players walk into the ring at a desk in the lobby.
    6-minute matches, MVP and box score after each match, diamonds buy player upgrades.
@@ -6,7 +6,7 @@
 (function(){
 'use strict';
 const T=window.THREE;
-const GAME='SLAM ZONE';
+const GAME='RIM RUSH';
 const L=(vi,en)=>window.NexusI18n&&window.NexusI18n.lang==='en'?en:vi;
 const LL=a=>L(a[0],a[1]);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],hyp=Math.hypot;
