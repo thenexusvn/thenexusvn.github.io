@@ -2626,6 +2626,7 @@ async function callRemote(desc){await CALL.pc.setRemoteDescription(desc);CALL.re
 function callWatchSt(){const r=CALL.ref.child('st');const h=r.on('value',s=>{const v=s.val();if(!v||CALL.st==='idle')return;
     if(CALL.role==='out'){if(v==='no')callEnd('Người kia đã từ chối cuộc gọi',false,'no');else if(v==='busy')callEnd('Người kia đang bận cuộc gọi khác',false,'busy');else if(v==='ok'&&CALL.st==='out'){CALL.st='conn';clearTimeout(CALL.ringTO);callToneStop();callSt('Đang kết nối…');}}
     if(v==='end')callEnd(CALL.st==='in'?'Cuộc gọi nhỡ':'Cuộc gọi đã kết thúc',false);
+    else if((v==='ok'||v==='no')&&CALL.st==='in')callEnd('',false);
     else if(v==='miss'&&CALL.st==='in')callEnd('Cuộc gọi nhỡ',false);},()=>{});CALL.offs.push(()=>r.off('value',h));}
 
 /* --- make a call --- */
@@ -2658,6 +2659,7 @@ async function callRing(d,db,invRef){if(!d||!d.id||!d.from||d.from===callMe())re
   if(Date.now()-(+d.t||0)>60000){invRef.remove().catch(()=>{});return;}
   const ok=CALL.dbg.trust||HUB.rooms['dm_'+pairId(callMe(),d.from)];if(!ok){invRef.remove().catch(()=>{});return;}
   const ref=db.ref('lz/m/call_'+d.id);
+  if(CALL.st==='out'&&CALL.peer===d.from&&CALL.id!==d.id){if(callMe()<d.from){invRef.remove().catch(()=>{});return;}callEnd('',true,'glare');}
   if(CALL.st!=='idle'){if(CALL.id!==d.id){ref.child('st').set('busy').catch(()=>{});invRef.remove().catch(()=>{});}return;}
   let c;try{c=(await ref.once('value')).val();}catch(_){return;}if(!c||c.st!=='ring'||c.to!==callMe()||!c.offer){invRef.remove().catch(()=>{});return;}
   if(CALL.st!=='idle')return;
@@ -2665,7 +2667,7 @@ async function callRing(d,db,invRef){if(!d||!d.id||!d.from||d.from===callMe())re
   callShow('in');$('#callAccV').hidden=!CALL.v;callSt(CALL.v?'Cuộc gọi video đến':'Cuộc gọi thoại đến');callTone('in');callWatchSt();
   CALL.ringTO=setTimeout(()=>{if(CALL.st==='in')callEnd('Cuộc gọi nhỡ',false);},50000);
   if(document.hidden){CALL.title=document.title;document.title='📞 '+(CALL.pname||'Cuộc gọi đến');}}
-async function callAnswer(video){if(CALL.st!=='in')return;callToneStop();CALL.st='conn';$('#callIn').hidden=true;callSt('Đang mở micro'+(video?' và camera':'')+'…');
+async function callAnswer(video){if(CALL.st!=='in')return;callToneStop();CALL.st='conn';$('#callIn').hidden=true;$('#callOn').hidden=false;callSt('Đang mở micro'+(video?' và camera':'')+'…');
   try{CALL.local=await callMedia(video);}catch(e){toast(mediaMsg(e));callEnd('',true);return;}
   if(CALL.st!=='conn'){callStopLocal();return;}
   $('#callLV').srcObject=CALL.local;callShow('on');cUI().classList.add('ringing');callSt('Đang kết nối…');callCams();
@@ -2686,7 +2688,7 @@ function callEnd(msg,tell,why){if(CALL.st==='idle')return;const was=CALL.st,role
   if(was==='on')callBye();
   cUI().hidden=true;if(msg)toast(msg+(dur?' · '+callFmt(dur):''));
   // the caller writes the call into the private chat, so both people see it
-  if(role==='out'&&room&&HUB.rooms[room]&&hubCloud()&&why!=='busy'){const txt=dur?(v?'📞 Cuộc gọi video':'📞 Cuộc gọi thoại')+' · '+callFmt(dur):'📞 Cuộc gọi nhỡ';
+  if(role==='out'&&room&&HUB.rooms[room]&&hubCloud()&&why!=='busy'&&why!=='glare'){const txt=dur?(v?'📞 Cuộc gọi video':'📞 Cuộc gọi thoại')+' · '+callFmt(dur):'📞 Cuộc gọi nhỡ';
     const prev=HUB.roomCur;HUB.roomCur=room;sendRoom(txt).catch(()=>{});HUB.roomCur=prev;}}
 
 /* --- buttons --- */
