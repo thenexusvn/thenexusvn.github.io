@@ -1,3 +1,7 @@
 concept.glb — "Car Concept" (Khronos glTF Sample Assets), based on a public-domain model by Unity Fan,
 glTF version by the Khronos Group. License: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Changes for Nexus: Khronos/3DCommerce logos removed from the textures, emblem and plate removed, mesh simplified and meshopt-compressed.
+
+people.bin — human bodies built from MakeHuman (base mesh "hm08", macro targets and the default rig weights),
+https://github.com/makehumancommunity/makehuman. License: CC0 1.0 (public domain). Changes for Nexus: male and female
+shapes baked, re-posed to stand with arms down, skinned to the game's own joints, shoes added, mesh simplified copy for crowds.

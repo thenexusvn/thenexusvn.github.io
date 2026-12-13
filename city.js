@@ -2154,8 +2154,117 @@ const CLW=(()=>{
     if(bt){b.pants=bt.c;b.skirt=bt.len==='k';b.bt=bt.id;}for(const k of['nl','nlLong','watch','chain','ring','bag','lip'])if(w[k])b[k]=w[k];return b;}
   function pack(s){return[s.top||'',s.bot||'',s.nail||'',s.nailLong?1:'',s.watch||'',s.chain?1:'',s.ring||'',s.bag||'',s.lip||''].join(',');}
   function unpack(str){if(!str)return null;const a=String(str).split(',');return{tp:T2[a[0]]?a[0]:null,bt:B2[a[1]]?a[1]:null,nl:N2[a[2]]?a[2]:null,nlLong:a[3]==='1',watch:WATCH[a[4]]?a[4]:null,chain:a[5]==='1',ring:a[6]==='silver'||a[6]==='dia'?a[6]:null,bag:BAG[a[7]]?a[7]:null,lip:/^#[0-9a-f]{6}$/i.test(a[8])?a[8]:null};}
-  return{T:T2,B:B2,N:N2,TOPS:TOPS.map(a=>a[0]),BOTS:BOTS.map(a=>a[0]),NAILS:NAILS.map(a=>a[0]),dress,apply,pack,unpack,thumb,nailThumb,WATCH,BAG};})();
-function makeHuman(o){
+  return{canvasFor,T:T2,B:B2,N:N2,TOPS:TOPS.map(a=>a[0]),BOTS:BOTS.map(a=>a[0]),NAILS:NAILS.map(a=>a[0]),dress,apply,pack,unpack,thumb,nailThumb,WATCH,BAG};})();
+/* ---------- MELTDOWN REAL PEOPLE: everyone wears a real human body (MakeHuman, CC0: models/people.bin, built offline from the
+   MakeHuman base mesh, targets and weights). The body is skinned to the same joints as the old people, so walking, fighting,
+   sitting, driving and knock-outs all work as before. Clothes, shoes, hair, beard and nails are painted/shaped from the look,
+   so bought tops, trousers, watches, chains, rings and bags still show. Meltdown on computers only. ---------- */
+const RHUM={on:INSANE&&!MOBILE,url:'/models/people.bin',D:null,loading:false,full:0,mat:null,meas:{}};
+/* ---- realistic people core (shared by viewer and city.js) ---- */
+/* ---- realistic people core (shared by viewer and city.js) ---- */
+function rhParse(buf){const dv=new DataView(buf),jl=dv.getUint32(4,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,jl))),base=8+jl,D={};
+  for(const sex of['male','female']){const m=meta[sex],o=m.o,A=(k,C)=>new C(buf,base+o[k][0],o[k][1]/C.BYTES_PER_ELEMENT),n=m.n;
+    const pq=A('pos',Int16Array),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=pq[i]/1e4;
+    const uq=A('uv',Uint16Array),U=new Float32Array(n*2);for(let i=0;i<n*2;i++)U[i]=uq[i]/65535;
+    const idx=A('idx',Uint16Array),sk=A('sk',Uint16Array),lod=o.lod?A('lod',Uint16Array):idx;
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setIndex(new T.BufferAttribute(new Uint16Array(Array.from(idx).concat(Array.from(sk))),1));g.computeVertexNormals();
+    D[sex]=Object.assign({},m,{P,N:g.attributes.normal.array,uv:new T.BufferAttribute(U,2),si:new T.BufferAttribute(new Uint16Array(A('si',Uint8Array)),4),sw:new T.BufferAttribute(new Float32Array(Array.from(A('sw',Uint8Array),x=>x/255)),4),
+      pcq:A('pc',Int16Array),aw:A('aw',Uint8Array),part:A('part',Uint8Array),t:A('t',Uint8Array),flag:A('flag',Uint8Array),idx,sk,lod});}
+  return D;}
+const RHB=['hips','spine','head','shR','elR','wrR','shL','elL','wrL','legR','knR','anR','legL','knL','anL'];
+function rhHex(h){const c=new T.Color(h);c.convertSRGBToLinear();return[c.r,c.g,c.b];}
+function rhMix(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];}
+function rhSm(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
+/* look -> geometry (per human: own position + colour; shared uv/skin/normal) */
+function rhGeo(D,o,full){const F=!!o.female,d=D[F?'female':'male'],n=d.n,P0=d.P,P=new Float32Array(n*3),N=d.N,C=new Float32Array(n*3),part=d.part,tt=d.t,fl=d.flag,pcq=d.pcq,aw=d.aw;
+  const hx=h=>rhHex(h);const sk=hx(o.skin),hair=hx(o.hair||'#222'),top=hx(o.jacket||o.shirt||'#888'),inner=hx(o.shirt||'#ddd'),pants=hx(o.pants||'#333'),shoe=hx(o.shoes||'#eee'),sole=hx('#d9d6cf');
+  const lip=hx(o.lip||(F?'#b25a60':'#a8665c')),brow=rhMix(hair,sk,.2),eyeW=hx('#cdc5ba'),iris=hx(o.eyes||'#3b2617'),pupil=hx('#050505'),nail=o.nailC?hx(o.nailC):rhMix(sk,hx('#f2c7c0'),.45);
+  const style=o.hairStyle||(o.longHair?'long':F?'pony':'short'),bt=o.btLen||'l',skirt=!!o.skirt,cap=o.cap?hx(o.cap):null;
+  const slv=o.sleeve===false?0:(o.longSleeve||o.jacket)?2:1;
+  const hairT={bald:0,buzz:.002,short:.006,spiky:.01,long:.008,pony:.006,bun:.006}[style];
+  const CW=(o.tp||o.bt)?new Float32Array(n*2):null,yW=d.yW,yN=d.yN,anY=d.L.anR[1],shY=d.L.shR[1],elY=d.L.elR[1],wrY=d.L.wrR[1],lgY=d.L.legR[1],knY=d.L.knR[1];
+  for(let i=0;i<n;i++){const p=part[i],f=fl[i],i3=i*3,y=P0[i3+1];let c=sk,off=0,cov=0;
+    if(p===0){if(f===1)c=lip;else if(f===2)c=brow;else if(f===3&&cap){c=cap;off=.009;}else if(f===3&&style!=='bald'){c=hair;off=hairT;}else if(f===4)c=o.beard?rhMix(sk,hair,.6):(F?sk:rhMix(sk,hair,.06));if(f===4&&o.beard)off=.0015;}
+    else if(p===9)c=f===6?pupil:f===5?iris:eyeW;
+    else if(p===4){if(f===7)c=nail;}
+    else if(p===10){c=pants;cov=1;off=.004;if(CW&&o.bt)CW[i*2+1]=1;}
+    else if(p===11){c=f===1?sole:shoe;}
+    else{const a=aw[i]/255;
+      // shirt coverage: torso band minus neck; arms by sleeve length
+      let ct=rhSm(yW-.012,yW+.012,y)*(1-rhSm(yN-.01,yN+.01,y));
+      const armLen=slv===2?wrY+.03:slv===1?(shY+elY)/2:shY+.05;
+      if(slv===0)ct*=1-rhSm(.25,.6,a);else ct=ct*(1-a)+a*rhSm(armLen-.012,armLen+.012,y)*(1-rhSm(yN-.01,yN+.01,y));
+      if(p===6||p===7||p===8)ct=0;
+      // trousers / shorts / skirt (skirt = bare legs + skirt mesh)
+      let cb=1-rhSm(yW-.012,yW+.012,y);if(a>.5)cb=0;
+      const legEnd=skirt?lgY-.02:bt==='s'?(lgY+knY)/2-.03:anY-.03;cb*=rhSm(legEnd-.012,legEnd+.012,y);
+      if(skirt&&y>lgY-.02&&y<yW)cb=1;
+      if((p===1||p===5)&&a<.5&&y<yN-.02)cb=Math.max(cb*(1-ct),1-ct);
+      const cs=(p===7||p===8)&&(skirt||bt==='s')?1-rhSm(anY+.03,anY+.05,y):0;
+      if(CW){CW[i*2]=o.tp?ct:0;CW[i*2+1]=o.bt&&cs<=0?cb:0;}
+      if(cs>0){c=rhMix(rhMix(sk,pants,cb),y<.025?sole:shoe,cs);cov=cs;off=.003*cs;}
+      else if(ct>0||cb>0){const tc=o.jacket&&P0[i3+2]>0?rhMix(top,inner,(1-rhSm(.035,.05,Math.abs(P0[i3])))*(1-rhSm(yN-.09,yN-.03,y)*rhSm(.0,.04,Math.abs(P0[i3])))):top;c=rhMix(rhMix(sk,pants,cb),tc,ct);cov=Math.max(ct,cb);off=.006*cov;}}
+    let x=P0[i3],yy=y,z=P0[i3+2];if(cov>0){const k=cov;x+=(pcq[i3]/1e4-x)*k;yy+=(pcq[i3+1]/1e4-yy)*k;z+=(pcq[i3+2]/1e4-z)*k;}
+    P[i3]=x+N[i3]*off;P[i3+1]=yy+N[i3+1]*off;P[i3+2]=z+N[i3+2]*off;C[i3]=c[0];C[i3+1]=c[1];C[i3+2]=c[2];}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(C,3));
+  g.setAttribute('uv',d.uv);if(CW)g.setAttribute('cw',new T.BufferAttribute(CW,2));g.setAttribute('skinIndex',d.si);g.setAttribute('skinWeight',d.sw);
+  const base=full?d.idx:d.lod;let ix=base;if(skirt){ix=new Uint16Array(base.length+d.sk.length);ix.set(base);ix.set(d.sk,base.length);}g.setIndex(new T.BufferAttribute(ix,1));
+  g.computeVertexNormals();g.computeBoundingSphere();g.boundingSphere.radius+=.3;return g;}
+/* the rig: same groups as the old human so every pose in the game drives it */
+function rhRig(D,o){const F=!!o.female,d=D[F?'female':'male'],L=d.L,v=(a,b)=>new T.Vector3(L[a][0]-(b?L[b][0]:0),L[a][1]-(b?L[b][1]:0),L[a][2]-(b?L[b][2]:0));
+  const root=new T.Group();root.rotation.order='YXZ';const hips=new T.Group();hips.position.set(0,.95,0);root.add(hips);
+  const spine=new T.Group();spine.position.copy(v('spine','hips'));hips.add(spine);const head=new T.Group();head.position.copy(v('head','spine'));spine.add(head);
+  const G={hips,spine,head};for(const s of['R','L']){const sh=new T.Group();sh.position.copy(v('sh'+s,'spine'));spine.add(sh);const el=new T.Group();el.position.copy(v('el'+s,'sh'+s));sh.add(el);const wr=new T.Group();wr.position.copy(v('wr'+s,'el'+s));el.add(wr);
+    const lg=new T.Group();lg.position.copy(v('leg'+s,'hips'));hips.add(lg);const kn=new T.Group();kn.position.copy(v('kn'+s,'leg'+s));lg.add(kn);const an=new T.Group();an.position.copy(v('an'+s,'kn'+s));kn.add(an);
+    Object.assign(G,{['sh'+s]:sh,['el'+s]:el,['wr'+s]:wr,['leg'+s]:lg,['kn'+s]:kn,['an'+s]:an});}
+  return{root,G,d};}
+function rhBind(R,mesh){R.root.updateMatrixWorld(true);const bones=RHB.map(k=>R.G[k]);const sk=new T.Skeleton(bones);mesh.bind(sk,mesh.matrixWorld);return sk;}
+function rhLoad(){if(!RHUM.on||RHUM.loading)return;RHUM.loading=true;
+  fetch(RHUM.url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>{RHUM.D=rhParse(b);RHUM.mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,skinning:true});
+    for(const sex of['male','female'])RHUM.meas[sex]=rhMeasure(RHUM.D[sex]);rhSwapAll();}).catch(()=>{RHUM.on=false;});}
+/* body sizes the accessories are fitted to */
+function rhMeasure(d){const P=d.P,n=d.n,ring=(y0,y1,parts)=>{let rx=0,rz=0,zf=-1;for(let i=0;i<n;i++){const y=P[i*3+1];if(y<y0||y>y1||!parts.includes(d.part[i]))continue;rx=Math.max(rx,Math.abs(P[i*3]));rz=Math.max(rz,Math.abs(P[i*3+2]));zf=Math.max(zf,P[i*3+2]);}return{rx,rz,zf};};
+  return{waist:ring(d.yW-.02,d.yW+.02,[1,5]),chest:ring(d.yN-.2,d.yN-.12,[1]),neck:ring(d.yN-.02,d.yN+.02,[0,1]),wrist:ring(d.L.wrR[1]+.01,d.L.wrR[1]+.04,[3])};}
+/* swap the player and the people already walking around once the bodies are loaded */
+function rhSwapAll(){try{RHUM.full=1;if(typeof rebuildPlayer==='function')rebuildPlayer();}catch(e){}RHUM.full=0;
+  for(const H of humanPool){scene.remove(H.root);}humanPool.length=0;
+  for(const n of npcs){if(n.kind!=='ped'||n.gun||n.mission||n.H.real)continue;const old=n.H,H=makeHuman(randomLook('ped'));H.root.position.copy(old.root.position);H.root.rotation.copy(old.root.rotation);H.root.visible=old.root.visible;scene.remove(old.root);n.H=H;}}
+function rhTexMat(o){const tp=o.tp&&CLW.T[o.tp],bt=o.bt&&CLW.B[o.bt];const tex=(it,part,side)=>{const t=new T.CanvasTexture(CLW.canvasFor(it,part,side,o.skin));t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.anisotropy=4;return t;};
+  const tA=tp?tex(tp,'T',0):null,tB=bt?tex(bt,bt.len==='k'?'K':'L',1):null;
+  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,skinning:true,map:tA||tB});m.userData.tB=tB||tA;
+  m.onBeforeCompile=sh=>{sh.uniforms.mapB={value:tB||tA};sh.uniforms.hasA={value:tA?1:0};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 cw;\nvarying vec2 vCw;').replace('#include <color_vertex>','#include <color_vertex>\nvCw=cw;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D mapB;\nuniform float hasA;\nvarying vec2 vCw;')
+      .replace('#include <map_fragment>','').replace('#include <color_fragment>','diffuseColor.rgb*=vColor;\nvec4 tA=mapTexelToLinear(texture2D(map,vUv));vec4 tB=mapTexelToLinear(texture2D(mapB,vUv));\ndiffuseColor.rgb=mix(diffuseColor.rgb,tA.rgb,vCw.x*hasA);diffuseColor.rgb=mix(diffuseColor.rgb,tB.rgb,vCw.y);');};
+  m.customProgramCacheKey=()=>'nexus-rh-cloth';return m;}
+function makeHumanReal(o){const F=!!o.female,sex=F?'female':'male',d=RHUM.D[sex],M=RHUM.meas[sex],R=rhRig(RHUM.D,o),G=R.G,L=d.L;
+  const lk=Object.assign({},o);const N2=CLW.N;if(o.nl&&N2[o.nl])lk.nailC=N2[o.nl].c;if(o.bt&&CLW.B[o.bt])lk.btLen=CLW.B[o.bt].len;
+  const geo=rhGeo(RHUM.D,lk,!!RHUM.full),me=new T.SkinnedMesh(geo,(o.tp||o.bt)?rhTexMat(o):RHUM.mat);me.castShadow=Q.shadows;me.receiveShadow=false;me.userData.cl=1;R.root.add(me);rhBind(R,me);
+  G.shR.rotation.z=.07;G.shL.rotation.z=-.07;
+  // hair pieces, cap and sunglasses from the old head, fitted to the real head
+  const style=o.hairStyle||(o.longHair?'long':F?'pony':'short'),hs=new T.Group(),hk=d.hw/.112;hs.position.set(0,d.hc[1]-L.head[1],d.hc[2]-L.head[2]);hs.scale.setScalar(hk);G.head.add(hs);
+  const HG=HG2,hp=[];if(!o.cap){if(style==='pony')hp.push({geo:HG.pony,color:o.hair,pos:[0,.03,-.118]},{geo:HG.bun,color:o.hair,pos:[0,.035,-.12],scale:[.7,.7,.7]});
+    if(style==='long')hp.push({geo:HG.longH,color:o.hair,pos:[0,-.0,-.02],scale:[1.08,1.12,1.1]});if(style==='bun')hp.push({geo:HG.bun,color:o.hair,pos:[0,.1,-.09]});}
+  if(o.cap){const cd=mixHex(o.cap,'#000000',.22);hp.push({geo:HG.crown,color:o.cap,pos:[0,.03,-.004],scale:[.99,1,1.07]},{geo:HG.band,color:cd,pos:[0,.034,-.004],scale:[.99,1,1.07]},{geo:HG.button,color:cd,pos:[0,.166,-.004],scale:[1,.5,1]},{geo:HG.peak,color:cd,pos:[0,.038,.072],scale:[.95,1,1.05]});}
+  if(hp.length){const hm=new T.Mesh(buildVC(hp),HUMAT);hm.castShadow=Q.shadows;hm.userData.cl=1;hs.add(hm);}
+  if(o.glasses){const fr='#0d0d0f',gl=[{geo:HG.lensL,color:'#060607',pos:[-.043,.017,.12]},{geo:HG.lensR,color:'#060607',pos:[.043,.017,.12]},{geo:HG.bridge,color:fr,pos:[0,.025,.126]}];
+    for(const s of[-1,1])gl.push({geo:HG.hinge,color:fr,pos:[s*.087,.028,.111]},{geo:HG.temple,color:fr,pos:[s*.105,.028,.054]});const gm=new T.Mesh(buildVC(gl),SUNM);gm.position.set(0,(d.eye[1]-d.hc[1])/hk-.017,(d.eye[2]+.012-d.hc[2])/hk-.12);hs.add(gm);}
+  scene.add(R.root);
+  const HH={root:R.root,hips:G.hips,spine:G.spine,head:G.head,armL:G.shL,armR:G.shR,elL:G.elL,elR:G.elR,legL:G.legL,legR:G.legR,knL:G.knL,knR:G.knR,anL:G.anL,anR:G.anR,wrL:G.wrL,wrR:G.wrR,ph:Math.random()*6,punchT:0,side:1,guard:0,ko:0,koK:0,hitT:0,real:1};
+  // watch, ring, chain, belt and bags: built by the clothes code, then moved onto the real body
+  if(o.watch||o.chain||o.ring||o.bag||o.bt){const before=new Map();for(const g of[G.hips,G.spine,G.shL,G.elL,G.wrL])before.set(g,g.children.slice());
+    CLW.dress(HH,Object.assign({},o,{tp:null,nl:null}),F);
+    const fit=(g,f)=>{for(const c of g.children)if(!before.get(g).includes(c))f(c);};
+    const sy=(d.yN+.012-L.spine[1])/.595,ch=M.chest,wa=M.waist;
+    fit(G.spine,c=>c.scale.set(ch.rx/.2,sy,ch.rz/(.2*.64)));
+    fit(G.hips,c=>{c.scale.set(wa.rx/.163,1,wa.rz/(.163*.72));c.position.y=d.yW-.012-.95-.06;});
+    fit(G.shL,c=>c.scale.set(1,(L.shL[1]-L.elL[1])/.3,1));
+    fit(G.elL,c=>{const k=Math.min(1,M.wrist.rx/.045+.15);c.scale.set(k,(L.elL[1]-L.wrL[1])/.285,k);});
+    fit(G.wrL,c=>c.scale.set(1,1.9,1));}
+  return HH;}
+if(RHUM.on)setTimeout(rhLoad,600);
+
+function makeHuman(o){if(RHUM.D&&!o.noReal)return makeHumanReal(o);
   const mk=(parts,parent,pos,cp)=>{const me=new T.Mesh(buildVC(parts),HUMAT);if(cp)me.userData.cp=cp;me.castShadow=Q.shadows;if(pos)me.position.set(...pos);parent.add(me);return me;};
   const F=!!o.female,G=HG2,style=o.hairStyle||(o.longHair?'long':F?'pony':'short'),top=o.jacket||o.shirt;
   const root=new T.Group(),hips=new T.Group();root.rotation.order='YXZ';hips.position.y=.95;root.add(hips);if(F)root.scale.setScalar(.95);
@@ -2435,6 +2544,10 @@ function rcarPrep(root){const wrap=new T.Group();wrap.add(root);wrap.updateMatri
       if(/Headlight|Brakelight|Signallight/.test(nm)&&mt.emissive){mt.emissiveIntensity=Math.max(mt.emissiveIntensity||1,1.6);}
       if(mt.isMeshStandardMaterial){mt.envMapIntensity=1.1;}}});
   for(const k in RCAR.wh)RCAR.wh[k].h.traverse(o=>{if(o.isMesh)o.castShadow=Q.shadows;});
+  // paint panels are baked into the car's own frame (front +z) so the 10 paint styles land on the body the same way as on the old cars
+  {const inner=new T.Group();inner.quaternion.copy(wrap.quaternion).invert();wrap.add(inner);wrap.updateMatrixWorld(true);const pm=[],bb=new T.Box3();wrap.traverse(o=>{if(o.isMesh&&o.userData.paint)pm.push(o);});
+    for(const o of pm){const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);o.parent.remove(o);o.geometry=g;o.position.set(0,0,0);o.quaternion.identity();o.scale.set(1,1,1);inner.add(o);g.computeBoundingBox();bb.union(g.boundingBox);}
+    RCAR.lvBox=bb.isEmpty()?null:bb;}
   RCAR.body=wrap;}
 function rcarApply(o){if(!o||o.rc||!RCAR.body)return;const s=CAR_T[o.body]||CAR_T.sports;const k=(2*s.wz)/RCAR.wb,kw=s.wr/RCAR.r;
   const cl=RCAR.body.clone(true);cl.scale.multiplyScalar(k);
@@ -2446,7 +2559,7 @@ function rcarApply(o){if(!o||o.rc||!RCAR.body)return;const s=CAR_T[o.body]||CAR_
   const order=[[-1,1],[1,1],[-1,-1],[1,-1]];o.wheels.forEach((w,i)=>{const[sx,sz]=order[i]||[1,1];
     let best=null;for(const kk in RCAR.wh){const q=RCAR.wh[kk];if(q.front===(sz>0)&&Math.sign(q.x||1)===sx)best=q;}if(!best)best=Object.values(RCAR.wh).find(q=>q.front===(sz>0));
     const wc=best.h.clone(true);wc.scale.setScalar(kw);w.add(wc);w.userData.rcMat=w.material;w.material=RCAR.off;for(const ch of w.children)if(ch!==wc&&ch.visible){ch.visible=false;}});
-  o.rc={cl,hid};}
+  o.rc={cl,hid};if(RCAR.lvBox){o.lvBox=RCAR.lvBox;if(o.lv){const id=o.lv;liveryOn(o,id);}}}
 function makeCar(type,color){
   const pl=carPool[type];if(pl&&pl.length){const m=pl.pop();dentFix(m);m.g.visible=true;if(m.door){m.door.visible=m.hole.visible=false;m.door.rotation.y=0;m.drv.visible=false;}m.bg.rotation.set(0,0,0);m.bg.position.y=0;if(m.rider)m.rider.root.visible=false;if(m.lv)liveryOff(m);if(type!=='police'&&type!=='taxi')m.paint.color.copy(lin(color));for(const w of m.wheels)w.rotation.x=0;return m;}
   if(type==='bike')return makeBike(color);
@@ -3046,7 +3159,7 @@ const OUTFITS={base:{n:'Đồ mặc định',p:0},white:{n:'Áo thun trắng',p:
   shirt:{n:'Sơ mi xanh dài tay',p:300,shirt:'#457b9d',pants:'#3a4a6b',longSleeve:true,sleeve:true},summer:{n:'Váy hè hồng',p:350,shirt:'#ffd6e8',pants:'#ff8fab',skirt:true,sleeve:false},hoodie:{n:'Hoodie đen',p:450,shirt:'#151515',pants:'#262b36',longSleeve:true,sleeve:true},
   leather:{n:'Áo khoác da nâu',p:700,shirt:'#4a2c1c',pants:'#111111',shoes:'#1d1d1d',longSleeve:true,sleeve:true},nexus:{n:'Bộ Nexus chanh tím',p:900,shirt:'#c1f354',pants:'#2a1d4a',shoes:'#ad8dff',sleeve:false}};
 function playerLook(){const b=Object.assign({},CHARS[save.char]||CHARS.minh),o=OUTFITS[save.outfit]||{};for(const k of['shirt','pants','shoes','sleeve','longSleeve','skirt'])if(o[k]!==undefined)b[k]=o[k];if(o.shirt!==undefined){b.jacket=null;if(o.longSleeve===undefined)b.longSleeve=false;}b.cap=save.cap?'#1d1d1d':null;if(save.outfit==='nexus'&&save.cap)b.cap='#ad8dff';if(save.hairStyle)b.hairStyle=save.hairStyle;if(save.hairCol)b.hair=save.hairCol;if(save.beard!==undefined&&save.beard!==null)b.beard=save.beard;if(save.glasses)b.glasses=true;CLW.apply(b,CLW.unpack(CLW.pack(save)));return b;}
-function rebuildPlayer(){const old=P.H;const H=makeHuman(playerLook());H.root.position.copy(old.root.position);H.root.rotation.copy(old.root.rotation);H.root.visible=old.root.visible;scene.remove(old.root);old.root.traverse(o=>{if(o.geometry&&(o.material===HUMAT||o.userData.cl))o.geometry.dispose();});P.H=H;if(weaponMesh)attachWeapon();}
+function rebuildPlayer(){const old=P.H;RHUM.full=1;let H;try{H=makeHuman(playerLook());}finally{RHUM.full=0;}H.root.position.copy(old.root.position);H.root.rotation.copy(old.root.rotation);H.root.visible=old.root.visible;scene.remove(old.root);old.root.traverse(o=>{if(o.geometry&&(o.material===HUMAT||o.userData.cl))o.geometry.dispose();});P.H=H;if(weaponMesh)attachWeapon();}
 const VEH={bike:{n:'Xe máy',p:1500},hatch:{n:'Xe hatchback nhỏ',p:4500},sedan:{n:'Sedan gia đình',p:6000},minivan:{n:'Xe gia đình 7 chỗ',p:8500},van:{n:'Xe tải van',p:9000},suv:{n:'SUV 7 chỗ',p:11000},pickup:{n:'Bán tải',p:13000},jeep:{n:'Xe địa hình gầm cao',p:16000},coupe:{n:'Coupe 2 cửa',p:18000},muscle:{n:'Xe cơ bắp Mỹ',p:22000},sports:{n:'Xe thể thao',p:24000},limo:{n:'Limousine',p:35000},bus:{n:'Xe buýt thành phố',p:40000},super:{n:'Siêu xe Nexus GT',p:60000},hyper:{n:'Siêu xe Hyper X',p:95000},legend:{n:L('Siêu xe Huyền Thoại','Legend hypercar'),p:0,unique:true}};
 for(const k in PREM)VEH[k]={n:L(PREM[k].n[0],PREM[k].n[1]),p:PREM[k].p,prem:1};
 /* outfit prices +25% (Dec 2026) */
@@ -3155,7 +3268,7 @@ function livHook(mat){if(mat.userData.lvU)return mat.userData.lvU;const U=mat.us
       .replace('#include <map_fragment>','#include <map_fragment>\nif(lvOn>.5){vec3 lq=clamp((vLvP-lvMin)/(lvMax-lvMin),0.,1.);vec3 ln=abs(normalize(vLvN));vec2 luv;\nif(ln.y>ln.x&&ln.y>ln.z)luv=vec2(lq.z,clamp(.5*lq.x,.003,.497));else if(ln.x>=ln.z)luv=vec2(lq.z,clamp(.5+.5*lq.y,.503,.997));else luv=vec2(lq.z>.5?.995:.005,clamp(.5*lq.x,.003,.497));\ndiffuseColor.rgb*=sRGBToLinear(texture2D(lvMap,luv)).rgb;}');};
   mat.customProgramCacheKey=()=>'nexus-livery';mat.needsUpdate=true;return U;}
 /* m = makeCar result (c.m for a car on the road) */
-function liveryOn(m,id){if(!m||!m.paint||!LIVK[id])return;const U=livHook(m.paint);if(!m.lvBox){const mesh=m.bg.children.find(o=>o.isMesh&&o.material===m.paint);const geo=mesh&&mesh.geometry;if(!geo)return;geo.computeBoundingBox();m.lvBox=geo.boundingBox;}
+function liveryOn(m,id){if(!m||!m.paint||!LIVK[id])return;const U=livHook(m.paint);if(!m.lvBox&&m.rc&&RCAR.lvBox)m.lvBox=RCAR.lvBox;if(!m.lvBox){const mesh=m.bg.children.find(o=>o.isMesh&&o.material===m.paint);const geo=mesh&&mesh.geometry;if(!geo)return;geo.computeBoundingBox();m.lvBox=geo.boundingBox;}
   U.lvMin.value.copy(m.lvBox.min);U.lvMax.value.copy(m.lvBox.max);U.lvMap.value=livTex(id);U.lvOn.value=1;m.paint.color.setRGB(1,1,1);m.lv=id;}
 function liveryOff(m,col){if(!m||!m.paint)return;if(m.paint.userData.lvU)m.paint.userData.lvU.lvOn.value=0;if(m.lv&&col)m.paint.color.copy(lin(col));m.lv=null;}
 let livT=0;
