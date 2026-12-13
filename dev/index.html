@@ -2507,6 +2507,210 @@ $('#msgs').addEventListener('click',async e=>{if(!HUB.roomCur)return;const b=e.t
 $('#compose').addEventListener('submit',async e=>{if(!HUB.roomCur)return;e.preventDefault();e.stopImmediatePropagation();const v=$('#msgIn').value.trim();if(!v)return;if(ND.isBanned()){toast('Bạn đã bị quản trị viên chặn nhắn tin');return;}
   $('#msgIn').value='';$('#msgs').dataset.init='';try{await sendRoom(v);}catch(err){$('#msgIn').value=v;toast(permMsg(err));}},true);
 renderChans();hubStart();
+/* ===== COMMSHUB CALLS: voice and video calls in private chats (WebRTC, peer to peer) =====
+   Signalling reuses the Realtime Database tree whose rules are already open to signed-in users, so no rules change:
+   lz/inv/call_<uid>  {id, from, name, v, t}                 rings the person being called (read by their open tabs)
+   lz/m/call_<id>     {from, to, v, st, offer, answer, ci/*, ce/*, cf, ef, t}
+   st: ring → ok (answered) | no (declined) | busy | miss (no answer) | end (hung up). ci/ce = ICE from caller/callee, cf/ef = camera off flags.
+   Only a person you have a private chat with can ring you. The caller logs the call as a message in the private chat. */
+const CALL={st:'idle',id:null,role:null,pc:null,local:null,remote:null,ref:null,peer:null,pname:'',v:false,t0:0,tick:null,ringTO:null,dropTO:null,offs:[],muted:false,camOff:false,facing:'user',qIce:[],remoteSet:false,watch:null,watchUid:null,ring:null,dbg:{}};
+const CALL_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']}];
+function callScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
+async function callDB(){if(!hubCloud()||!window.firebase)throw new Error('offline');
+  if(!firebase.database){let ok=false;for(const b of['https://www.gstatic.com/firebasejs/10.12.2/','https://cdn.jsdelivr.net/npm/firebase@10.12.2/']){try{await callScript(b+'firebase-database-compat.js');ok=true;break;}catch(_){}}if(!ok)throw new Error('sdk');}
+  return firebase.database();}
+const callFmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+/* --- the call screen --- */
+(function(){const st=document.createElement('style');st.textContent=`
+.call{position:fixed;inset:0;z-index:99990;background:radial-gradient(900px 600px at 50% 30%,#1b2030 0%,#07080b 75%);color:#f2f3f5;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.call[hidden]{display:none}
+.call video{background:#000}
+.call .call-rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.call .call-rv[hidden],.call .call-lv[hidden]{display:none}
+.call .call-lv{position:absolute;right:16px;top:16px;width:min(30vw,190px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:3;transform:scaleX(-1)}
+.call .call-lv.back{transform:none}
+.call .call-who{position:relative;z-index:2;display:grid;justify-items:center;gap:8px;text-align:center;padding:20px}
+.call.vid .call-who{position:absolute;left:0;right:0;top:0;padding:18px;background:linear-gradient(rgba(0,0,0,.55),transparent);justify-items:start;text-align:left}
+.call.vid .call-who .call-av{display:none}
+.call .call-av{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:#262b38;font-size:46px;font-weight:700;overflow:hidden}
+.call .call-av .av,.call .call-av .ua-av{width:116px!important;height:116px!important;font-size:58px!important;margin:0!important}
+.call.ringing .call-av{animation:callPulse 1.6s ease-out infinite}
+@keyframes callPulse{0%{box-shadow:0 0 0 0 rgba(193,243,84,.55)}100%{box-shadow:0 0 0 34px rgba(193,243,84,0)}}
+.call .call-nm{font-size:24px;font-weight:800}
+.call .call-st{color:#aeb4c2;font-size:15px;min-height:20px}
+.call .call-ctl{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;gap:18px;padding:22px 16px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.call .call-ctl[hidden]{display:none}
+.call .cb{display:grid;justify-items:center;gap:6px;font-size:12px;color:#d6d9e0;background:none;border:0;cursor:pointer}
+.call .cb i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-style:normal}
+.call .cb:hover i{background:rgba(255,255,255,.26)}
+.call .cb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.call .cb.on i{background:#fff;color:#111}
+.call .cb.red i{background:#ef4444;color:#fff}.call .cb.red svg{transform:rotate(135deg)}
+.call .cb.green i{background:#22c55e;color:#fff}
+.call .cb[hidden]{display:none}
+.chat-h .call-btns{display:flex;gap:6px;margin-left:auto}.chat-h .call-btns[hidden]{display:none}
+.chat-h .call-btns .btn{padding-left:10px;padding-right:10px}
+@media (max-width:600px){.call .cb i{width:54px;height:54px}.call .call-ctl{gap:12px}}
+`;document.head.appendChild(st);
+  const sv=(d)=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+  const P={phone:'<path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+    cam:'<rect x="2.5" y="6" width="14" height="12" rx="3"/><path d="m16.5 10 5-3v10l-5-3z"/>',
+    camoff:'<rect x="2.5" y="6" width="14" height="12" rx="3"/><path d="m16.5 10 5-3v10l-5-3z"/><path d="M2 2l20 20"/>',
+    mic:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>',
+    micoff:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M3 3l18 18"/>',
+    flip:'<path d="M4 8V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/><path d="m16 11 4-3 0 0M8 13l-4 3"/><circle cx="12" cy="12" r="2.5"/>'};
+  window.CALL_SVG=k=>sv(P[k]);
+  const d=document.createElement('div');d.className='call';d.id='callUI';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Cuộc gọi');
+  d.innerHTML=`<video class="call-rv" id="callRV" autoplay playsinline hidden></video><audio id="callRA" autoplay></audio>
+  <video class="call-lv" id="callLV" autoplay playsinline muted hidden></video>
+  <div class="call-who"><div class="call-av" id="callAv"></div><div class="call-nm" id="callNm"></div><div class="call-st"><span id="callSt"></span><span id="callTm"></span></div></div>
+  <div class="call-ctl" id="callIn"><button class="cb red" type="button" data-cact="decline"><i>${sv(P.phone)}</i><span>Từ chối</span></button><button class="cb green" type="button" data-cact="accept-a"><i>${sv(P.phone)}</i><span>Nghe máy</span></button><button class="cb green" type="button" data-cact="accept-v" id="callAccV"><i>${sv(P.cam)}</i><span>Nghe bằng video</span></button></div>
+  <div class="call-ctl" id="callOn" hidden><button class="cb" type="button" data-cact="mic" id="callMic"><i>${sv(P.mic)}</i><span>Tắt mic</span></button><button class="cb" type="button" data-cact="cam" id="callCam"><i>${sv(P.cam)}</i><span>Tắt camera</span></button><button class="cb" type="button" data-cact="flip" id="callFlip" hidden><i>${sv(P.flip)}</i><span>Đổi camera</span></button><button class="cb red" type="button" data-cact="hang"><i>${sv(P.phone)}</i><span>Kết thúc</span></button></div>`;
+  document.body.appendChild(d);
+  // call buttons in the chat header (only shown in a private chat)
+  const lv=$('#chLeave');if(lv){const g=document.createElement('div');g.className='call-btns';g.id='chCalls';g.hidden=true;
+    g.innerHTML=`<button class="btn btn-ghost btn-sm" type="button" data-call="a" aria-label="Gọi thoại" title="Gọi thoại">${sv(P.phone).replace('<svg','<svg class="i"')}</button><button class="btn btn-ghost btn-sm" type="button" data-call="v" aria-label="Gọi video" title="Gọi video">${sv(P.cam).replace('<svg','<svg class="i"')}</button>`;
+    lv.parentNode.insertBefore(g,lv);}
+})();
+const cUI=()=>$('#callUI');
+function callSt(t){$('#callSt').textContent=t;}
+function callShow(mode){const u=cUI();u.hidden=false;$('#callIn').hidden=mode!=='in';$('#callOn').hidden=mode==='in';u.classList.toggle('ringing',mode!=='on');
+  const p=HUB.people[CALL.peer];$('#callAv').innerHTML=avHTML(p,CALL.pname);$('#callNm').textContent=(p&&p.name)||CALL.pname||'Bạn bè';$('#callTm').textContent='';callBtns();}
+function callBtns(){$('#callMic').classList.toggle('on',CALL.muted);$('#callMic').querySelector('i').innerHTML=CALL_SVG(CALL.muted?'micoff':'mic');$('#callMic').querySelector('span').textContent=CALL.muted?'Bật mic':'Tắt mic';
+  const hasV=!!(CALL.local&&CALL.local.getVideoTracks().length);$('#callCam').hidden=!hasV;$('#callCam').classList.toggle('on',CALL.camOff);$('#callCam').querySelector('i').innerHTML=CALL_SVG(CALL.camOff?'camoff':'cam');$('#callCam').querySelector('span').textContent=CALL.camOff?'Bật camera':'Tắt camera';
+  $('#callFlip').hidden=!hasV||!CALL.multiCam;
+  const lv=$('#callLV');lv.hidden=!hasV||CALL.camOff;lv.classList.toggle('back',CALL.facing!=='user');callVid();}
+// show the other person's video only when it really sends pictures; otherwise their photo
+function callVid(){const r=CALL.remote,peerOff=CALL.peerCamOff,tr=r&&r.getVideoTracks()[0];const on=!!(tr&&tr.readyState==='live'&&!tr.muted&&!peerOff);
+  $('#callRV').hidden=!on;cUI().classList.toggle('vid',on);}
+
+/* --- sounds: ring-back for the caller, ringtone for the person being called (no audio files) --- */
+function callTone(kind){callToneStop();let ac;try{ac=CALL.ac||(CALL.ac=new (window.AudioContext||window.webkitAudioContext)());ac.resume&&ac.resume();}catch(_){return;}
+  const beep=(f1,f2,dur,vol)=>{const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);const t=ac.currentTime;g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.setValueAtTime(vol,t+dur-.05);g.gain.linearRampToValueAtTime(0,t+dur);
+    [f1,f2].forEach(f=>{const o=ac.createOscillator();o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+dur+.02);});};
+  const play=()=>{if(kind==='in'){beep(660,880,.35,.09);setTimeout(()=>beep(660,880,.35,.09),450);try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(_){}}else beep(440,480,1.6,.05);};
+  play();CALL.ring=setInterval(play,kind==='in'?2200:4000);}
+function callToneStop(){if(CALL.ring){clearInterval(CALL.ring);CALL.ring=null;}}
+function callBye(){try{const ac=CALL.ac;if(!ac)return;const g=ac.createGain();g.gain.value=.06;g.connect(ac.destination);const o=ac.createOscillator();o.frequency.value=480;o.connect(g);const t=ac.currentTime;o.start(t);g.gain.setValueAtTime(.06,t+.25);g.gain.linearRampToValueAtTime(0,t+.3);o.stop(t+.32);}catch(_){}}
+
+/* --- camera and microphone --- */
+function callFake(video){// test hook: a moving picture and a tone instead of the real camera and mic
+  const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');let n=0;const iv=setInterval(()=>{n++;x.fillStyle='hsl('+(n*4%360)+',60%,40%)';x.fillRect(0,0,320,240);x.fillStyle='#fff';x.font='40px sans-serif';x.fillText('TEST '+n,60,130);},66);
+  const ac=new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),d=ac.createMediaStreamDestination();o.frequency.value=300;o.connect(d);o.start();
+  const s=new MediaStream([...d.stream.getAudioTracks(),...(video?c.captureStream(15).getVideoTracks():[])]);s._stop=()=>{clearInterval(iv);try{ac.close();}catch(_){}};return s;}
+async function callMedia(video){if(CALL.dbg.fake)return callFake(video);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomedia');
+  const a={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  try{return await navigator.mediaDevices.getUserMedia({audio:a,video:video?{facingMode:CALL.facing,width:{ideal:1280},height:{ideal:720}}:false});}
+  catch(e){if(video){try{const s=await navigator.mediaDevices.getUserMedia({audio:a});toast('Không mở được camera, gọi bằng giọng nói');return s;}catch(_){}}throw e;}}
+const mediaMsg=e=>e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Hãy cho phép trình duyệt dùng micro và camera rồi gọi lại':e&&e.name==='NotFoundError'?'Không tìm thấy micro trên máy này':e&&e.message==='nomedia'?'Trình duyệt này không gọi được. Hãy mở bằng Chrome hoặc Safari.':'Không mở được micro hoặc camera';
+async function callCams(){try{const l=await navigator.mediaDevices.enumerateDevices();CALL.multiCam=l.filter(d=>d.kind==='videoinput').length>1;}catch(_){CALL.multiCam=false;}callBtns();}
+
+/* --- the connection --- */
+function callPC(){const pc=new RTCPeerConnection({iceServers:CALL_ICE});CALL.pc=pc;CALL.remote=new MediaStream();CALL.qIce=[];CALL.remoteSet=false;
+  const mine=CALL.role==='out'?'ci':'ce';
+  pc.onicecandidate=e=>{if(e.candidate&&CALL.ref)CALL.ref.child(mine).push(e.candidate.toJSON()).catch(()=>{});};
+  pc.ontrack=e=>{const r=CALL.remote;if(!r.getTracks().includes(e.track))r.addTrack(e.track);e.track.onunmute=e.track.onmute=e.track.onended=callVid;
+    $('#callRV').srcObject=r;$('#callRA').srcObject=r;$('#callRV').play().catch(()=>{});$('#callRA').play().catch(()=>{});callVid();};
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(CALL.pc!==pc)return;
+    if(s==='connected'){clearTimeout(CALL.dropTO);if(CALL.st!=='on'){CALL.st='on';CALL.t0=Date.now();callToneStop();callShow('on');callSt('');CALL.tick=setInterval(()=>{$('#callTm').textContent=callFmt((Date.now()-CALL.t0)/1000);},500);}else callSt('');}
+    else if(s==='disconnected'){callSt('Mạng yếu, đang nối lại… ');clearTimeout(CALL.dropTO);CALL.dropTO=setTimeout(()=>{if(CALL.pc===pc&&pc.connectionState!=='connected')callEnd('Mất kết nối',true);},12000);}
+    else if(s==='failed')callEnd(CALL.st==='on'?'Mất kết nối':'Không kết nối được. Mạng của một trong hai người đang chặn cuộc gọi.',true);};
+  CALL.local.getTracks().forEach(t=>pc.addTrack(t,CALL.local));
+  const theirs=CALL.role==='out'?'ce':'ci';const ice=CALL.ref.child(theirs);const h=ice.on('child_added',s=>{const c=s.val();if(!c)return;if(CALL.remoteSet)pc.addIceCandidate(c).catch(()=>{});else CALL.qIce.push(c);});CALL.offs.push(()=>ice.off('child_added',h));
+  const pf=CALL.ref.child(CALL.role==='out'?'ef':'cf');const h2=pf.on('value',s=>{CALL.peerCamOff=!!s.val();callVid();});CALL.offs.push(()=>pf.off('value',h2));
+  return pc;}
+async function callRemote(desc){await CALL.pc.setRemoteDescription(desc);CALL.remoteSet=true;CALL.qIce.splice(0).forEach(c=>CALL.pc.addIceCandidate(c).catch(()=>{}));}
+function callWatchSt(){const r=CALL.ref.child('st');const h=r.on('value',s=>{const v=s.val();if(!v||CALL.st==='idle')return;
+    if(CALL.role==='out'){if(v==='no')callEnd('Người kia đã từ chối cuộc gọi',false,'no');else if(v==='busy')callEnd('Người kia đang bận cuộc gọi khác',false,'busy');else if(v==='ok'&&CALL.st==='out'){CALL.st='conn';clearTimeout(CALL.ringTO);callToneStop();callSt('Đang kết nối…');}}
+    if(v==='end')callEnd(CALL.st==='in'?'Cuộc gọi nhỡ':'Cuộc gọi đã kết thúc',false);
+    else if(v==='miss'&&CALL.st==='in')callEnd('Cuộc gọi nhỡ',false);},()=>{});CALL.offs.push(()=>r.off('value',h));}
+
+/* --- make a call --- */
+async function callStart(uid,video){if(CALL.st!=='idle'){toast('Bạn đang trong một cuộc gọi');return;}
+  if(!hubCloud()||!chatOK()){needSignIn('gọi điện');return;}if(ND.isBanned()){toast('Bạn đã bị quản trị viên chặn nhắn tin');return;}
+  if(!window.RTCPeerConnection){toast('Trình duyệt này không gọi được. Hãy mở bằng Chrome hoặc Safari.');return;}
+  const u=me();CALL.st='out';CALL.role='out';CALL.peer=uid;CALL.pname=(HUB.people[uid]||{}).name||'';CALL.v=!!video;CALL.muted=false;CALL.camOff=false;CALL.peerCamOff=false;CALL.facing='user';CALL.answered=false;
+  CALL.room='dm_'+pairId(u.uid,uid);callShow('out');callSt('Đang mở micro'+(video?' và camera':'')+'…');
+  let db;try{db=await callDB();}catch(e){CALL.st='idle';cUI().hidden=true;toast('Đang kết nối máy chủ, thử lại sau vài giây.');return;}
+  try{CALL.local=await callMedia(video);}catch(e){CALL.st='idle';cUI().hidden=true;toast(mediaMsg(e));return;}
+  if(CALL.st!=='out'){callStopLocal();return;}
+  $('#callLV').srcObject=CALL.local;callBtns();callCams();
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);CALL.id=id;CALL.ref=db.ref('lz/m/call_'+id);CALL.inv=db.ref('lz/inv/call_'+uid);
+  try{const pc=callPC();const off=await pc.createOffer();await pc.setLocalDescription(off);
+    await CALL.ref.set({from:u.uid,to:uid,v:video?1:0,st:'ring',offer:{type:off.type,sdp:off.sdp},t:firebase.database.ServerValue.TIMESTAMP});
+    CALL.ref.child('st').onDisconnect().set('end');CALL.inv.onDisconnect().remove();
+    await CALL.inv.set({id,from:u.uid,name:String(u.name||'').slice(0,40),v:video?1:0,t:firebase.database.ServerValue.TIMESTAMP});}
+  catch(e){console.warn('call',e);callEnd('Không gọi được. Thử lại.',false);return;}
+  callSt('Đang đổ chuông…');callTone('out');
+  const ans=CALL.ref.child('answer');const h=ans.on('value',async s=>{const a=s.val();if(!a||!CALL.pc||CALL.remoteSet)return;CALL.answered=true;try{await callRemote(a);}catch(e){console.warn(e);}});CALL.offs.push(()=>ans.off('value',h));
+  callWatchSt();
+  CALL.ringTO=setTimeout(()=>{if(CALL.st==='out'){CALL.ref.child('st').set('miss').catch(()=>{});callEnd('Không ai nghe máy',false,'miss');}},45000);}
+
+/* --- someone calls me --- */
+async function callWatch(){const uid=HUB.uid;if(uid===CALL.watchUid)return;
+  if(CALL.watch){try{CALL.watch.off();}catch(_){}CALL.watch=null;}CALL.watchUid=uid;if(!uid)return;
+  let db;try{db=await callDB();}catch(_){CALL.watchUid=null;return;}if(HUB.uid!==uid)return;
+  const r=db.ref('lz/inv/call_'+uid);CALL.watch=r;r.on('value',s=>callRing(s.val(),db,r),()=>{});}
+async function callRing(d,db,invRef){if(!d||!d.id||!d.from||d.from===HUB.uid)return;
+  if(Date.now()-(+d.t||0)>60000){invRef.remove().catch(()=>{});return;}
+  const ok=CALL.dbg.trust||HUB.rooms['dm_'+pairId(HUB.uid,d.from)];if(!ok){invRef.remove().catch(()=>{});return;}
+  const ref=db.ref('lz/m/call_'+d.id);
+  if(CALL.st!=='idle'){if(CALL.id!==d.id){ref.child('st').set('busy').catch(()=>{});invRef.remove().catch(()=>{});}return;}
+  let c;try{c=(await ref.once('value')).val();}catch(_){return;}if(!c||c.st!=='ring'||c.to!==HUB.uid||!c.offer){invRef.remove().catch(()=>{});return;}
+  if(CALL.st!=='idle')return;
+  CALL.st='in';CALL.role='in';CALL.id=d.id;CALL.ref=ref;CALL.inv=invRef;CALL.peer=d.from;CALL.pname=d.name||'';CALL.v=!!c.v;CALL.offer=c.offer;CALL.muted=false;CALL.camOff=false;CALL.peerCamOff=false;CALL.facing='user';
+  callShow('in');$('#callAccV').hidden=!CALL.v;callSt(CALL.v?'Cuộc gọi video đến':'Cuộc gọi thoại đến');callTone('in');callWatchSt();
+  CALL.ringTO=setTimeout(()=>{if(CALL.st==='in')callEnd('Cuộc gọi nhỡ',false);},50000);
+  if(document.hidden){CALL.title=document.title;document.title='📞 '+(CALL.pname||'Cuộc gọi đến');}}
+async function callAnswer(video){if(CALL.st!=='in')return;callToneStop();CALL.st='conn';$('#callIn').hidden=true;callSt('Đang mở micro'+(video?' và camera':'')+'…');
+  try{CALL.local=await callMedia(video);}catch(e){toast(mediaMsg(e));callEnd('',true);return;}
+  if(CALL.st!=='conn'){callStopLocal();return;}
+  $('#callLV').srcObject=CALL.local;callShow('on');cUI().classList.add('ringing');callSt('Đang kết nối…');callCams();
+  try{const pc=callPC();await callRemote(CALL.offer);const a=await pc.createAnswer();await pc.setLocalDescription(a);
+    CALL.ref.child('st').onDisconnect().set('end');await CALL.ref.update({answer:{type:a.type,sdp:a.sdp},st:'ok'});CALL.inv.remove().catch(()=>{});}
+  catch(e){console.warn('answer',e);callEnd('Không nghe máy được. Thử lại.',true);}}
+function callDecline(){if(CALL.st!=='in')return;CALL.ref.child('st').set('no').catch(()=>{});CALL.inv.remove().catch(()=>{});callEnd('',false);}
+
+/* --- hang up and clean up --- */
+function callStopLocal(){const s=CALL.local;if(s){s.getTracks().forEach(t=>t.stop());s._stop&&s._stop();}CALL.local=null;}
+function callEnd(msg,tell,why){if(CALL.st==='idle')return;const was=CALL.st,role=CALL.role,dur=CALL.t0?(Date.now()-CALL.t0)/1000:0,ref=CALL.ref,inv=CALL.inv,room=CALL.room,v=CALL.v;
+  CALL.st='idle';callToneStop();clearTimeout(CALL.ringTO);clearTimeout(CALL.dropTO);clearInterval(CALL.tick);CALL.offs.splice(0).forEach(f=>{try{f();}catch(_){}});
+  if(ref){if(tell)ref.child('st').set('end').catch(()=>{});try{ref.child('st').onDisconnect().cancel();}catch(_){}}
+  if(role==='out'&&inv){try{inv.onDisconnect().cancel();}catch(_){}inv.remove().catch(()=>{});}
+  if(role==='out'&&ref)setTimeout(()=>ref.remove().catch(()=>{}),4000);
+  try{CALL.pc&&CALL.pc.close();}catch(_){}CALL.pc=null;callStopLocal();CALL.remote=null;CALL.ref=null;CALL.inv=null;CALL.id=null;CALL.t0=0;CALL.offer=null;
+  $('#callRV').srcObject=null;$('#callRA').srcObject=null;$('#callLV').srcObject=null;if(CALL.title){document.title=CALL.title;CALL.title=null;}
+  if(was==='on')callBye();
+  cUI().hidden=true;if(msg)toast(msg+(dur?' · '+callFmt(dur):''));
+  // the caller writes the call into the private chat, so both people see it
+  if(role==='out'&&room&&HUB.rooms[room]&&hubCloud()&&why!=='busy'){const txt=dur?(v?'📞 Cuộc gọi video':'📞 Cuộc gọi thoại')+' · '+callFmt(dur):'📞 Cuộc gọi nhỡ';
+    const prev=HUB.roomCur;HUB.roomCur=room;sendRoom(txt).catch(()=>{});HUB.roomCur=prev;}}
+
+/* --- buttons --- */
+$('#callUI').addEventListener('click',async e=>{const b=e.target.closest('[data-cact]');if(!b)return;const a=b.dataset.cact;
+  if(a==='decline')callDecline();else if(a==='accept-a')callAnswer(false);else if(a==='accept-v')callAnswer(true);
+  else if(a==='hang')callEnd('Cuộc gọi đã kết thúc',true);
+  else if(a==='mic'&&CALL.local){CALL.muted=!CALL.muted;CALL.local.getAudioTracks().forEach(t=>t.enabled=!CALL.muted);callBtns();}
+  else if(a==='cam'&&CALL.local){CALL.camOff=!CALL.camOff;CALL.local.getVideoTracks().forEach(t=>t.enabled=!CALL.camOff);if(CALL.ref)CALL.ref.child(CALL.role==='out'?'cf':'ef').set(CALL.camOff?1:0).catch(()=>{});callBtns();}
+  else if(a==='flip'&&CALL.local&&CALL.pc){const want=CALL.facing==='user'?'environment':'user';try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:want}}});const nt=s.getVideoTracks()[0],old=CALL.local.getVideoTracks()[0];
+      const snd=CALL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(snd)await snd.replaceTrack(nt);if(old){CALL.local.removeTrack(old);old.stop();}nt.enabled=!CALL.camOff;CALL.local.addTrack(nt);CALL.facing=want;$('#callLV').srcObject=CALL.local;callBtns();}catch(_){toast('Không đổi được camera');}}});
+document.querySelector('.chat-h').addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(!b)return;const r=HUB.rooms[HUB.roomCur];if(!r||r.type!=='dm')return;
+  const o=(r.members||[]).find(x=>x!==HUB.uid);if(o)callStart(o,b.dataset.call==='v');});
+const _renderChatCall=renderChat;
+renderChat=function(){_renderChatCall();const r=HUB.roomCur&&HUB.rooms[HUB.roomCur];const g=$('#chCalls');if(g)g.hidden=!(r&&r.type==='dm');};
+window.addEventListener('pagehide',()=>{if(CALL.st!=='idle')callEnd('',true);});
+window.addEventListener('visibilitychange',()=>{if(!document.hidden&&CALL.title){document.title=CALL.title;CALL.title=null;}});
+ND.on('user',()=>setTimeout(callWatch,0));ND.on('mode',()=>setTimeout(callWatch,0));setTimeout(callWatch,1500);
+window.NexusCall={start:callStart,end:()=>callEnd('',true),get state(){return CALL.st;},_dbg:CALL};
+Object.assign(window.NexusI18n.D,{'Gọi thoại':'Voice call','Gọi video':'Video call','Cuộc gọi':'Call','Từ chối':'Decline','Nghe máy':'Answer','Nghe bằng video':'Answer with video','Tắt mic':'Mute','Bật mic':'Unmute','Tắt camera':'Camera off','Bật camera':'Camera on','Đổi camera':'Flip camera','Kết thúc':'End',
+  'Đang mở micro…':'Opening the microphone…','Đang mở micro và camera…':'Opening the microphone and camera…','Đang đổ chuông…':'Ringing…','Đang kết nối…':'Connecting…','Mạng yếu, đang nối lại…':'Weak connection, reconnecting…',
+  'Cuộc gọi video đến':'Incoming video call','Cuộc gọi thoại đến':'Incoming voice call','Cuộc gọi nhỡ':'Missed call','Cuộc gọi đã kết thúc':'Call ended','Không ai nghe máy':'No answer','Người kia đã từ chối cuộc gọi':'The other person declined the call','Người kia đang bận cuộc gọi khác':'The other person is on another call',
+  'Mất kết nối':'Connection lost','Không kết nối được. Mạng của một trong hai người đang chặn cuộc gọi.':'Could not connect. One of the two networks is blocking the call.','Không gọi được. Thử lại.':'Could not call. Try again.','Không nghe máy được. Thử lại.':'Could not answer. Try again.',
+  'Bạn đang trong một cuộc gọi':'You are already on a call','Trình duyệt này không gọi được. Hãy mở bằng Chrome hoặc Safari.':'This browser cannot make calls. Open the site in Chrome or Safari.','Hãy cho phép trình duyệt dùng micro và camera rồi gọi lại':'Allow the browser to use the microphone and camera, then call again',
+  'Không tìm thấy micro trên máy này':'No microphone found on this device','Không mở được micro hoặc camera':'Could not open the microphone or camera','Không mở được camera, gọi bằng giọng nói':'Could not open the camera, calling with voice only','Không đổi được camera':'Could not switch camera',
+  '📞 Cuộc gọi video':'📞 Video call','📞 Cuộc gọi thoại':'📞 Voice call','📞 Cuộc gọi nhỡ':'📞 Missed call','Cuộc gọi đến':'Incoming call','Đăng nhập để gọi điện':'Sign in to make calls','Đặt tên hiển thị để gọi điện':'Set a display name to make calls'});
 
 /* ===== one Nexus account everywhere: profile card (followers, following, videos), account editor, shared API for Loopy ===== */
 function friendToggle(uid){const st=friendState(uid);return friendAct(st==='none'?'add':st==='incoming'?'accept':'cancel',uid);}
