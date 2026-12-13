@@ -7083,25 +7083,36 @@ function napBuild(){
     am(buildVC(P),VCM,false);am(buildVC(LI),BASM,false);
     for(const[ry,dz]of[[Math.PI,0],[0,.1]])sg(L('↓ SÂN BAY QUỐC TẾ NOVATERRA','↓ NOVATERRA INTERNATIONAL AIRPORT'),cx,Y+8.2,-1100+dz,ry,15,1.4,{fg:'#fff',bg:'#0f766e',size:44,w:1024,h:100});
     {const m=new T.Mesh(new T.BoxGeometry(.3,8.2,.3),mat('#8a8f96',.5,.6));for(const s of[-7.2,7.2]){const c=m.clone();c.position.set(cx+s,Y+4.1,-1100);G.add(c);AC({t:'c',x:cx+s,z:-1100,r:.25});}}}
-  /* ---- "Lotus Wave" bridge over the water: thin deck on lotus-cap piers, a tunnel of twisting ribbon arches that rise and fall like a wave
-     (white steel, teal and gold light strips), two curved sail masts with fans of cables in the middle, glowing edge fascia ---- */
-  {const Cw=A.cw,cx=(Cw.x0+Cw.x1)/2,zA=-800,zB=A.z0-2,ST=[],GT=[],GG=[],CB=[],up=new T.Vector3(0,1,0),q=new T.Quaternion(),m4=new T.Matrix4(),eu=new T.Euler();
-    const seg=(L,a,b,r0,r1,col)=>{const v=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=v.length();v.normalize();q.setFromUnitVectors(up,v);const g=new T.CylinderGeometry(r1,r0,l,8);g.applyMatrix4(m4.makeRotationFromQuaternion(q));L.push({geo:g,pos:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],color:col});};
-    const put=(L,g,x,y,z,rx,col)=>{const h=g.index?g.toNonIndexed():g;if(rx)h.applyMatrix4(m4.makeRotationFromEuler(eu.set(rx,0,0)));L.push({geo:h,pos:[x,y,z],color:col});};
-    // piers with flared lotus caps under the deck, and a glowing fascia along both deck edges
-    for(let z=zA+10;z<zB;z+=24)for(const s of[-1,1]){const x=cx+s*7;ST.push({geo:new T.CylinderGeometry(1.1,1.4,9,10),pos:[x,Y-6.2,z],color:'#e9edf1'},{geo:new T.CylinderGeometry(2.6,1.1,1.6,10),pos:[x,Y-1.9,z],color:'#f4f6f8'});}
-    for(const s of[-1,1]){GT.push({geo:new T.BoxGeometry(.18,.22,zB-zA),pos:[cx+s*(Cw.x1-cx+1.05),Y-.55,(zA+zB)/2],color:'#5eead4'});}
-    // the wave of ribbon arches
-    let k=0;for(let z=zA+6;z<zB-4;z+=9,k++){const w=Math.sin((z-zA)/(zB-zA)*Math.PI),R=14.5+6*w,tw=Math.sin(k*.55)*.32;
-      put(ST,new T.TorusGeometry(R,.42,6,40,Math.PI),cx,Y,z,tw,'#f6f8fa');put(GT,new T.TorusGeometry(R-.5,.13,4,40,Math.PI),cx,Y,z,tw,k%2?'#ffd27a':'#5eead4');
-      if(k%3===0)put(ST,new T.TorusGeometry(R+1.4,.2,5,40,Math.PI),cx,Y,z+1.2,-tw*.6,'#c9a24a');}
-    // two sail masts in the middle, leaning out and back, with cable fans to the deck edges
-    const zm=(zA+zB)/2;for(const s of[-1,1]){const P0=[];for(let i=0;i<=12;i++){const t=i/12;P0.push([cx+s*(15.5+11*t*t),Y-1+78*t,zm-14*t*t+6*t]);}
-      for(let i=0;i<12;i++)seg(ST,P0[i],P0[i+1],1.5-i*.09,1.5-(i+1)*.09,'#f6f8fa');GT.push({geo:new T.SphereGeometry(.7,10,8),pos:P0[12],color:'#ff3b3b'});
-      for(let j=0;j<9;j++){const t=.35+j*.075,p=P0[Math.round(t*12)];for(const dz of[-1,1]){const zz=zm+dz*(14+j*9.5);seg(CB,p,[cx+s*(Cw.x1-cx+.6),Y+1.1,zz],.07,.07,'#e8edf2');}}
-      ST.push({geo:new T.CylinderGeometry(2.4,3,3,12),pos:[P0[0][0],Y-.5,P0[0][2]],color:'#e2e6ea'});AC({t:'c',x:P0[0][0],z:P0[0][2],r:3});}
-    am(buildVC(ST),new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.45,envMapIntensity:1.2}),true);am(buildVC(CB),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.6}),false);am(buildVC(GT),BASM,false);
-    const zs=zA+6+9*Math.round((zm+36-zA-6)/9),Rs=14.5+6*Math.sin((zs-zA)/(zB-zA)*Math.PI);sg(L('CẦU SÓNG SEN','LOTUS WAVE BRIDGE'),cx,Y+Rs-2.4,zs-.6,Math.PI,16,1.6,{fg:'#ffffff',bg:'rgba(0,0,0,0)',size:64,w:1024,h:110,glow:'#5eead4'});}
+  /* ---- "Golden Dragon" bridge over the water: a gold dragon whose body rises and dives along the median in six humps, red dorsal fins,
+     glowing belly, a big head with horns, whiskers and glowing eyes looking at the airport, the tail curling up at the island end ---- */
+  {const Cw=A.cw,cx=(Cw.x0+Cw.x1)/2,zA=-800,zB=A.z0-2,ST=[],GT=[],z0=zA+22,z1=zB-30,NH=6,HH=19,PI=Math.PI;
+    const yAt=z=>{const u=clamp((z-z0)/(z1-z0),0,1);return Y+1.2+HH*Math.pow(Math.abs(Math.sin(u*NH*PI)),.8)*(.75+.25*Math.sin(u*PI));};
+    const xAt=z=>cx+Math.sin((z-z0)*.045)*.6;
+    const tube=(L,pts,r,col)=>{const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],p[2])));L.push({geo:new T.TubeGeometry(c,pts.length*3,r,10,false).toNonIndexed(),pos:[0,0,0],color:col});};
+    // body (two shades so it reads as scales), belly light, fins
+    const B=[];for(let z=z0;z<=z1+.01;z+=1.5)B.push([xAt(z),yAt(z),z]);tube(ST,B,1.75,'#d4a017');tube(ST,B.map(p=>[p[0],p[1]+.35,p[2]]),1.55,'#f2c94c');tube(GT,B.map(p=>[p[0],p[1]-1.45,p[2]]),.35,'#ff4d2e');
+    for(let z=z0+2;z<z1-2;z+=2.6){const y=yAt(z),y2=yAt(z+.5),a=Math.atan2(y2-y,.5);const f=new T.ConeGeometry(.55,2.3,4);f.rotateX(a);ST.push({geo:f,pos:[xAt(z),y+1.95,z],color:z%5.2<2.6?'#c0392b':'#e74c3c'});}
+    for(let z=z0+4;z<z1;z+=6)for(const s of[-1,1])ST.push({geo:new T.ConeGeometry(.35,1.6,4),pos:[xAt(z)+s*1.6,yAt(z)+.6,z],color:'#c0392b'});
+    // feet where the body touches the median, a low gold median wall between them
+    for(let k=0;k<=NH;k++){const z=z0+(z1-z0)*k/NH;ST.push({geo:new T.CylinderGeometry(1.9,2.4,1.4,12),pos:[xAt(z),Y+.7,z],color:'#8a6a12'});AC({t:'c',x:xAt(z),z,r:2.3});}
+    ST.push({geo:new T.BoxGeometry(1,.5,z1-z0),pos:[cx,Y+.3,(z0+z1)/2],color:'#8a6a12'});AC({t:'b',x0:cx-.5,x1:cx+.5,z0:z0,z1:z1,h:.6});
+    // tail: thinner and curling up at the island end
+    {const Tl=[];for(let i=0;i<=16;i++){const t=i/16,z=z0-t*16,y=Y+1.2+t*t*12+Math.sin(t*PI*1.5)*2;Tl.push([cx+Math.sin(t*3)*2,y,z]);}tube(ST,Tl,1.2,'#d4a017');const e=Tl[16];ST.push({geo:new T.ConeGeometry(1.6,4.5,6),pos:[e[0],e[1]+1.8,e[2]],color:'#c0392b'});}
+    // head at the airport end
+    {const hz=z1,hy=yAt(z1)+0,P=[];const neck=[];for(let i=0;i<=10;i++){const t=i/10;neck.push([cx,Y+1.2+t*13,hz+t*14]);}tube(ST,neck,1.75,'#d4a017');
+      const H=[cx,Y+15,hz+16];P.push({geo:new T.BoxGeometry(4.6,3.8,6),pos:[H[0],H[1],H[2]],color:'#d4a017'},{geo:new T.BoxGeometry(3.2,1.8,5),pos:[H[0],H[1]-.4,H[2]+4.6],color:'#e2b33a'},{geo:new T.BoxGeometry(3,.7,4.6),pos:[H[0],H[1]-2.1,H[2]+3.8],color:'#c0392b'},
+        {geo:new T.BoxGeometry(3.4,.5,1.2),pos:[H[0],H[1]+2.1,H[2]+1.2],color:'#c0392b'});
+      for(const s of[-1,1]){const h=new T.ConeGeometry(.45,5,6);h.rotateX(-.9);h.rotateZ(s*.35);P.push({geo:h,pos:[H[0]+s*1.4,H[1]+3.6,H[2]-2.2],color:'#f4efe0'});
+        const w=[];for(let i=0;i<=8;i++){const t=i/8;w.push([H[0]+s*(1.6+t*5),H[1]-.6-t*2.5+Math.sin(t*4)*1,H[2]+6-t*5]);}tube(ST,w,.14,'#f2c94c');
+        for(let k=0;k<5;k++){const m=new T.ConeGeometry(.5,2.6,4);m.rotateZ(s*(1.1+k*.15));P.push({geo:m,pos:[H[0]+s*2.4,H[1]+1.2-k*.7,H[2]-1.6-k*.5],color:'#c0392b'});}
+        GT.push({geo:new T.SphereGeometry(.5,10,8),pos:[H[0]+s*1.55,H[1]+.9,H[2]+2.3],color:'#7cfc00'});}
+      for(const s of[-1,1])for(let k=0;k<4;k++)P.push({geo:new T.ConeGeometry(.18,.7,4),pos:[H[0]+s*(.5+k*.4),H[1]-1.4,H[2]+6.6],color:'#ffffff'});
+      ST.push(...P);GT.push({geo:new T.SphereGeometry(1.3,14,10),pos:[H[0],H[1]-.6,H[2]+9.6],color:'#ffe08a'});}
+    for(let z=zA+10;z<zB;z+=24)for(const s of[-1,1])ST.push({geo:new T.CylinderGeometry(.9,1.3,9,10),pos:[cx+s*7,Y-6.2,z],color:'#dfe4ea'});
+    for(const s of[-1,1])GT.push({geo:new T.BoxGeometry(.18,.22,zB-zA),pos:[cx+s*(Cw.x1-cx+1.05),Y-.55,(zA+zB)/2],color:'#ffb020'});
+    am(buildVC(ST),new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.75,envMapIntensity:1.4,emissive:lin('#3a2400'),emissiveIntensity:.35}),true);am(buildVC(GT),BASM,false);
+    sg(L('CẦU RỒNG VÀNG','GOLDEN DRAGON BRIDGE'),cx,Y+8.5,zA-12,Math.PI,16,1.6,{fg:'#ffd27a',bg:'#5a0e0e',size:60,w:1024,h:110});
+    {const m=new T.Mesh(new T.BoxGeometry(.35,8.5,.35),mat('#5a0e0e',.5,.4));for(const s of[-8.3,8.3]){const c=m.clone();c.position.set(cx+s,Y+4.25,zA-12);G.add(c);AC({t:'c',x:cx+s,z:zA-12,r:.3});}}}
   /* ---- landside: ring road, central boulevard with a garden median, drop-off, two car-park buildings ---- */
   {const RG=new GB(),CG=new GB(),GN=new GB(),WM=new GB();
     RG.flat(A.cw.x0+5,A.cw.x1-5,Y+.06,A.z0,-522,8);RG.flat(1450,2190,Y+.06,-538,-522,8);RG.flat(1800,1812,Y+.06,-522,-300,8);RG.flat(1828,1840,Y+.06,-522,-300,8);RG.flat(1760,1880,Y+.06,-312,-292,8);

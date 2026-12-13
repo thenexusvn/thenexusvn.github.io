@@ -832,3 +832,6 @@ Python helper scripts used during development:
 
 ## Lotus Wave Bridge to Novaterra Airport (2026-12-13, v br1)
 - The causeway over the water (local z −800..A.z0) is now a thin slab on lotus-cap piers with a tunnel of twisting ribbon arches (TorusGeometry half rings, radius 14.5..20.5 following a sine wave, teal/gold light strips), two curved sail masts with cable fans in the middle (colliders at the mast bases, outside the deck), glowing edge fascia and a "CẦU SÓNG SEN / LOTUS WAVE BRIDGE" sign under the arch. Block sits right before the landside block in napBuild.
+
+## Golden Dragon Bridge (2026-12-13, v br2)
+- Owner disliked the Lotus Wave arches. The over-water causeway now carries a gold dragon (TubeGeometry along a 6-hump curve on the median, red fins, glowing belly, tail curling up at the island end, head with horns/whiskers/green eyes and a glowing pearl at the airport end). Feet and a low median wall have colliders (lanes stay free). Sign "CẦU RỒNG VÀNG / GOLDEN DRAGON BRIDGE" at the island end. Block sits before the landside block in napBuild.
