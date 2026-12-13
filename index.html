@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261213141826">
+<meta name="nexus-build" content="20261213143118">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -1508,7 +1508,7 @@ window.NexusMod=(function(){
   return{guard,bad,banned,get state(){return get();}};
 })();
 </script>
-<script src="firebase-config.js?v=20261126-mp"></script>
+<script src="firebase-config.js?v=20261213-turn"></script>
 <script src="loopyfx.js?v=2"></script>
 <script src="xmas.js?v=20261212rr"></script>
 <script src="pwa.js?v=20261212app3"></script>
@@ -2603,7 +2603,7 @@ function callFake(video){// test hook: a moving picture and a tone instead of th
 async function callMedia(video){if(CALL.dbg.fake)return callFake(video);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomedia');
   const a={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
-  try{return await navigator.mediaDevices.getUserMedia({audio:a,video:video?{facingMode:CALL.facing,width:{ideal:1280},height:{ideal:720}}:false});}
+  try{return await navigator.mediaDevices.getUserMedia({audio:a,video:video?{facingMode:CALL.facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}:false});}
   catch(e){if(video){try{const s=await navigator.mediaDevices.getUserMedia({audio:a});toast('Không mở được camera, gọi bằng giọng nói');return s;}catch(_){}}throw e;}}
 const mediaMsg=e=>e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Hãy cho phép trình duyệt dùng micro và camera rồi gọi lại':e&&e.name==='NotFoundError'?'Không tìm thấy micro trên máy này':e&&e.message==='nomedia'?'Trình duyệt này không gọi được. Hãy mở bằng Chrome hoặc Safari.':'Không mở được micro hoặc camera';
 async function callCams(){try{const l=await navigator.mediaDevices.enumerateDevices();CALL.multiCam=l.filter(d=>d.kind==='videoinput').length>1;}catch(_){CALL.multiCam=false;}callBtns();}
