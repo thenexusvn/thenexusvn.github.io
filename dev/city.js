@@ -4844,7 +4844,7 @@ function heliFromGarden(){const p=HELI.p;if(!p)return;if(p.mpBy){showPrompt(L('C
   fade(()=>{if(hyp(p.x-p.home.x,p.z-p.home.z)>3){p.x=p.home.x;p.z=p.home.z;p.h=p.home.h;p.y=p.home.y;p.p=p.r=0;p.spd=p.thr=0;p.g.visible=true;poseP(p);}
     P.inside=null;curDoor=null;HLV=0;P.x=p.x+2.6;P.z=p.z;P.y=p.y;enterPlane(p);});}
 function heliHelp(){showPrompt(MOBILE?L('Nút Chạy: bay lên · nút Nhảy: hạ xuống · cần gạt: tiến, lùi, xoay · F: xuống khi đã đáp','Run button: climb · Jump button: descend · stick: fly and turn · F: get out once landed'):L('Space: bay lên · Shift: hạ xuống · W/S: tiến/lùi · A/D: xoay · F: xuống khi đã đáp','Space: climb · Shift: descend · W/S: forward/back · A/D: turn · F: get out once landed'),7);}
-function heliFly(p,dt,inp){const fwd=clamp((K('w')?1:0)-(K('s')?1:0)+(MOBILE?joy.y:0),-1,1),turn=inp.turn,climb=clamp((K(' ')||K('arrowup')||tb.sprint?1:0)-(K('shift')||K('arrowdown')||tb.jump?1:0),-1,1);
+function heliFly(p,dt,inp){const fwd=clamp((K('w')?1:0)-(K('s')?1:0)+(MOBILE?joy.y:0),-1,1),turn=inp.turn,climb=clamp((K(' ')||K('arrowup')||tb.sprint?1:0)-(K('shift')||K('arrowdown')||tb.jump?1:0)+DP.L,-1,1);
   const ox=p.x,oz=p.z,oy=p.y;p.rs=Math.min(1,p.rs+dt*.6);const lift=p.rs>.55;
   const g=planeGround(p.x,p.z);let floor=g.y,roof=false;
   if(p.air||climb>0){const tf=fwd*46;p.fs=(p.fs||0)+(tf-(p.fs||0))*Math.min(1,dt*(Math.abs(tf)>Math.abs(p.fs||0)?.7:1.1));}else p.fs=(p.fs||0)*Math.max(0,1-dt*4);
@@ -7973,6 +7973,15 @@ const css=document.createElement('style');css.textContent=`
 .nc-items .k{width:24px;height:24px;border-radius:6px;background:#fff;color:#111;display:grid;place-items:center;font-weight:700;font-size:12px}.nc-items small{display:block;color:#aab;font-size:12px;margin-top:2px}.nc-items .p{font:700 15px "Space Grotesk",Inter,sans-serif;color:#c1f354}
 .nc-shopbox p{margin:0;color:#99a;font-size:12px}.nc-shopx{justify-self:end;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 14px;font:500 13px Inter,sans-serif;cursor:pointer}
 .nc-touch{position:absolute;inset:0}
+.nc-dp[hidden]{display:none}
+.nc-dp button{pointer-events:auto;touch-action:none;width:70px;height:70px;border-radius:18px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:700 26px Inter,sans-serif;-webkit-user-select:none;user-select:none}
+.nc-dp button.on{background:rgba(193,243,84,.55)}
+.nc-dl{position:absolute;left:18px;bottom:70px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.nc-dl span{font:800 12px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:1px}
+.nc-dr{position:absolute;right:150px;bottom:40px;display:grid;grid-template-columns:repeat(2,70px);gap:8px}
+.nc-dr [data-d=u],.nc-dr [data-d=d]{display:none}
+.nc-dr.sky{grid-template-columns:repeat(3,62px)}.nc-dr.sky button{width:62px;height:62px}
+.nc-dr.sky [data-d=u]{display:block;grid-column:2;grid-row:1}.nc-dr.sky [data-d=l]{grid-column:1;grid-row:2}.nc-dr.sky [data-d=r]{grid-column:3;grid-row:2}.nc-dr.sky [data-d=d]{display:block;grid-column:2;grid-row:3}
 .nc-joy{position:absolute;left:26px;bottom:200px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none}
 .nc-joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.7)}
 .nc-btns{position:absolute;right:14px;bottom:84px;display:grid;grid-template-columns:repeat(2,58px);gap:9px;pointer-events:auto}
@@ -7990,7 +7999,7 @@ const hudEl=document.createElement('div');hudEl.className='nc';hudEl.innerHTML=`
 <div class="nc-speed" hidden></div>
 <div class="nc-banner"><b></b><span></span></div>
 <div class="nc-map" hidden><canvas width="900" height="900"></canvas><div class="nc-side"><b>Chỉ đường</b><p>Bấm vào một điểm trên bản đồ hoặc chọn địa điểm bên dưới. Đường đi hiện trên mặt đường và bản đồ nhỏ.</p><div class="nc-poi" style="display:grid;gap:6px"></div><div class="nc-row"><button type="button" class="nc-clr">Huỷ chỉ đường</button><button type="button" class="nc-close">Đóng (M)</button></div></div></div>
-<div class="nc-touch" hidden><div class="nc-joy"><i></i></div><div class="nc-btns"><button data-b="punch">Đấm</button><button data-b="block">Đỡ</button><button data-b="jump">Nhảy<br>Phanh</button><button data-b="car">Xe</button><button data-b="act">E</button><button data-b="sprint">Chạy</button><button data-b="map">Bản đồ</button><button data-b="radio">Radio</button><button data-b="inv">Túi đồ</button></div></div>`;
+<div class="nc-touch" hidden><div class="nc-joy"><i></i></div><div class="nc-dp" hidden><div class="nc-dl"><button data-d="lu">▲</button><span class="nc-dpl">${L('GA','GAS')}</span><button data-d="ld">▼</button></div><div class="nc-dr"><button data-d="u">▲</button><button data-d="l">◀</button><button data-d="r">▶</button><button data-d="d">▼</button></div></div><div class="nc-btns"><button data-b="punch">Đấm</button><button data-b="block">Đỡ</button><button data-b="jump">Nhảy<br>Phanh</button><button data-b="car">Xe</button><button data-b="act">E</button><button data-b="sprint">Chạy</button><button data-b="map">Bản đồ</button><button data-b="radio">Radio</button><button data-b="inv">Túi đồ</button></div></div>`;
 root.appendChild(hudEl);
 const $h=s=>hudEl.querySelector(s);
 const hud={help:$h('.nc-help'),money:$h('.nc-money'),dirty:$h('.nc-dirty'),stars:$h('.nc-stars'),mini:$h('.nc-mini canvas'),hp:$h('.nc-hpm i'),hunger:$h('.nc-hu i'),obj:$h('.nc-obj'),prompt:$h('.nc-prompt'),bar:$h('.nc-bar'),barI:$h('.nc-bar i'),speed:$h('.nc-speed'),banner:$h('.nc-banner'),flash:$h('.nc-flash'),map:$h('.nc-map'),mapC:$h('.nc-map canvas'),touch:$h('.nc-touch'),gps:$h('.nc-gps'),fistEl:$h('.nc-fist'),cross:$h('.nc-cross'),armor:$h('.nc-ar i'),arRow:$h('.nc-ar'),huRow:$h('.nc-hu'),shop:$h('.nc-shop'),clock:$h('.nc-clock'),foe:$h('.nc-foe'),foeN:$h('.nc-foe span'),foeI:$h('.nc-foe i'),poi:$h('.nc-poi')};
@@ -8094,6 +8103,8 @@ $h('.nc-close').addEventListener('click',toggleMap);
 /* ---------- input ---------- */
 const keys=new Set();let active=false;const K=k=>keys.has(k);
 const joy={x:0,y:0,id:null},tb={jump:false,sprint:false,block:false};
+/* mobile driving pad: in a car, boat, plane or helicopter the round stick hides; left ▲▼ = throttle, right ◀▶ = steer (planes also get ▲▼ for the nose) */
+const DP={L:0,X:0,V:0,mode:'',el:null};
 /* ---------- gun aiming (desktop): B = raise the gun and show the aim circle; B again = shoot. While aiming, the mouse/touchpad
    or WASD/arrows move the circle; right click or Esc lowers the gun. A light aim assist snaps to the nearest target on raise
    and pulls the circle gently when it is almost on someone. ---------- */
@@ -8358,6 +8369,13 @@ if(MOBILE){hud.touch.hidden=false;const jEl=$h('.nc-joy'),kn=$h('.nc-joy i');
   const mv=e=>{const r=jEl.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=hyp(dx,dy),R=50;if(m>R){dx*=R/m;dy*=R/m;}joy.x=dx/R;joy.y=-dy/R;kn.style.transform=`translate(${dx}px,${dy}px)`;};
   jEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;try{jEl.setPointerCapture(e.pointerId);}catch(_){}mv(e);});jEl.addEventListener('pointermove',e=>{if(joy.id===e.pointerId)mv(e);});
   const je=e=>{if(joy.id!==e.pointerId)return;joy.id=null;joy.x=joy.y=0;kn.style.transform='';};jEl.addEventListener('pointerup',je);jEl.addEventListener('pointercancel',je);
+  {const dpEl=$h('.nc-dp'),dr=$h('.nc-dr'),dl=$h('.nc-dpl');DP.el=dpEl;
+    const AX={lu:['L',1],ld:['L',-1],l:['X',-1],r:['X',1],u:['V',1],d:['V',-1]};
+    dpEl.querySelectorAll('button').forEach(b=>{const[a,v]=AX[b.dataset.d];
+      b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}sfxInit();DP[a]=v;b.classList.add('on');});
+      const up=()=>{if(DP[a]===v)DP[a]=0;b.classList.remove('on');};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);});
+    DP.set=m=>{DP.mode=m;dpEl.hidden=!m;jEl.style.display=m?'none':'';dr.classList.toggle('sky',m==='sky');DP.L=DP.X=DP.V=0;joy.x=joy.y=0;joy.id=null;kn.style.transform='';
+      dpEl.querySelectorAll('button').forEach(b=>b.classList.remove('on'));dl.textContent=m==='heli'?L('LÊN','UP'):L('GA','GAS');};}
   hudEl.querySelectorAll('.nc-btns button').forEach(b=>{const k=b.dataset.b;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!active)return;sfxInit();if(k==='punch'){if(P.weapon!=='fist'&&!P.car)P.trigger=true;else playerPunch();}if(k==='car')toggleCar();if(k==='act')interact();if(k==='map')toggleMap();if(k==='radio')radioNext();if(k==='inv')toggleInv();if(k==='jump')tb.jump=true;if(k==='block')tb.block=true;if(k==='sprint')tb.sprint=!tb.sprint,b.style.background=tb.sprint?'rgba(193,243,84,.5)':'';});
     const up=()=>{if(k==='punch')P.trigger=false;if(k==='jump')tb.jump=false;if(k==='block')tb.block=false;};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);});}
 
@@ -8416,7 +8434,8 @@ function interactOption(){if(P.fall)return null;if(MP.on){const ro=mpRideOpt();i
 function interact(){const o=interactOption();if(o&&!o.noE)o.fn();}
 
 /* ---------- player update ---------- */
-function playerUpdate(dt){
+function dpadTick(){if(!MOBILE||!DP.set)return;const m=P.plane&&!P.tour?(P.plane.type==='heli'?'heli':'sky'):(P.car||P.boat)&&!P.tour&&!P.ride?'car':'';if(m!==DP.mode)DP.set(m);if(!m)return;joy.x=DP.X;joy.y=m==='car'?DP.L:DP.V;}
+function playerUpdate(dt){dpadTick();
   P.punchCD-=dt;if(P.inv>0)P.inv-=dt;
   if(P.kvx||P.kvz){P.x+=P.kvx*dt;P.z+=P.kvz*dt;const f=Math.exp(-8*dt);P.kvx*=f;P.kvz*=f;if(Math.abs(P.kvx)+Math.abs(P.kvz)<.05)P.kvx=P.kvz=0;const p=resolve(P.x,P.z,.38);if(p){P.x+=p[0];P.z+=p[1];}}
   if(P.seq&&(P.koT>0||!cars.includes(P.seq.c)))seqCancel();
@@ -8425,7 +8444,7 @@ function playerUpdate(dt){
   if(P.ride&&P.ridePl){P.moving=0;return;}
   if(P.tour){tourStep(dt);return;}
   if(P.sit){sitUpdate(dt);trayUpdate();return;}
-  if(P.plane&&P.koT<=0){const pl=P.plane,inp={thr:(K('w')||tb.sprint?1:0)-(K('s')||tb.jump?1:0),pitch:clamp((K('arrowup')?1:0)-(K('arrowdown')?1:0)+(MOBILE?joy.y:0),-1,1),turn:clamp((K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x,-1,1)};planeStep(pl,dt,inp);if(P.plane&&pl.air)skyCollide(pl);if(P.plane){P.x=pl.x;P.z=pl.z;P.y=pl.y;}P.moving=pl.spd;return;}
+  if(P.plane&&P.koT<=0){const pl=P.plane,inp={thr:clamp((K('w')||tb.sprint?1:0)-(K('s')||tb.jump?1:0)+DP.L,-1,1),pitch:clamp((K('arrowup')?1:0)-(K('arrowdown')?1:0)+(MOBILE?joy.y:0),-1,1),turn:clamp((K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x,-1,1)};planeStep(pl,dt,inp);if(P.plane&&pl.air)skyCollide(pl);if(P.plane){P.x=pl.x;P.z=pl.z;P.y=pl.y;}P.moving=pl.spd;return;}
   if(P.koT>0){P.koT-=dt;if(P.getUp&&P.koT<.5){P.H.ko=0;P.getUp=false;}P.pend=null;P.blocking=false;P.H.blockHold=false;if(!P.car){P.H.root.position.set(P.x,P.y,P.z);}animHuman(P.H,dt,0,time);return;}
   if(P.pend){P.pend.t-=dt;if(P.pend.t<=0){const pe=P.pend;P.pend=null;resolvePlayerHit(pe);}}
   const armed=P.weapon!=='fist'&&!P.car;if(!MOBILE){if(aimArmed()&&!AIM.on)aimOn();else if(AIM.on&&!aimArmed())aimOff();}if(AIM.on)aimAssist(false,dt);
