@@ -77,6 +77,17 @@ function nvOnLand(x,z){return x>NV.x0-40&&x<NV.x1+40&&z>NV.z0-40&&z<NV.z1+40&&!!
 function nvMZ(x,z){return Math.hypot(x-NV.MC.x,z-NV.MC.z)<NV.MC.R-20?72:0;}
 {const r=[];for(let s=0;s<=70;s+=2){const p=brAt(s);r.push([p.x,p.z]);}ROADX.push(r);}
 const SKYT={price:1000,on:false,fl:-1,y:0,f:0,w:19,T:null,tkName:'SKYDECK',ticket:false,used:false,open:false,built:false,el:null,cab:null,tk:null};
+/* SKYSHIP HOTEL (Khách sạn Skyship, Novaterra east shore): three twin-leg towers joined on top by a boat-shaped SkyPark with an infinity pool.
+   HTL holds the layout (towers X, centre line ZC, deck height YD, deck ends XA/XB, half width HW, pool P) and the run-time state. While HTL.up the
+   player walks on the real SkyPark in the world (heightAt hook, htClamp, htSwim). Build: htBuild (after napBuild). Interiors and logic: HOTEL blocks. */
+const HTL={X:[2180,2270,2360],ZC:-680,TD:13,Y0:3,YT:166,YD:169,XA:2138,XB:2452,HW:20,P:{x0:2164,x1:2342,z0:-699.2,z1:-686},OBS:2346,
+  up:false,cols:[],built:false,lifts:[],ride:null,cab:null,cor:{slots:[],f:0},cur:null,ov:null,swipe:null,lh:null,ripT:0};
+HTL.WY=HTL.YD-.06;HTL.PF=HTL.YD-1.75;
+function htHW(x){const a=(x-HTL.XA)/26,b=(HTL.XB-x)/78;if(a<=0||b<=0)return 0;const ka=a>=1?1:Math.sqrt(1-(1-a)*(1-a)),kb=b>=1?1:Math.pow(b,.75);return HTL.HW*Math.min(ka,kb);}
+function htInPool(x,z){const p=HTL.P;return x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1;}
+function htOnDeck(x,z){return x>HTL.XA&&x<HTL.XB&&Math.abs(z-HTL.ZC)<htHW(x)+.3;}
+function htDeckH(x,z){return htInPool(x,z)?HTL.PF:HTL.YD;}
+function htRes(x,z){return x>2112&&x<2472&&z>-726&&z<-562;}
 /* towers with a skydeck: Tháp Thiên Vân (Novaterra, twisted) and Tháp Bình Minh (Nexus City block 10,8, gold, stepped, 80% as tall).
    SKYT.T is the tower you are in; each tower lists its floors (F) and gives a floor's height, twist and half width (frame) */
 const TWR_FL=(n10,n25,n40,obs,roof)=>[{lobby:1,n:['Sảnh','Lobby'],d:['Quầy vé, xếp hàng và lối ra','Ticket desk, queue and exit']},n10,n25,n40,obs,roof];
@@ -97,7 +108,7 @@ function twrFrame(i){return SKYT.T.frame(SKYT.T.F[i]);}
 function twrLoc(x,z,f){const D=SKYT.T.D,dx=x-D.x,dz=z-D.z,c=Math.cos(f),s=Math.sin(f);return[dx*c-dz*s,dx*s+dz*c];}
 function twrW(lx,lz,f){const D=SKYT.T.D,c=Math.cos(f),s=Math.sin(f);return[D.x+lx*c+lz*s,D.z-lx*s+lz*c];}
 function twrIn(x,z){const[lx,lz]=twrLoc(x,z,SKYT.f);return Math.abs(lx)<SKYT.w+1&&Math.abs(lz)<SKYT.w+1;}
-function heightAt(x,z){if(SKYT.on&&twrIn(x,z))return SKYT.y;if(NVA.ride&&Math.abs(x-NVA.rx)<2&&Math.abs(z-NVA.rz)<2)return NVA.ry;if(x>440){if(x>2140&&z<-730&&z>-2090&&inNAP(x,z))return NAP.y;const bd=brDeck(x,z);if(bd!=null)return bd;if(inNVR(x,z))return nvH(x,z);}for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.y;}if(z>CW.z0&&inAirport(x,z))return AP.y;let G=null;if(inHZ(x,z))G=HGRID;else if(inWild(x,z)){G=WGRID;if(G&&onDock(x,z))return Math.max(WILD.dock.y,gridH(G,x,z));}return G?gridH(G,x,z):0;}
+function heightAt(x,z){if(HTL.up&&htOnDeck(x,z))return htDeckH(x,z);if(SKYT.on&&twrIn(x,z))return SKYT.y;if(NVA.ride&&Math.abs(x-NVA.rx)<2&&Math.abs(z-NVA.rz)<2)return NVA.ry;if(x>440){if(x>2140&&z<-730&&z>-2090&&inNAP(x,z))return NAP.y;const bd=brDeck(x,z);if(bd!=null)return bd;if(inNVR(x,z))return nvH(x,z);}for(let i=0;i<PADS.length;i++){const p=PADS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.y;}if(z>CW.z0&&inAirport(x,z))return AP.y;let G=null;if(inHZ(x,z))G=HGRID;else if(inWild(x,z)){G=WGRID;if(G&&onDock(x,z))return Math.max(WILD.dock.y,gridH(G,x,z));}return G?gridH(G,x,z):0;}
 function gridH(G,x,z){const fx=(x-G.X0)/G.ST,fz=(z-G.Z0)/G.ST,ix=clamp(Math.floor(fx),0,G.NX-2),iz=clamp(Math.floor(fz),0,G.NZ-2),tx=fx-ix,tz=fz-iz,H=G.H,a=H[iz*G.NX+ix],b=H[iz*G.NX+ix+1],c=H[(iz+1)*G.NX+ix],d=H[(iz+1)*G.NX+ix+1];return(a*(1-tx)+b*tx)*(1-tz)+(c*(1-tx)+d*tx)*tz;}
 const FLOOR=3.6,BAY=3.2,FT_W=4*BAY,FT_H=4*FLOOR;
 // a river runs west to east through block row RIVER_J and out to the sea; every north-south road crosses it on a bridge
@@ -5398,7 +5409,7 @@ const AP_MOD={
     for(let k=0;k<4;k++){glow('#ffd166',c.x0+.14,.3,c.z0+1+k*(c.D-2)/3,.05,.05,Math.PI/2,1.4);glow('#ffd166',c.x1-.15,.3,c.z0+1+k*(c.D-2)/3,.05,.05,-Math.PI/2,1.4);}},
   spa(R,c,id,lux){AK.sauna(R,c.x0+.25,c.x0+2.35,c.wz,c.s);AK.jacuzzi(R,c.x1-1.45,c.wz+c.s*(c.W>=5.4?1.6:3.4),1.05);AK.massage(R,c.x1-.8,c.dz-c.s*1.2,c.s>0?Math.PI:0);for(const x of[c.x0+.3,c.x1-.3])HK.plant(x,c.dz-c.s*.4,0);IE.push([c.cx,R.h-.04,c.cz]);},
   game(R,c,id,lux){HK.bar(R,c.cx,c.wz,c.s,Math.min(c.W-1.4,3.4));AK.pooltab(R,c.cx,c.wz+c.s*4.9);AK.arcade(R,c.x1-.55,c.dz,-c.s);if(c.W>=5.6)AK.wine(R,c.x0+.1,c.x0+2.1,c.dz,-c.s);IE.push([c.cx,R.h-.04,c.wz+c.s*4.9]);}};
-function apUnit(t,cx){const C=AP_CFG[t],tp=APX.T[t],lux=tp.lux,id=tp.room,d=C.bd+2.4+C.fd;
+function apUnit(t,cx,C0,tp0){const C=C0||AP_CFG[t],tp=tp0||APX.T[t],lux=tp.lux,id=tp.room,d=C.bd+2.4+C.fd;
   const R=room(id,cx,0,C.W,d,C.h,{wall:C.wall||'luxWall',wts:3.2,floor:C.floor,fts:C.floor==='herring'?3:2.6,ceil:'ceilT',cts:1.4,crown:'white',skirt:'white'});R.seats=[];R.ap=t;R.wallK=C.wall||'luxWall';
   /* floor-to-ceiling glass on the back wall with the high-floor view */
   apView(cx,C.h/2,R.z0+.06,C.W-.2,C.h-.1,0);for(let x=R.x0+2.4;x<R.x1-.4;x+=2.4)itb('dark',x-.035,x+.035,0,C.h,R.z0,R.z0+.12);itb('dark',R.x0,R.x1,0,.1,R.z0,R.z0+.16);itb('dark',R.x0,R.x1,2.6,2.65,R.z0,R.z0+.1);
@@ -5485,6 +5496,223 @@ const AP_CFG={
     APX[prv?'cabP':'cabC']={R,cx,tex,L:L1,Rd:R1,open:0};R.doorTo={txt:()=>APX.ride?L('Đang di chuyển…','Moving…'):L('Thang máy','Lift'),fn:()=>{}};R.lights=[[cx,2.4,0,.9,'#fff4e6',8]];}
   IY=SIY;IHL=SIHL;}
 
+/* ===================== SKYSHIP HOTEL (interiors): the big lobby (htlobby), a glass lift cabin with a moving view (htlift), a room-floor
+   corridor (htcor) and four room types built by apUnit from HT_CFG (htr1 Deluxe, htr2 Club Suite, htr3 Sky Suite, htr4 Presidential). ===================== */
+HTL.T={dl:{n:['Phòng Deluxe','Deluxe Room'],p:5000,room:'htr1',priv:0,lux:0,f0:12,f1:30,d:['Giường king, bồn tắm ngắm phố, minibar + phục vụ phòng, két sắt, TV, ghế massage · lên SkyPark và hồ bơi vô cực miễn phí','King bed, city-view tub, minibar + room service, safe, TV, massage chair · free SkyPark and infinity pool']},
+  cl:{n:['Phòng Club Suite','Club Suite'],p:12000,room:'htr2',priv:0,lux:1,f0:31,f1:42,d:['Rộng hơn, phòng khách riêng, đàn piano, góc làm việc, phòng gym riêng, bồn tắm lớn · SkyPark + hồ bơi vô cực','Bigger, separate lounge, piano, work corner, private gym, big tub · SkyPark + infinity pool']},
+  sk:{n:['Sky Suite','Sky Suite'],p:20000,room:'htr3',priv:1,lux:2,f0:43,f1:50,d:['Thang máy riêng mở vào phòng · hồ bơi trong phòng, spa xông hơi + jacuzzi, phòng ăn, rạp phim, đàn grand piano','Private lift into the suite · in-suite pool, sauna + jacuzzi spa, dining room, cinema, grand piano']},
+  pr:{n:['Phòng Tổng thống','Presidential Suite'],p:50000,room:'htr4',priv:1,lux:3,f0:54,f1:54,d:['Cả tầng 54, trần cao 5 m · quản gia riêng, hồ bơi vô cực 12 m, 3 phòng ngủ, spa, gym, rạp phim, phòng game, bàn tiệc 10 người, tủ rượu vang','The whole 54th floor, 5 m ceilings · a butler, 12 m infinity pool, 3 bedrooms, spa, gym, cinema, game room, 10-seat dining, wine wall']}};
+const HT_CFG={
+  dl:{W:14,bd:5.8,fd:4.8,h:3.1,floor:'oak',back:[['mbed',7.4],['living',6.6]],front:[['bath',4.2],['foyer',4.4],['minibar',5.4]]},
+  cl:{W:19,bd:6.2,fd:6.4,h:3.3,floor:'herring',back:[['mbed',7],['living',8],['office',4]],front:[['bath',4.4],['minibar',3.6],['foyer',3.0],['gym',8]]},
+  sk:{W:28,bd:6.8,fd:7.8,h:3.6,floor:'luxFloor',back:[['mbed',7.4],['pool',9.6],['living',11]],front:[['bath',4.6],['spa',5.8],['foyer',5.6],['dining',6.4],['cinema',5.6]]},
+  pr:{W:46,bd:8,fd:8,h:5.0,floor:'luxFloor',back:[['mbed',8.5],['pool',12],['living',11],['bed',7],['bed',7.5]],front:[['bath',5],['gym',5.4],['spa',5.6],['minibar',4.4],['foyer',4.4],['dining',8.4],['cinema',6.4],['game',6.4]]}};
+AP_OPEN.minibar=1;AP_OPEN.dining=1;
+AP_MOD.minibar=(R,c,id,lux)=>{const w=Math.min(c.W-.8,3.2),x0=c.cx-w/2,x1=c.cx+w/2,s=c.s,wz=c.wz;HB('walnut',x0,x1,0,.92,wz+s*.04,wz+s*.62,{col:1});HB('marbleTop',x0-.04,x1+.04,.92,.97,wz+s*.02,wz+s*.66);
+  HB('walnut',x0,x1,1.5,1.54,wz+s*.02,wz+s*.32);for(let k=0;k<w*3-1;k++)cyl(['green','red','gold','brass'][k%4],x0+.15+k*.32,1.54,1.8,wz+s*.16,.04,.03,8);glow('#ffcf7a',c.cx,1.46,wz+s*.33,w-.2,.04,s>0?0:Math.PI,1.3);
+  act(R,c.cx,wz+s*1.3,1.3,()=>L('Minibar · gọi phục vụ phòng $80 (no bụng, +50 máu)','Minibar · order room service $80 (full, +50 HP)'),()=>{if(save.money<80){apPrompt(L('Không đủ tiền','Not enough money'));return;}save.money-=80;eat(100);heal(50);sfx('cash');
+    banner(L('Phục vụ phòng','Room service'),L('Bò bít tết, tôm hùm và bánh ngọt đã mang lên · no bụng, +50 máu','Steak, lobster and dessert brought up · full, +50 HP'),2.6);writeSave();});IE.push([c.cx,R.h-.04,c.cz]);};
+AP_MOD.dining=(R,c,id,lux)=>{HK.table(R,c.cx,c.cz,lux>=3?10:c.W>=7?8:6,'walnut');HK.chand(c.cx,c.cz,R.h);if(c.W>=6)AK.wine(R,c.x0+.2,c.x0+2.2,c.wz,c.s);IE.push([c.cx,R.h-.04,c.cz]);};
+{const SIY=IY,SIHL=IHL;IY=0;IHL=undefined;
+  for(const[t,cx]of[['dl',15330],['cl',15370],['sk',15420],['pr',15500]]){const tp=HTL.T[t],R=apUnit(t,cx,HT_CFG[t],tp);R.ht=t;
+    const mb=R.cells.find(c=>c.t==='mbed'),bw=tp.lux>1?2.1:1.8,bx=(mb.x0+1.75+mb.x1)/2;act(R,bx,mb.z1-3.1,1.4,()=>L('Giường · ngủ một giấc (sáng dậy, hồi đầy máu, lưu game)','Bed · sleep (wake up in the morning, full health, save)'),htSleep);
+    glow(textTex(L('KHÁCH SẠN SKYSHIP ★★★★★','SKYSHIP HOTEL ★★★★★'),{fg:'#ffd166',bg:'rgba(0,0,0,0)',size:40,w:1024,h:80}),cx,HT_CFG[t].h-.45,R.z1-.04,2.6,.2,Math.PI,1);
+    if(tp.lux>=3)act(R,cx+2.2,R.z1-2.6,1.2,()=>L('Quản gia · mời champagne và trái cây (+60 máu)','Butler · champagne and fruit (+60 HP)'),()=>{eat(20);heal(60);sfx('pop');apPrompt(L('🥂 Quản gia: "Chúc ngài một đêm tuyệt vời." +60 máu','🥂 Butler: "Have a wonderful night, sir." +60 HP'),2.4);});}
+  /* lobby: reception under a gold SKYSHIP wall, six lifts on the left, lounge bar and a grand piano on the right, a fountain under a rain of
+     gold beads in the middle, two gallery floors on the side walls, palms in planters, a skylight ceiling */
+  {const cx=15100,R=room('htlobby',cx,0,60,44,16,{wall:'stone',wts:3,floor:'marble',fts:3,ceil:'plaster',cts:3,crown:'gold',skirt:'dark'}),x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1;R.seats=[];R.bright=true;
+    itb('marbleDk',cx-17,cx+17,0,16,z0,z0+.35);for(const a of[-1,1])itb('gold',cx+a*17-.25,cx+a*17+.25,0,16,z0,z0+.5);
+    glow(textTex('SKYSHIP',{fg:'#ffd166',bg:'rgba(0,0,0,0)',size:170,w:1400,h:220,glow:'#ffb703'}),cx,10.2,z0+.38,19,3,0,1.3);
+    glow(textTex('★ ★ ★ ★ ★',{fg:'#ffe7a8',bg:'rgba(0,0,0,0)',size:80,w:1024,h:110}),cx,7.7,z0+.38,7,.75,0,1.2);
+    glow(textTex(L('LỄ TÂN · NHẬN PHÒNG','RECEPTION · CHECK-IN'),{fg:'#ffffff',bg:'rgba(0,0,0,0)',size:60,w:1024,h:100}),cx,5.6,z0+.38,8,.8,0,1);
+    itb('marbleDk',cx-12,cx+12,0,1.15,z0+6.6,z0+7.6,{col:1});itb('gold',cx-12.1,cx+12.1,1.15,1.21,z0+6.5,z0+7.7);glow('#ffd59a',cx,.25,z0+7.62,23.6,.06,0,1.4);
+    for(let k=0;k<4;k++){const x=cx-7.5+k*5;itb('black',x-.35,x+.35,1.21,1.62,z0+6.75,z0+6.82);glow('#9fd6ff',x,1.42,z0+6.83,.6,.32,0,.9);
+      extra(Object.assign(randomLook('ped'),k%2?{female:false,hairStyle:'short',beard:false,glasses:false,shirt:'#ffffff',jacket:'#14213d',pants:'#14213d'}:{female:true,hairStyle:'bun',skirt:true,glasses:false,shirt:'#ffffff',jacket:'#14213d',pants:'#14213d'}),x,z0+5.6,0);}
+    act(R,cx,z0+9.4,4.5,()=>htGuest()?L('Lễ tân · phòng ','Reception · room ')+save.htl.no+L(' · gia hạn, trả phòng',' · extend, check out'):L('Lễ tân · đặt phòng, nhận thẻ phòng, vé SkyPark','Reception · book a room, get your key card, SkyPark tickets'),()=>{shopOpen=null;openShop('htdesk');});
+    for(let k=0;k<6;k++){const z=-12.5+k*5;itb('gold',x0,x0+.14,0,3.2,z-1.15,z+1.15);itb('dark',x0+.14,x0+.15,0,3.2,z-.01,z+.01);itb('marbleDk',x0,x0+.2,3.2,3.7,z-1.4,z+1.4);glow('#ffd166',x0+.22,3.45,z,.7,.22,Math.PI/2,1.3);}
+    glow(textTex(L('THANG MÁY · PHÒNG & SKYPARK','LIFTS · ROOMS & SKYPARK'),{fg:'#ffd166',bg:'#120f08',size:50,w:1024,h:100}),x0+.22,4.5,0,9,.9,Math.PI/2,1.1);
+    act(R,x0+2.6,0,8,htLiftTxt,htLobbyLift);
+    HK.bar(R,cx+22.5,z0,1,9);glow(textTex('LOBBY LOUNGE',{fg:'#ffcf7a',bg:'rgba(0,0,0,0)',size:70,w:1024,h:110}),cx+22.5,3.4,z0+.05,6,.65,0,1.2);
+    HK.piano(R,cx+19,z0+13,1,true);for(const[x,z,h]of[[cx+24,8,-Math.PI/2],[cx+18,14.5,Math.PI],[cx-18,14.5,Math.PI],[cx-24,8,Math.PI/2],[cx-14,4,Math.PI/2],[cx+14,4,-Math.PI/2]])sofa(R,x,z,h,3.2,'leather');
+    rtable(cx-20,8.5,.7,'marbleTop');rtable(cx+21,8.5,.7,'marbleTop');HK.rug(cx-27,cx-13,3,17,'carpet');HK.rug(cx+13,cx+27,3,17,'carpet');
+    itb('walnut',cx-26,cx-20,0,1.1,z0+4.6,z0+5.4,{col:1});itb('gold',cx-26.05,cx-19.95,1.1,1.15,z0+4.55,z0+5.45);extra(Object.assign(randomLook('ped'),{female:false,hairStyle:'short',beard:false,glasses:true,shirt:'#ffffff',jacket:'#7a1f2b',pants:'#14213d'}),cx-23,z0+3.6,0);
+    glow(textTex('CONCIERGE',{fg:'#ffe7a8',bg:'rgba(0,0,0,0)',size:64,w:640,h:100}),cx-23,2.6,z0+.05,3.2,.5,0,1.1);
+    act(R,cx-23,z0+6.6,1.6,()=>L('Concierge · hỏi đường','Concierge · ask for tips'),()=>apPrompt(L('🛎 "Hồ bơi vô cực ở SkyPark tầng 57 · đi thang máy bên trái. Tối có nhạc nước ở hồ phía tây!"','🛎 "The infinity pool is on the SkyPark, floor 57 · take the lifts on the left. The fountain show on the west lake starts at night!"'),3.4));
+    /* fountain and the gold rain */
+    cyl('marbleDk',cx,0,.7,2,5.6,5.6,40);cyl('blue',cx,.62,.7,2,5.1,5.1,40);cyl('marble',cx,.7,1.6,2,1.2,1.5,24);cyl('gold',cx,1.6,1.8,2,1.6,1.6,24);addCol({t:'c',x:cx,z:2,r:5.7});
+    for(let k=0;k<180;k++){const a=k*2.39996,r=Math.sqrt((k+.5)/180)*6.5,x=cx+Math.cos(a)*r,z=2+Math.sin(a)*r,y=8+((k*37)%60)/10;cyl('gold',x,y,15.95,z,.007,.007,4);sph(k%3?'gold':'white',x,y,z,.1);}
+    cyl('gold',cx,15.6,15.95,2,7,7,48);glow('#fff1d0',cx,15.55,2,.001,.001,0,0);
+    for(const x of[cx-12,cx+12])for(const z of[-8,14]){cyl('marble',x,0,16,z,.75,.75,24);cyl('gold',x,0,.5,z,.95,.95,24);cyl('gold',x,15.4,16,z,.95,.75,24);}
+    /* galleries */
+    for(const[a,b]of[[x0,x0+3.2],[x1-3.2,x1]])for(const y of[6,11]){itb('marble',a,b,y-.3,y,z0+2,z1-2);const ex=a===x0?b:a;itb('gold',ex-.04,ex+.04,y+.95,y+1.02,z0+2,z1-2);glow('#d9eef7',ex,y+.5,0,z1-z0-4,.9,a===x0?Math.PI/2:-Math.PI/2,.3);
+      for(let z=z0+4;z<z1-3;z+=3.4)glow('#ffe2b0',a===x0?x0+.02:x1-.02,y+1.6,z,1.6,1.9,a===x0?Math.PI/2:-Math.PI/2,.55);}
+    for(const s of[-1,1])glow('#cfe8f2',cx+s*15,7,z1-.02,22,12,Math.PI,.42);
+    for(const[x,z]of[[x0+6,z1-6],[x1-6,z1-6],[x0+6,z0+14],[x1-6,z0+16]]){cyl('pot',x,0,1,z,1.3,1.1,20);cyl('walnut',x,1,7,z,.25,.18,10);sph('leaf',x,7.6,z,2.6,1.05);sph('leaf',x+.8,6.6,z+.4,1.6,1);addCol({t:'c',x,z,r:1.4});}
+    for(const s of[-1,1]){extra(Object.assign(randomLook('ped'),{female:false,hairStyle:'short',beard:false,glasses:false,shirt:'#ffffff',jacket:'#7a1f2b',pants:'#14213d'}),cx+s*3.2,z1-2.4,Math.PI);}
+    itb('gold',cx+6,cx+7.4,0,.12,z1-5,z1-4.2);for(const a of[0,1.3])cyl('gold',cx+6.05+a,.12,1.9,z1-4.6,.03,.03,6);itb('gold',cx+6,cx+7.4,1.85,1.9,z1-4.65,z1-4.55);itb('red',cx+6.2,cx+7.2,.12,.7,z1-4.95,z1-4.25);itb('dark',cx+6.25,cx+7.15,.7,1.1,z1-4.9,z1-4.3);
+    for(let x=x0+6;x<x1-3;x+=8)for(let z=z0+5;z<z1-2;z+=8)IE.push([x,15.96,z]);
+    R.lights=[[cx,12,2,1.4,'#ffe9c8',42],[x0+9,6,0,1.1,'#fff4e0',24],[x1-9,6,0,1.1,'#ffe2a0',24]];}
+  /* the lift cabin: a glass back wall looking out over Novaterra; the view slides down as the cabin climbs */
+  {const cx=15240,R=room('htlift',cx,0,4.4,4.4,3.0,{wall:'walnut',wts:1.2,floor:'marbleDk',fts:1.2,ceil:'ceilT',cts:.8,skirt:'gold'}),x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1;R.seats=[];
+    const mk=night=>makeTex(512,2048,(g,w,h)=>htLiftPaint(g,w,h,night),{repeat:false});HTL.lvT={d:mk(0),n:mk(1)};HTL.lv=new T.MeshBasicMaterial({map:HTL.lvT.d,toneMapped:false});
+    for(const t of[HTL.lvT.d,HTL.lvT.n]){t.repeat.set(1,.3);t.offset.set(0,0);}
+    const vm=new T.Mesh(new T.PlaneGeometry(4.2,2.9),HTL.lv);vm.position.set(cx,1.45,z0+.04);scene.add(vm);
+    HTL.ls=makeTex(64,512,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(12,16,22,.92)';g.fillRect(0,0,w,26);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,26,w,3);},{repeat:true});HTL.ls.repeat.set(1,1.2);
+    const sm=new T.Mesh(new T.PlaneGeometry(4.2,2.9),new T.MeshBasicMaterial({map:HTL.ls,transparent:true,depthWrite:false}));sm.position.set(cx,1.45,z0+.06);scene.add(sm);
+    for(const x of[x0+.05,x1-.05])itb('gold',Math.min(x,x+(x<cx?.06:-.06)),Math.max(x,x+(x<cx?.06:-.06)),.95,1.0,z0+.2,z1-.3);itb('gold',x0+.2,x1-.2,.95,1.0,z0+.12,z0+.18);
+    glow('#fff6e0',cx,2.98,0,3,.08,0,1.5);for(const x of[x0+.03,x1-.03])glow('#d8c7a0',x,1.5,0,3.6,2.4,x<cx?Math.PI/2:-Math.PI/2,.45);
+    itb('walnut',x0,x1,0,3,z1+.2,z1+.3,{col:1});
+    const tex=makeTex(256,128,()=>{},{repeat:false});glow(tex,cx,2.62,z1-.05,.8,.34,Math.PI,1.2);
+    const pn=new T.Mesh(new T.PlaneGeometry(.22,.5),new T.MeshBasicMaterial({color:0xffd166,toneMapped:false}));pn.position.set(x1-.05,1.3,z1-.6);pn.rotation.y=-Math.PI/2;scene.add(pn);
+    const dm=imat('gold'),L1=new T.Mesh(new T.BoxGeometry(1.4,2.8,.06),dm),R1=new T.Mesh(new T.BoxGeometry(1.4,2.8,.06),dm);L1.position.set(cx-.7,1.4,z1+.05);R1.position.set(cx+.7,1.4,z1+.05);scene.add(L1);scene.add(R1);
+    HTL.cab={R,cx,tex,L:L1,Rd:R1,open:0};R.doorTo={txt:()=>HTL.ride?L('Đang di chuyển…','Moving…'):L('Thang máy','Lift'),fn:()=>{}};R.lights=[[cx,2.5,0,.95,'#fff4e6',9]];}
+  /* corridor of a room floor: four doors on each side, the lifts at the front end, a window at the far end */
+  {const cx=15270,R=room('htcor',cx,0,7,36,3.2,{wall:'luxWall',wts:3.2,floor:'carpet',fts:1.6,ceil:'ceilT',cts:1.4,crown:'gold',skirt:'walnut'}),x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1;R.seats=[];
+    for(const a of[-1,1])itb('gold',cx+(a<0?-1.36:.01),cx+(a<0?-.01:1.36),0,2.78,z1-.03,z1+.06,{col:1});itb('marbleDk',cx-1.5,cx+1.5,2.78,2.9,z1-.05,z1+.06);
+    HTL.corSign=makeTex(512,128,()=>{},{repeat:false});glow(HTL.corSign,cx,2.55,z1-.07,1.8,.45,Math.PI,1.1);
+    apView(cx,1.6,z0+.06,4.4,2.4,0);itb('dark',x0+1,x1-1,0,.75,z0,z0+.1);itb('rugB',cx-1.2,cx+1.2,0,.014,z0+1,z1-1.5,{ts:2.2});for(let z=z0+3;z<z1-1;z+=4)IE.push([cx,3.16,z]);
+    for(let i=0;i<8;i++){const sd=i%2?1:-1,z=z1-6-Math.floor(i/2)*7.6,wx=sd<0?x0:x1;
+      const door=new T.Group();door.position.set(wx-sd*.02,0,z-.6);const leaf=new T.Mesh(new T.BoxGeometry(.08,2.3,1.2),imat('walnut'));leaf.position.set(-sd*.04,1.15,.6);door.add(leaf);
+      const hd=new T.Mesh(new T.CylinderGeometry(.018,.018,.3,8),imat('gold'));hd.position.set(-sd*.1,1.05,1.05);door.add(hd);scene.add(door);
+      itb('gold',Math.min(wx,wx-sd*.12),Math.max(wx,wx-sd*.12),0,2.42,z-.7,z-.62);itb('gold',Math.min(wx,wx-sd*.12),Math.max(wx,wx-sd*.12),0,2.42,z+.62,z+.7);itb('gold',Math.min(wx,wx-sd*.12),Math.max(wx,wx-sd*.12),2.32,2.42,z-.7,z+.7);
+      const pc=document.createElement('canvas');pc.width=256;pc.height=128;const pt=new T.CanvasTexture(pc);pt.encoding=T.sRGBEncoding;const plate=new T.Mesh(new T.PlaneGeometry(.5,.25),new T.MeshBasicMaterial({map:pt,toneMapped:false}));
+      plate.position.set(wx-sd*.03,1.75,z+1.05);plate.rotation.y=sd<0?Math.PI/2:-Math.PI/2;scene.add(plate);
+      const rd=new T.Mesh(new T.BoxGeometry(.04,.18,.11),imat('black'));rd.position.set(wx-sd*.03,1.3,z+.95);scene.add(rd);
+      const led=new T.Mesh(new T.PlaneGeometry(.06,.025),new T.MeshBasicMaterial({color:0xff3b3b,toneMapped:false}));led.position.set(wx-sd*.055,1.36,z+.95);led.rotation.y=plate.rotation.y;scene.add(led);
+      HTL.cor.slots.push({i,sd,x:wx,z,door,pc,pt,led,ang:0,want:0,no:0});act(R,wx-sd*1.0,z,1.4,()=>htSlotTxt(i),()=>htSlotUse(i));
+      glow('#ffe2a8',wx-sd*.05,2.3,z-1.6,.16,.22,sd<0?Math.PI/2:-Math.PI/2,1.4);if(i%2===0)pframe(paintingTex(i+5),wx-sd*.03,1.7,z-3.6,1.2,.8,sd<0?Math.PI/2:-Math.PI/2);}
+    for(const p of[[x0+.6,z0+.6],[x1-.6,z0+.6]])HK.plant(p[0],p[1],1);
+    R.doorTo={txt:()=>L('Thang máy · sảnh hoặc SkyPark','Lift · lobby or SkyPark'),fn:()=>htCorLift()};
+    R.lights=[[cx,2.8,z1-6,.85,'#fff1dc',14],[cx,2.8,0,.85,'#fff1dc',14],[cx,2.8,z0+6,.85,'#fff1dc',14]];}
+  IY=SIY;IHL=SIHL;}
+/* the lift's outside view, bottom (street) to top (sky): canvas y=h is the street */
+function htLiftPaint(g,w,h,night){const sk=g.createLinearGradient(0,0,0,h*.62);sk.addColorStop(0,night?'#050b1c':'#3f86cf');sk.addColorStop(1,night?'#24345a':'#d6e8f5');g.fillStyle=sk;g.fillRect(0,0,w,h);
+  for(let k=0;k<26;k++){g.fillStyle=night?'rgba(255,255,255,.7)':'rgba(255,255,255,.55)';if(night)g.fillRect(Math.random()*w,Math.random()*h*.5,1.5,1.5);else{g.beginPath();g.ellipse(Math.random()*w,Math.random()*h*.45,30+Math.random()*70,6+Math.random()*10,0,0,7);g.fill();}}
+  const hz=h*.62;const se=g.createLinearGradient(0,hz,0,h);se.addColorStop(0,night?'#13284a':'#86b9d6');se.addColorStop(1,night?'#0a1626':'#3d7fa3');g.fillStyle=se;g.fillRect(0,hz,w,h-hz);
+  for(let k=0;k<40;k++){const bw=14+Math.random()*40,bh=10+Math.random()*90,x=Math.random()*w;g.fillStyle=night?'#18233b':'#94a4b4';g.fillRect(x,hz-bh,bw,bh);if(night){g.fillStyle='rgba(255,214,140,.8)';for(let y=hz-bh+3;y<hz-2;y+=6)for(let xx=x+2;xx<x+bw-2;xx+=5)if(Math.random()<.3)g.fillRect(xx,y,2,2.5);}}
+  for(let k=0;k<70;k++){const bw=40+Math.random()*120,top=hz+40+Math.random()*(h-hz-260),x=Math.random()*w-40;g.fillStyle=night?'#111a2b':shade('#8e9aa6',rnd(-14,12));g.fillRect(x,top,bw,h-top);
+    g.fillStyle=night?'rgba(255,205,130,.75)':'rgba(255,255,255,.3)';for(let y=top+5;y<h;y+=10)for(let xx=x+4;xx<x+bw-4;xx+=8)if(Math.random()<.4)g.fillRect(xx,y,3.5,4.5);}
+  g.fillStyle=night?'#0d1a14':'#5d8a4a';g.fillRect(0,h-120,w,120);for(let k=0;k<30;k++){g.fillStyle=night?'#122319':shade('#3f7a35',rnd(-10,10));g.beginPath();g.arc(Math.random()*w,h-100+Math.random()*90,10+Math.random()*16,0,7);g.fill();}
+  g.fillStyle=night?'#2a2f38':'#d8d2c6';g.fillRect(0,h-40,w,40);}
+/* ---------- SKYSHIP HOTEL: logic (booking at reception, key card, lifts with a ride, corridor doors, the SkyPark up in the world, the pool) ---------- */
+const htTN=t=>L(HTL.T[t].n[0],HTL.T[t].n[1]);
+function htGuest(){return !!(save.htl&&save.htl.left>0);}
+const htFL=f=>f<=1?'L':f>=57?'SP':String(f),htAlt=f=>Math.round(f<=1?0:f>=57?HTL.YD-HTL.Y0:f*2.85);
+function htStay(){const s=save.htl;if(!s)return'';const h=Math.max(1,Math.ceil(s.left));return L('còn '+h+' giờ trong game · trả phòng 12:00 trưa','about '+h+' game hours left · check-out at 12:00 noon');}
+function htGo(id,x,z,h,cb){fade(()=>{if(HTL.up)htUpOff();P.sit=null;P.inside=id;P.x=x;P.z=z;P.y=0;P.vy=0;P.h=h;cam.yaw=h;camera.position.set(x-Math.sin(h)*3,2,z-Math.cos(h)*3);if(cb)cb();});}
+/* booking */
+function htBook(t){const tp=HTL.T[t],s=save.htl,h=tod.hour;if(s&&s.left>0&&s.t===t){s.left+=24;writeSave();closeShop();banner(L('GIA HẠN THÊM 1 ĐÊM','ONE MORE NIGHT'),L('Phòng ','Room ')+s.no+' · '+htStay(),3.2);return;}
+  const f=tp.f0+Math.floor(Math.random()*(tp.f1-tp.f0+1)),no=String(t==='pr'?f*100+1:f*100+1+Math.floor(Math.random()*8));
+  save.htl={t,f,no,left:h<6?12-h:36-h};HTL.lh=h;writeSave();closeShop();htCard(no,t,f);
+  banner(L('NHẬN PHÒNG THÀNH CÔNG','CHECKED IN'),htTN(t)+' · '+L('phòng ','room ')+no+' · '+L('tầng ','floor ')+f+' · '+L('đi thang máy bên trái sảnh','take the lifts on the left'),4.4);}
+function htCheckout(){if(!save.htl)return;save.htl=null;writeSave();closeShop();sfx('door');banner(L('ĐÃ TRẢ PHÒNG','CHECKED OUT'),L('Cảm ơn quý khách · hẹn gặp lại ở Skyship','Thank you · see you again at Skyship'),2.6);}
+/* the key card handed over at the desk: a gold card slides up, turns and shows the room number */
+function htCard(no,t,f){if(!HTL.ov){const d=HTL.ov=document.createElement('div');d.style.cssText='position:absolute;left:50%;bottom:16%;z-index:41;pointer-events:none;perspective:900px;transform:translateX(-50%);display:none';
+    d.innerHTML='<div class="c" style="width:300px;height:186px;border-radius:16px;padding:18px 20px;box-sizing:border-box;background:linear-gradient(135deg,#f6dc8c,#c9a24a 45%,#8a6a2a);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6);color:#1b1408;font:800 15px Inter,system-ui,sans-serif;transition:transform .7s cubic-bezier(.2,.9,.3,1.2),opacity .5s;transform:translateY(160px) rotateY(80deg);opacity:0"><div style="letter-spacing:.32em;font-size:22px">SKYSHIP</div><div style="font-size:11px;letter-spacing:.2em;opacity:.8">★★★★★ NOVATERRA</div><div class="n" style="font-size:44px;margin-top:14px;letter-spacing:.04em"></div><div class="s" style="font-size:12px;opacity:.85"></div><div style="position:absolute;right:18px;top:18px;width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#fff3c4,#b8913a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)"></div></div>';root.appendChild(d);}
+  const d=HTL.ov,c=d.querySelector('.c');d.querySelector('.n').textContent=no;d.querySelector('.s').textContent=htTN(t)+' · '+L('Tầng ','Floor ')+f;d.style.display='block';sfx('beep');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform='translateY(0) rotateY(0deg)';c.style.opacity='1';}));
+  clearTimeout(HTL.ovT);HTL.ovT=setTimeout(()=>{c.style.transform='translateY(40px) rotateY(0deg) scale(.6)';c.style.opacity='0';setTimeout(()=>{d.style.display='none';c.style.transform='translateY(160px) rotateY(80deg)';},600);},3600);}
+const HT_TK=500;
+SHOPS.htdesk={n:L('Lễ tân · Khách sạn Skyship ★★★★★','Reception · Skyship Hotel ★★★★★'),get items(){const out=[],s=save.htl,g=htGuest();
+  if(g)out.push({n:'🪪 '+L('Phòng của bạn: ','Your room: ')+s.no+' · '+htTN(s.t),d:htStay()+L(' · thang máy bên trái sảnh',' · lifts on the left of the lobby'),p:0,label:'✓',dis:true,fn:()=>{}});
+  for(const t in HTL.T){const tp=HTL.T[t],ext=g&&s.t===t;out.push({n:(t==='pr'?'👑 ':'🛏 ')+htTN(t)+' · '+fmt$(tp.p)+L(' / đêm',' / night')+(ext?L(' · gia hạn',' · extend'):''),d:L(tp.d[0],tp.d[1]),p:tp.p,fn:()=>htBook(t)});}
+  out.push({n:'👀 '+L('Xem thử các hạng phòng','Look at the rooms first'),d:L('Miễn phí · đi xem từng phòng mẫu','Free · walk through each show room'),p:0,label:L('Xem','View'),fn:()=>{shopOpen='httour';}});
+  if(!g)out.push({n:'🔭 '+L('Vé đài quan sát SkyPark · ','SkyPark observation deck · ')+fmt$(HT_TK),d:L('Lên 166 m ngắm toàn cảnh Novaterra · hồ bơi chỉ dành cho khách lưu trú','Up to 166 m for the view over Novaterra · the pool is for hotel guests'),p:HTL.tk?0:HT_TK,label:HTL.tk?'✓':null,dis:!!HTL.tk,
+    fn:()=>{HTL.tk=true;closeShop();banner(L('VÉ SKYPARK','SKYPARK TICKET'),L('Đi thang máy bên trái sảnh lên tầng 57','Take the lifts on the left up to floor 57'),3);}});
+  if(g)out.push({n:'🧳 '+L('Trả phòng','Check out'),d:L('Trả thẻ phòng · không hoàn tiền','Hand back the key card · no refund'),p:0,label:L('Trả','Out'),fn:htCheckout});return out;}};
+SHOPS.httour={n:L('Xem phòng mẫu · Skyship','Show rooms · Skyship'),get items(){const out=[];for(const t in HTL.T)out.push({n:'👀 '+htTN(t)+' · '+fmt$(HTL.T[t].p)+L(' / đêm',' / night'),d:L(HTL.T[t].d[0],HTL.T[t].d[1]),p:0,label:L('Xem','View'),fn:()=>{closeShop();htEnterRoom(t,true);}});
+  out.push({n:L('← Quay lại','← Back'),d:'',p:0,label:'←',fn:()=>{shopOpen='htdesk';}});return out;}};
+/* lifts */
+function htCabDraw(txt,arrow){const c=HTL.cab.tex.image,g=c.getContext('2d');g.fillStyle='#05070b';g.fillRect(0,0,256,128);g.fillStyle='#ffd166';g.font='800 70px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText((arrow||'')+' '+txt,128,68);HTL.cab.tex.needsUpdate=true;}
+function htView(f){const night=tod.hour<6||tod.hour>18.6,t=night?HTL.lvT.n:HTL.lvT.d;if(HTL.lv.map!==t){HTL.lv.map=t;HTL.lv.needsUpdate=true;}t.offset.y=clamp(f/57,0,1)*.7;HTL.ls.offset.y=f*.55;}
+function htRide(f0,f1,cb){if(HTL.ride||APX.ride)return;const cab=HTL.cab;cab.open=.9;htCabDraw(htFL(f0),'');htView(f0);
+  htGo('htlift',cab.cx,-.7,Math.PI,()=>{HTL.ride={f0,f1,t:0,st:'close',dur:Math.min(9,3+Math.abs(f1-f0)*.1),cb};sfx('door');});}
+function htRideTick(dt){const r=HTL.ride;if(!r)return;const cab=HTL.cab;r.t+=dt;
+  if(r.st==='close'){cab.open=Math.max(0,cab.open-dt*1.4);if(cab.open<=0){r.st='move';r.t=0;apHum(true);}}
+  else if(r.st==='move'){const u=Math.min(1,r.t/r.dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,fl=r.f0+(r.f1-r.f0)*e,f=Math.round(fl),ar=r.f1>r.f0?'▲':'▼';htView(fl);
+    if(f!==r.lf){r.lf=f;htCabDraw(htFL(f),ar);apHud(true,ar+' '+htFL(f),'SKYSHIP · '+htAlt(f)+' m');}
+    try{cam.shake=Math.max(cam.shake||0,.01+.018*Math.sin(u*Math.PI));}catch(_){}if(u>=1){r.st='ding';r.t=0;apHum(false);apDing();htCabDraw(htFL(r.f1),'');apHud(true,htFL(r.f1),r.f1>=57?'SKYPARK':L('Đã tới','Arrived'));}}
+  else if(r.st==='ding'){cab.open=Math.min(1,cab.open+dt*1.6);if(r.t>.75&&!r.done){r.done=true;const cb=r.cb;setTimeout(()=>{HTL.ride=null;apHud(false);},420);if(cb)cb();}}
+  cab.L.position.x=cab.cx-.7-cab.open*.66;cab.Rd.position.x=cab.cx+.7+cab.open*.66;}
+function htLiftTxt(){if(htGuest())return L('Thang máy · lên phòng ','Lift · up to room ')+save.htl.no+L(' hoặc SkyPark',' or the SkyPark');if(HTL.tk)return L('Thang máy · lên đài quan sát SkyPark','Lift · up to the SkyPark deck');return L('Thang máy · cần thẻ phòng (nhận ở lễ tân)','Lift · needs a key card (from reception)');}
+function htSkyOpt(f){const o=[];if(htGuest())o.push({t:L('☀ SkyPark · tầng 57 · hồ bơi vô cực','☀ SkyPark · floor 57 · infinity pool'),hi:1,fn:()=>htRide(f,57,()=>htToSky(1,false))});
+  else if(HTL.tk)o.push({t:L('🔭 Đài quan sát SkyPark · tầng 57','🔭 SkyPark observation deck · floor 57'),hi:1,fn:()=>htRide(f,57,()=>htToSky(2,true))});return o;}
+function htLobbyLift(){if(!htGuest()&&!HTL.tk){sfx('block');apPrompt(L('🔒 Cần thẻ phòng · nhận phòng hoặc mua vé SkyPark ở quầy lễ tân','🔒 Needs a key card · check in or buy a SkyPark ticket at reception'),2.4);return;}
+  const o=[];if(htGuest()){const s=save.htl;o.push({t:L('🛏 Phòng ','🛏 Room ')+s.no+L(' · tầng ',' · floor ')+s.f,hi:1,fn:()=>htRide(1,s.f,()=>htArrive())});}
+  apPick(L('Thang máy Skyship · đi đâu?','Skyship lift · where to?'),o.concat(htSkyOpt(1)));}
+function htArrive(){const s=save.htl;if(!s)return htToLobby();if(HTL.T[s.t].priv)htEnterRoom(s.t,false);else htToCor(s.f,true);}
+function htToLobby(){const R=ROOMS.htlobby;P.outside={x:HTL.door.x,z:HTL.door.z-1.2,h:0};HTL.cur=null;apGo('htlobby',R.x0+3.4,0,Math.PI/2);}
+function htCorLift(){const s=save.htl,f=HTL.cor.f;apPick(L('Thang máy · đi đâu?','Lift · where to?'),[{t:L('⬇ Sảnh (tầng L)','⬇ Lobby (floor L)'),hi:1,fn:()=>htRide(f,1,htToLobby)}].concat(htSkyOpt(f)));}
+/* corridor and doors */
+function htCorDraw(){const C=HTL.cor,mine=save.htl&&save.htl.f===C.f?save.htl.no:null;
+  for(const s of C.slots){const no=String(C.f*100+1+s.i);s.no=no;const g=s.pc.getContext('2d');g.fillStyle='#14161a';g.fillRect(0,0,256,128);g.strokeStyle='#c9a227';g.lineWidth=5;g.strokeRect(4,4,248,120);g.textAlign='center';g.fillStyle='#ffd166';
+    g.font='800 56px Inter,system-ui,sans-serif';g.fillText(no,128,66);g.font='700 20px Inter,system-ui,sans-serif';g.fillStyle='#e9eef2';g.fillText(no===mine?L('PHÒNG CỦA BẠN','YOUR ROOM'):'SKYSHIP',128,104);s.pt.needsUpdate=true;
+    s.led.material.color.set(no===mine?0xc1f354:0xff3b3b);s.ang=s.want=0;s.door.rotation.y=0;}
+  const c=HTL.corSign.image,g=c.getContext('2d');g.fillStyle='#0b0d12';g.fillRect(0,0,512,128);g.fillStyle='#ffd166';g.textAlign='center';g.font='800 54px Inter,system-ui,sans-serif';g.fillText(L('TẦNG ','FLOOR ')+C.f,256,62);g.font='700 24px Inter,system-ui,sans-serif';g.fillStyle='#e9eef2';g.fillText('SKYSHIP ★★★★★',256,104);HTL.corSign.needsUpdate=true;}
+function htToCor(f,fromLift,slot){HTL.cor.f=f;htCorDraw();const R=ROOMS.htcor,cx=(R.x0+R.x1)/2;HTL.cur=null;if(slot)apGo('htcor',slot.x-slot.sd*1.35,slot.z,slot.sd<0?Math.PI/2:-Math.PI/2);else apGo('htcor',cx,R.z1-2.6,Math.PI);
+  if(fromLift&&save.htl)setTimeout(()=>apPrompt(L('Phòng ','Room ')+save.htl.no+L(' · đèn xanh ở cửa',' · the door with the green light'),2.4),700);}
+function htSlotTxt(i){const s=HTL.cor.slots[i];return save.htl&&save.htl.no===s.no&&htGuest()?L('💳 Quẹt thẻ · vào phòng ','💳 Swipe your card · enter room ')+s.no:L('🔒 Phòng ','🔒 Room ')+s.no+L(' · có khách',' · occupied');}
+function htSlotUse(i){const s=HTL.cor.slots[i];if(!(save.htl&&save.htl.no===s.no&&htGuest())){sfx('block');s.led.material.color.set(0xff3b3b);s.blink=1.2;apPrompt(L('Thẻ không đúng · cửa vẫn khoá','Wrong card · the door stays locked'),1.4);return;}
+  if(HTL.swipe)return;sfx('beep');s.led.material.color.set(0x38ff8a);apPrompt(L('💳 Bíp! Mở khoá','💳 Beep! Unlocked'),1);s.want=1;HTL.swipe={s,t:0};}
+/* rooms */
+function htEnterRoom(t,tour){const tp=HTL.T[t],R=ROOMS[tp.room];HTL.cur={t,tour:!!tour};
+  apGo(tp.room,(R.x0+R.x1)/2,R.z1-2.3,Math.PI,()=>{if(tour)banner(L('Phòng mẫu · ','Show room · ')+htTN(t),L('Đi xem thoải mái · ra cửa bấm E để về sảnh','Look around · press E at the door to go back to the lobby'),3.4);
+    else banner(L('Phòng ','Room ')+save.htl.no+' · '+htTN(t),L('Chào mừng quý khách · ','Welcome · ')+htStay(),3);});}
+function htRoomDoorTxt(){const c=HTL.cur;if(!c||c.tour)return L('Rời phòng mẫu · về sảnh','Leave the show room · back to the lobby');if(HTL.T[c.t].priv)return L('Thang máy riêng · sảnh hoặc SkyPark','Private lift · lobby or SkyPark');return L('Ra hành lang · tầng ','Out to the corridor · floor ')+(save.htl?save.htl.f:'');}
+function htRoomDoor(){const c=HTL.cur,s=save.htl;if(!c||c.tour||!s){htToLobby();return;}
+  if(HTL.T[c.t].priv){apPick(L('Thang máy riêng · đi đâu?','Private lift · where to?'),[{t:L('⬇ Sảnh (tầng L)','⬇ Lobby (floor L)'),hi:1,fn:()=>htRide(s.f,1,htToLobby)}].concat(htSkyOpt(s.f)));return;}
+  sfx('door');HTL.cor.f=s.f;htCorDraw();htToCor(s.f,false,HTL.cor.slots.find(q=>q.no===s.no));}
+for(const t in HTL.T){const R=ROOMS[HTL.T[t].room];if(R)R.doorTo={txt:htRoomDoorTxt,fn:htRoomDoor};}
+function htSleep(){if(stars>0){apPrompt(L('Cắt đuôi cảnh sát trước đã','Lose the police first'));return;}const h=tod.hour,night=h>=19||h<6;
+  fade(()=>{if(night){if(save.htl)save.htl.left-=(8-tod.hour+24)%24;tod.hour=8;HTL.lh=8;todApply();}P.hp=maxHp();save.hunger=Math.max(save.hunger||0,70);writeSave();});
+  banner(night?L('Chào buổi sáng!','Good morning!'):L('Một giấc ngủ trưa','A nice nap'),(night?L('Ngủ tới 8 giờ sáng · ','Slept until 8 AM · '):'')+L('hồi đầy máu · đã lưu game','full health · game saved'),3);}
+/* the SkyPark, up in the world */
+function htToSky(i,obs){const Lh=HTL.lifts[i];fade(()=>{HTL.up=true;HTL.obsOnly=!!obs;for(const c of HTL.cols)c.off=true;P.inside=null;curDoor=null;P.sit=null;P.x=Lh.x;P.z=Lh.z;P.y=HTL.YD;P.vy=0;P.h=Math.PI/2;cam.yaw=Math.PI/2;
+    camera.position.set(P.x-4,HTL.YD+2.5,P.z);sfx('door');banner('SKYPARK · '+Math.round(HTL.YD-HTL.Y0)+' m',obs?L('Đài quan sát phía đông · ngắm toàn cảnh Novaterra','East observation deck · the whole of Novaterra'):L('Hồ bơi vô cực · cứ đi thẳng xuống nước để bơi','Infinity pool · just walk into the water to swim'),3.4);});}
+function htUpOff(){HTL.up=false;HTL.obsOnly=false;for(const c of HTL.cols)c.off=false;if(P.swim)swimEnd();}
+function htSkyDown(){htRide(57,1,htToLobby);}
+HTL.solid=()=>HTL.sol||(HTL.sol=HTL.lifts.map(l=>({x0:l.x0,x1:l.x1,z0:l.z0,z1:l.z1})).concat([{x0:2292,x1:2338,z0:-677,z1:-663},{x0:2205,x1:2248,z0:-669.3,z1:-667.9}]));
+function htClamp(){let x=clamp(P.x,HTL.XA+1.6,HTL.XB-1.4);if(HTL.obsOnly)x=Math.max(x,HTL.OBS+.6);const hw=Math.max(.4,htHW(x)-.85);let z=clamp(P.z,HTL.ZC-hw,HTL.ZC+hw);
+  for(const b of HTL.solid()){const m=.4,ex=Math.min(x-(b.x0-m),(b.x1+m)-x),ez=Math.min(z-(b.z0-m),(b.z1+m)-z);if(ex>0&&ez>0){if(ex<ez)x=x-b.x0<b.x1-x?b.x0-m:b.x1+m;else z=z-b.z0<b.z1-z?b.z0-m:b.z1+m;}}
+  for(const[tx,tz]of HTL.tubs){const dx=x-tx,dz=z-tz,d=Math.hypot(dx,dz);if(d<2.9&&d>1e-4){x=tx+dx/d*2.9;z=tz+dz/d*2.9;}}
+  P.x=x;P.z=z;}
+/* swimming in the infinity pool: same controls as the sea (Space up, C down, Shift fast), climb out on any side but the infinity edge */
+function htSwim(dt,fwd,side,up,sprint){if(!htInPool(P.x,P.z)){if(P.swim){swimEnd();if(P.y<HTL.YD){P.y=HTL.YD;P.vy=0;}}return false;}
+  const p=HTL.P,surf=HTL.WY-.42,fl=HTL.PF;if(!P.swim){if(P.y>HTL.WY-.6){htSplash(P.x,P.z,12,.8);}P.swim=true;P.vy=0;sfx('swish');}
+  const down=K('c')||(MOBILE&&tb.block),y=cam.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);let mx=fx*fwd+rx*side,mz=fz*fwd+rz*side;const n=hyp(mx,mz);let spd=0;const under=P.y<surf-.3;
+  if(n>.05){spd=(sprint?4.3:2.6)*Math.min(1,n);mx/=n;mz/=n;P.x+=mx*spd*dt;P.z+=mz*spd*dt;P.h=lerpA(P.h,Math.atan2(mx,mz),1-Math.exp(-6*dt));if(Math.random()<dt*3&&!under)htSplash(P.x,P.z,2,.35);}
+  const vy=up?2.4:down?-2.4:(P.y<surf-.15?.35:0);P.y=Math.min(surf,Math.max(fl+.35,P.y+vy*dt));if(!up&&!down&&P.y>surf-.15)P.y+=(surf-P.y)*Math.min(1,dt*6);
+  P.z=Math.max(P.z,p.z0+.4);
+  if(n>.05&&P.y>surf-.6&&((P.x<p.x0+.3&&mx<-.3)||(P.x>p.x1-.3&&mx>.3)||(P.z>p.z1-.3&&mz>.3))){swimEnd();P.x=clamp(P.x,p.x0-.6,p.x1+.6);if(P.x>p.x0&&P.x<p.x1)P.z=p.z1+.6;P.y=HTL.YD;P.vy=0;sfx('swish');return false;}
+  P.x=clamp(P.x,p.x0+.2,p.x1-.2);P.z=Math.min(P.z,p.z1-.2);
+  P.moving=spd;const tp=up?1.0:down?2.05:1.42;P.swP+=(tp-P.swP)*Math.min(1,dt*4);
+  const s=Math.sin(P.swP)*.85;P.H.root.rotation.order='YXZ';P.H.root.position.set(P.x-Math.sin(P.h)*s,P.y,P.z-Math.cos(P.h)*s);P.H.root.rotation.set(P.swP,P.h,0);animHuman(P.H,dt,spd>0?spd*1.5:1.4,time);
+  if(under){P.o2-=dt/150;if(P.o2<.25&&Math.floor(time*2)%4===0)showPrompt(L('Sắp hết dưỡng khí! Giữ Space để nổi lên','Low on air! Hold Space to swim up'),.6);}else P.o2=Math.min(1,P.o2+dt/1.5);
+  if(P.o2<=0){P.o2=0;P.hp-=12*dt;flashT=.2;if(P.hp<=0){P.o2=1;swimEnd();htUpOff();wasted();return true;}}
+  if(P.hp<maxHp())P.hp=Math.min(maxHp(),P.hp+dt*3);
+  if(!HTL.swimTip){HTL.swimTip=1;banner(L('Hồ bơi vô cực · 166 m','Infinity pool · 166 m'),MOBILE?L('Nút nhảy: nổi lên · nút đỡ: lặn · bơi tới mép bể để leo lên','Jump: swim up · Block: dive · swim to the side to climb out'):L('Giữ C: lặn · Space: nổi · Shift: bơi nhanh · bơi tới mép bể để leo lên','Hold C: dive · Space: up · Shift: fast · swim to the side to climb out'),3.6);}
+  return true;}
+function htSplash(x,z,n,pow){for(let k=0;k<n;k++){const q=SPL.L[SPL.i++%SPL.n],a=Math.random()*6.283,s=(1+Math.random()*2)*pow;q.t=0;q.x=x;q.y=HTL.WY;q.z=z;q.vx=Math.cos(a)*s;q.vz=Math.sin(a)*s;q.vy=(2+Math.random()*3)*pow;}}
+function htOption(){if(!HTL.built||P.car||P.plane||P.boat)return null;if(!HTL.up)return null;const near=(x,z,r)=>hyp(P.x-x,P.z-z)<r;
+  if(P.swim)return null;
+  for(const Lh of HTL.lifts)if(near(Lh.x,Lh.z,2.4))return{k:'E',txt:L('Thang máy · xuống sảnh khách sạn','Lift · down to the hotel lobby'),fn:htSkyDown};
+  if(!HTL.obsOnly){if(near(HTL.bar.x,HTL.bar.z,3.4))return{k:'E',txt:L('Sky Bar · cocktail $50 (+40 máu)','Sky Bar · a cocktail $50 (+40 HP)'),fn:()=>{if(save.money<50){showPrompt(L('Không đủ tiền','Not enough money'),1.2);return;}save.money-=50;eat(10);heal(40);sfx('pop');showPrompt(L('🍹 Cocktail hoàng hôn trên 166 m! +40 máu','🍹 A sunset cocktail at 166 m! +40 HP'),2.2);}};
+    if(near(HTL.rest.x,HTL.rest.z,3.6))return{k:'E',txt:L('Nhà hàng Mây · bữa tối $150 (no bụng, hồi đầy máu)','Cloud Dining · dinner $150 (full, full health)'),fn:()=>{if(save.money<150){showPrompt(L('Không đủ tiền','Not enough money'),1.2);return;}save.money-=150;eat(100);P.hp=maxHp();sfx('cash');banner(L('Nhà hàng Mây','Cloud Dining'),L('Bữa tối nhìn ra cả Novaterra · no bụng, hồi đầy máu','Dinner over all of Novaterra · full, full health'),2.6);}};
+    for(const[x,z]of HTL.tubs)if(near(x,z,3.6))return{k:'E',txt:L('Bồn nước nóng · ngâm mình (+50 máu)','Hot tub · a soak (+50 HP)'),fn:()=>{heal(50);sfx('bounce');showPrompt(L('🫧 Ấm quá! +50 máu','🫧 So warm! +50 HP'),1.6);}};
+    const p=HTL.P;if(P.x>p.x0&&P.x<p.x1&&P.z>-685.6&&P.z<-681.6)return{k:'E',txt:L('Ghế tắm nắng · nằm nghỉ (+30 máu)','Sun lounger · lie down (+30 HP)'),fn:()=>{heal(30);sfx('swish');showPrompt(L('😎 Nắng đẹp quá! +30 máu','😎 Lovely sun! +30 HP'),1.6);}};}
+  for(const[x,z]of HTL.scopes)if(near(x,z,1.7))return{k:'E',txt:L('Kính thiên văn · ngắm cảnh','Telescope · look around'),fn:()=>showPrompt(L('🔭 Thấy cả núi Novaterra, Tháp Thiên Vân, sân bay hoa sen và Nexus City bên kia biển','🔭 Novaterra Peak, Thien Van Tower, the lotus airport and Nexus City across the sea'),3.2)};
+  return null;}
+function htTick(dt){htRideTick(dt);
+  if(HTL.swipe){const w=HTL.swipe;w.t+=dt;if(w.t>.75&&!w.done){w.done=true;htEnterRoom(save.htl.t,false);}if(w.t>1.4)HTL.swipe=null;}
+  if(P.inside==='htcor')for(const s of HTL.cor.slots){if(s.ang!==s.want){s.ang+=Math.sign(s.want-s.ang)*Math.min(Math.abs(s.want-s.ang),dt*2.2);s.door.rotation.y=-s.sd*s.ang*1.35;}if(s.blink){s.blink-=dt;if(s.blink<=0){s.blink=0;s.led.material.color.set(save.htl&&save.htl.no===s.no?0xc1f354:0xff3b3b);}}}
+  {const s=save.htl,h=tod.hour;if(s){if(HTL.lh!=null){let dh=h-HTL.lh;if(dh<0)dh+=24;if(dh<14)s.left-=dh;}if(s.left<=0){save.htl=null;writeSave();banner(L('ĐÃ TỚI GIỜ TRẢ PHÒNG','CHECK-OUT TIME'),L('12:00 trưa · cảm ơn quý khách đã ở Skyship','12:00 noon · thank you for staying at Skyship'),3.4);}}HTL.lh=h;}
+  if(!HTL.built)return;const vis=HTL.g&&NVX.grp.visible;
+  if(vis){HTL.ripT+=dt;if(HTL.rip){HTL.rip.offset.x=HTL.ripT*.02;HTL.rip.offset.y=Math.sin(HTL.ripT*.3)*.05;}if(HTL.caus){HTL.caus.offset.x=HTL.ripT*.035;HTL.caus.offset.y=HTL.ripT*.02;}
+    for(const j of HTL.jets){const k=.75+.25*Math.sin(time*2.2+j.ph);j.m.scale.y=j.h*k;j.m.position.y=j.b+j.h*k/2;}}
+  if(HTL.up){if(P.inside||P.car||P.plane||P.boat||Math.abs(P.x-2295)>200||Math.abs(P.z-HTL.ZC)>80||P.y<HTL.YD-8)htUpOff();else if(P.swim&&Math.floor(time*2)!==HTL.st){HTL.st=Math.floor(time*2);}}}
+/* map: the towers and the SkyPark on Novaterra's map */
+function htMap(g,X,Z,K){g.fillStyle='#e9edf0';g.beginPath();for(let x=HTL.XA;x<=HTL.XB;x+=4)g.lineTo(X(x),Z(HTL.ZC-htHW(x)));for(let x=HTL.XB;x>=HTL.XA;x-=4)g.lineTo(X(x),Z(HTL.ZC+htHW(x)));g.closePath();g.fill();
+  g.fillStyle='#4fc3ec';const p=HTL.P;g.fillRect(X(p.x0),Z(p.z0),(p.x1-p.x0)*K,(p.z1-p.z0)*K);g.fillStyle='#b9c3cc';g.fillRect(X(2148),Z(-667),244*K,37*K);g.fillStyle='#d8d2c6';g.fillRect(X(2205),Z(-630),130*K,45*K);}
 /* ---------- NOVATERRA RESIDENCES: logic (reception sale, lifts with a ride, key-card doors, flat exits, ticking) ---------- */
 const apTw=()=>(curDoor&&curDoor.tw)||'A';
 const apFloorL=f=>f<=1?'L':String(f);
@@ -5567,7 +5795,7 @@ for(const t in APX.T)SHOPS['ap_'+t]={n:L(APX.T[t].n[0],APX.T[t].n[1])+' · '+fmt
 function apBuy(u){if(apOwn(u.id))return;if(!Array.isArray(save.nvApt))save.nvApt=[];save.nvApt.push(u.id);writeSave();closeShop();sfx('cash');
   banner(L('CHÚC MỪNG! CĂN ','CONGRATULATIONS! FLAT ')+u.lab,L('Thẻ căn hộ đã vào túi đồ (I). ','Your key card is in your bag (I). ')+(APX.T[u.t].priv?L('Đi thang máy riêng (vàng) bên phải sảnh','Take the private lift (gold) on the right of the lobby'):L('Đi thang máy cư dân bên trái sảnh lên tầng '+u.f,'Take the residents\' lift on the left of the lobby to floor '+u.f)),5);}
 /* per frame: the ride, doors, flat lights and animations, the day or night view */
-function aptTick(dt){apRideTick(dt);
+function aptTick(dt){apRideTick(dt);htTick(dt);
   if(APX.swipe){const w=APX.swipe;w.t+=dt;if(w.t>.75&&!w.done){w.done=true;apEnterUnit(w.u);}if(w.t>1.4)APX.swipe=null;}
   for(const s of APX.cor.slots){if(s.ang!==s.want){s.ang+=Math.sign(s.want-s.ang)*Math.min(Math.abs(s.want-s.ang),dt*2.2);s.door.rotation.y=-s.sd*s.ang*1.35;}if(s.blink){s.blink-=dt;if(s.blink<=0){s.blink=0;s.led.material.color.set(s.u&&apOwn(s.u.id)?0xc1f354:0xff3b3b);}}}
   const night=tod.hour<6||tod.hour>18.6;if((APVM.map===APVIEW.n)!==night){APVM.map=night?APVIEW.n:APVIEW.d;APVM.needsUpdate=true;}
@@ -6525,6 +6753,7 @@ const NVX=(()=>{
   {for(const R of X.roads){if(R.kind!=='blvd'&&R.kind!=='hill')continue;for(let i=3;i<R.pts.length-1;i+=4){for(const sd of[-1,1]){const p=R.pts[i],t=R.tan[i],o=R.w/2+3.4,x=p[0]-t[1]*o*sd,z=p[1]+t[0]*o*sd;if(oget(x,z)&&roadNear(x,z,2))continue;if(Math.abs(x-nvCanX(z))<CW+3)continue;X.trees.push([x,heightAt(x,z),z,rr(.8,1.15)]);}}}
     let tries=0;while(X.trees.length<(MOBILE?650:1300)&&tries<14000){tries++;const x=rr(NV.x0+20,NV.x1-20),z=rr(NV.z0+20,NV.z1-20);if(oget(x,z)&&!(Math.hypot(x-MC.x,z-MC.z)<MC.R-25))continue;if(roadNear(x,z,4)||orK(x,z)>0||Math.abs(x-nvCanX(z))<CW+6||Math.hypot(x-D.x,z-D.z)<160)continue;const y=heightAt(x,z);if(y<1.2||y>215)continue;
       if(X.blds.some(b=>Math.abs(b.x-x)<b.hw+b.hd+2&&Math.abs(b.z-z)<b.hw+b.hd+2))continue;X.trees.push([x,y,z,rr(.8,1.4)]);}
+    X.trees=X.trees.filter(t=>!htRes(t[0],t[2]));
     for(const[x,y,z,s]of X.trees){const pine=y>60;vcyl(x,y-.2,y+2.2*s,z,.22*s,'#5a3d26',CYL6);if(pine){VC.push({geo:CONE,pos:[x,y+5*s,z],scale:[2.2*s,6.5*s,2.2*s],color:'#2f5a2e'});}else VC.push({geo:ICO,pos:[x,y+3.6*s,z],scale:[2.4*s,2.1*s,2.4*s],color:rp(['#4f8a3c','#5f9a44','#3f7a35'])});addCol({t:'c',x,z,r:.4});}}
   /* ---------- merge everything into a handful of meshes ---------- */
   for(const k in FB){const gb=FB[k];if(!gb.p.length)continue;const m=new T.Mesh(gb.geo(),FAC[k]||FAC.glassBlue);m.castShadow=Q.shadows;m.receiveShadow=Q.shadows;grp.add(m);}
@@ -6831,6 +7060,123 @@ function napTick(dt){if(!NAP.built)return;const G=NAP.grp;G.visible=NAP.wat.visi
   else if(tr.st==='takeoff'){tr.spd=Math.min(84,tr.spd+3*dt);tr.z+=tr.spd*dt;if(tr.spd>60){tr.p+=(.13-tr.p)*Math.min(1,dt);tr.y+=Math.sin(tr.p)*tr.spd*dt;}if(tr.z>2600){tr.st='wait';tr.t=55;tr.g.visible=false;}}
   if(tr.st!=='wait'){poseP(tr);tr.strobe.visible=blink;}}
 napBuild();
+/* ===================== SKYSHIP HOTEL: the outside (three towers, the SkyPark boat with its infinity pool, podium lobby, porte-cochère,
+   forecourt fountain). Everything sits in HTL.g inside NVX.grp. Colliders in HTL.cols are switched off while the player is up on the SkyPark. ===================== */
+function htBuild(){if(HTL.built)return;HTL.built=true;const G=new T.Group();NVX.grp.add(G);HTL.g=G;
+  const{X,ZC,TD,Y0,YT,YD,XA,XB}=HTL,PL=HTL.P,z0=ZC-TD,z1=ZC+TD,B=new T.BoxGeometry(1,1,1),CY=new T.CylinderGeometry(1,1,1,16),CO=new T.ConeGeometry(1,1,10),SP=new T.SphereGeometry(1,12,8),VC=[],EM=[];
+  const bx=(x0,x1,y0,y1,a,b,c)=>VC.push({geo:B,pos:[(x0+x1)/2,(y0+y1)/2,(a+b)/2],scale:[x1-x0,y1-y0,b-a],color:c}),
+    em=(x0,x1,y0,y1,a,b,c)=>EM.push({geo:B,pos:[(x0+x1)/2,(y0+y1)/2,(a+b)/2],scale:[Math.max(.01,x1-x0),Math.max(.01,y1-y0),Math.max(.01,b-a)],color:c||'#fff3d6'}),
+    cy=(x,y0,y1,z,r,c,g)=>VC.push({geo:g||CY,pos:[x,(y0+y1)/2,z],scale:[r,y1-y0,r],color:c}),
+    col=(x0,x1,a,b,h)=>HTL.cols.push(addCol({t:'b',x0,x1,z0:a,z1:b,h})),colC=(x,z,r)=>HTL.cols.push(addCol({t:'c',x,z,r})),
+    mesh=(geo,mat,sh)=>{const m=new T.Mesh(geo,mat);if(sh){m.castShadow=Q.shadows;m.receiveShadow=Q.shadows;}G.add(m);return m;},
+    sg=(t,x,y,z,ry,w,h,o)=>{const m=sign(t,x,y,z,ry,w,h,o);G.add(m);return m;};
+  const glassM=new T.MeshStandardMaterial({color:lin('#bfe0ee'),transparent:true,opacity:.32,roughness:.08,metalness:.5,side:T.DoubleSide,depthWrite:false});
+  /* ---------- towers: a straight west leg, an east leg that flares out at the foot, dark glass core between them ---------- */
+  const fac=FAC.htGlass||(FAC.htGlass=facade('glass',{frame:'#3b4754',span:'#28323c',g1:'#d6e6f2',g2:'#456a8c'}));
+  const tg=new GB(),cg=new GB(),U=v=>v/FT_W,V=v=>v/FT_H;
+  const prism=(gb,a0,a1,b0,b1,y0,y1)=>{gb.quad([a0,y0,z1],[a1,y0,z1],[b1,y1,z1],[b0,y1,z1],[0,0,1],[[U(a0),V(y0)],[U(a1),V(y0)],[U(b1),V(y1)],[U(b0),V(y1)]]);
+    gb.quad([a1,y0,z0],[a0,y0,z0],[b0,y1,z0],[b1,y1,z0],[0,0,-1],[[U(-a1),V(y0)],[U(-a0),V(y0)],[U(-b0),V(y1)],[U(-b1),V(y1)]]);
+    const nl=Math.hypot(y1-y0,a1-b1);gb.quad([a1,y0,z1],[a1,y0,z0],[b1,y1,z0],[b1,y1,z1],[(y1-y0)/nl,(a1-b1)/nl,0],[[0,V(y0)],[U(z1-z0),V(y0)],[U(z1-z0),V(y1)],[0,V(y1)]]);};
+  for(const c of X){tg.box(c-21,c-3.5,Y0,YT,z0,z1,{top:null});prism(tg,c+3.5,c+25,c+3.5,c+20.5,Y0,64);tg.box(c+3.5,c+20.5,64,YT,z0,z1,{top:null});
+    cg.box(c-3.5,c+3.5,Y0,YT,z0+2.2,z1-2.2,{top:null});
+    for(const z of[z0-.2,z1+.2]){bx(c-21.5,c-20.3,Y0,YT,z-.5,z+.5,'#f1f1ee');bx(c-4.2,c-3.2,Y0,YT,z-.5,z+.5,'#f1f1ee');bx(c+3.2,c+4.2,Y0,YT,z-.5,z+.5,'#f1f1ee');bx(c+20,c+21.2,64,YT,z-.5,z+.5,'#f1f1ee');}
+    for(let y=Y0+12;y<YT-4;y+=36){em(c-21,c-3.5,y,y+.25,z1+.05,z1+.15,'#ffe2a8');em(c+3.5,c+20.5,y,y+.25,z1+.05,z1+.15,'#ffe2a8');}
+    col(c-22,c+26,z0-.6,z1+.6,YT);}
+  mesh(tg.geo(),fac,1);mesh(cg.geo(),FAC.htCore||(FAC.htCore=facade('glass',{frame:'#22303c',span:'#1a242e',g1:'#9fc0d8',g2:'#2b4458'})),0);
+  /* ---------- podium: the lobby hall at the foot, glass front and a glass roof sloping up to the towers ---------- */
+  const px0=2148,px1=2392,pz=-630,yf=Y0+15,yb=Y0+28;{const pg=new GB(),rg=new GB();
+    pg.quad([px0,Y0,pz],[px1,Y0,pz],[px1,yf,pz],[px0,yf,pz],[0,0,1],[[U(px0),0],[U(px1),0],[U(px1),V(yf)],[U(px0),V(yf)]]);
+    for(const[x,s]of[[px0,-1],[px1,1]]){const q=s<0?[[x,Y0,z1],[x,Y0,pz],[x,yf,pz],[x,yb,z1]]:[[x,Y0,pz],[x,Y0,z1],[x,yb,z1],[x,yf,pz]];pg.quad(q[0],q[1],q[2],q[3],[s,0,0],[[0,0],[U(pz-z1),0],[U(pz-z1),V(yf)],[0,V(yb)]]);}
+    rg.quad([px0,yf,pz],[px1,yf,pz],[px1,yb,z1],[px0,yb,z1],[0,.95,.3],[[0,0],[1,0],[1,1],[0,1]]);
+    mesh(pg.geo(),FAC.glassSilver,1);mesh(rg.geo(),new T.MeshStandardMaterial({color:lin('#d4ecf6'),roughness:.12,metalness:.55,side:T.DoubleSide}),0);
+    for(let k=0;k<=8;k++){const t=k/8,y=yf+(yb-yf)*t,z=pz+(z1-pz)*t;bx(px0,px1,y-.1,y+.35,z-.25,z+.25,'#f4f4f2');}
+    for(let x=px0;x<=px1;x+=12.2)bx(x-.25,x+.25,Y0,yf+.3,pz-.3,pz+.3,'#f4f4f2');bx(px0,px1,yf-.2,yf+.4,pz-.4,pz+.2,'#f4f4f2');em(px0,px1,Y0+.3,Y0+.45,pz+.25,pz+.35,'#ffd9a0');
+    col(px0,px1,z1-1,pz,30);}
+  /* ---------- porte-cochère, doors, name signs ---------- */
+  {const cx=2270,cz0=pz,cz1=-609;bx(cx-20,cx+20,Y0+8,Y0+9,cz0,cz1,'#f2f0ea');em(cx-19,cx+19,Y0+7.95,Y0+8,cz0+.6,cz1-.6,'#fff1d0');bx(cx-20.2,cx+20.2,Y0+8.9,Y0+9.4,cz1-.4,cz1+.2,'#c9a24a');
+    for(const x of[cx-17,cx-6,cx+6,cx+17]){cy(x,Y0,Y0+8,cz1+2.2,.45,'#c9a24a');colC(x,cz1+2.2,.55);}
+    for(const x of[cx-6.5,cx+6.5])bx(x-.35,x+.35,Y0,Y0+5,pz-.2,pz+.35,'#c9a24a');bx(cx-6.5,cx+6.5,Y0+5,Y0+5.5,pz-.2,pz+.35,'#c9a24a');em(cx-6,cx+6,Y0+.05,Y0+4.9,pz+.05,pz+.12,'#ffe6b8');bx(cx-.08,cx+.08,Y0,Y0+4.9,pz+.1,pz+.18,'#8a6a2a');
+    sg('SKYSHIP',cx,Y0+10.6,cz1+.25,0,22,2.6,{fg:'#ffe7a8',bg:'rgba(0,0,0,0)',size:150,w:1400,h:190,glow:'#ffcc66'});
+    sg('HOTEL · ★★★★★',cx,Y0+8.45,cz1+.25,0,10,.85,{fg:'#ffffff',bg:'rgba(0,0,0,0)',size:64,w:1024,h:96});
+    for(const s of[-1,1])bx(cx+s*9-.6,cx+s*9+.6,Y0,Y0+.9,pz+1.2,pz+2.4,'#c9a24a');
+    for(let k=0;k<6;k++){const x=cx-25+k*10;cy(x,Y0,Y0+14,-583,.09,'#dcdcdc');bx(x+.1,x+2.6,Y0+12.4,Y0+13.9,-583.05,-582.95,['#ffd166','#e63946','#1d3557','#2a9d8f','#ffffff','#c1f354'][k]);}
+    HTL.door={x:cx,z:pz+2.5,h:0};
+    GDOORS.push({id:'htl',x:cx,z:pz+2.5,h:0,room:'htlobby',txt:()=>L('Vào sảnh Khách sạn Skyship · nhận phòng, SkyPark','Enter the Skyship Hotel lobby · rooms, SkyPark')});}
+  /* ---------- forecourt: paving, round fountain, palms, a drive to the road loop ---------- */
+  {const pv=new GB();pv.flat(2205,2335,Y0+.06,-630,-585,3);pv.flat(2335,2396,Y0+.06,-606,-592,3);pv.flat(2150,2205,Y0+.06,-630,-622,3);pv.flat(2335,2392,Y0+.06,-630,-622,3);
+    const ptex=makeTex(128,128,(g,w,h)=>{speckle(g,w,h,'#d8d2c6',600,.08);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=2;g.strokeRect(0,0,w,h);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();});
+    mesh(pv.geo(),new T.MeshStandardMaterial({map:ptex,roughness:.85}),0).receiveShadow=Q.shadows;
+    const fx=2270,fz=-598;cy(fx,Y0,Y0+.8,fz,8,'#e9e4da');cy(fx,Y0+.8,Y0+.85,fz,7.4,'#3aa6d6');cy(fx,Y0,Y0+2.2,fz,2.2,'#e9e4da');cy(fx,Y0+2.2,Y0+2.6,fz,3.2,'#e9e4da');colC(fx,fz,8.3);
+    HTL.jets=[];const jm=new T.MeshBasicMaterial({color:lin('#dff6ff'),transparent:true,opacity:.55,depthWrite:false});
+    for(let k=0;k<9;k++){const a=k/8*Math.PI*2,r=k===8?0:5.2,j=new T.Mesh(new T.CylinderGeometry(.06,.22,1,8),jm);j.position.set(fx+Math.sin(a)*r,Y0+.85,fz+Math.cos(a)*r);G.add(j);HTL.jets.push({m:j,b:Y0+.85,h:k===8?7:2.8,ph:k*.7});}
+    for(const[x,z]of[[2212,-590],[2328,-590],[2212,-612],[2328,-612],[2240,-588],[2300,-588]])htPalm(VC,x,Y0,z,1.1);
+    for(let x=2160;x<2390;x+=14)if(Math.abs(x-2270)>26)htPalm(VC,x,Y0,-624,.9);}
+  /* ---------- SkyPark hull (a boat on three towers), deck, infinity pool ---------- */
+  const xs=[];for(let x=XA;x<XB;x+=3)xs.push(x);xs.push(XB,PL.x0,PL.x1,HTL.OBS);xs.sort((a,b)=>a-b);for(let i=xs.length-1;i>0;i--)if(xs[i]-xs[i-1]<.4)xs.splice(i,1);
+  const inP0=(a,b)=>a>=PL.x0-.01&&b<=PL.x1+.01,ybt=x=>YD-(3.2+4.3*Math.sin(Math.PI*clamp((x-XA)/(XB-XA),0,1)));
+  const hg=new GB(),dg=new GB(),rl=new GB(),dt2=(a,b,zl,zh,y)=>dg.quad([a,y,zh],[b,y,zh],[b,y,zl],[a,y,zl],[0,1,0],[[a/3,-zh/3],[b/3,-zh/3],[b/3,-zl/3],[a/3,-zl/3]]);
+  for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1],ha=htHW(a),hb=htHW(b),ya=ybt(a),yb2=ybt(b),u0=a/8,u1=b/8;
+    hg.quad([a,ya,ZC+ha*.8],[b,yb2,ZC+hb*.8],[b,YD,ZC+hb],[a,YD,ZC+ha],[0,.25,.97],[[u0,0],[u1,0],[u1,1],[u0,1]]);
+    const yN=inP0(a,b)?YD-.45:YD;hg.quad([b,yb2,ZC-hb*.8],[a,ya,ZC-ha*.8],[a,yN,ZC-ha],[b,yN,ZC-hb],[0,.25,-.97],[[u1,0],[u0,0],[u0,1],[u1,1]]);
+    hg.quad([a,ya,ZC-ha*.8],[b,yb2,ZC-hb*.8],[b,yb2,ZC+hb*.8],[a,ya,ZC+ha*.8],[0,-1,0],[[u0,0],[u1,0],[u1,1],[u0,1]]);
+    const inP=a>=PL.x0-.01&&b<=PL.x1+.01;if(inP){dt2(a,b,PL.z1,ZC+Math.min(ha,hb),YD);}else dt2(a,b,ZC-Math.min(ha,hb),ZC+Math.min(ha,hb),YD);
+    em(a,b,YD-.55,YD-.3,ZC+Math.min(ha,hb)-.05,ZC+Math.min(ha,hb)+.12,'#bfe6ff');if(!inP)em(a,b,YD-.55,YD-.3,ZC-Math.min(ha,hb)-.12,ZC-Math.min(ha,hb)+.05,'#bfe6ff');
+    for(const s of inP?[1]:[-1,1]){const za=ZC+s*(ha-.25),zb=ZC+s*(hb-.25);if(ha<.5&&hb<.5)continue;
+      if(s>0)rl.quad([a,YD,za],[b,YD,zb],[b,YD+1.15,zb],[a,YD+1.15,za],[0,0,1],[[0,0],[1,0],[1,1],[0,1]]);else rl.quad([b,YD,zb],[a,YD,za],[a,YD+1.15,za],[b,YD+1.15,zb],[0,0,-1],[[0,0],[1,0],[1,1],[0,1]]);
+      bx(a,b,YD+1.1,YD+1.2,(za+zb)/2-.05,(za+zb)/2+.05,'#c9ced4');}}
+  {const dtex=makeTex(256,256,(g,w,h)=>{g.fillStyle='#b88b5e';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){for(let x=-(y%64);x<w;x+=64){g.fillStyle=`rgb(${170+rnd(-14,14)|0},${124+rnd(-12,12)|0},${84+rnd(-10,10)|0})`;g.fillRect(x+1,y+1,62,14);}}g.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<h;y+=16)g.fillRect(0,y,w,1.5);});
+    mesh(hg.geo(),new T.MeshStandardMaterial({color:lin('#eef1f3'),roughness:.45,metalness:.15}),1);mesh(dg.geo(),new T.MeshStandardMaterial({map:dtex,roughness:.75}),0).receiveShadow=Q.shadows;mesh(rl.geo(),glassM,0);}
+  /* pool basin: mosaic floor and walls, moving caustics, the water reaching right to the edge of the hull */
+  {const p=HTL.P,F=HTL.PF,pg=new GB();pg.quad([p.x0,F,p.z1],[p.x1,F,p.z1],[p.x1,F,p.z0],[p.x0,F,p.z0],[0,1,0],[[p.x0/2,-p.z1/2],[p.x1/2,-p.z1/2],[p.x1/2,-p.z0/2],[p.x0/2,-p.z0/2]]);
+    const h2=(YD-F)/2;pg.quad([p.x1,F,p.z1],[p.x0,F,p.z1],[p.x0,YD,p.z1],[p.x1,YD,p.z1],[0,0,-1],[[p.x1/2,0],[p.x0/2,0],[p.x0/2,h2],[p.x1/2,h2]]);
+    pg.quad([p.x0,F,p.z0],[p.x1,F,p.z0],[p.x1,YD-.32,p.z0],[p.x0,YD-.32,p.z0],[0,0,1],[[p.x0/2,0],[p.x1/2,0],[p.x1/2,h2],[p.x0/2,h2]]);
+    pg.quad([p.x0,F,p.z1],[p.x0,F,p.z0],[p.x0,YD,p.z0],[p.x0,YD,p.z1],[1,0,0],[[p.z1/2,0],[p.z0/2,0],[p.z0/2,h2],[p.z1/2,h2]]);
+    pg.quad([p.x1,F,p.z0],[p.x1,F,p.z1],[p.x1,YD,p.z1],[p.x1,YD,p.z0],[-1,0,0],[[p.z0/2,0],[p.z1/2,0],[p.z1/2,h2],[p.z0/2,h2]]);
+    const mos=makeTex(128,128,(g,w,h)=>{for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8){g.fillStyle=`hsl(${195+rnd(-8,8)|0},${62+rnd(-10,10)|0}%,${52+rnd(-8,8)|0}%)`;g.fillRect(x,y,7,7);}g.fillStyle='rgba(255,255,255,.5)';for(let y=0;y<h;y+=8)g.fillRect(0,y+7,w,1);for(let x=0;x<w;x+=8)g.fillRect(x+7,0,1,h);});
+    mesh(pg.geo(),new T.MeshStandardMaterial({map:mos,roughness:.35}),0);
+    for(let x=p.x0+4;x<p.x1-2;x+=8){em(x-.4,x+.4,F+.7,F+.95,p.z1-.04,p.z1-.01,'#9fe6ff');}
+    HTL.caus=makeTex(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.strokeStyle='rgba(190,240,255,.85)';g.lineWidth=2.2;for(let k=0;k<70;k++){g.beginPath();const x=Math.random()*w,y=Math.random()*h,r=6+Math.random()*16;for(let a=0;a<=7;a++){const t=a/7*Math.PI*2,rr=r*(.7+Math.random()*.5);a?g.lineTo(x+Math.cos(t)*rr,y+Math.sin(t)*rr):g.moveTo(x+Math.cos(t)*rr,y+Math.sin(t)*rr);}g.stroke();}},{srgb:false});
+    HTL.caus.repeat.set((p.x1-p.x0)/9,(p.z1-p.z0)/9);const cm=new T.Mesh(new T.PlaneGeometry(p.x1-p.x0,p.z1-p.z0),new T.MeshBasicMaterial({map:HTL.caus,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false}));
+    cm.rotation.x=-Math.PI/2;cm.position.set((p.x0+p.x1)/2,F+.03,(p.z0+p.z1)/2);G.add(cm);
+    HTL.rip=makeTex(256,256,(g,w,h)=>{g.fillStyle='#46b9e6';g.fillRect(0,0,w,h);for(let k=0;k<260;k++){g.fillStyle=`rgba(255,255,255,${(Math.random()*.25).toFixed(2)})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,6+Math.random()*18,1+Math.random()*2.5,Math.random()*.4-.2,0,7);g.fill();}});
+    const wz0=ZC-HTL.HW-.05;HTL.rip.repeat.set((p.x1-p.x0)/14,(p.z1-wz0)/14);
+    const wm=new T.Mesh(new T.PlaneGeometry(p.x1-p.x0,p.z1-wz0),new T.MeshStandardMaterial({map:HTL.rip,color:lin('#8fd6f2'),emissive:lin('#0b4a66'),emissiveIntensity:.35,transparent:true,opacity:.8,roughness:.05,metalness:.35,side:T.DoubleSide,depthWrite:false}));
+    wm.rotation.x=-Math.PI/2;wm.position.set((p.x0+p.x1)/2,HTL.WY,(p.z1+wz0)/2);wm.renderOrder=2;G.add(wm);HTL.water=wm;
+    bx(p.x0,p.x1,YD-1.3,YD-.45,ZC-HTL.HW-.9,ZC-HTL.HW-.05,'#dfe5ea');em(p.x0,p.x1,YD-1.15,YD-1.05,ZC-HTL.HW-.95,ZC-HTL.HW-.85,'#8fe3ff');
+    for(let x=p.x0+.6;x<p.x1;x+=22)for(const z of[p.z1-.3])bx(x-.04,x+.04,YD,YD+1,z-.04,z+.04,'#c9ced4');}
+  /* deck life: loungers and umbrellas, palms in planters, three lift houses, sky bar, a glass restaurant, hot tubs, observation deck */
+  {const lz=-683.6;let k=0;for(let x=PL.x0+2;x<PL.x1-1;x+=3.1,k++){bx(x-.38,x+.38,YD,YD+.32,lz-.95,lz+.95,'#f4f4f2');bx(x-.36,x+.36,YD+.32,YD+.4,lz-.9,lz+.5,'#ffffff');bx(x-.36,x+.36,YD+.32,YD+.85,lz+.55,lz+.95,'#f4f4f2');
+      if(k%2===0){cy(x+1.55,YD,YD+2.4,lz+.4,.05,'#d8d8d8');VC.push({geo:CO,pos:[x+1.55,YD+2.55,lz+.4],scale:[1.7,.55,1.7],color:k%4?'#f6f1e4':'#1d3557'});}}
+    for(const x of[2160,2205,2238,2290,2316,2396,2420])htPalm(VC,x,YD+.9,-668.5,.85),bx(x-1.3,x+1.3,YD,YD+.9,-669.8,-667.2,'#e4ddd0');
+    for(let i=0;i<3;i++){const x=X[i],z=ZC+9,lx0=x-4,lx1=x+4,lz0=z-3,lz1=z+3;HTL.lifts.push({x,z:lz0-1.6,x0:lx0,x1:lx1,z0:lz0,z1:lz1,i});
+      const lg=new GB();lg.box(lx0,lx1,YD,YD+4.2,lz0,lz1,{top:null});mesh(lg.geo(),glassM,0);bx(lx0-.4,lx1+.4,YD+4.2,YD+4.6,lz0-.6,lz1+.4,'#f2f2f0');
+      for(const xx of[lx0,lx1])for(const zz of[lz0,lz1])bx(xx-.12,xx+.12,YD,YD+4.2,zz-.12,zz+.12,'#d9d9d6');bx(x-1.4,x+1.4,YD,YD+3,lz0-.08,lz0+.02,'#c9a24a');bx(x-.02,x+.02,YD,YD+3,lz0-.1,lz0,'#6a5220');bx(lx0+.3,lx1-.3,YD,YD+3.4,lz0+.6,lz1-.3,'#2b2f36');
+      sg(L('THANG MÁY','LIFT')+' '+(i+1),x,YD+3.6,lz0-.12,Math.PI,3.2,.5,{fg:'#ffe7a8',bg:'#14181e',size:56,w:512,h:90});}
+    {const x0=2205,x1=2248,z=-668;bx(x0,x1,YD,YD+1.1,z-1.2,z,'#3b2a1d');bx(x0-.1,x1+.1,YD+1.1,YD+1.18,z-1.3,z+.1,'#efe9df');em(x0,x1,YD+.1,YD+.2,z-1.25,z-1.2,'#ff9f43');
+      for(let x=x0+1;x<x1;x+=1.6){cy(x,YD,YD+.75,z-2.1,.05,'#bdbdbd');cy(x,YD+.75,YD+.82,z-2.1,.24,'#1d3557');}
+      for(const x of[x0,x1])for(const zz of[z-4,z+.8])cy(x,YD,YD+3.4,zz,.09,'#d9d9d6');bx(x0-.6,x1+.6,YD+3.4,YD+3.65,z-4.6,z+1.4,'#f6f1e4');
+      HTL.bar={x:(x0+x1)/2,z:z-2.8};sg('SKY BAR',(x0+x1)/2,YD+3.0,z-4.65,Math.PI,6,1.1,{fg:'#ff8fd8',bg:'rgba(0,0,0,0)',size:110,w:700,h:150,glow:'#ff4fb8'});}
+    {const x0=2292,x1=2338,za=-677,zb=-663,rg=new GB();rg.box(x0,x1,YD,YD+4,za,zb,{top:null});mesh(rg.geo(),glassM,0);bx(x0-.6,x1+.6,YD+4,YD+4.4,za-.6,zb+.6,'#f2f2f0');
+      for(let x=x0+3;x<x1-2;x+=5)for(const z of[za+3.5,zb-3.5]){cy(x,YD,YD+.75,z,.55,'#f4f4f2');for(const s of[-1,1])bx(x+s*.9-.22,x+s*.9+.22,YD,YD+.9,z-.22,z+.22,'#8a6a4a');}
+      HTL.rest={x:(x0+x1)/2,z:za-1.5};sg(L('NHÀ HÀNG MÂY','CLOUD DINING'),(x0+x1)/2,YD+3.4,za-.05,Math.PI,9,.9,{fg:'#ffe7a8',bg:'rgba(0,0,0,0)',size:76,w:1024,h:110});
+}
+    HTL.tubs=[[2151,-690],[2151,-671]];for(const[x,z]of HTL.tubs){cy(x,YD,YD+.55,z,2.6,'#f4f4f2');cy(x,YD+.55,YD+.58,z,2.2,'#5fd0f2');em(x-.3,x+.3,YD+.58,YD+.6,z-.3,z+.3,'#cff6ff');}
+    {const x0=HTL.OBS;for(let z=-697;z<=-663;z+=2.8){cy(x0,YD,YD+1,z,.07,'#c9a24a');}bx(x0-.03,x0+.03,YD+.85,YD+.9,-698,-662,'#c0392b');
+      sg(L('KHU HỒ BƠI · CHỈ DÀNH CHO KHÁCH LƯU TRÚ','POOL AREA · HOTEL GUESTS ONLY'),x0+.15,YD+1.6,-680,Math.PI/2,6,.5,{fg:'#ffffff',bg:'#14181e',size:40,w:1024,h:86});
+      HTL.scopes=[[2405,-692],[2425,-686],[2440,-680],[2425,-674],[2405,-668]];for(const[x,z]of HTL.scopes){cy(x,YD,YD+1.1,z,.08,'#555b63');bx(x-.15,x+.35,YD+1.1,YD+1.35,z-.12,z+.12,'#2b2f36');}
+      for(const z of[-686,-674])bx(2378,2386,YD,YD+.45,z-.3,z+.3,'#8a6a4a');
+      sg('SKYPARK · '+Math.round(YD-Y0)+' m',2395,YD+2.3,-661.4,0,7,.9,{fg:'#ffe7a8',bg:'rgba(0,0,0,0)',size:80,w:900,h:120});}
+    for(let x=XA+6;x<XB-4;x+=9){const h=htHW(x);if(h<3)continue;cy(x,YD,YD+.7,ZC+h-.9,.09,'#3b4148');em(x-.12,x+.12,YD+.7,YD+.82,ZC+h-1.02,ZC+h-.78,'#fff1cc');}
+    for(const s of[-1,1])sg('SKYSHIP',2268,YD-3.4,ZC+s*(HTL.HW+.4),s>0?0:Math.PI,54,6.4,{fg:'#ffffff',bg:'rgba(0,0,0,0)',size:150,w:1400,h:180,glow:'#9fdcff'});}
+  /* merge */
+  {const m=mesh(buildVC(VC),new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.1}),1);}
+  mesh(buildVC(EM),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),0);
+  NVX.pois.push({n:L('🏨 Khách sạn Skyship · hồ bơi vô cực','🏨 Skyship Hotel · infinity pool'),x:2270,z:-620,i:'#ffd166'});}
+/* a palm: curved trunk rings and a crown of drooping fronds (one shared crown geometry) */
+let HTPC=null,HTPT=null;function htPalm(VC,x,y,z,s){if(!HTPC){HTPT=new T.CylinderGeometry(1,1,1,7);const L=[];for(let k=0;k<8;k++){const g=new T.BoxGeometry(.55,.06,3.4);g.translate(0,0,1.7);g.rotateX(.42);g.rotateY(k/8*Math.PI*2);L.push(g);}HTPC=mergeGeos(L);}
+  const h=7.5*s;for(let k=0;k<6;k++){const t=k/6;VC.push({geo:HTPT,pos:[x+t*t*.8*s,y+h*(k+.5)/6,z],scale:[.22*s*(1-t*.3),h/6+.05,.22*s*(1-t*.3)],color:k%2?'#7a5c3e':'#8a6a48'});}
+  VC.push({geo:HTPC,pos:[x+.8*s,y+h,z],scale:[s,s,s],color:'#3f8a3a'});}
+htBuild();
 /* the map of Novaterra (M) and its minimap background, drawn once on first use */
 /* ===== SKY TOWER: Tháp Thiên Vân, the twisted tower in Novaterra. Walk in at its south door (twrOption → twrEnter) to a glass lobby
    with a ticket desk ($1,000 single-use ticket held in the left hand), a rope queue and the lift. The lift is a real cabin (twrCabin) that
@@ -7043,6 +7389,7 @@ function nvMap(){if(NVMB.c)return NVMB;const c=document.createElement('canvas'),
   {g.beginPath();for(let s=0;s<=NVBR.len;s+=8){const p=brAt(s);s?g.lineTo(X(p.x),Z(p.z)):g.moveTo(X(p.x),Z(p.z));}g.strokeStyle='#e8a33d';g.lineWidth=18*K;g.stroke();g.strokeStyle='#fff3d6';g.lineWidth=1.2*K;g.stroke();}
   for(const R of NVX.roads){if(R.kind==='bridge')continue;g.beginPath();R.pts.forEach((p,k)=>k?g.lineTo(X(p[0]),Z(p[1])):g.moveTo(X(p[0]),Z(p[1])));if(R.loop)g.closePath();g.strokeStyle=R.kind==='mtn'?'#6b4a2b':'#3b3a40';g.lineWidth=R.w*K;g.stroke();if(R.kind==='mtn'){g.strokeStyle='#ffd166';g.lineWidth=1.5*K;g.stroke();}}
   for(const b of NVX.blds){g.save();g.translate(X(b.x),Z(b.z));g.rotate(-b.f);g.fillStyle=b.h>60?'#57545e':'#6f6b74';g.fillRect(-b.hw*K,-b.hd*K,2*b.hw*K,2*b.hd*K);g.restore();}
+  htMap(g,X,Z,K);
   NVMB.c=c;return NVMB;}
 function nvHere(){const t=P.inside&&P.outside?P.outside:(P.car||P);return t.x>990&&t.x<4300&&t.z<-300&&t.z>-2600;}
 /* old map: the first part of the bridge and an arrow to Novaterra */
@@ -7637,6 +7984,7 @@ function interactOption(){if(P.fall)return null;if(MP.on){const ro=mpRideOpt();i
   if(!P.car&&near(SP.camp,3.6))return{k:'E',txt:L('Nghỉ bên lửa trại: hồi máu, qua đêm','Rest by the campfire: heal, skip the night'),fn:campRest};
   if(!P.car&&WILD.shops)for(const sh of WILD.shops)if(near(sh,2.8))return{k:'E',txt:L('Vào ','Enter ')+sh.n,fn:()=>openShop(sh.id)};
   if(!P.car&&near(SP.apt,2.6))return save.apt?{k:'E',txt:L('Căn hộ: lưu game, hồi máu','Apartment: save and heal'),fn:stashAtHome}:{k:'E',txt:L('Mua căn hộ ven biển · ','Buy beach apartment · ')+fmt$(APT_PRICE),fn:()=>{if(save.money<APT_PRICE){showPrompt(L('Không đủ tiền','Not enough money'),1.4);return;}save.money-=APT_PRICE;save.apt=true;sfx('cash');writeSave();banner(L('Căn hộ ven biển','Beach apartment'),L('Nhà an toàn thứ hai: lưu game, hồi máu, cất tiền','Second safehouse: save, heal, stash cash'));}};
+  {const hto=htOption();if(hto)return hto;}
   {const ko=twrOption();if(ko)return ko;}
   {const to=tuneOption();if(to)return to;}
   for(const s of SP.shops.concat(NVX.shops)){const r=s.id==='garage'?5.5:2.6;if((s.id==='garage'||!P.car)&&hyp(t.x-s.x,t.z-s.z)<r)return{k:'E',txt:s.id==='clothes'?L('Vào trung tâm thương mại Nexus Plaza','Enter Nexus Plaza mall'):L('Vào ','Enter ')+TT(SHOPS[s.id].n),fn:XROOM[s.id]?()=>enterInterior(XROOM[s.id],{x:s.x,z:s.z,h:0}):()=>openShop(s.id)};}
@@ -7679,12 +8027,13 @@ function playerUpdate(dt){
   if(P.car){const c=P.car,dead=c.hp<=0||!!c.stall;if(dead&&!c.deadSaid){c.deadSaid=1;showPrompt(L('Xe hỏng máy · xuống xe hoặc tới garage','The engine is dead · get out or visit a garage'),2.4);}
     const rv=revCar(c);if(rv)revTick(c,dt,jump&&!dead);
     {const ns=Math.min(6,Math.max(1,Math.ceil(Math.abs(c.vf)*dt/1.6)));for(let si=0;si<ns;si++){carStep(c,dt/ns,dead?0:Math.max(0,fwd),dead?.3:Math.max(0,-fwd),side,rv?false:jump);const hy=carY(c);c.y=hy==null?0:hy;}}P.x=c.x;P.z=c.z;seaCar(c,dt);P.moving=Math.abs(c.vf);if(tut.on&&TUT[tut.step].t==='Lái xe');return;}
+  if(HTL.up&&!P.inside&&htSwim(dt,fwd,side,jump,sprint))return;
   if(!P.inside&&swimStep(dt,fwd,side,jump,sprint))return;
   const y=cam.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);let mx=fx*fwd+rx*side,mz=fz*fwd+rz*side;const n=hyp(mx,mz);let spd=0;
   const busy=P.punchCD>0&&time-P.lastPunch<.25;
   if(n>.05){spd=(P.blocking?1.8:P.aiming?(AIM.on&&!busy?(sprint?7.2:4.4):2.4):busy?1.2:sprint?9.5*(1+.15*(save.up.run|0))*(P.boostT>0?1.15:1):4.6)*Math.min(1,n)*(P.inside?1:P.wade||1);mx/=n;mz/=n;P.x+=mx*spd*dt;P.z+=mz*spd*dt;if(!P.blocking&&!busy&&!P.aiming)P.h=lerpA(P.h,Math.atan2(mx,mz),1-Math.exp(-12*dt));tut.moved+=spd*dt;if(sprint)tut.sprint+=dt;}
   P.moving=spd;
-  const p=resolve(P.x,P.z,.38);if(p){P.x+=p[0];P.z+=p[1];}
+  const p=resolve(P.x,P.z,.38);if(p){P.x+=p[0];P.z+=p[1];}if(HTL.up&&!P.inside)htClamp();
   for(const c of cars){const dx=P.x-c.x,dz=P.z-c.z;if(dx*dx+dz*dz>16)continue;const fx2=Math.sin(c.h),fz2=Math.cos(c.h),lz=dx*fx2+dz*fz2,lx=dx*-fz2+dz*fx2;if(Math.abs(lx)<1.35&&Math.abs(lz)<2.6){const sp=Math.abs(c.vf);if(sp>6&&c!==P.car){hurtPlayer(sp*2.4,c);if(P.hp>0){P.koT=1.4;P.H.ko=1;setTimeout(()=>{P.H.ko=0;},1100);}P.x+=fx2*Math.sign(c.vf)*2;P.z+=fz2*Math.sign(c.vf)*2;}else{const ox=1.35-Math.abs(lx),oz=2.6-Math.abs(lz);if(ox<oz){P.x+=-fz2*Math.sign(lx)*ox;P.z+=fx2*Math.sign(lx)*ox;}else{P.x+=fx2*Math.sign(lz)*oz;P.z+=fz2*Math.sign(lz)*oz;}}}}
   for(const n2 of npcs){if(n2.state==='down')continue;const dx=P.x-n2.x,dz=P.z-n2.z,d=hyp(dx,dz);if(d<.7&&d>0){P.x+=dx/d*(.7-d)*.5;P.z+=dz/d*(.7-d)*.5;n2.x-=dx/d*(.7-d)*.5;n2.z-=dz/d*(.7-d)*.5;}}
   const hws=!P.inside&&HWY.built?hwySurf(P.x,P.z,P.y):null;const ground=SKYT.on&&!P.inside&&twrIn(P.x,P.z)?SKYT.y:MALLS[P.inside]?mallGround(P.x,P.z,P.y):HGROUND[P.inside]?HGROUND[P.inside](P.x,P.z,P.y):hws!=null?hws:(()=>{const b=blockAt(P.x,P.z);return b&&P.x>b.x0&&P.x<b.x1&&P.z>b.z0&&P.z<b.z1&&!inCut(b,P.x,P.z)?.25:seaGround(P.x,P.z);})();
@@ -7884,7 +8233,7 @@ function seaCarPose(c){const fx=Math.sin(c.h),fz=Math.cos(c.h),f=c.y,ff=seaFloor
 function seaParked(c,dt){c.vx=c.vz=c.vf=0;const d=hyp(c.x-P.x,c.z-P.z);if((c.owned&&c.stall&&d>60)||(!c.owned&&d>220)){if(c.owned&&c.stall)showPrompt(L('Xe ngập nước của bạn đã được kéo về garage','Your flooded car was towed back to the garage'),2);removeCar(c);}}
 /* under water: blue fog, no sky, a tint over the screen */
 const _uwA=new T.Color('#1e88a8'),_uwB=new T.Color('#06263a'),_uwC=new T.Color();
-function seaCamFx(){const cp=camera.position,sf=P.inside?null:seaFloorAt(cp.x,cp.z),uw=sf!=null&&cp.y<seaWave(cp.x,cp.z)-.05;
+function seaCamFx(){const cp=camera.position,sf=P.inside?null:seaFloorAt(cp.x,cp.z),uw=(sf!=null&&cp.y<seaWave(cp.x,cp.z)-.05)||(HTL.up&&!P.inside&&htInPool(cp.x,cp.z)&&cp.y<HTL.WY-.05);
   if(uw){const dep=clamp(-cp.y/42,0,1),day=.35+.65*(tod.day==null?1:tod.day);_uwC.copy(_uwA).lerp(_uwB,dep).multiplyScalar(day);scene.fog.color.copy(_uwC).convertSRGBToLinear();scene.fog.near=.5;scene.fog.far=(MOBILE?40:62)*(1-dep*.3);sky.visible=false;scene.background=scene.fog.color;}
   else if(SEA.uw){sky.visible=true;scene.background=null;}
   SEA.uw=uw;if(!SEA.ov&&hudEl){const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at 50% 20%,rgba(120,220,255,.10),rgba(0,40,70,.45));z-index:1';hudEl.prepend(o);SEA.ov=o;}
@@ -7917,7 +8266,7 @@ function wildUpdate(dt){const A=WILD.anim,nk=1-tod.day,me=P.car||P;diaUpdate(dt)
   if(A.jet){const k=1+Math.sin(time*6)*.08;A.jet.scale.set(k,1+Math.sin(time*3)*.1,k);}
   if(A.mills)for(const m of A.mills)m.rotation.z+=dt*.9;
   if(A.boats)for(const b of A.boats)if(b.g){b.g.position.y=.05+Math.sin(time*1.3+b.ph)*.12;b.g.rotation.z=Math.sin(time*1.1+b.ph)*.04;}
-  const wf=(inWildArea(me.x,me.z)||me.x>520)?(MOBILE?1.5:2.2):1;wildFog+=(wf-wildFog)*Math.min(1,dt*.6);scene.fog.far*=wildFog;if(SKYT.on){scene.fog.near=Math.max(scene.fog.near,260);scene.fog.far=Math.min(2750,Math.max(scene.fog.far,1300+SKYT.y*4.8));}
+  const wf=(inWildArea(me.x,me.z)||me.x>520)?(MOBILE?1.5:2.2):1;wildFog+=(wf-wildFog)*Math.min(1,dt*.6);scene.fog.far*=wildFog;if(HTL.up){scene.fog.near=Math.max(scene.fog.near,260);scene.fog.far=Math.min(2750,Math.max(scene.fog.far,1300+HTL.YD*4.8));}if(SKYT.on){scene.fog.near=Math.max(scene.fog.near,260);scene.fog.far=Math.min(2750,Math.max(scene.fog.far,1300+SKYT.y*4.8));}
   if(A.fall)A.fall.offset.y+=dt*1.4;
   if(A.foam){const k=1+Math.sin(time*3)*.06;A.foam.scale.set(k,1,k);A.foam.material.opacity=.42+Math.sin(time*5)*.08;}
   if(A.fire){const f=A.fire,k=1+Math.sin(time*17)*.12+Math.sin(time*29)*.08;f.f1.scale.set(1,k,1);f.f2.scale.set(1,1.3-k*.3,1);f.gl.material.opacity=.35+nk*.65;if(A.fireSp){A.fireSp.material.opacity=.25+nk*.75;const q=5.5+Math.sin(time*13)*.4;A.fireSp.scale.set(q,q,1);}}
@@ -8175,7 +8524,7 @@ function camUpdate(dt){
   const dist=P.tour?48:P.boat?P.boat.Y.cam+Math.min(8,Math.abs(P.boat.v)*.25):FP?PT[FP.type].cam+(FP.spd||0)*.05:P.fall?(P.fall.chute?10:8):P.car?Math.max(9,cam.dist+3.5)+Math.min(4,Math.abs(P.car.vf)*.08)+Math.max(0,((P.car.spec.len||4.6)-4.8)*.9):P.aiming?3.1:MG.on==='golf'?5.6:MG.on==='tennis'?7.5:P.inside?Math.min(cam.dist,4.2):cam.dist,p=AIM.on&&!P.car?clamp(.12+AIM.pitch*.35,-.05,.35):MG.on==='golf'?.85:MG.on==='tennis'?.42:P.inside?Math.min(cam.pitch,.3):cam.pitch+(P.car?.04:0);const shx=P.aiming?-Math.cos(cam.yaw)*.75:0,shz=P.aiming?Math.sin(cam.yaw)*.75:0;t.x+=shx;t.z+=shz;
   let cx=t.x-Math.sin(cam.yaw)*dist*Math.cos(p),cz=t.z-Math.cos(cam.yaw)*dist*Math.cos(p),cy=t.y+dist*Math.sin(p)+(P.car?.8:.3);if(P.swim&&P.y<seaWave(P.x,P.z)-.9)cy=Math.min(cy,t.y+.9);
   if(P.inside){const R=ROOMS[P.inside],RH=R.open?Math.max(R.h,14):R.h;let k=1;for(;k>.18;k-=.04){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(x>R.x0+.3&&x<R.x1-.3&&z>R.z0+.3&&z<R.z1-.3&&y<RH-.3&&!inBld(x,z,y))break;}cx=t.x+(cx-t.x)*k;cz=t.z+(cz-t.z)*k;cy=Math.min(t.y+(cy-t.y)*k,RH-.3);}else for(let k=1;k>.15;k-=.1){const x=t.x+(cx-t.x)*k,z=t.z+(cz-t.z)*k,y=t.y+(cy-t.y)*k;if(!inBld(x,z,y)){cx=x;cz=z;cy=y;break;}}
-  if(!P.inside){const sf=seaFloorAt(cx,cz);cy=Math.max(cy,sf!=null?sf+.6:heightAt(cx,cz)+.7);if(sf!=null&&!(P.swim&&P.y<seaWave(P.x,P.z)-.9)&&!(P.car&&P.car.wet&&P.car.y<-1.2))cy=Math.max(cy,.5);}
+  if(!P.inside){const sf=seaFloorAt(cx,cz);cy=Math.max(cy,sf!=null?sf+.6:heightAt(cx,cz)+.7);if(sf!=null&&!(P.swim&&P.y<seaWave(P.x,P.z)-.9)&&!(P.car&&P.car.wet&&P.car.y<-1.2))cy=Math.max(cy,.5);}if(HTL.up&&!P.inside)for(const b of HTL.solid())if(cx>b.x0-.4&&cx<b.x1+.4&&cz>b.z0-.4&&cz<b.z1+.4&&cy<HTL.YD+5)cy=HTL.YD+5;
   if(!FP&&AIR.term){const A=AIR.term;if(t.x>A.x0&&t.x<A.x1&&t.z>A.z0&&t.z<A.z1){cy=Math.min(cy,AP.y+A.h-1.5);cx=clamp(cx,A.x0+.8,A.x1-.8);cz=clamp(cz,A.z0+.8,A.z1-.8);}}if(SKYT.on&&!FP&&!P.car){[cx,cy,cz]=twrCam(cx,cy,cz,t);}const kk=1-Math.exp(-12*dt);camPos.set(cx,cy,cz);camera.position.lerp(camPos,kk);
   if(cam.shake>0){cam.shake-=dt;camera.position.x+=rnd(-1,1)*cam.shake;camera.position.y+=rnd(-1,1)*cam.shake*.6;}
   if(AIM.on&&!FP&&!P.car){const fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw);camera.lookAt(t.x+fx*20,t.y+.35-Math.tan(AIM.pitch)*20,t.z+fz*20);}else camera.lookAt(t.x,t.y+(P.aiming?.35:.6),t.z);
@@ -9551,7 +9900,7 @@ const api={
   resume(){active=true;paused=false;keys.clear();cam.rmb=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();if(P.car&&radio.idx>=0)radioPlay();},
   resize,
   get save(){return save;},
-  _dbg:{ap:{APX,AP_CFG,apRide,apGo,apEnterUnit,apToCor,apToLobby,apLobbyLift,apSlotUse,apBuy,apMine,NVA,nvaTick,nvaOption,nvaRideEnd,apCorDraw},nap:{NAP,napTick,napOption,napFly,sjBase,sjCall,inNAP,SJ,HANG,AIR,flyFilm,movTick,MOV,inHills},hun:{HUN,hungerTick,eat,PACK,packEat,packItem,packInv},nv:{SKYT,TWC,TWR,twrGo,twrOpen,twrBuy,twrOption,twrFrame,twrEnter,twrLeave,twrLoc,twrW,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
+  _dbg:{ht:{HTL,htBook,htCheckout,htLobbyLift,htRide,htArrive,htToLobby,htToCor,htSlotUse,htEnterRoom,htRoomDoor,htToSky,htUpOff,htSkyDown,htClamp,htSwim,htOption,htTick,htHW,htInPool,htGuest,htSleep,htCard},ap:{APX,AP_CFG,apRide,apGo,apEnterUnit,apToCor,apToLobby,apLobbyLift,apSlotUse,apBuy,apMine,NVA,nvaTick,nvaOption,nvaRideEnd,apCorDraw},nap:{NAP,napTick,napOption,napFly,sjBase,sjCall,inNAP,SJ,HANG,AIR,flyFilm,movTick,MOV,inHills},hun:{HUN,hungerTick,eat,PACK,packEat,packItem,packInv},nv:{SKYT,TWC,TWR,twrGo,twrOpen,twrBuy,twrOption,twrFrame,twrEnter,twrLeave,twrLoc,twrW,NVX,NV,NVBR,brAt,brQ,brDeck,nvH,nvTick,nvAI,nvSpawnCar,nvMap,mapCur,nvHere,NVS,nvMud,get NVG(){return NVG;}},xm:{get XMS(){return XMS;},xmTick,xmTree,XMAS},rob:{ROBS,robStart,robNear,robReset,RAID,raidBreach,get ROB(){return ROB;}},SELL,sellItems,renderInv,openInv,liv:{LIVERY,liveryOn,liveryOff,livTex,paintItems},dly:{dlyNext,dlyClaim,dlyOpen,dlyClose,DLY},drag:{DRAG,dragStartSP,dragJoin,dragFinish,dragTick},tune:{TUNE,TUNE_CATS,tuneCalc,tuneApply,tuneStats,tuneRec,tuneOpenUI,tuneClose,tuneBuy,tuneOption,tuneTick},tuneStats,mg:{MG,GOLF,TN,GP,HELI,tenStart,golfStart,heliFromGarden,mgOff,golfPutt},hrob:{garVisit,garCars,garDrive,GAR,HROB,hrMsgs,hrTick,safeUse,safeTxt,hrOwner,hrHouse,hiMe,sameRoom,houseEnter,houseChoices,HPICK,houseOption},pvp:{PVP,pvpRecv,pvpSend,pvpFoe,pvpPick,pvpRam,pvpDown,pvpMsgs,rayHit,get mpPunchV(){return mpPunch;}},mpx:{mpTick,MTX,CHAT,TOLL,mpMsgs,mpSet,mpPlaneSync,mpRideOn,mpRideOpt,mpPlaneLeave,tollTick,txSend,txNear,chatAdd,chatOpenUI,mpUiTick,mpxKey,MPUI,AIR},CLW,aud:{get ENG(){return ENG;},get LOOPS(){return LOOPS;},get ac(){return sfxAC;},evo,engStart},sky:{skyCollide,bailOut,paraKey,enterPlane,SJ,BOOM,gunKey,get fall(){return P.fall;}},dentCar,dentFix,makeHuman,sea:{SEA,seaFloorAt,YB,YT,MARINA,boatBoard,boatLeave,buyYacht,yachtCabin,swimStep,seaCar,beachH,get boat(){return P.boat;}},HWY,hwySurf,hwyAt,hwyZone,rampY,hwySD,ringS,rw:{RF,ACC,accStart,accTick,accClear,roadOff,susStep,get SPC(){return SP.cafes;},hwyAt,HWY},enterInterior,MP,MPGUEST,mpSet,mpWorld,ROBS,MALLS,robKey,AIM,aimOn,aimOff,BB,HP,hpEnter,hpExit,hpKey,hp1v1,bbShoot,bbNearHoop,COURTS,SP,film:{run(n,d){for(let i=0;i<n;i++){if(MOV.on)movTick(d||1/30);}PP.render();return MOV.si+':'+MOV.t.toFixed(1);},go(i){MOV.si=i-1;movNext();PP.render();},MOV,playFilm,filmOpening,filmEnding,phoneCall,stCall,say},cin:{CIN,cine,stOpening,stArmed,stIntro,stFightTip,stKeyStamp,stTowerIntro,stHeliTip,stFail,stWantedTip},story:{get SS(){return SS;},stSpot,stDoorSpot,get gang(){return stGang;},get tower(){return stTower;},get heli(){return stHeli;},stEnterTower,stStartTower,stVictory,stDied,storyUpdate,wasted,get win(){return stWin;}},heightAt,resolve,TOWNS,DIAS,PADS,inBld,AIR,PP,P,cars,newCar,buyVehicle,interactOption,sitDown,standUp,takeFood,GDOORS,SHOPS,save,bookTour,npcs,get stars(){return stars;},set stars(v){stars=v;},startHeist,startMission,interact,toggleCar,playerPunch,get heist(){return heist;},set heistProg(v){if(heist)heist.prog=v;},SP,tut,toggleMap,bag,time:()=>time,scene,renderer,sun,step,info:()=>renderer.info.render,keys,camUpdate,camera,weather,ROOMS,openShop,closeShop,enterInterior,exitInterior,selectWeapon,fireWeapon,get shopOpen(){return shopOpen;},tod,todApply,gps,setWaypoint,clearWaypoint,planRoute,poiList,radio,radioNext,playerHitBy,get lastFoe(){return lastFoe;},cam,tb,render:()=>renderer.render(scene,camera)}
 };
 return api;
 }
