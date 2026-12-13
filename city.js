@@ -7074,7 +7074,7 @@ function napBuild(){
     const wg=new GB(),st=50;for(let x=1900;x<4800;x+=st)for(let z=-2900;z<1400;z+=st){if(z<-400&&x<2900)continue;wg.flat(x,x+st,.02,z,z+st,8);}
     const w=new T.Mesh(wg.geo(),water.material);w.receiveShadow=Q.shadows;w.frustumCulled=false;scene.add(w);A.wat=w;}
   /* ---- causeway from the island: deck, road, walks, rails, lamps ---- */
-  {const Cw=A.cw,cx=(Cw.x0+Cw.x1)/2,dk=new GB();dk.box(Cw.x0-1,Cw.x1+1,-5,Y-.01,-812,A.z0+1,{uw:6,uh:6,ts:6});am(dk.geo(),CONC,true);
+  {const Cw=A.cw,cx=(Cw.x0+Cw.x1)/2,dk=new GB();dk.box(Cw.x0-1,Cw.x1+1,-5,Y-.01,-812,-796,{uw:6,uh:6,ts:6});dk.box(Cw.x0-1,Cw.x1+1,Y-1.2,Y-.01,-796,A.z0+1,{uw:6,uh:6,ts:6});am(dk.geo(),CONC,true);
     const rd=new GB();rd.flat(cx-8,cx+8,Y+.05,Cw.z0,A.z0+5,8);am(rd.geo(),ASPH,false);
     const sw=new GB();sw.box(Cw.x0,cx-8,Y,Y+.18,Cw.z0,A.z0+2,{uw:4,uh:4,ts:4});sw.box(cx+8,Cw.x1,Y,Y+.18,Cw.z0,A.z0+2,{uw:4,uh:4,ts:4});am(sw.geo(),new T.MeshStandardMaterial({map:TX.walk,roughness:.9}),false);
     const rl=new GB();for(const s of[-1,1])rl.box(cx+s*(Cw.x1-cx)-.1,cx+s*(Cw.x1-cx)+.1,Y+.18,Y+1.15,-808,A.z0,{uw:2,uh:2,ts:2});am(rl.geo(),mat('#c9ccd1',.4,.6),false);
@@ -7083,6 +7083,25 @@ function napBuild(){
     am(buildVC(P),VCM,false);am(buildVC(LI),BASM,false);
     for(const[ry,dz]of[[Math.PI,0],[0,.1]])sg(L('↓ SÂN BAY QUỐC TẾ NOVATERRA','↓ NOVATERRA INTERNATIONAL AIRPORT'),cx,Y+8.2,-1100+dz,ry,15,1.4,{fg:'#fff',bg:'#0f766e',size:44,w:1024,h:100});
     {const m=new T.Mesh(new T.BoxGeometry(.3,8.2,.3),mat('#8a8f96',.5,.6));for(const s of[-7.2,7.2]){const c=m.clone();c.position.set(cx+s,Y+4.1,-1100);G.add(c);AC({t:'c',x:cx+s,z:-1100,r:.25});}}}
+  /* ---- "Lotus Wave" bridge over the water: thin deck on lotus-cap piers, a tunnel of twisting ribbon arches that rise and fall like a wave
+     (white steel, teal and gold light strips), two curved sail masts with fans of cables in the middle, glowing edge fascia ---- */
+  {const Cw=A.cw,cx=(Cw.x0+Cw.x1)/2,zA=-800,zB=A.z0-2,ST=[],GT=[],GG=[],CB=[],up=new T.Vector3(0,1,0),q=new T.Quaternion(),m4=new T.Matrix4(),eu=new T.Euler();
+    const seg=(L,a,b,r0,r1,col)=>{const v=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=v.length();v.normalize();q.setFromUnitVectors(up,v);const g=new T.CylinderGeometry(r1,r0,l,8);g.applyMatrix4(m4.makeRotationFromQuaternion(q));L.push({geo:g,pos:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],color:col});};
+    const put=(L,g,x,y,z,rx,col)=>{const h=g.index?g.toNonIndexed():g;if(rx)h.applyMatrix4(m4.makeRotationFromEuler(eu.set(rx,0,0)));L.push({geo:h,pos:[x,y,z],color:col});};
+    // piers with flared lotus caps under the deck, and a glowing fascia along both deck edges
+    for(let z=zA+10;z<zB;z+=24)for(const s of[-1,1]){const x=cx+s*7;ST.push({geo:new T.CylinderGeometry(1.1,1.4,9,10),pos:[x,Y-6.2,z],color:'#e9edf1'},{geo:new T.CylinderGeometry(2.6,1.1,1.6,10),pos:[x,Y-1.9,z],color:'#f4f6f8'});}
+    for(const s of[-1,1]){GT.push({geo:new T.BoxGeometry(.18,.22,zB-zA),pos:[cx+s*(Cw.x1-cx+1.05),Y-.55,(zA+zB)/2],color:'#5eead4'});}
+    // the wave of ribbon arches
+    let k=0;for(let z=zA+6;z<zB-4;z+=9,k++){const w=Math.sin((z-zA)/(zB-zA)*Math.PI),R=14.5+6*w,tw=Math.sin(k*.55)*.32;
+      put(ST,new T.TorusGeometry(R,.42,6,40,Math.PI),cx,Y,z,tw,'#f6f8fa');put(GT,new T.TorusGeometry(R-.5,.13,4,40,Math.PI),cx,Y,z,tw,k%2?'#ffd27a':'#5eead4');
+      if(k%3===0)put(ST,new T.TorusGeometry(R+1.4,.2,5,40,Math.PI),cx,Y,z+1.2,-tw*.6,'#c9a24a');}
+    // two sail masts in the middle, leaning out and back, with cable fans to the deck edges
+    const zm=(zA+zB)/2;for(const s of[-1,1]){const P0=[];for(let i=0;i<=12;i++){const t=i/12;P0.push([cx+s*(15.5+11*t*t),Y-1+78*t,zm-14*t*t+6*t]);}
+      for(let i=0;i<12;i++)seg(ST,P0[i],P0[i+1],1.5-i*.09,1.5-(i+1)*.09,'#f6f8fa');GT.push({geo:new T.SphereGeometry(.7,10,8),pos:P0[12],color:'#ff3b3b'});
+      for(let j=0;j<9;j++){const t=.35+j*.075,p=P0[Math.round(t*12)];for(const dz of[-1,1]){const zz=zm+dz*(14+j*9.5);seg(CB,p,[cx+s*(Cw.x1-cx+.6),Y+1.1,zz],.07,.07,'#e8edf2');}}
+      ST.push({geo:new T.CylinderGeometry(2.4,3,3,12),pos:[P0[0][0],Y-.5,P0[0][2]],color:'#e2e6ea'});AC({t:'c',x:P0[0][0],z:P0[0][2],r:3});}
+    am(buildVC(ST),new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.45,envMapIntensity:1.2}),true);am(buildVC(CB),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.6}),false);am(buildVC(GT),BASM,false);
+    const zs=zA+6+9*Math.round((zm+36-zA-6)/9),Rs=14.5+6*Math.sin((zs-zA)/(zB-zA)*Math.PI);sg(L('CẦU SÓNG SEN','LOTUS WAVE BRIDGE'),cx,Y+Rs-2.4,zs-.6,Math.PI,16,1.6,{fg:'#ffffff',bg:'rgba(0,0,0,0)',size:64,w:1024,h:110,glow:'#5eead4'});}
   /* ---- landside: ring road, central boulevard with a garden median, drop-off, two car-park buildings ---- */
   {const RG=new GB(),CG=new GB(),GN=new GB(),WM=new GB();
     RG.flat(A.cw.x0+5,A.cw.x1-5,Y+.06,A.z0,-522,8);RG.flat(1450,2190,Y+.06,-538,-522,8);RG.flat(1800,1812,Y+.06,-522,-300,8);RG.flat(1828,1840,Y+.06,-522,-300,8);RG.flat(1760,1880,Y+.06,-312,-292,8);

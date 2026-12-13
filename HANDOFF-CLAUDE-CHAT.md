@@ -829,3 +829,6 @@ Python helper scripts used during development:
 - Station now 90×52×14 (`mtStation`): gold ribs/pillars, marble, giant screen on the front wall, 6 ticket machines, office with 2 clerks, 9 fare gates (`S.gz`), escalator portals. `SHOPS.mexit` → `mtToTunnel(e,true)` (starts at the station end of that exit's tunnel).
 - Train `mtTrain(dest)`: own group per station, 3 cars, lit windows texture `mtWinTex`, sliding doors (`mtDoorsSet`), PSD glass doors `S.psd` slide with it. Cycle in `mtTrainTick`: gone (`METRO.TG` 16 s) → in (6 s) → stop: opening `TO`, open `TW` 28 s, closing `TC` → out (7 s). Departure boards `S.boards` (`mtBoard2`). Board only while open (`mtBoard`, `mtBoardTxt`).
 - Ride `METRO.RIDE` 30 s, player is seated (`sitDown` on `mtrain` seats). `mtArrive` puts you on the other platform with that train open for a few seconds.
+
+## Lotus Wave Bridge to Novaterra Airport (2026-12-13, v br1)
+- The causeway over the water (local z −800..A.z0) is now a thin slab on lotus-cap piers with a tunnel of twisting ribbon arches (TorusGeometry half rings, radius 14.5..20.5 following a sine wave, teal/gold light strips), two curved sail masts with cable fans in the middle (colliders at the mast bases, outside the deck), glowing edge fascia and a "CẦU SÓNG SEN / LOTUS WAVE BRIDGE" sign under the arch. Block sits right before the landside block in napBuild.
