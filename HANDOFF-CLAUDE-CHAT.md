@@ -845,3 +845,5 @@ Python helper scripts used during development:
 - Livery fix: on the real glTF supercars the paint styles used each panel's own node space. `rcarPrep` now bakes Paint* meshes into the car frame (`RCAR.lvBox`), `rcarApply`/`liveryOn` use that box.
 - Not done: no free realistic car models with a usable licence were found on reachable hosts, so other car types keep the built-in bodies.
 - Fix (same day, v rp4): skirt colour no longer paints the wrists (skirt band now skips arm vertices).
+
+- rp5 (13 Dec 2026): Meltdown real-model cars lost body panels. Cause: concept.glb uses normalized Int16 (quantized) positions; the Paint* bake in rcarPrep applied matrixWorld to raw ints. Bake now converts position/normal to Float32 with denormalization first.

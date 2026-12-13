@@ -2553,7 +2553,7 @@ function rcarPrep(root){const wrap=new T.Group();wrap.add(root);wrap.updateMatri
   for(const k in RCAR.wh)RCAR.wh[k].h.traverse(o=>{if(o.isMesh)o.castShadow=Q.shadows;});
   // paint panels are baked into the car's own frame (front +z) so the 10 paint styles land on the body the same way as on the old cars
   {const inner=new T.Group();inner.quaternion.copy(wrap.quaternion).invert();wrap.add(inner);wrap.updateMatrixWorld(true);const pm=[],bb=new T.Box3();wrap.traverse(o=>{if(o.isMesh&&o.userData.paint)pm.push(o);});
-    for(const o of pm){const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);o.parent.remove(o);o.geometry=g;o.position.set(0,0,0);o.quaternion.identity();o.scale.set(1,1,1);inner.add(o);g.computeBoundingBox();bb.union(g.boundingBox);}
+    for(const o of pm){const g=o.geometry.clone();for(const k of['position','normal']){const a=g.attributes[k];if(!a)continue;const F=new Float32Array(a.count*3),ar=a.array,dv=!a.normalized?1:ar instanceof Int8Array?127:ar instanceof Uint8Array?255:ar instanceof Int16Array?32767:ar instanceof Uint16Array?65535:1;const nf=v=>dv>1?Math.max(-1,v/dv):v;for(let i=0;i<a.count;i++){F[i*3]=nf(a.getX(i));F[i*3+1]=nf(a.getY(i));F[i*3+2]=nf(a.getZ(i));}g.setAttribute(k,new T.BufferAttribute(F,3));}g.applyMatrix4(o.matrixWorld);o.parent.remove(o);o.geometry=g;o.position.set(0,0,0);o.quaternion.identity();o.scale.set(1,1,1);inner.add(o);g.computeBoundingBox();bb.union(g.boundingBox);}
     RCAR.lvBox=bb.isEmpty()?null:bb;}
   RCAR.body=wrap;}
 function rcarApply(o){if(!o||o.rc||!RCAR.body)return;const s=CAR_T[o.body]||CAR_T.sports;const k=(2*s.wz)/RCAR.wb,kw=s.wr/RCAR.r;
