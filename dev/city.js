@@ -2159,17 +2159,17 @@ const CLW=(()=>{
    MakeHuman base mesh, targets and weights). The body is skinned to the same joints as the old people, so walking, fighting,
    sitting, driving and knock-outs all work as before. Clothes, shoes, hair, beard and nails are painted/shaped from the look,
    so bought tops, trousers, watches, chains, rings and bags still show. Meltdown on computers only. ---------- */
-const RHUM={on:INSANE&&!MOBILE,url:'/models/people.bin',D:null,loading:false,full:0,mat:null,meas:{}};
+const RHUM={on:INSANE&&!MOBILE,url:'/models/people.bin',D:null,loading:false,full:0,mat:null,meas:{},list:[],t:0};
 /* ---- realistic people core (shared by viewer and city.js) ---- */
 /* ---- realistic people core (shared by viewer and city.js) ---- */
 function rhParse(buf){const dv=new DataView(buf),jl=dv.getUint32(4,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,jl))),base=8+jl,D={};
   for(const sex of['male','female']){const m=meta[sex],o=m.o,A=(k,C)=>new C(buf,base+o[k][0],o[k][1]/C.BYTES_PER_ELEMENT),n=m.n;
     const pq=A('pos',Int16Array),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=pq[i]/1e4;
     const uq=A('uv',Uint16Array),U=new Float32Array(n*2);for(let i=0;i<n*2;i++)U[i]=uq[i]/65535;
-    const idx=A('idx',Uint16Array),sk=A('sk',Uint16Array),lod=o.lod?A('lod',Uint16Array):idx;
+    const idx=A('idx',Uint16Array),sk=A('sk',Uint16Array),lod=o.lod?A('lod',Uint16Array):idx,lod2=o.lod2?A('lod2',Uint16Array):lod;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setIndex(new T.BufferAttribute(new Uint16Array(Array.from(idx).concat(Array.from(sk))),1));g.computeVertexNormals();
     D[sex]=Object.assign({},m,{P,N:g.attributes.normal.array,uv:new T.BufferAttribute(U,2),si:new T.BufferAttribute(new Uint16Array(A('si',Uint8Array)),4),sw:new T.BufferAttribute(new Float32Array(Array.from(A('sw',Uint8Array),x=>x/255)),4),
-      pcq:A('pc',Int16Array),aw:A('aw',Uint8Array),part:A('part',Uint8Array),t:A('t',Uint8Array),flag:A('flag',Uint8Array),idx,sk,lod});}
+      pcq:A('pc',Int16Array),aw:A('aw',Uint8Array),part:A('part',Uint8Array),t:A('t',Uint8Array),flag:A('flag',Uint8Array),idx,sk,lod,lod2,ix:{}});}
   return D;}
 const RHB=['hips','spine','head','shR','elR','wrR','shL','elL','wrL','legR','knR','anR','legL','knL','anL'];
 function rhHex(h){const c=new T.Color(h);c.convertSRGBToLinear();return[c.r,c.g,c.b];}
@@ -2208,9 +2208,11 @@ function rhGeo(D,o,full){const F=!!o.female,d=D[F?'female':'male'],n=d.n,P0=d.P,
     P[i3]=x+N[i3]*off;P[i3+1]=yy+N[i3+1]*off;P[i3+2]=z+N[i3+2]*off;C[i3]=c[0];C[i3+1]=c[1];C[i3+2]=c[2];}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(C,3));
   g.setAttribute('uv',d.uv);if(CW)g.setAttribute('cw',new T.BufferAttribute(CW,2));g.setAttribute('skinIndex',d.si);g.setAttribute('skinWeight',d.sw);
-  const base=full?d.idx:d.lod;let ix=base;if(skirt){ix=new Uint16Array(base.length+d.sk.length);ix.set(base);ix.set(d.sk,base.length);}g.setIndex(new T.BufferAttribute(ix,1));
+  g.setIndex(rhIdx(d,full?0:1,skirt));g.userData.rh={d,skirt};
   g.computeVertexNormals();g.computeBoundingSphere();g.boundingSphere.radius+=.3;return g;}
 /* the rig: same groups as the old human so every pose in the game drives it */
+/* shared index buffers: 0 full (player), 1 crowd, 2 far away */
+function rhIdx(d,lv,skirt){const k=lv+(skirt?'k':'');if(d.ix[k])return d.ix[k];const base=lv===0?d.idx:lv===1?d.lod:d.lod2;let ix=base;if(skirt){ix=new Uint16Array(base.length+d.sk.length);ix.set(base);ix.set(d.sk,base.length);}return d.ix[k]=new T.BufferAttribute(ix,1);}
 function rhRig(D,o){const F=!!o.female,d=D[F?'female':'male'],L=d.L,v=(a,b)=>new T.Vector3(L[a][0]-(b?L[b][0]:0),L[a][1]-(b?L[b][1]:0),L[a][2]-(b?L[b][2]:0));
   const root=new T.Group();root.rotation.order='YXZ';const hips=new T.Group();hips.position.set(0,.95,0);root.add(hips);
   const spine=new T.Group();spine.position.copy(v('spine','hips'));hips.add(spine);const head=new T.Group();head.position.copy(v('head','spine'));spine.add(head);
@@ -2219,6 +2221,11 @@ function rhRig(D,o){const F=!!o.female,d=D[F?'female':'male'],L=d.L,v=(a,b)=>new
     Object.assign(G,{['sh'+s]:sh,['el'+s]:el,['wr'+s]:wr,['leg'+s]:lg,['kn'+s]:kn,['an'+s]:an});}
   return{root,G,d};}
 function rhBind(R,mesh){R.root.updateMatrixWorld(true);const bones=RHB.map(k=>R.G[k]);const sk=new T.Skeleton(bones);mesh.bind(sk,mesh.matrixWorld);return sk;}
+/* crowd detail by distance: simpler body far away, shadows only up close (keeps Meltdown smooth) */
+function rhTick(dt){if(!RHUM.D||(RHUM.t-=dt)>0)return;RHUM.t=.25;const cx=camera.position.x,cz=camera.position.z,L=RHUM.list;
+  for(let i=L.length-1;i>=0;i--){const me=L[i],gu=me.geometry.userData.rh;let r=me.parent;while(r&&r.parent)r=r.parent;if(!gu||r!==scene){L.splice(i,1);continue;}
+    if(gu.full)continue;me.getWorldPosition(RHV);const dd=(RHV.x-cx)**2+(RHV.z-cz)**2,lv=dd<22*22?1:2,ix=rhIdx(gu.d,lv,gu.skirt);if(me.geometry.index!==ix)me.geometry.setIndex(ix);me.castShadow=Q.shadows&&dd<30*30;}}
+const RHV=new T.Vector3();
 function rhLoad(){if(!RHUM.on||RHUM.loading)return;RHUM.loading=true;
   fetch(RHUM.url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>{RHUM.D=rhParse(b);RHUM.mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,skinning:true});
     for(const sex of['male','female'])RHUM.meas[sex]=rhMeasure(RHUM.D[sex]);rhSwapAll();}).catch(e=>{console.warn('realpeople',e);RHUM.err=String(e&&e.stack||e);RHUM.on=false;});}
@@ -2239,7 +2246,7 @@ function rhTexMat(o){const tp=o.tp&&CLW.T[o.tp],bt=o.bt&&CLW.B[o.bt];const tex=(
   m.customProgramCacheKey=()=>'nexus-rh-cloth';return m;}
 function makeHumanReal(o){const F=!!o.female,sex=F?'female':'male',d=RHUM.D[sex],M=RHUM.meas[sex],R=rhRig(RHUM.D,o),G=R.G,L=d.L;
   const lk=Object.assign({},o);const N2=CLW.N;if(o.nl&&N2[o.nl])lk.nailC=N2[o.nl].c;if(o.bt&&CLW.B[o.bt])lk.btLen=CLW.B[o.bt].len;
-  const geo=rhGeo(RHUM.D,lk,!!RHUM.full),me=new T.SkinnedMesh(geo,(o.tp||o.bt)?rhTexMat(o):RHUM.mat);me.castShadow=Q.shadows;me.receiveShadow=false;me.userData.cl=1;R.root.add(me);rhBind(R,me);
+  const geo=rhGeo(RHUM.D,lk,!!RHUM.full);geo.userData.rh.full=!!RHUM.full;const me=new T.SkinnedMesh(geo,(o.tp||o.bt)?rhTexMat(o):RHUM.mat);me.castShadow=Q.shadows;me.receiveShadow=false;me.userData.cl=1;R.root.add(me);rhBind(R,me);RHUM.list.push(me);
   G.shR.rotation.z=.07;G.shL.rotation.z=-.07;
   // hair pieces, cap and sunglasses from the old head, fitted to the real head
   const style=o.hairStyle||(o.longHair?'long':F?'pony':'short'),hs=new T.Group(),hk=d.hw/.112;hs.position.set(0,d.hc[1]-L.head[1],d.hc[2]-L.head[2]);hs.scale.setScalar(hk);G.head.add(hs);
@@ -8984,7 +8991,7 @@ function step(dt){
   carPairs();
   for(const n of npcs.slice())npcUpdate(n,dt);
   wantedUpdate(dt);heliUpdate(dt);heistUpdate(dt);shopsTick(dt);missionUpdate(dt);storyUpdate(dt);bbUpdate(dt);mgUpdate(dt);heliTick(dt);tutUpdate(dt);gpsUpdate(dt);fxUpdate(dt);fwUpdate(dt);
-  tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();xmTick(dt);PORT.si=sun.intensity;PORT.hi=hemi.intensity;interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);dragTick(dt);skyTick(dt);
+  tod.hour=MPMODE&&!MOV.on?mpHour():(tod.hour+dt/30)%24;todApply();weatherUpdate(dt);weatherApply();xmTick(dt);if(RHUM.D)rhTick(dt);PORT.si=sun.intensity;PORT.hi=hemi.intensity;interiorLights();skyMat.uniforms.ct.value=time;tracerUpdate(dt);heliShoot(dt);lampUpdate(dt);smashUpdate(dt);beamUpdate();doorsUpdate(dt);wildUpdate(dt);airUpdate(dt);dragTick(dt);skyTick(dt);
   hwyTick(dt);nvTick(dt);twrTick(dt);tollTick(dt);seaTick(dt);tuneTick(dt);
   if(!MPGUEST.on){if(cars.filter(c=>c.kind==='traffic'&&!c.hwy&&!c.nv).length<Q.traffic&&Math.random()<dt*2)spawnTraffic(true);
   if(npcs.filter(n=>n.kind==='ped').length<Q.peds&&Math.random()<dt*3)spawnPed();}
