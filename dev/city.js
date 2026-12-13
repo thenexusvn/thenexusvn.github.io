@@ -2198,7 +2198,7 @@ function rhGeo(D,o,full){const F=!!o.female,d=D[F?'female':'male'],n=d.n,P0=d.P,
       // trousers / shorts / skirt (skirt = bare legs + skirt mesh)
       let cb=1-rhSm(yW-.012,yW+.012,y);if(a>.5)cb=0;
       const legEnd=skirt?lgY-.02:bt==='s'?(lgY+knY)/2-.03:anY-.03;cb*=rhSm(legEnd-.012,legEnd+.012,y);
-      if(skirt&&y>lgY-.02&&y<yW)cb=1;
+      if(skirt&&y>lgY-.02&&y<yW&&a<.5&&p!==3)cb=1;
       if((p===1||p===5)&&a<.5&&y<yN-.02)cb=Math.max(cb*(1-ct),1-ct);
       const cs=(p===7||p===8)&&(skirt||bt==='s')?1-rhSm(anY+.03,anY+.05,y):0;
       if(CW){CW[i*2]=o.tp?ct:0;CW[i*2+1]=o.bt&&cs<=0?cb:0;}
