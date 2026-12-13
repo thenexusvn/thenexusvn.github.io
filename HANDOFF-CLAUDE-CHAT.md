@@ -861,3 +861,10 @@ Python helper scripts used during development:
   - `signInEmail`: after a successful sign-in the old anonymous user is deleted. Wrong password keeps it.
 - Tested against the real Firebase project from a local copy (sign up keeps the uid, sign in deletes the old anonymous user, wrong password keeps it); test accounts deleted afterwards. Google popup path not tested (needs a real Google sign-in).
 - Old leftover rows marked anonymous in the Firebase console can be deleted by hand; visitors who never sign in still appear as anonymous rows, which is normal.
+
+## CommsHub: gọi thoại và gọi video (13/12/2026)
+- Khối `COMMSHUB CALLS` trong `index.html` (ngay sau `renderChans();hubStart();`). WebRTC nối thẳng hai máy, STUN của Google, chưa có TURN (một số mạng 4G/trường học chặn thì báo "Không kết nối được").
+- Nút gọi thoại / gọi video hiện ở đầu khung chat khi mở tin nhắn riêng (`#chCalls`, chỉ phòng `dm`). Nhóm chat chưa gọi được.
+- Tín hiệu dùng lại cây RTDB có sẵn, không đổi luật: `lz/inv/call_<uid>` (đổ chuông), `lz/m/call_<id>` {from,to,v,st,offer,answer,ci,ce,cf,ef}. st: ring → ok | no | busy | miss | end. Chỉ người đã có tin nhắn riêng với mình mới gọi được.
+- Hàm chính: `callStart`, `callWatch`/`callRing` (nhận cuộc gọi ở mọi trang của web), `callAnswer`, `callDecline`, `callEnd` (người gọi ghi "📞 Cuộc gọi video · 2:35" hoặc "📞 Cuộc gọi nhỡ" vào tin nhắn riêng). Màn hình `#callUI`: tắt mic, tắt camera, đổi camera trước/sau (điện thoại), kết thúc. Chuông bằng WebAudio, không có file.
+- Test: `window.NexusCall._dbg.dbg` = {uid, fake, trust} cho phép giả mic/camera và gọi giữa hai danh tính ẩn danh trong cùng một trang (đã thử trên /dev/: gọi đến, nghe bằng video, tắt camera, cúp máy hai chiều, gọi thoại đi; nút dọn sạch sau 4 s).
