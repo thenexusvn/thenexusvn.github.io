@@ -2519,6 +2519,7 @@ function callScript(src){return new Promise((res,rej)=>{const s=document.createE
 async function callDB(){if(!hubCloud()||!window.firebase)throw new Error('offline');
   if(!firebase.database){let ok=false;for(const b of['https://www.gstatic.com/firebasejs/10.12.2/','https://cdn.jsdelivr.net/npm/firebase@10.12.2/']){try{await callScript(b+'firebase-database-compat.js');ok=true;break;}catch(_){}}if(!ok)throw new Error('sdk');}
   return firebase.database();}
+const callMe=()=>CALL.dbg.uid||HUB.uid;
 const callFmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
 /* --- the call screen --- */
@@ -2629,9 +2630,9 @@ function callWatchSt(){const r=CALL.ref.child('st');const h=r.on('value',s=>{con
 
 /* --- make a call --- */
 async function callStart(uid,video){if(CALL.st!=='idle'){toast('Bạn đang trong một cuộc gọi');return;}
-  if(!hubCloud()||!chatOK()){needSignIn('gọi điện');return;}if(ND.isBanned()){toast('Bạn đã bị quản trị viên chặn nhắn tin');return;}
+  if(!hubCloud()||!(chatOK()||CALL.dbg.uid)){needSignIn('gọi điện');return;}if(ND.isBanned()){toast('Bạn đã bị quản trị viên chặn nhắn tin');return;}
   if(!window.RTCPeerConnection){toast('Trình duyệt này không gọi được. Hãy mở bằng Chrome hoặc Safari.');return;}
-  const u=me();CALL.st='out';CALL.role='out';CALL.peer=uid;CALL.pname=(HUB.people[uid]||{}).name||'';CALL.v=!!video;CALL.muted=false;CALL.camOff=false;CALL.peerCamOff=false;CALL.facing='user';CALL.answered=false;
+  const u=CALL.dbg.uid?{uid:CALL.dbg.uid,name:'Test'}:me();CALL.st='out';CALL.role='out';CALL.peer=uid;CALL.pname=(HUB.people[uid]||{}).name||'';CALL.v=!!video;CALL.muted=false;CALL.camOff=false;CALL.peerCamOff=false;CALL.facing='user';CALL.answered=false;
   CALL.room='dm_'+pairId(u.uid,uid);callShow('out');callSt('Đang mở micro'+(video?' và camera':'')+'…');
   let db;try{db=await callDB();}catch(e){CALL.st='idle';cUI().hidden=true;toast('Đang kết nối máy chủ, thử lại sau vài giây.');return;}
   try{CALL.local=await callMedia(video);}catch(e){CALL.st='idle';cUI().hidden=true;toast(mediaMsg(e));return;}
@@ -2649,16 +2650,16 @@ async function callStart(uid,video){if(CALL.st!=='idle'){toast('Bạn đang tron
   CALL.ringTO=setTimeout(()=>{if(CALL.st==='out'){CALL.ref.child('st').set('miss').catch(()=>{});callEnd('Không ai nghe máy',false,'miss');}},45000);}
 
 /* --- someone calls me --- */
-async function callWatch(){const uid=HUB.uid;if(uid===CALL.watchUid)return;
+async function callWatch(){const uid=callMe();if(uid===CALL.watchUid)return;
   if(CALL.watch){try{CALL.watch.off();}catch(_){}CALL.watch=null;}CALL.watchUid=uid;if(!uid)return;
-  let db;try{db=await callDB();}catch(_){CALL.watchUid=null;return;}if(HUB.uid!==uid)return;
+  let db;try{db=await callDB();}catch(_){CALL.watchUid=null;return;}if(callMe()!==uid)return;
   const r=db.ref('lz/inv/call_'+uid);CALL.watch=r;r.on('value',s=>callRing(s.val(),db,r),()=>{});}
-async function callRing(d,db,invRef){if(!d||!d.id||!d.from||d.from===HUB.uid)return;
+async function callRing(d,db,invRef){if(!d||!d.id||!d.from||d.from===callMe())return;
   if(Date.now()-(+d.t||0)>60000){invRef.remove().catch(()=>{});return;}
-  const ok=CALL.dbg.trust||HUB.rooms['dm_'+pairId(HUB.uid,d.from)];if(!ok){invRef.remove().catch(()=>{});return;}
+  const ok=CALL.dbg.trust||HUB.rooms['dm_'+pairId(callMe(),d.from)];if(!ok){invRef.remove().catch(()=>{});return;}
   const ref=db.ref('lz/m/call_'+d.id);
   if(CALL.st!=='idle'){if(CALL.id!==d.id){ref.child('st').set('busy').catch(()=>{});invRef.remove().catch(()=>{});}return;}
-  let c;try{c=(await ref.once('value')).val();}catch(_){return;}if(!c||c.st!=='ring'||c.to!==HUB.uid||!c.offer){invRef.remove().catch(()=>{});return;}
+  let c;try{c=(await ref.once('value')).val();}catch(_){return;}if(!c||c.st!=='ring'||c.to!==callMe()||!c.offer){invRef.remove().catch(()=>{});return;}
   if(CALL.st!=='idle')return;
   CALL.st='in';CALL.role='in';CALL.id=d.id;CALL.ref=ref;CALL.inv=invRef;CALL.peer=d.from;CALL.pname=d.name||'';CALL.v=!!c.v;CALL.offer=c.offer;CALL.muted=false;CALL.camOff=false;CALL.peerCamOff=false;CALL.facing='user';
   callShow('in');$('#callAccV').hidden=!CALL.v;callSt(CALL.v?'Cuộc gọi video đến':'Cuộc gọi thoại đến');callTone('in');callWatchSt();
@@ -2697,13 +2698,13 @@ $('#callUI').addEventListener('click',async e=>{const b=e.target.closest('[data-
   else if(a==='flip'&&CALL.local&&CALL.pc){const want=CALL.facing==='user'?'environment':'user';try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:want}}});const nt=s.getVideoTracks()[0],old=CALL.local.getVideoTracks()[0];
       const snd=CALL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(snd)await snd.replaceTrack(nt);if(old){CALL.local.removeTrack(old);old.stop();}nt.enabled=!CALL.camOff;CALL.local.addTrack(nt);CALL.facing=want;$('#callLV').srcObject=CALL.local;callBtns();}catch(_){toast('Không đổi được camera');}}});
 document.querySelector('.chat-h').addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(!b)return;const r=HUB.rooms[HUB.roomCur];if(!r||r.type!=='dm')return;
-  const o=(r.members||[]).find(x=>x!==HUB.uid);if(o)callStart(o,b.dataset.call==='v');});
+  const o=(r.members||[]).find(x=>x!==callMe());if(o)callStart(o,b.dataset.call==='v');});
 const _renderChatCall=renderChat;
 renderChat=function(){_renderChatCall();const r=HUB.roomCur&&HUB.rooms[HUB.roomCur];const g=$('#chCalls');if(g)g.hidden=!(r&&r.type==='dm');};
 window.addEventListener('pagehide',()=>{if(CALL.st!=='idle')callEnd('',true);});
 window.addEventListener('visibilitychange',()=>{if(!document.hidden&&CALL.title){document.title=CALL.title;CALL.title=null;}});
 ND.on('user',()=>setTimeout(callWatch,0));ND.on('mode',()=>setTimeout(callWatch,0));setTimeout(callWatch,1500);
-window.NexusCall={start:callStart,end:()=>callEnd('',true),get state(){return CALL.st;},_dbg:CALL};
+window.NexusCall={start:callStart,end:()=>callEnd('',true),watch:callWatch,get state(){return CALL.st;},_dbg:CALL};
 Object.assign(window.NexusI18n.D,{'Gọi thoại':'Voice call','Gọi video':'Video call','Cuộc gọi':'Call','Từ chối':'Decline','Nghe máy':'Answer','Nghe bằng video':'Answer with video','Tắt mic':'Mute','Bật mic':'Unmute','Tắt camera':'Camera off','Bật camera':'Camera on','Đổi camera':'Flip camera','Kết thúc':'End',
   'Đang mở micro…':'Opening the microphone…','Đang mở micro và camera…':'Opening the microphone and camera…','Đang đổ chuông…':'Ringing…','Đang kết nối…':'Connecting…','Mạng yếu, đang nối lại…':'Weak connection, reconnecting…',
   'Cuộc gọi video đến':'Incoming video call','Cuộc gọi thoại đến':'Incoming voice call','Cuộc gọi nhỡ':'Missed call','Cuộc gọi đã kết thúc':'Call ended','Không ai nghe máy':'No answer','Người kia đã từ chối cuộc gọi':'The other person declined the call','Người kia đang bận cuộc gọi khác':'The other person is on another call',
