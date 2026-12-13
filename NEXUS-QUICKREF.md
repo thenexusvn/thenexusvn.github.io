@@ -47,6 +47,7 @@ Short map of the code, so a new chat does not have to read the 870 KB `city.js`.
 | Accidents | `EXPRESSWAY ACCIDENTS`: `ACC`, `accStart`, `accTick` (called from hwyTick), police plus `'ambulance'` type |
 | City traffic | `function trafficAI`, `lanePt`, `policeAI` |
 | Garage | `mygarage` (x 7500), `GAR`, `garDrive`, `ownCar`; admin gift `adminGift` |
+| Skyship Hotel (Novaterra) | `HTL`, `htBuild`, `SKYSHIP HOTEL (interiors)`, `htTick`, `htSwim`, `SHOPS.htdesk`, `_dbg.ht` |
 | Story | `function stTowerTick` (Uncle Philip twist, finale), `STORY FILM`, `filmTwist` |
 | Multiplayer | `MPGUEST`, `mpWorld`, `function snapPush` (25 Hz, 90 ms delay) |
 | Misc | `function sfx(` (sounds), `function poiList` (map points), `THE SECRET JET`, `function step(` (main loop), `let save=` (save object), `_dbg:{` (test hooks) |
