@@ -13,6 +13,7 @@ window.NEXUS_FIREBASE_CONFIG = {
 window.NEXUS_ADMIN_EMAILS = ["nguyenphucvy08@gmail.com"];
 /* Nơi lưu video cho Loopy (Cloudinary, miễn phí). Xem bước 7 trong HUONG-DAN-FIREBASE.txt. */
 window.NEXUS_VIDEO_UPLOAD = { cloudName: "znot6i1w", uploadPreset: "loopy_unsigned" };   // Cloudinary: preset unsigned, lưu vào thư mục loopy
+window.NEXUS_TURN = { url: "" };   // Gọi điện CommsHub: link lấy máy chủ TURN miễn phí của Metered (https://<tên-app>.metered.live/api/v1/turn/credentials?apiKey=...). Để trống thì chỉ gọi được khi mạng không chặn.
 /* Chỉ cho email trường đăng video, VD "@truong.edu.vn". Để trống "" thì ai có tài khoản cũng đăng được. */
 window.NEXUS_SCHOOL_EMAIL_DOMAIN = "";
 /* Ví dụ:

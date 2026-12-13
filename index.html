@@ -2609,7 +2609,10 @@ const mediaMsg=e=>e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Hã
 async function callCams(){try{const l=await navigator.mediaDevices.enumerateDevices();CALL.multiCam=l.filter(d=>d.kind==='videoinput').length>1;}catch(_){CALL.multiCam=false;}callBtns();}
 
 /* --- the connection --- */
-function callPC(){const pc=new RTCPeerConnection({iceServers:CALL_ICE});CALL.pc=pc;CALL.remote=new MediaStream();CALL.qIce=[];CALL.remoteSet=false;
+// relay (TURN) servers let calls through mobile data and school wifi; the free Metered link lives in firebase-config.js (NEXUS_TURN)
+async function callIce(){const T=window.NEXUS_TURN,url=T&&T.url;if(!url)return CALL_ICE;if(CALL.ice&&Date.now()-CALL.iceAt<36e5)return CALL.ice;
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);const l=await (await fetch(url,{signal:ctl.signal})).json();if(Array.isArray(l)&&l.length){CALL.ice=CALL_ICE.concat(l);CALL.iceAt=Date.now();return CALL.ice;}}catch(e){console.warn('turn',e);}return CALL_ICE;}
+function callPC(){const pc=new RTCPeerConnection({iceServers:CALL.iceNow||CALL_ICE});CALL.pc=pc;CALL.remote=new MediaStream();CALL.qIce=[];CALL.remoteSet=false;
   const mine=CALL.role==='out'?'ci':'ce';
   pc.onicecandidate=e=>{if(e.candidate&&CALL.ref)CALL.ref.child(mine).push(e.candidate.toJSON()).catch(()=>{});};
   pc.ontrack=e=>{const r=CALL.remote;if(!r.getTracks().includes(e.track))r.addTrack(e.track);e.track.onunmute=e.track.onmute=e.track.onended=callVid;
@@ -2636,7 +2639,7 @@ async function callStart(uid,video){if(CALL.st!=='idle'){toast('Bạn đang tron
   const u=CALL.dbg.uid?{uid:CALL.dbg.uid,name:'Test'}:me();CALL.st='out';CALL.role='out';CALL.peer=uid;CALL.pname=(HUB.people[uid]||{}).name||'';CALL.v=!!video;CALL.muted=false;CALL.camOff=false;CALL.peerCamOff=false;CALL.facing='user';CALL.answered=false;
   CALL.room='dm_'+pairId(u.uid,uid);callShow('out');callSt('Đang mở micro'+(video?' và camera':'')+'…');
   let db;try{db=await callDB();}catch(e){CALL.st='idle';cUI().hidden=true;toast('Đang kết nối máy chủ, thử lại sau vài giây.');return;}
-  try{CALL.local=await callMedia(video);}catch(e){CALL.st='idle';cUI().hidden=true;toast(mediaMsg(e));return;}
+  try{[CALL.local,CALL.iceNow]=await Promise.all([callMedia(video),callIce()]);}catch(e){CALL.st='idle';cUI().hidden=true;if(CALL.local)callStopLocal();toast(mediaMsg(e));return;}
   if(CALL.st!=='out'){callStopLocal();return;}
   $('#callLV').srcObject=CALL.local;callBtns();callCams();
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);CALL.id=id;CALL.ref=db.ref('lz/m/call_'+id);CALL.inv=db.ref('lz/inv/call_'+uid);
@@ -2668,7 +2671,7 @@ async function callRing(d,db,invRef){if(!d||!d.id||!d.from||d.from===callMe())re
   CALL.ringTO=setTimeout(()=>{if(CALL.st==='in')callEnd('Cuộc gọi nhỡ',false);},50000);
   if(document.hidden){CALL.title=document.title;document.title='📞 '+(CALL.pname||'Cuộc gọi đến');}}
 async function callAnswer(video){if(CALL.st!=='in')return;callToneStop();CALL.st='conn';$('#callIn').hidden=true;$('#callOn').hidden=false;callSt('Đang mở micro'+(video?' và camera':'')+'…');
-  try{CALL.local=await callMedia(video);}catch(e){toast(mediaMsg(e));callEnd('',true);return;}
+  try{[CALL.local,CALL.iceNow]=await Promise.all([callMedia(video),callIce()]);}catch(e){toast(mediaMsg(e));callEnd('',true);return;}
   if(CALL.st!=='conn'){callStopLocal();return;}
   $('#callLV').srcObject=CALL.local;callShow('on');cUI().classList.add('ringing');callSt('Đang kết nối…');callCams();
   try{const pc=callPC();await callRemote(CALL.offer);const a=await pc.createAnswer();await pc.setLocalDescription(a);
