@@ -847,3 +847,8 @@ Python helper scripts used during development:
 - Fix (same day, v rp4): skirt colour no longer paints the wrists (skirt band now skips arm vertices).
 
 - rp5 (13 Dec 2026): Meltdown real-model cars lost body panels. Cause: concept.glb uses normalized Int16 (quantized) positions; the Paint* bake in rcarPrep applied matrixWorld to raw ints. Bake now converts position/normal to Float32 with denormalization first.
+
+## Mobile driving pad (13 Dec 2026, v 20261213dp1)
+- On mobile, in a car, boat, plane or helicopter the round joystick hides (`.nc-joy`) and `.nc-dp` shows: left ▲▼ (`DP.L`, gas / heli climb, label GA/LÊN), right ◀▶ (`DP.X`, steer). Planes and helis also get right ▲▼ (`DP.V`, nose pitch / heli forward) via class `.nc-dr.sky`.
+- `dpadTick()` runs at the top of `playerUpdate`, picks the mode (car/sky/heli/''), calls `DP.set(mode)` on change, and writes `joy.x/joy.y` so all vehicle code works unchanged. Plane `inp.thr` and heli `climb` add `DP.L`.
+- Passenger rides (tour, train) show neither pad nor joystick change (mode '').
