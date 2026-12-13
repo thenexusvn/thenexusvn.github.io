@@ -852,3 +852,12 @@ Python helper scripts used during development:
 - On mobile, in a car, boat, plane or helicopter the round joystick hides (`.nc-joy`) and `.nc-dp` shows: left ▲▼ (`DP.L`, gas / heli climb, label GA/LÊN), right ◀▶ (`DP.X`, steer). Planes and helis also get right ▲▼ (`DP.V`, nose pitch / heli forward) via class `.nc-dr.sky`.
 - `dpadTick()` runs at the top of `playerUpdate`, picks the mode (car/sky/heli/''), calls `DP.set(mode)` on change, and writes `joy.x/joy.y` so all vehicle code works unchanged. Plane `inp.thr` and heli `climb` add `DP.L`.
 - Passenger rides (tour, train) show neither pad nor joystick change (mode '').
+
+## Duplicate accounts in Firebase Auth fixed (13 Dec 2026)
+- Cause: every device opens the site as an anonymous Firebase user (reads need `signedIn()`). Signing in left that anonymous user behind, so each device added a row in Firebase Authentication.
+- index.html `NexusData` (and dev/): `onU` (auth handler, also exposed as `onUser`), `anonTok(cu)`, `dropAnon(tok)` (REST `accounts:delete` with the anonymous user's idToken, so the new sign-in is untouched).
+  - `signUpEmail`: anonymous user is upgraded in place with `linkWithCredential` (same uid).
+  - `signInGoogle`: `linkWithPopup` (or `linkWithRedirect` if popups are blocked); if the Google account already exists (`auth/credential-already-in-use`), sign in with `e.credential` and delete the anonymous user. `getRedirectResult` handles the redirect case on reload.
+  - `signInEmail`: after a successful sign-in the old anonymous user is deleted. Wrong password keeps it.
+- Tested against the real Firebase project from a local copy (sign up keeps the uid, sign in deletes the old anonymous user, wrong password keeps it); test accounts deleted afterwards. Google popup path not tested (needs a real Google sign-in).
+- Old leftover rows marked anonymous in the Firebase console can be deleted by hand; visitors who never sign in still appear as anonymous rows, which is normal.

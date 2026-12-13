@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261213101733">
+<meta name="nexus-build" content="20261213134711">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -1567,11 +1567,18 @@ function localInit(){const n=LS.get('name','');user={uid:uidLocal(),name:n,anon:
   emit('user',user);emit('docs',state.docs);emit('matches',state.matches);emit('online',1);emit('plays',state.plays);}
 const lsave=k=>{if(!LS.set(k,state[k]))throw err('quota','Bộ nhớ trình duyệt đã đầy');emit(k,state[k]);};
 /* ---------- firebase mode ---------- */
+/* One device opens the site as an anonymous user (needed to read). Signing in used to leave that anonymous user behind, so every device added a row to the Firebase user list. Now an anonymous user is upgraded in place, or deleted after signing in to an account that already exists. */
+let onUser=()=>{};
+async function anonTok(cu){try{return cu&&cu.isAnonymous?await cu.getIdToken():null;}catch(_){return null;}}
+function dropAnon(tok){if(!tok||!CFG||!CFG.apiKey)return;fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+encodeURIComponent(CFG.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:tok})}).catch(()=>{});}
 async function cloudInit(){if(!(await loadSDK()))return false;try{firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();FV=firebase.firestore.FieldValue;}catch(e){console.warn(e);return false;}
   mode='cloud';let hb=null;
-  auth.onAuthStateChanged(u=>{if(!u){user=null;syncAccount(null);emit('user',null);auth.signInAnonymously().catch(()=>{});return;}
+  const onU=u=>{if(!u){user=null;syncAccount(null);emit('user',null);auth.signInAnonymously().catch(()=>{});return;}
     {const gst=u.isAnonymous&&!!LS.get('guest',false);user={uid:u.uid,name:u.displayName||(u.email?u.email.split('@')[0]:'')||(gst?LS.get('name',''):''),email:u.email||'',anon:u.isAnonymous,guest:gst,photo:u.photoURL||(gst?LS.get('avatar',''):'')};if(!u.isAnonymous&&LS.get('guest',false))LS.set('guest',false);}emit('user',user);syncAccount(u);
-    clearInterval(hb);const beat=()=>db.collection('presence').doc(u.uid).set({t:FV.serverTimestamp()}).catch(()=>{});beat();hb=setInterval(beat,60000);});
+    clearInterval(hb);const beat=()=>db.collection('presence').doc(u.uid).set({t:FV.serverTimestamp()}).catch(()=>{});beat();hb=setInterval(beat,60000);};onUser=onU;
+  auth.onAuthStateChanged(onU);
+  /* back from a Google redirect that tried to upgrade the anonymous account: the Google account already exists, so sign in to it and drop the anonymous one */
+  if(auth.getRedirectResult)auth.getRedirectResult().then(r=>{if(r&&r.user)onU(auth.currentUser);}).catch(async e=>{const cu=auth.currentUser;if(e&&e.code==='auth/credential-already-in-use'&&e.credential&&cu&&cu.isAnonymous){const tok=await anonTok(cu);await auth.signInWithCredential(e.credential);dropAnon(tok);}else console.warn('redirect',e);});
   db.collection('docs').orderBy('createdAt','desc').limit(300).onSnapshot(s=>{state.docs=s.docs.map(d=>Object.assign({id:d.id},d.data()));emit('docs',state.docs);},e=>console.warn('docs',e));
   db.collection('matches').orderBy('createdAt','desc').limit(100).onSnapshot(s=>{state.matches=s.docs.map(d=>Object.assign({id:d.id},d.data()));emit('matches',state.matches);},e=>console.warn('matches',e));
   db.collection('banned').onSnapshot(s=>{state.bans=s.docs.map(d=>Object.assign({id:d.id},d.data()));emit('bans',state.bans);},()=>{});
@@ -1584,9 +1591,16 @@ const tsMs=t=>t?(t.toMillis?t.toMillis():+t):Date.now();
 return{
   on,get mode(){return mode;},get user(){return user;},saveGame:queueSave,flushSaves,get synced(){return !!syncedUid;},planUntil(p){if(this.admin)return Date.now()+315e9;const e=state.ent||{};return Math.max(expMs(e.pro),expMs(e[p]));},get admin(){return mode==='cloud'&&this.isAdmin();},isBanned(uid){uid=uid||(user&&user.uid);return !!uid&&(state.bans||[]).some(b=>b.id===uid);},hasPlan(p){return this.planUntil(p)>Date.now();},state,tsMs,init,get _db(){return db;},get _FV(){return FV;},_emit:emit,
   /* auth */
-  async signInEmail(email,pass){if(mode!=='cloud')throw err('offline','Chưa kết nối máy chủ');await auth.signInWithEmailAndPassword(email,pass);},
-  async signUpEmail(name,email,pass){if(mode!=='cloud')throw err('offline','Chưa kết nối máy chủ');const c=await auth.createUserWithEmailAndPassword(email,pass);await c.user.updateProfile({displayName:name});user=Object.assign({},user,{name,anon:false});emit('user',user);},
-  async signInGoogle(){if(mode!=='cloud')throw err('offline','Đăng nhập Google chưa bật trên bản web này.');const gp=new firebase.auth.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(gp);}catch(e){if(e&&e.code==='auth/popup-blocked'){await auth.signInWithRedirect(gp);return;}throw e;}},
+  async signInEmail(email,pass){if(mode!=='cloud')throw err('offline','Chưa kết nối máy chủ');const tok=await anonTok(auth.currentUser);await auth.signInWithEmailAndPassword(email,pass);dropAnon(tok);},
+  async signUpEmail(name,email,pass){if(mode!=='cloud')throw err('offline','Chưa kết nối máy chủ');const cu=auth.currentUser;let nu;
+    if(cu&&cu.isAnonymous){await cu.linkWithCredential(firebase.auth.EmailAuthProvider.credential(email,pass));nu=auth.currentUser;}else nu=(await auth.createUserWithEmailAndPassword(email,pass)).user;
+    await nu.updateProfile({displayName:name});onUser(auth.currentUser);user=Object.assign({},user,{name,anon:false});emit('user',user);},
+  async signInGoogle(){if(mode!=='cloud')throw err('offline','Đăng nhập Google chưa bật trên bản web này.');const gp=new firebase.auth.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});const cu=auth.currentUser;
+    if(cu&&cu.isAnonymous){try{await cu.linkWithPopup(gp);onUser(auth.currentUser);return;}
+      catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'){await cu.linkWithRedirect(gp);return;}
+        if((c==='auth/credential-already-in-use'||c==='auth/email-already-in-use'||c==='auth/account-exists-with-different-credential')&&e.credential){const tok=await anonTok(cu);await auth.signInWithCredential(e.credential);dropAnon(tok);return;}
+        throw e;}}
+    try{await auth.signInWithPopup(gp);}catch(e){if(e&&e.code==='auth/popup-blocked'){await auth.signInWithRedirect(gp);return;}throw e;}},
   async signOut(){if(mode==='cloud'){await flushSaves();const had=!!syncedUid;await auth.signOut();if(had){for(const lk of Object.values(SAVEKEYS))rawSet(lk,null);rawSet(META,null);emit('sync',{changed:Object.keys(SAVEKEYS),signedOut:true});}}else{LS.set('name','');user=Object.assign({},user,{name:'',anon:true});emit('user',user);}},
   async continueAsGuest(){LS.set('guest',true);if(mode==='cloud'&&auth&&!auth.currentUser){try{await auth.signInAnonymously();}catch(_){}}if(user)user=Object.assign({},user,{guest:!!(user.anon)});emit('user',user);},
   get isGuest(){return !!(user&&user.anon&&user.guest);},
