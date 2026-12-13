@@ -5895,7 +5895,7 @@ function mtTrainRoom(){const cx=16700,R=room('mtrain',cx,0,3.4,22,2.5,{wall:'whi
       itb('dark',Math.min(wx,wx-s*.05),Math.max(wx,wx-s*.05),1.02,1.06,za,zb);itb('dark',Math.min(wx,wx-s*.05),Math.max(wx,wx-s*.05),1.84,1.88,za,zb);}
     for(const dz of[-4.5,4.5]){glow('#1d242d',wx-s*.03,1.15,dz,1.5,2.2,s<0?Math.PI/2:-Math.PI/2,1);glow('#3a4a5e',wx-s*.04,1.6,dz,1.2,.9,s<0?Math.PI/2:-Math.PI/2,.8);ibox(Math.min(wx,wx-s*.06),Math.max(wx,wx-s*.06),0,2.3,dz-.02,dz+.02,'#9aa1aa');}
     glow(textTex('M1  ●  Nexus City  ━━━━━━━━  ●  Novaterra',{fg:'#14213d',bg:'#f4f6f7',size:40,w:1024,h:80}),wx-s*.03,2.15,0,5,.4,s<0?Math.PI/2:-Math.PI/2,.95);}
-  for(const z of[-7,-2,2,7])cyl('chrome',cx,0,2.5,z,.025,.025,8);for(const s of[-.8,.8])cyl('chrome',cx+s,2.0,2.0+z1-z0-2,0,.018,.018,8,'z');
+  for(const z of[-7,-2,2,7])for(const s of[-.8,.8])cyl('chrome',cx+s,0,2.0,z,.025,.025,8);for(const s of[-.8,.8])cyl('chrome',cx+s,2.0,2.0+z1-z0-2,0,.018,.018,8,'z');
   for(let z=z0+1.5;z<z1-1;z+=3)IE.push([cx,2.47,z]);
   METRO.led=makeTex(512,104,()=>{},{repeat:false});glow(METRO.led,cx,2.05,z0+.05,1.8,.36,0,1.2);itb('white',x0,x1,0,2.5,z1-.4,z1-.3);
   R.doorTo={txt:()=>L('Cửa tàu đang đóng · tàu đang chạy','Doors closed · the train is moving'),fn:()=>{}};
@@ -5950,7 +5950,7 @@ function metroBuild(){if(METRO.built)return;METRO.built=true;const W=2.6,D=6;
     let lo=1e9,hi=-1e9;for(const[a,b]of C(x,z,f,.2)){const h=heightAt(a,b);lo=Math.min(lo,h);hi=Math.max(hi,h);if(NVX.roadNear(a,b,.6))return false;}if(hi-lo>.8||lo<1.3||hi>70)return false;
     for(const t of NVX.trees)if(Math.abs(t[0]-x)<4.5&&Math.abs(t[2]-z)<4.5)return false;if(!freeAt(x,z,f))return false;c.y=hi+.02;return true;};
   const nvOK=nvC.filter(nvFit);const nvSel=pickSpread(nvOK,[],9,130);
-  for(const c of nvSel){const rn=RN[c.rid];c.n=()=>L(rn[0],rn[1]);}
+  {const cnt={};for(const c of nvSel)cnt[c.rid]=(cnt[c.rid]||0)+1;for(const c of nvSel){const rn=RN[c.rid],i=dirI(c.x,c.z,NV.D.x,NV.D.z),dup=cnt[c.rid]>1;c.n=()=>dup?L(rn[0]+' · hướng '+DIRV[i],rn[1]+' · '+DIRE[i]):L(rn[0],rn[1]);}}
   /* ---- meshes: one merged mesh per material and city ---- */
   const MT={frame:new T.MeshStandardMaterial({color:lin('#2b3440'),roughness:.4,metalness:.6}),roof:new T.MeshStandardMaterial({color:lin('#1d2b4a'),roughness:.5}),floor:new T.MeshStandardMaterial({color:lin('#4a4e55'),roughness:.85}),
     glass:new T.MeshStandardMaterial({color:lin('#9fd3ff'),transparent:true,opacity:.28,roughness:.05,metalness:.2,depthWrite:false,side:T.DoubleSide}),lime:new T.MeshBasicMaterial({color:lin('#c1f354'),toneMapped:false}),
