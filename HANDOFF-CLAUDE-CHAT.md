@@ -900,3 +900,7 @@ Python helper scripts used during development:
 - hoops.js: hero `secret` "Bí Mật" (`lock:1`, stats forced max in `effStats`, never picked by AI, locked tiles `data-buy="rr_pack"`, `secretOk()`), F = `startMeteor` → act `meteor` (appended to ACTDUR so ACODES stay compatible) → `meteorRel` (unblockable, banks off glass, `fx('shatter')` → `shatterBoard`, then 10 pts, `fx('meteor')`), once per match (`p.metUsed`). Fire ball + shards in `fxTick` (`fireT`, `FL`, `SH`, `fireLight`). Menu "💎 Mua kim cương" → `showShop`. `paidGift()` claims diamonds.
 - lastzone.js: `TOPUP` new prices, `openTopup` buttons use data-shop, `paidGift()` adds diamonds and every skin when the pack is owned.
 - city.js: `paidGift()` after refGift: pack → cars into garage once (`save.solPack`), cash via buyClaim. Solaria start screen button `data-shop="sol"`.
+
+## 14 Dec 2026: CommsHub side list scrolls
+- The left list in CommsHub (channels + "Your messages") could not scroll when there were many chats.
+- CSS only in index.html: `.hub` gets `grid-template-rows:minmax(0,1fr)`, `.chans` gets `min-height:0;overflow-y:auto`, `.chans>*{flex-shrink:0}`. Mobile keeps the horizontal row (`overflow-y:hidden`).

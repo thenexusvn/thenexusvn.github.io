@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261214065752">
+<meta name="nexus-build" content="20261214070334">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -308,8 +308,8 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .pnote{color:var(--mfg);font-size:12.5px;text-align:center;border-top:1px solid var(--line);padding-top:12px}
 
 /* commshub */
-.hub{display:grid;grid-template-columns:230px 1fr;height:100%}
-.chans{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;background:var(--bg)}
+.hub{display:grid;grid-template-columns:230px 1fr;grid-template-rows:minmax(0,1fr);height:100%;min-height:0}
+.chans{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;background:var(--bg);min-height:0;overflow-y:auto;overscroll-behavior:contain}.chans>*{flex-shrink:0}
 .chans .eyebrow{padding:4px 10px 12px}
 .chans button{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;color:var(--mfg);font-weight:500;text-align:left}
 .chans button:hover{background:var(--muted);color:var(--fg)}
@@ -469,7 +469,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
   .feature{grid-template-columns:1fr}
   .feature .info{padding:22px}
   .hub{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .chans{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
+  .chans{flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
   .chans .eyebrow,.chans .chip,.chans .hub-sec,.chans .hub-empty{display:none}.hub-new{display:flex;margin:0}
   .chans button{flex:none}
   .msgs,.chat-h,.compose{padding-left:16px;padding-right:16px}
