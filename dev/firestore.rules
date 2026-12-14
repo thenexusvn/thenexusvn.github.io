@@ -207,9 +207,35 @@ service cloud.firestore {
     // gói thành viên: { pro, vaultPlus, premium } là thời điểm hết hạn (Timestamp).
     // Trình duyệt chỉ được đọc. Chỉ máy chủ thanh toán (Firebase Admin SDK) hoặc bạn trong Firebase console được ghi,
     // để không ai tự cấp gói cho mình.
+    // Cửa hàng game (14/12/2026): admin kích hoạt đồ đã bán sau khi nhận tiền
     match /entitlements/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Đơn mua: người mua tạo, admin xem và xử lý
+    match /orders/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if member() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.st == 'new'
+        && request.resource.data.keys().hasOnly(['uid','name','item','price','st','at'])
+        && request.resource.data.item is string && request.resource.data.item.size() <= 16
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.price is int;
+      allow update, delete: if isAdmin();
+    }
+
+    // Mỗi game đã nhận bao nhiêu đồ đã mua (chỉ được tăng, không được giảm để nhận lại)
+    match /paidclaim/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.get('hoopsAmt', 0) >= resource.data.get('hoopsAmt', 0)
+        && request.resource.data.get('lastzoneAmt', 0) >= resource.data.get('lastzoneAmt', 0)
+        && request.resource.data.get('cityAmt', 0) >= resource.data.get('cityAmt', 0)
+        && (resource.data.get('hoopsPack', false) == false || request.resource.data.get('hoopsPack', false) == true)
+        && (resource.data.get('lastzonePack', false) == false || request.resource.data.get('lastzonePack', false) == true)
+        && (resource.data.get('cityPack', false) == false || request.resource.data.get('cityPack', false) == true);
     }
 
     // SonicDeck: nhạc cộng đồng. Ai cũng nghe được; thành viên đăng file (Cloudinary) hoặc link YouTube; chỉ người đăng được xoá
