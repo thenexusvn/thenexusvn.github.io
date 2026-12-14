@@ -2610,8 +2610,9 @@ async function callCams(){try{const l=await navigator.mediaDevices.enumerateDevi
 
 /* --- the connection --- */
 // relay (TURN) servers let calls through mobile data and school wifi; the free Metered link lives in firebase-config.js (NEXUS_TURN)
-async function callIce(){const T=window.NEXUS_TURN,url=T&&T.url;if(!url)return CALL_ICE;if(CALL.ice&&Date.now()-CALL.iceAt<36e5)return CALL.ice;
-  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);const l=await (await fetch(url,{signal:ctl.signal})).json();if(Array.isArray(l)&&l.length){CALL.ice=CALL_ICE.concat(l);CALL.iceAt=Date.now();return CALL.ice;}}catch(e){console.warn('turn',e);}return CALL_ICE;}
+// NEXUS_TURN.urls is tried in order (Cloudflare Worker first, then Metered); the first one that answers wins
+async function callIce(){const T=window.NEXUS_TURN||{},urls=(T.urls||[]).concat(T.url?[T.url]:[]).filter(Boolean);if(!urls.length)return CALL_ICE;if(CALL.ice&&Date.now()-CALL.iceAt<36e5)return CALL.ice;
+  for(const url of urls){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);const r=await fetch(url,{signal:ctl.signal});if(!r.ok)continue;let l=await r.json();if(l&&l.iceServers)l=l.iceServers;if(!Array.isArray(l))l=[l];l=l.filter(x=>x&&x.urls);if(l.length){CALL.ice=CALL_ICE.concat(l);CALL.iceAt=Date.now();return CALL.ice;}}catch(e){console.warn('turn',url,e);}}return CALL_ICE;}
 function callPC(){const pc=new RTCPeerConnection({iceServers:CALL.iceNow||CALL_ICE});CALL.pc=pc;CALL.remote=new MediaStream();CALL.qIce=[];CALL.remoteSet=false;
   const mine=CALL.role==='out'?'ci':'ce';
   pc.onicecandidate=e=>{if(e.candidate&&CALL.ref)CALL.ref.child(mine).push(e.candidate.toJSON()).catch(()=>{});};
