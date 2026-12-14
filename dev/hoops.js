@@ -1077,7 +1077,7 @@ function showContest(){screen(`<div class="sz-box" style="width:min(520px,100%)"
 
 /* ---------- TOURNAMENT: 8 teams, quarter-final → semi-final → final, harder each round. Cups per format: gold (win), silver (lose final), bronze (lose semi) ---------- */
 const TRD=[['Tứ kết','Quarter-final'],['Bán kết','Semi-final'],['Chung kết','Final']],TDIFF=[1,2,3];
-const CUPS=[['g',['Cúp vàng','Gold cup'],'',300],['s',['Cúp bạc','Silver cup'],'grayscale(1) brightness(1.25)',150],['b',['Cúp đồng','Bronze cup'],'sepia(1) saturate(2.2) hue-rotate(-25deg) brightness(.85)',75]];
+const CUPS=[['g',['Cúp vàng','Gold cup'],'',1000],['s',['Cúp bạc','Silver cup'],'grayscale(1) brightness(1.25)',500],['b',['Cúp đồng','Bronze cup'],'sepia(1) saturate(2.2) hue-rotate(-25deg) brightness(.85)',250]];
 function cupsHTML(){const C=SAVE.cups||{};return`<div class="sz-card" style="display:grid;gap:8px"><b>🏆 ${L('Kho cúp','Trophy room')} · ${[1,2,3,5].reduce((a,f)=>a+CUPS.filter(c=>(C[f]||{})[c[0]]).length,0)}/12</b>
   ${[1,2,3,5].map(f=>`<div style="display:flex;align-items:center;gap:10px"><b style="width:44px">${f}v${f}</b>${CUPS.map(([k,n,flt])=>{const c=(C[f]||{})[k]|0;return`<div title="${LL(n)}" style="flex:1;text-align:center;background:rgba(255,255,255,.05);border-radius:10px;padding:6px"><div style="font-size:30px;filter:${c?flt:'grayscale(1) brightness(.35)'};opacity:${c?1:.5}">🏆</div><div style="font-size:11px;opacity:.8">${LL(n)}${c?' ×'+c:''}</div></div>`;}).join('')}</div>`).join('')}</div>`;}
 function showTour(){const T0=SAVE.tour,seg=(a,cur,key)=>`<div class="sz-seg">${a.map(x=>`<button class="${x.v===cur?'on':''}" data-set="${key}" data-v="${x.v}">${x.t}</button>`).join('')}</div>`;
@@ -1087,7 +1087,7 @@ function showTour(){const T0=SAVE.tour,seg=(a,cur,key)=>`<div class="sz-seg">${a
   SAVE.tfmt=[1,2,3,5].includes(SAVE.tfmt)?SAVE.tfmt:3;
   screen(`<div class="sz-box" style="width:min(600px,100%)"><div class="sz-h">🏆 ${L('Giải đấu','Tournament')}</div>
   <div class="sz-card" style="display:grid;gap:10px"><div><b>${L('Chọn thể thức','Format')}</b>${seg([1,2,3,5].map(n=>({v:n,t:n+'v'+n})),SAVE.tfmt,'tfmt')}</div>
-  <div style="font-size:13px;opacity:.8">${L('8 đội, đánh loại trực tiếp: tứ kết (Vừa), bán kết (Khó), chung kết (Huyền thoại). Vô địch được cúp vàng, thua chung kết được cúp bạc, thua bán kết được cúp đồng.','8 teams, knockout: quarter-final (Medium), semi-final (Hard), final (Legend). Win it for gold, lose the final for silver, lose the semi-final for bronze.')}</div></div>
+  <div style="font-size:13px;opacity:.8">${L('8 đội, đánh loại trực tiếp: tứ kết (Vừa), bán kết (Khó), chung kết (Huyền thoại). Vô địch được cúp vàng (+1.000 💎), thua chung kết được cúp bạc (+500 💎), thua bán kết được cúp đồng (+250 💎).','8 teams, knockout: quarter-final (Medium), semi-final (Hard), final (Legend). Win it for gold (+1,000 💎), lose the final for silver (+500 💎), lose the semi-final for bronze (+250 💎).')}</div></div>
   ${cupsHTML()}
   <div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button><button class="sz-b big" data-a="tstart">${L('Bắt đầu giải','Start')}</button></div></div>`);}
 function tourStart(){SAVE.tour={fmt:SAVE.tfmt||3,r:0,opp:OPPN.slice().sort(()=>Math.random()-.5).slice(0,3)};saveNow();showTour();}

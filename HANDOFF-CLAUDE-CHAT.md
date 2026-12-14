@@ -941,3 +941,4 @@ Python helper scripts used during development:
   - 3-point: `RACKS` (5 racks, rack meshes `rackBuild/rackShow`), 70 s, money ball (5th) = 2; player locked in place; anti-spam 3-pt streak shrink off in contest.
   - Dunk: `DST` 10 styles on keys J K L O U I Y R T V (`DKEY`); make chance by difficulty and dunk stat (`G.C.make`, forced in `doRel`), drive from any range, free-throw dunk takes off at 4.6 m. Poses in `pose()` case 'dnk' by `p.dsty`; `ballFollow` one-hand / between-the-legs; `DST.turn` adds to `p.f` after reverse/540. 5 judges `judges()`, repeat −6, new +2.
 - `setControls(mode)` swaps help bar and touch buttons (touch buttons now use event delegation on `.sz-tb`).
+- Follow-up (`?v=20261214mode2`): cup rewards raised to gold 1000, silver 500, bronze 250 💎 (`CUPS`).
