@@ -890,3 +890,4 @@ Python helper scripts used during development:
 - `ballRender` spins the ball from its motion (roll on floor, backspin in the air) with `rotateOnWorldAxis`.
 - Online: host `g` snapshot sends `vx/vy/vz`; `ballClient` predicts the loose ball between updates (`NET.gT`).
 - Legend difficulty (`?v=20261214leg1`): DIFF[3] acc 1.3, react .03, stl .62, spd 1.16, cont 1.3, move .92, blk 1.45, sig .02; AI steal ×1.55, pass picks ×1.75; vs Legend AI your steals ×.65 and blocks ×.7.
+- New players (`?v=20261214hero1`): lamelo (new ability `dime`: passes cannot be picked off, +18% on shots off them), bramah (fly), luka (fade), morant (stride), wemby (quake). Upgrades max 7 (`UCOST` 7 entries, `UMAX`).

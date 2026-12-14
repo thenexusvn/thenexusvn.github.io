@@ -63,6 +63,26 @@ const HEROES=[
   tag:['Vua bóng bật bảng, phòng ngự lì','Rebound king, pest defender'],
   s:{spd:80,sh3:28,mid:42,fin:70,dnk:72,hnd:55,stl:88,blk:76,reb:99,pas:65},
   ab:{k:'glass',n:['Bá chủ bảng','Glass cleaner'],d:['10 giây: tự hút bóng bật bảng trong 4 m, cướp bóng tốt hơn.','10 s: pulls in every rebound within 4 m, better steals.'],dur:10,cd:26}},
+ {id:'lamelo',n:'LaMelo',full:'LaMelo Ball',num:1,pos:'PG',h:2.01,skin:'#7a4e34',hair:'#d8b46a',hs:'short',
+  tag:['Chuyền bóng ảo diệu, ném xa','Flashy passer, deep range'],
+  s:{spd:87,sh3:86,mid:80,fin:84,dnk:62,hnd:94,stl:74,blk:35,reb:62,pas:98},
+  ab:{k:'dime',n:['Đường chuyền thần sầu','Magic dimes'],d:['8 giây: đường chuyền không ai cắt được, đồng đội nhận bóng ném chuẩn hơn hẳn.','8 s: your passes cannot be picked off and teammates shoot far better off them.'],dur:8,cd:24}},
+ {id:'bramah',n:'Bramah',full:'AJ Bramah',num:2,pos:'SG',h:1.91,skin:'#5e3b28',hair:'#120c09',hs:'short',
+  tag:['Nghệ sĩ úp rổ đường phố','Streetball dunk artist'],
+  s:{spd:91,sh3:70,mid:74,fin:88,dnk:98,hnd:86,stl:72,blk:48,reb:55,pas:70},
+  ab:{k:'fly',n:['Úp rổ đường phố','Street flight'],d:['Cú úp rổ tiếp theo bay từ tận vạch ném phạt và gần như không thể chặn.','Your next dunk takes off from the free-throw line and is almost unblockable.'],dur:10,cd:24}},
+ {id:'luka',n:'Luka',full:'Luka Dončić',num:77,pos:'PG',h:2.01,skin:'#e6bf9e',hair:'#5a3d24',hs:'short',beard:1,
+  tag:['Lùi bước ném 3, thông minh','Step-back maestro, high IQ'],
+  s:{spd:76,sh3:90,mid:92,fin:89,dnk:55,hnd:93,stl:72,blk:40,reb:80,pas:94},
+  ab:{k:'fade',n:['Phù thủy lùi bước','Step-back wizard'],d:['8 giây: bị kèm sát vẫn ném chuẩn như không ai kèm.','8 s: contested shots go in like open ones.'],dur:8,cd:26}},
+ {id:'morant',n:'Morant',full:'Ja Morant',num:12,pos:'PG',h:1.88,skin:'#5b3a29',hair:'#120c09',hs:'rows',
+  tag:['Bay cao, lao rổ cực nhanh','High flyer, explosive drives'],
+  s:{spd:96,sh3:72,mid:78,fin:94,dnk:88,hnd:92,stl:74,blk:38,reb:52,pas:84},
+  ab:{k:'stride',n:['Cất cánh','Liftoff'],d:['6 giây: chạy nhanh hơn 30%, úp rổ từ 5 m.','6 s: 30% faster, dunks from 5 m.'],dur:6,cd:24}},
+ {id:'wemby',n:'Wembanyama',full:'Victor Wembanyama',num:1,pos:'C',h:2.24,skin:'#3d271b',hair:'#0d0907',hs:'short',
+  tag:['Khổng lồ chặn bóng, ném được 3','Giant shot-blocker who shoots threes'],
+  s:{spd:78,sh3:80,mid:82,fin:88,dnk:90,hnd:72,stl:70,blk:99,reb:90,pas:66},
+  ab:{k:'quake',n:['Người ngoài hành tinh','Alien wingspan'],d:['8 giây: úp rổ chắc chắn vào, chặn bóng mạnh gấp rưỡi.','8 s: dunks always go in, blocks are 50% stronger.'],dur:8,cd:26}},
 ];
 const HMAP={};HEROES.forEach(h=>HMAP[h.id]=h);
 const UPG=[
@@ -70,7 +90,7 @@ const UPG=[
  {k:'sp',n:['Tốc độ, rê bóng','Speed, handles'],st:['spd','hnd']},
  {k:'at',n:['Lên rổ, úp rổ','Finishing'],st:['fin','dnk']},
  {k:'df',n:['Phòng thủ','Defense'],st:['stl','blk','reb']}];
-const UCOST=[80,150,250,400,600];
+const UCOST=[80,150,250,400,600,850,1150];const UMAX=UCOST.length;
 const STATN={spd:['Tốc độ','Speed'],sh3:['3 điểm','3-pt'],mid:['Tầm trung','Mid'],fin:['Lên rổ','Layup'],dnk:['Úp rổ','Dunk'],hnd:['Rê bóng','Handles'],stl:['Cướp bóng','Steal'],blk:['Chặn','Block'],reb:['Bắt bóng bật','Rebound'],pas:['Chuyền','Pass']};
 const DIFF=[
  {n:['Dễ','Easy'],d:['Máy chơi chậm, ném hay trượt.','Slow AI that misses a lot.'],acc:.74,react:.55,stl:.05,spd:.86,cont:.4,move:.12,blk:.4,sig:.17,gem:1},
@@ -538,7 +558,7 @@ function doRel(p,type,q,green){if(!has(p))return;const rx=rimX(p.team),d=hyp(p.x
   let cont=0;for(const o of opp(p)){const od=d2(o,p);if(od>2.3||o.stun>0)continue;let c=(1-od/2.3)*(type==='j'?.5:type==='l'?.38:.2);if(front(p,o,rx,0)<0)c*=.35;if(o.y>.2)c*=1.4;c*=.7+o.st.blk/330;cont=Math.max(cont,c);}
   if(uad)cont*=.5;if(buffOn(p,'fade'))cont*=.12;if(buffOn(p,'snipe'))cont*=.3;if(buffOn(p,'tank')&&type!=='j')cont*=.4;pr*=1-cont;
   if(buffOn(p,'rain')&&three)pr+=.18;if(buffOn(p,'snipe')&&!three&&type==='j')pr+=.25;if(buffOn(p,'quake')&&type==='d')pr=1;
-  if(p.ctrl==='ai'&&!G.online)pr*=diffOf(p).acc;
+  if(p.ctrl==='ai'&&!G.online)pr*=diffOf(p).acc;if(p.passFrom&&p.passFrom!==p&&buffOn(p.passFrom,'dime')&&G.time-p.passT<6)pr+=.18;
   pr=clamp(pr,.03,type==='j'&&green&&cont<.1?.98:.95);if(sure)pr=1;const made=Math.random()<pr;
   const pts=type==='j'&&three?3:2;
   if(type==='d'){B.own=null;B.lt=p;p.box.dnk+=made?1:0;if(made){goNet(p,pts,'d');if(hum(p))posterize(p,rx);}else{B.st='loose';B.reb=true;B.x=rx-Math.sign(rx)*.3;B.y=RIMY+.1;B.vx=-Math.sign(rx)*rnd(2,4);B.vz=rnd(-2,2);B.vy=rnd(2,3.5);SFX.rim();fx('rimout',p);}return;}
@@ -600,7 +620,7 @@ function ballStep(dt){rimSndT-=dt;
   if(B.st==='net'){const f=B.fl;f.t+=dt;const k=1-Math.exp(-dt*16);B.x+=(f.x-B.x)*k;B.z+=(0-B.z)*k;if(!(B.vy<0))B.vy=-2;B.vy+=(-2.1-B.vy)*Math.min(1,dt*10);B.y=Math.min(B.y,RIMY)+B.vy*dt;
     if(B.y<=RIMY-.62||f.t>.6){B.st='loose';B.vx=-Math.sign(f.x)*.6;B.vz=rnd(-.3,.3);B.reb=false;}return;}
   if(B.st==='pass'){const a=B.pa;a.t+=dt;const u=Math.min(1,a.t/a.dur);B.x=lerp(a.sx,a.tx,u);B.z=lerp(a.sz,a.tz,u);B.y=lerp(a.sy,a.ty,u)+4*a.arc*u*(1-u);
-    for(const o of opp(a.from)){if(o.stun>0||a.chk.has(o))continue;if(hyp(o.x-B.x,o.z-B.z)<(hum(o)?.95:.7)&&B.y<o.y+o.H.h+.45){a.chk.add(o);let ch=o.st.stl/(hum(o)?230:320);if(o.ctrl==='ai'&&!G.online&&o.team!==G.me.team)ch*=[.4,.75,1,1.75][G.diff];if(buffOn(o,'flash'))ch=Math.max(ch,.6);
+    for(const o of opp(a.from)){if(o.stun>0||a.chk.has(o)||buffOn(a.from,'dime'))continue;if(hyp(o.x-B.x,o.z-B.z)<(hum(o)?.95:.7)&&B.y<o.y+o.H.h+.45){a.chk.add(o);let ch=o.st.stl/(hum(o)?230:320);if(o.ctrl==='ai'&&!G.online&&o.team!==G.me.team)ch*=[.4,.75,1,1.75][G.diff];if(buffOn(o,'flash'))ch=Math.max(ch,.6);
       if(Math.random()<ch){o.box.stl++;setOwner(o);G.shot=24;fx('steal',o);return;}}}
     if(u>=1){const to=a.to;if(to.gone||to.stun>0){B.st='loose';B.vx=(a.tx-a.sx)/a.dur*.5;B.vz=(a.tz-a.sz)/a.dur*.5;B.vy=0;}else{setOwner(to);to.passFrom=a.from;to.passT=G.time;}}return;}
   /* loose ball */
@@ -785,8 +805,8 @@ function showHeroes(){screen(`<div class="sz-box"><div class="sz-h">${L('Cầu t
   ${heroGrid(SAVE.hero)}${heroDetail(SAVE.hero)}<div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button><button class="sz-b" data-a="upgrade">${L('Nâng cấp người này','Upgrade this player')}</button></div></div>`);}
 function showUpgrade(){const id=SAVE.hero,u=SAVE.up[id]||[0,0,0,0];
   screen(`<div class="sz-box"><div class="sz-h">${L('Nâng cấp cầu thủ','Upgrade players')}</div><div style="opacity:.8">${L('Mỗi cấp +3 cho các chỉ số trong nhóm. Kim cương kiếm được khi chơi, làm nhiệm vụ và nhận quà mỗi ngày.','Each level adds +3 to that group of stats. Earn diamonds by playing, doing missions and the daily gift.')}</div>
-  ${heroGrid(id)}<div class="sz-card sz-up">${UPG.map((g,i)=>{const lv=u[i]|0,c=UCOST[lv];return`<div><b>${LL(g.n)}</b> <small style="opacity:.6">${g.st.map(k=>LL(STATN[k])).join(', ')}</small><div class="sz-pips">${[0,1,2,3,4].map(j=>`<i class="${j<lv?'on':''}"></i>`).join('')}</div></div>
-    ${lv>=5?`<b style="color:#3dff7a">${L('Tối đa','Max')}</b>`:`<button class="sz-b" data-up="${i}" ${SAVE.dia<c?'disabled':''}><span class="sz-gem" style="color:#141414">${c}</span></button>`}`;}).join('')}</div>
+  ${heroGrid(id)}<div class="sz-card sz-up">${UPG.map((g,i)=>{const lv=u[i]|0,c=UCOST[lv];return`<div><b>${LL(g.n)}</b> <small style="opacity:.6">${g.st.map(k=>LL(STATN[k])).join(', ')}</small><div class="sz-pips">${UCOST.map((_,j)=>`<i class="${j<lv?'on':''}"></i>`).join('')}</div></div>
+    ${lv>=UMAX?`<b style="color:#3dff7a">${L('Tối đa','Max')}</b>`:`<button class="sz-b" data-up="${i}" ${SAVE.dia<c?'disabled':''}><span class="sz-gem" style="color:#141414">${c}</span></button>`}`;}).join('')}</div>
   ${heroDetail(id)}<div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button></div></div>`);}
 function showDaily(){const d=dailyFix(SAVE);screen(`<div class="sz-box" style="width:min(560px,100%)"><div class="sz-h">${L('Nhiệm vụ và quà hôm nay','Today\'s missions and gift')}</div>
   <div class="sz-card sz-up"><div><b>${L('Quà mỗi ngày','Daily gift')}</b></div>${d.gift?`<b style="opacity:.6">${L('Đã nhận','Claimed')}</b>`:`<button class="sz-b" data-a="gift"><span class="sz-gem" style="color:#141414">30</span></button>`}
@@ -966,7 +986,7 @@ function resume(){screen('');paused=false;}
 hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;ac();SFX.click();
   if(t.dataset.hero){SAVE.hero=t.dataset.hero;saveNow();const sc=$('.sz-scr'),y=sc?sc.scrollTop:0;const a=$('[data-a="play"]')?'single':$('[data-up]')||$('.sz-up')?'upgrade':'heroes';({single:showSingle,upgrade:showUpgrade,heroes:showHeroes})[a]();const s2=$('.sz-scr');if(s2)s2.scrollTop=y;return;}
   if(t.dataset.set){SAVE[t.dataset.set]=+t.dataset.v;saveNow();const y=$('.sz-scr').scrollTop;showSingle();$('.sz-scr').scrollTop=y;return;}
-  if(t.dataset.up!=null){const i=+t.dataset.up,u=SAVE.up[SAVE.hero]=SAVE.up[SAVE.hero]||[0,0,0,0],c=UCOST[u[i]|0];if(c&&SAVE.dia>=c&&(u[i]|0)<5){SAVE.dia-=c;u[i]=(u[i]|0)+1;saveNow();SFX.coin();}const y=$('.sz-scr').scrollTop;showUpgrade();$('.sz-scr').scrollTop=y;return;}
+  if(t.dataset.up!=null){const i=+t.dataset.up,u=SAVE.up[SAVE.hero]=SAVE.up[SAVE.hero]||[0,0,0,0],c=UCOST[u[i]|0];if(c&&SAVE.dia>=c&&(u[i]|0)<UMAX){SAVE.dia-=c;u[i]=(u[i]|0)+1;saveNow();SFX.coin();}const y=$('.sz-scr').scrollTop;showUpgrade();$('.sz-scr').scrollTop=y;return;}
   if(t.dataset.claim!=null){const d=dailyFix(SAVE),m=d.ms[+t.dataset.claim],M=MISS.find(x=>x.k===m.k);if(!m.c&&m.p>=M.goal){m.c=true;SAVE.dia+=M.gem;saveNow();SFX.coin();}showDaily();return;}
   switch(t.dataset.a){
   case'menu':showMenu();break;case'single':showSingle();break;case'heroes':showHeroes();break;case'upgrade':showUpgrade();break;case'daily':showDaily();break;
