@@ -1569,9 +1569,9 @@ async function cloudInit(){if(!(await loadSDK()))return false;try{firebase.initi
    on the server right away; hiding the tab removes it too and showing it again puts it back. No "t" and no "g", so the Last Zone queue and the
    hoops lobby (which read lz/q) skip these rows. Everyone listens to lz/q, so the green dots and the online count change within a second.
    Reuses the lz/q rule (u must be your own uid), so no database rules change. Falls back to the Firestore heartbeat if RTDB is unavailable. */
-const RTP={live:false,db:null,uid:null,ref:null,tab:Math.random().toString(36).slice(2,9),conn:false};
+const RTP={off:false,live:false,db:null,uid:null,ref:null,tab:Math.random().toString(36).slice(2,9),conn:false};
 function rtpPut(){if(!RTP.db||!RTP.uid||!RTP.conn)return;const r=RTP.ref;if(document.hidden){r.onDisconnect().cancel().catch(()=>{});r.remove().catch(()=>{});return;}
-  r.onDisconnect().remove().then(()=>r.set({u:RTP.uid,o:1})).catch(e=>console.warn('presence',e));}
+  r.set({u:RTP.uid,o:1}).then(()=>r.onDisconnect().remove()).catch(e=>{console.warn('presence',e);RTP.live=false;RTP.off=true;});}
 function rtpUser(uid){if(RTP.uid===uid)return;if(RTP.ref)RTP.ref.remove().catch(()=>{});RTP.uid=uid;RTP.ref=RTP.db&&uid?RTP.db.ref('lz/q/on_'+uid+'_'+RTP.tab):null;rtpPut();}
 async function rtpStart(){try{if(!CFG.databaseURL)return;
   if(!firebase.database){let ok=false;for(const b of['https://www.gstatic.com/firebasejs/10.12.2/','https://cdn.jsdelivr.net/npm/firebase@10.12.2/']){try{await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=b+'firebase-database-compat.js';sc.onload=res;sc.onerror=()=>{sc.remove();rej();};document.head.appendChild(sc);});ok=true;break;}catch(_){}}if(!ok)return;}
@@ -1581,7 +1581,7 @@ async function rtpStart(){try{if(!CFG.databaseURL)return;
   addEventListener('pagehide',()=>{if(RTP.ref)RTP.ref.remove().catch(()=>{});});
   addEventListener('pageshow',e=>{if(e.persisted)rtpPut();});
   RTP.db.ref('lz/q').orderByKey().startAt('on_').endAt('on_\uf8ff').on('value',s=>{const v=s.val()||{},set=new Set();for(const k in v){const e=v[k];if(e&&e.o===1&&!e.t&&typeof e.u==='string'&&k.slice(0,3)==='on_')set.add(e.u);}
-    RTP.live=true;state.onlineSet=set;state.online=set.size;emit('online',set.size);emit('onlineSet',set);},e=>{console.warn('presence read',e);RTP.live=false;});
+    if(RTP.off)return;RTP.live=true;state.onlineSet=set;state.online=set.size;emit('online',set.size);emit('onlineSet',set);},e=>{console.warn('presence read',e);RTP.live=false;});
 }catch(e){console.warn('presence',e);RTP.live=false;}}
 async function init(){if(CFG&&CFG.apiKey&&await cloudInit()){emit('mode','cloud');return;}mode='local';localInit();emit('mode','local');}
 const tsMs=t=>t?(t.toMillis?t.toMillis():+t):Date.now();
