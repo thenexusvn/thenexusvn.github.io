@@ -508,8 +508,10 @@ function startGather(p){if(!canAct(p)||!has(p))return false;p.sure=false;
   setAct(p,'gather',{spd:1,gz:GZ});p.vx*=.3;p.vz*=.3;contestCue(p,.35);return true;}
 function shotWindow(p){const t3=isThree(p.x,p.z,p.team),s=t3?p.st.sh3:p.st.mid;let w=.03+s/1800;if(buffOn(p,'rain'))w*=2;if(buffOn(p,'fade')||buffOn(p,'snipe'))w*=1.3;return w;}
 const IDEAL=.62;
-const GZ=.8;function gatherFill(a){return clamp(a.t/a.dur,0,1);}
-function releaseGather(p){const a=p.act;if(!a||a.k!=='gather')return;const off=Math.abs(gatherFill(a)-a.gz),wf=shotWindow(p)/ACTDUR.gather,q=1-clamp(off*ACTDUR.gather/.42,0,1),green=off<wf;
+const GZ=.8;/* green width: smaller from deep range and when a defender is close */
+function greenW(p){let wf=shotWindow(p)/ACTDUR.gather;const d=hyp(p.x-rimX(p.team),p.z);if(d>7.2)wf*=clamp(1-(d-7.2)*.12,.45,1);let c=0;for(const o of opp(p)){if(o.stun>0)continue;const od=d2(o,p);if(od<2.3)c=Math.max(c,1-od/2.3);}return wf*(1-.6*c);}
+function gatherFill(a){return clamp(a.t/a.dur,0,1);}
+function releaseGather(p){const a=p.act;if(!a||a.k!=='gather')return;const off=Math.abs(gatherFill(a)-a.gz),wf=greenW(p),q=1-clamp(off*ACTDUR.gather/.42,0,1),green=off<wf;
   const fade=p.H.id==='kobe'||p.H.id==='durant'||p.sbT>0;setAct(p,'shoot',{q,green,fade,rel:false});if(p===G.me)meterFlash(green,gatherFill(a)-a.gz,wf);}
 function startDrive(p,type){if(!canAct(p)||!has(p))return false;p.sure=false;const d=rimD(p);
   let max=type==='dnk'?(3.6+p.st.dnk/45):7.8;if(type==='dnk'&&buffOn(p,'fly'))max=8.2;if(type==='dnk'&&buffOn(p,'stride'))max=Math.max(max,7);if(type==='dnk'&&p.st.dnk<50)max=2.6;
@@ -592,7 +594,7 @@ function doRel(p,type,q,green){if(!has(p))return;const rx=rimX(p.team),d=hyp(p.x
   p.box.fga++;if(three)p.box.tpa++;
   if(type==='m'){meteorRel(p);return;}
   /* block */
-  let blocker=null;if(type==='j'&&green&&hum(p))p.sure=true;/* human green release = sure basket */
+  let blocker=null;if(type==='j'&&green&&hum(p)&&!opp(p).some(o=>o.stun<=0&&d2(o,p)<1.1))p.sure=true;/* human green release = sure basket, unless smothered */
   const range=p.sure?-1:type==='d'?1.25:type==='l'?1.55:1.35;
   for(const o of opp(p)){const H=hum(o),rg=range+(H?.45:0),jumping=(o.act&&o.act.k==='jump')||o.y>(H?.12:.25);if(!jumping||o.stun>0)continue;const od=d2(o,p);if(od>rg)continue;
     let ch=o.st.blk/100*(type==='d'?.32:type==='l'?.55:.5)*(1-od/rg*.6)*1.7*(H?1.35:1);if(front(p,o,rx,0)<-.3)ch*=H?.6:.4;if(p.uad)ch*=.3;if(o.ctrl==='ai'&&!G.online&&o.team!==G.me.team)ch*=DIFF[G.diff].blk;if(p.ctrl==='ai'&&!G.online&&p.team!==G.me.team&&G.diff===3)ch*=.7;
@@ -825,7 +827,7 @@ function hudStep(dt){if(popT>0){popT-=dt;if(popT<=0)$('.sz-pop').classList.remov
   const me=G.me;if(me){const ab=me.H.ab,p=me.cd.ab>0?(1-me.cd.ab/ab.cd)*100:100,el=$('.sz-ab');el.style.setProperty('--p',p+'%');el.classList.toggle('live',me.buffT>0);
     $('.mn').textContent=me.H.n+' · '+LL(ab.n);$('.ml').textContent=`${me.box.pts} ${L('điểm','pts')} · ${me.box.reb} ${L('bắt bóng','reb')} · ${me.box.ast} ${L('kiến tạo','ast')}`;
     const m=$('.sz-meter');if(me.act&&me.act.k==='gather'){_pv.set(me.x,me.y+me.H.h+.2,me.z).project(camera);const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;
-      m.style.display='block';m.style.left=((_pv.x+1)/2*w+38)+'px';m.style.top=((1-_pv.y)/2*h-50)+'px';const wf=shotWindow(me)/ACTDUR.gather;m.querySelector('i').style.height=gatherFill(me.act)*100+'%';
+      m.style.display='block';m.style.left=((_pv.x+1)/2*w+38)+'px';m.style.top=((1-_pv.y)/2*h-50)+'px';const wf=greenW(me);m.querySelector('i').style.height=gatherFill(me.act)*100+'%';
       const s=m.querySelector('s');s.style.bottom=((me.act.gz-wf)*100)+'%';s.style.height=(wf*2*100)+'%';}else m.style.display='none';}
   jumbo.draw(G.score[0],G.score[1],G.ot?'OT':fmtClock(G.clock),G.names[0],G.names[1]);}
 let helpOff=false;
