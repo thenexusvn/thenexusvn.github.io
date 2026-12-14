@@ -10269,6 +10269,13 @@ function refGift(){if(STORY||save.refGift||refGift.busy||!window.NexusRef)return
     const u=APX.list.find(x=>x.t==='s2'&&!apOwn(x.id))||APX.list.find(x=>!apOwn(x.id));if(u)save.nvApt.push(u.id);writeSave();sfx('cash');
     banner(L('🎁 QUÀ MÃ MỜI BẠN BÈ','🎁 INVITE CODE GIFT'),L('Bạn nhận 80.000$ và căn hộ 2 phòng ngủ ','You got $80,000 and 2-bedroom flat no. ')+(u?u.lab:'')+L(' tại Novaterra Residences. Thẻ căn hộ đã vào túi đồ (I).',' at Novaterra Residences. The key card is in your bag (I).'),9);}).catch(()=>{refGift.busy=0;});}
 addEventListener('nexus-ref',refGift);setTimeout(refGift,4000);
+/* game shop (14 Dec 2026): Tycoon Pack = $1,000,000 + the 2 fastest cars (Aero Hyper One, Neon Wedge; never the story Legend); dollars bought are taken once per account */
+function paidGift(){const ND=window.NexusData;if(STORY||paidGift.busy||!ND||!ND.buyClaim)return;const pk=ND.packs&&ND.packs();
+  if(pk&&pk.sol&&!save.solPack){save.solPack=1;for(const k of['p_aero','p_neon'])if(!save.garage.some(o=>o.type===k))save.garage.push({type:k,color:PREM[k].cols[0]});writeSave();
+    banner(L('🏎️ GÓI TỶ PHÚ','🏎️ TYCOON PACK'),L('Aero Hyper One và Neon Wedge đã vào garage của bạn','Aero Hyper One and Neon Wedge are in your garage'),6);}
+  paidGift.busy=1;ND.buyClaim('city').then(r=>{paidGift.busy=0;if(!r||!r.amt)return;save.money+=r.amt;writeSave();sfx('cash');
+    setTimeout(()=>banner(L('💵 TIỀN ĐÃ VỀ','💵 CASH ARRIVED'),'+$'+r.amt.toLocaleString(L('vi-VN','en-US'))+(r.pack?L(' · Gói Tỷ Phú',' · Tycoon Pack'):''),7),pk&&pk.sol?6500:0);}).catch(()=>{paidGift.busy=0;});}
+if(window.NexusData&&window.NexusData.on)window.NexusData.on('ent',()=>paidGift());setTimeout(paidGift,4500);
 /* DAILY LOGIN REWARD: day 1 $1k, doubling each consecutive day; day 7 $100k plus (first cycle only) a mid-speed car in the garage; a missed day restarts at day 1 */
 const DLY_CASH=[1000,2000,4000,8000,16000,32000,100000],DLY_CARS=['p_volt','p_classic','p_shark','p_royal','p_storm'];
 const dlyToday=()=>{const d=new Date();return Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);};
