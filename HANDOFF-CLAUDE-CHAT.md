@@ -882,3 +882,10 @@ Python helper scripts used during development:
 - Follow-up (`?v=20261214def3`): Kobe fadeaway limited to 4 per match (`p.fades`), after that K = up-and-under.
 - Follow-up (`?v=20261214def4`): Kobe fadeaway limit is now 5 per match.
 - Follow-up (`?v=20261214def5`): Kobe fadeaway limit back to 4 per match.
+
+## Rim Rush: smoother ball (14 Dec 2026, `?v=20261214ball1`)
+- `doRel` flight: made shots from an angle can bank (`f.bank`, 40% jumpers, 60% layups): leg 1 to the glass, `SFX.board`, leg 2 into the rim (second `fly` net event).
+- Misses aim at a contact point on the rim tube (`hit:'rim'`) or the glass (`hit:'board'`) and hand off to loose-ball physics with the flight's own velocity, so the bounce is real. `B.noIn` (.9 s) stops a planned miss from dropping in.
+- Flight keeps `B.vx/vy/vz`; the `net` state keeps falling speed and eases to the centre (no snap). `goNet` seeds vy.
+- `ballRender` spins the ball from its motion (roll on floor, backspin in the air) with `rotateOnWorldAxis`.
+- Online: host `g` snapshot sends `vx/vy/vz`; `ballClient` predicts the loose ball between updates (`NET.gT`).
