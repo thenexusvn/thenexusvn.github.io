@@ -923,3 +923,8 @@ Python helper scripts used during development:
 - Bank: VietQR image `img.vietqr.io/image/{bank}-{acc}-compact2.png?amount&addInfo=code` from `window.NEXUS_BANK` {bank,acc,name} in firebase-config.js (empty acc = bank option says closed). Dialog flips to ✅ when the order turns 'done'.
 - Auto activation: `tools/pay-worker.js` (Cloudflare Worker) receives SePay webhooks (header `Apikey SEPAY_API_KEY`), finds the NX code, checks amount ≥ price, signs in as the bot account (BOT_EMAIL/BOT_PASSWORD secrets) and commits entitlements + order st 'done'. firestore.rules `isBot()` needs the bot UID pasted in.
 - Cash: form (pack prefilled, full name, email, place, time) → order fields full/email/place/when; admin rows show them; buttons "OK · Đã nhận tiền" (grantOrder) and "Cancel".
+
+## Rim Rush: new shot meter (14 Dec 2026, `?v=20261214shot1`)
+- `startGather`: bar speed `spd = 1 + clamp((dist-1.5)/7.5,0,1)` (up to 2x from ~9 m; gather `dur = ACTDUR.gather/spd`). Green zone centre `a.gz` is random on the bar (width unchanged: `shotWindow/ACTDUR.gather`). `gatherFill(a)` = t/dur.
+- `releaseGather`: green = |fill - gz| < width. `doRel`: a human (`hum(p)`) green jumper sets `p.sure` → no block, always in. AI keeps the old +.24 green bonus; AI release time `gz*dur + gauss*sig/spd`, so AI accuracy is unchanged. `IDEAL` no longer used.
+- Meter HUD draws fill and the green zone from `gz`. Help text for J updated.
