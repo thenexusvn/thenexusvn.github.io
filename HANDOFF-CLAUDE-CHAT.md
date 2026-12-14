@@ -880,3 +880,4 @@ Python helper scripts used during development:
 - Posterizer: `posterize(p,rx)` after a made human dunk with an opponent within 1.55 m. Victim `poster=true`, stun 3.2 s, lying pose in `pose()`; dunker's `drop` lands over them, then one taunt act `tpat` (head rub) / `tkick` (stomp) / `ttoss` (host `tossStep` throws the ball away). fx `pz_*`, dead time 3.6 s. Online: stun event `pz`, snapshot `pz`. New acts appended to `ACTDUR` (codes stay compatible).
 - Follow-up (`?v=20261214def2`): K is always up-and-under (no 50/50). For Kobe only, K = `startFade(p)`: fadeaway shot with `p.sure` (no block, pr=1). Online `rel` carries `su`; host only honours it for Kobe.
 - Follow-up (`?v=20261214def3`): Kobe fadeaway limited to 4 per match (`p.fades`), after that K = up-and-under.
+- Follow-up (`?v=20261214def4`): Kobe fadeaway limit is now 5 per match.
