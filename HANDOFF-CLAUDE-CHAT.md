@@ -912,3 +912,8 @@ Python helper scripts used during development:
 - First write retries up to 5 times (auth race); after that falls back to the old Firestore `presence` heartbeat (which now also writes t=0 on hide/pagehide).
 - CommsHub `hubStart` now follows `ND.on('onlineSet')` instead of polling Firestore every 60 s.
 - Tested on /dev/: hide → row gone, show → back, close tab → row gone in ~0.5 s.
+
+## 14 Dec 2026 · Graphics switch from the pause menu applies right away
+- Owner: picking Meltdown in the pause menu did nothing until they quit and pressed Go to city again.
+- index.html (city launcher): `setGfx` now sets `gfxDirty` to whether the choice differs from `gfxBuilt` and shows a bilingual hint in `#cStatus`. `resume()` reloads like `langDirty` when `gfxDirty` (calls `game.stop()` first, which writes the save, then boots back into the same mode via `nexus-city-boot`). `begin()` now always calls `game.stop()` before its reload so progress is saved.
+- Tested on /dev/: Good → pause → Meltdown → Resume reloads into Meltdown at the same spot.
