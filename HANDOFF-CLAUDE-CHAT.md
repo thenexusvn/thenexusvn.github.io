@@ -929,3 +929,4 @@ Python helper scripts used during development:
 - `releaseGather`: green = |fill - gz| < width. `doRel`: a human (`hum(p)`) green jumper sets `p.sure` → no block, always in. AI keeps the old +.24 green bonus; AI release time `gz*dur + gauss*sig/spd`, so AI accuracy is unchanged. `IDEAL` no longer used.
 - Meter HUD draws fill and the green zone from `gz`. Help text for J updated.
 - Follow-up (`?v=20261214shot2`): the bar ping-pongs while J is held (`gatherFill` = triangle wave of t/dur). Humans auto-release after 4×dur (two up-down trips); AI still releases on the first pass.
+- Follow-up (`?v=20261214shot3`): owner asked for a mobile-basketball-style meter instead. Bar fills once (no ping-pong, no distance speed-up), green zone fixed near the top (`GZ=.8`), human green still = sure basket. Release grade note in `meterFlash(g,off,wf)`: Perfect / slightly early / early / slightly late / late. Off-timing hurts more: `pr*=(.25+.85*q)` (was .5+.6q).
