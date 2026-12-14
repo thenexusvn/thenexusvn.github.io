@@ -904,3 +904,11 @@ Python helper scripts used during development:
 ## 14 Dec 2026: CommsHub side list scrolls
 - The left list in CommsHub (channels + "Your messages") could not scroll when there were many chats.
 - CSS only in index.html: `.hub` gets `grid-template-rows:minmax(0,1fr)`, `.chans` gets `min-height:0;overflow-y:auto`, `.chans>*{flex-shrink:0}`. Mobile keeps the horizontal row (`overflow-y:hidden`).
+
+## Live online status (14 Dec 2026)
+- Owner: green dot / "online" lagged ~2 min after leaving. Now instant via Realtime Database.
+- index.html (NexusData, after `cloudInit`): `RTP` (`window._rtp`), `rtpStart`, `rtpUser`, `rtpPut`. Each visible tab writes `lz/q/on_<uid>_<tab>` = {u,o:1}, then `onDisconnect().remove()`. Hidden tab (visibilitychange) or `pagehide` removes it; visible again writes it back. Reader: `lz/q` orderByKey startAt 'on_' → `state.onlineSet` + emits `online` and `onlineSet`.
+- Reuses the existing lz/q rule (u = own uid), so no rules change. Rows have no `t`/`g`, so Last Zone queue and Rim Rush lobby skip them.
+- First write retries up to 5 times (auth race); after that falls back to the old Firestore `presence` heartbeat (which now also writes t=0 on hide/pagehide).
+- CommsHub `hubStart` now follows `ND.on('onlineSet')` instead of polling Firestore every 60 s.
+- Tested on /dev/: hide → row gone, show → back, close tab → row gone in ~0.5 s.

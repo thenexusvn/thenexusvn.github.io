@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261214070334">
+<meta name="nexus-build" content="20261214080026">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -1548,7 +1548,11 @@ async function cloudInit(){if(!(await loadSDK()))return false;try{firebase.initi
   mode='cloud';let hb=null;
   const onU=u=>{if(!u){user=null;syncAccount(null);emit('user',null);auth.signInAnonymously().catch(()=>{});return;}
     {const gst=u.isAnonymous&&!!LS.get('guest',false);user={uid:u.uid,name:u.displayName||(u.email?u.email.split('@')[0]:'')||(gst?LS.get('name',''):''),email:u.email||'',anon:u.isAnonymous,guest:gst,photo:u.photoURL||(gst?LS.get('avatar',''):'')};if(!u.isAnonymous&&LS.get('guest',false))LS.set('guest',false);}emit('user',user);syncAccount(u);
-    clearInterval(hb);const beat=()=>db.collection('presence').doc(u.uid).set({t:FV.serverTimestamp()}).catch(()=>{});beat();hb=setInterval(beat,60000);};onUser=onU;
+    clearInterval(hb);const beat=()=>{if(!RTP.live&&!document.hidden)db.collection('presence').doc(u.uid).set({t:FV.serverTimestamp()}).catch(()=>{});};beat();hb=setInterval(beat,60000);rtpUser(u.uid);};onUser=onU;
+  /* leaving the tab (other site, closing, phone locked) marks the Firestore row offline at once; coming back marks it online again */
+  const fsOff=()=>{const cu=auth.currentUser;if(cu&&!RTP.live)db.collection('presence').doc(cu.uid).set({t:new Date(0)}).catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)fsOff();else{const cu=auth.currentUser;if(cu&&!RTP.live)db.collection('presence').doc(cu.uid).set({t:FV.serverTimestamp()}).catch(()=>{});}});
+  addEventListener('pagehide',fsOff);
   auth.onAuthStateChanged(onU);
   /* back from a Google redirect that tried to upgrade the anonymous account: the Google account already exists, so sign in to it and drop the anonymous one */
   if(auth.getRedirectResult)auth.getRedirectResult().then(r=>{if(r&&r.user)onU(auth.currentUser);}).catch(async e=>{const cu=auth.currentUser;if(e&&e.code==='auth/credential-already-in-use'&&e.credential&&cu&&cu.isAnonymous){const tok=await anonTok(cu);await auth.signInWithCredential(e.credential);dropAnon(tok);}else console.warn('redirect',e);});
@@ -1557,8 +1561,28 @@ async function cloudInit(){if(!(await loadSDK()))return false;try{firebase.initi
   db.collection('banned').onSnapshot(s=>{state.bans=s.docs.map(d=>Object.assign({id:d.id},d.data()));emit('bans',state.bans);},()=>{});
   db.collection('config').doc('announce').onSnapshot(s=>{state.announce=s.exists?s.data():null;emit('announce',state.announce);},()=>{});
   db.collection('stats').doc('tracks').onSnapshot(s=>{state.plays=s.exists?s.data():{};emit('plays',state.plays);},()=>{});
-  const count=()=>db.collection('presence').where('t','>',new Date(Date.now()-150000)).get().then(s=>{state.online=s.size;emit('online',s.size);}).catch(()=>{});count();setInterval(count,60000);
+  const count=()=>{if(RTP.live)return;db.collection('presence').where('t','>',new Date(Date.now()-150000)).get().then(s=>{if(RTP.live)return;state.onlineSet=new Set(s.docs.map(d=>d.id));state.online=s.size;emit('online',s.size);emit('onlineSet',state.onlineSet);}).catch(()=>{});};count();setInterval(count,60000);
+  rtpStart();
   return true;}
+/* ---------- live presence (Realtime Database) ----------
+   Each open, visible tab writes lz/q/on_<uid>_<tab> = {u,o:1} with onDisconnect().remove(), so closing the tab or losing the connection removes it
+   on the server right away; hiding the tab removes it too and showing it again puts it back. No "t" and no "g", so the Last Zone queue and the
+   hoops lobby (which read lz/q) skip these rows. Everyone listens to lz/q, so the green dots and the online count change within a second.
+   Reuses the lz/q rule (u must be your own uid), so no database rules change. Falls back to the Firestore heartbeat if RTDB is unavailable. */
+const RTP=window._rtp={off:false,live:false,db:null,uid:null,ref:null,tab:Math.random().toString(36).slice(2,9),conn:false};
+function rtpPut(){if(!RTP.db||!RTP.uid||!RTP.conn)return;const r=RTP.ref;if(document.hidden){r.onDisconnect().cancel().catch(()=>{});r.remove().catch(()=>{});return;}
+  r.set({u:RTP.uid,o:1}).then(()=>{RTP.fail=0;return r.onDisconnect().remove();}).catch(e=>{RTP.fail=(RTP.fail||0)+1;if(RTP.fail<6){setTimeout(rtpPut,1500*RTP.fail);return;}console.warn('presence',e);RTP.live=false;RTP.off=true;});}
+function rtpUser(uid){if(RTP.uid===uid)return;if(RTP.ref)RTP.ref.remove().catch(()=>{});RTP.uid=uid;RTP.ref=RTP.db&&uid?RTP.db.ref('lz/q/on_'+uid+'_'+RTP.tab):null;rtpPut();}
+async function rtpStart(){try{if(!CFG.databaseURL)return;
+  if(!firebase.database){let ok=false;for(const b of['https://www.gstatic.com/firebasejs/10.12.2/','https://cdn.jsdelivr.net/npm/firebase@10.12.2/']){try{await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=b+'firebase-database-compat.js';sc.onload=res;sc.onerror=()=>{sc.remove();rej();};document.head.appendChild(sc);});ok=true;break;}catch(_){}}if(!ok)return;}
+  RTP.db=firebase.database();const uid=RTP.uid;RTP.uid=null;if(uid)rtpUser(uid);else if(auth.currentUser)rtpUser(auth.currentUser.uid);
+  RTP.db.ref('.info/connected').on('value',s=>{RTP.conn=!!s.val();if(RTP.conn)rtpPut();});
+  document.addEventListener('visibilitychange',rtpPut);
+  addEventListener('pagehide',()=>{if(RTP.ref)RTP.ref.remove().catch(()=>{});});
+  addEventListener('pageshow',e=>{if(e.persisted)rtpPut();});
+  RTP.db.ref('lz/q').orderByKey().startAt('on_').endAt('on_\uf8ff').on('value',s=>{const v=s.val()||{},set=new Set();for(const k in v){const e=v[k];if(e&&e.o===1&&!e.t&&typeof e.u==='string'&&k.slice(0,3)==='on_')set.add(e.u);}
+    if(RTP.off)return;RTP.live=true;state.onlineSet=set;state.online=set.size;emit('online',set.size);emit('onlineSet',set);},e=>{console.warn('presence read',e);RTP.live=false;});
+}catch(e){console.warn('presence',e);RTP.live=false;}}
 async function init(){if(CFG&&CFG.apiKey&&await cloudInit()){emit('mode','cloud');return;}mode='local';localInit();emit('mode','local');}
 const tsMs=t=>t?(t.toMillis?t.toMillis():+t):Date.now();
 return{
@@ -2409,7 +2433,7 @@ function hubStart(){const u=me();if(!hubCloud()||!chatOK()){if(HUB.uid)hubStop()
   HUB.unsub.push(db.collection('profiles').limit(1000).onSnapshot(s=>{HUB.people={};s.docs.forEach(d=>HUB.people[d.id]=d.data());renderChans();renderPeople();renderChat();},e=>console.warn('profiles',e)));
   HUB.unsub.push(db.collection('friends').where('users','array-contains',u.uid).onSnapshot(s=>{HUB.friends={};s.docs.forEach(d=>HUB.friends[d.id]=d.data());renderChans();renderPeople();},e=>console.warn('friends',e)));
   HUB.unsub.push(db.collection('rooms').where('members','array-contains',u.uid).onSnapshot(s=>{HUB.rooms={};s.docs.forEach(d=>HUB.rooms[d.id]=Object.assign({id:d.id},d.data()));if(HUB.roomCur&&!HUB.rooms[HUB.roomCur])openChannel('chung');hubCount();renderChans();if(HUB.roomCur)renderChat();},e=>console.warn('rooms',e)));
-  const pres=()=>db.collection('presence').where('t','>',new Date(Date.now()-150000)).get().then(s=>{HUB.online=new Set(s.docs.map(d=>d.id));renderPeople();renderChans();}).catch(()=>{});pres();const iv=setInterval(pres,60000);HUB.unsub.push(()=>clearInterval(iv));}
+  const pres=st=>{HUB.online=new Set(st||[]);renderPeople();renderChans();};if(ND.state.onlineSet)pres(ND.state.onlineSet);const offP=ND.on('onlineSet',pres);if(typeof offP==='function')HUB.unsub.push(offP);}
 ND.on('user',()=>hubStart());ND.on('mode',()=>hubStart());
 const friendState=uid=>{const f=HUB.friends[pairId(HUB.uid,uid)];if(!f)return 'none';if(f.status==='ok')return 'friend';return f.by===HUB.uid?'sent':'incoming';};
 const roomTitle=r=>{if(r.type==='dm'){const o=(r.members||[]).find(x=>x!==HUB.uid)||HUB.uid;const p=HUB.people[o];return p?p.name:((r.names&&r.names[o])||'Bạn bè');}return r.name||'Nhóm chat';};
