@@ -11,6 +11,8 @@ service cloud.firestore {
       && request.auth.token.email in ['nguyenphucvy08@gmail.com']; }
     // người bị quản trị viên chặn thì không đăng gì được nữa
     function notBanned() { return !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
+    // máy tự kích hoạt gói khi tiền chuyển khoản về (Cloudflare Worker + SePay). Dán UID của tài khoản bot vào đây.
+    function isBot() { return signedIn() && request.auth.uid == 'DAN_UID_TAI_KHOAN_BOT_VAO_DAY'; }
     function poster() { return member() && notBanned(); }
     // CommsHub: cả khách (guest, đăng nhập ẩn danh) cũng được nhắn tin, kết bạn và tạo nhóm
     function chatter() { return signedIn() && notBanned(); }
@@ -209,20 +211,23 @@ service cloud.firestore {
     // để không ai tự cấp gói cho mình.
     // Cửa hàng game (14/12/2026): admin kích hoạt đồ đã bán sau khi nhận tiền
     match /entitlements/{uid} {
-      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
-      allow write: if isAdmin();
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin() || isBot();
+      allow write: if isAdmin() || isBot();
     }
 
     // Đơn mua: người mua tạo, admin xem và xử lý
     match /orders/{id} {
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || isBot() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if member() && request.resource.data.uid == request.auth.uid
         && request.resource.data.st == 'new'
-        && request.resource.data.keys().hasOnly(['uid','name','item','price','st','at'])
+        && request.resource.data.keys().hasOnly(['uid','name','item','price','st','at','method','code','full','email','place','when'])
+        && str(request.resource.data.get('method', ''), 8) && str(request.resource.data.get('code', ''), 12)
+        && str(request.resource.data.get('full', ''), 60) && str(request.resource.data.get('email', ''), 80)
+        && str(request.resource.data.get('place', ''), 200) && str(request.resource.data.get('when', ''), 80)
         && request.resource.data.item is string && request.resource.data.item.size() <= 16
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.price is int;
-      allow update, delete: if isAdmin();
+      allow update, delete: if isAdmin() || isBot();
     }
 
     // Mỗi game đã nhận bao nhiêu đồ đã mua (chỉ được tăng, không được giảm để nhận lại)

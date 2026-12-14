@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261214080550">
+<meta name="nexus-build" content="20261214081443">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -1181,7 +1181,7 @@ return{t,setLang,get lang(){return lang;},D};
         <div class="card"><h3>Người bị chặn</h3><p class="muted small">Người bị chặn không nhắn tin, đăng bài, đăng nhạc, đăng video hay bình luận được. Chặn từ nút "Chặn" trong CommsHub.</p>
           <div class="banlist" id="adBans"></div></div>
       </div>
-      <div class="card" style="margin-bottom:16px"><h3>Đơn mua trong cửa hàng</h3><p class="muted small">Người mua bấm Mua là đơn hiện ở đây. Nhắn họ trong CommsHub để nhận tiền, nhận xong bấm "Đã nhận tiền · Kích hoạt" là đồ tự vào game của họ.</p><div class="banlist" id="adOrders"></div></div>
+      <div class="card" style="margin-bottom:16px"><h3>Đơn mua trong cửa hàng</h3><p class="muted small">Đơn chuyển khoản tự kích hoạt khi tiền về. Đơn tiền mặt: gặp người mua ở chỗ hẹn, nhận tiền xong bấm OK là gói vào game của họ, bấm Cancel thì huỷ.</p><div class="banlist" id="adOrders"></div></div>
       <h2 style="margin:6px 0 12px;font-size:20px">Đánh giá của người dùng</h2>
       <div class="adtop">
         <div class="card adscore"><div class="big num" id="adAvg">0</div><div class="adst" id="adAvgStars"></div><p class="muted small" id="adCount">0 đánh giá</p></div>
@@ -1652,8 +1652,10 @@ return{
     return db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists||s.data()[game])return false;tx.update(ref,{[game]:true});return true;});},
   /* game shop (14 Dec 2026): orders/{id} = buy requests, entitlements/{uid} = what an admin activated, paidclaim/{uid} = what each game already took */
   packs(){const e=state.ent||{},a=!!e.all||this.admin;return{rr:a||!!e.rr,lz:a||!!e.lz,sol:a||!!e.sol,all:a};},
-  async addOrder(item,price){needUser();if(mode!=='cloud')throw err('offline','Chưa kết nối máy chủ');
-    await db.collection('orders').add({uid:user.uid,name:String(user.name||user.email||'').slice(0,40),item:String(item).slice(0,16),price:price|0,st:'new',at:FV.serverTimestamp()});},
+  async addOrder(item,price,extra){needUser();if(mode!=='cloud')throw err('offline','Chưa kết nối máy chủ');const x=extra||{},d={uid:user.uid,name:String(user.name||user.email||'').slice(0,40),item:String(item).slice(0,16),price:price|0,st:'new',at:FV.serverTimestamp()};
+    for(const[k,n]of[['method',8],['code',12],['full',60],['email',80],['place',200],['when',80]])if(x[k]!=null)d[k]=String(x[k]).slice(0,n);
+    const r=await db.collection('orders').add(d);return r.id;},
+  watchOrder(id,cb){if(mode!=='cloud')return()=>{};return db.collection('orders').doc(id).onSnapshot(x=>cb(x.exists?x.data():null),()=>{});},
   watchMyOrders(cb){if(mode!=='cloud'||!user||user.anon){cb([]);return()=>{};}return db.collection('orders').where('uid','==',user.uid).onSnapshot(x=>cb(x.docs.map(d=>Object.assign({id:d.id},d.data()))),()=>cb([]));},
   watchOrders(cb,onErr){if(mode!=='cloud'){cb([]);return()=>{};}return db.collection('orders').orderBy('at','desc').limit(300).onSnapshot(x=>cb(x.docs.map(d=>Object.assign({id:d.id},d.data()))),e=>{if(onErr)onErr(e);});},
   /* admin: money received, turn the order on. up = fields to add to entitlements */
@@ -3309,7 +3311,7 @@ const st=document.createElement('style');st.textContent=`.nshop{position:fixed;i
 .nshop h3{margin:0 0 4px;font-size:21px}.nshop p{margin:6px 0;line-height:1.45;font-size:14px;opacity:.9}.nshop-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;opacity:.7}
 .nshop ul{margin:10px 0;padding-left:18px;font-size:14px;line-height:1.5}.nshop .pr{font-size:28px;font-weight:800;color:#c6ff3d;margin:6px 0}
 .nshop button.go{background:#c6ff3d;color:#111;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:15px;width:100%}.nshop button.go:disabled{opacity:.5;cursor:default}
-.nshop .ok{background:#1b2338;border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.5}.nshop .er{color:#ff7a7a;font-size:13px;min-height:18px;margin-top:6px}
+.nshop .ci{background:#0b1020;border:1px solid #33405e;border-radius:10px;color:#fff;padding:10px;font-size:15px;font-family:inherit}.nshop .ok{background:#1b2338;border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.5}.nshop .er{color:#ff7a7a;font-size:13px;min-height:18px;margin-top:6px}
 .nshop .tier{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}.nshop .tier button{background:#1b2338;border:1px solid #33405e;color:#fff;border-radius:12px;padding:10px 6px;cursor:pointer;font:600 14px Inter,system-ui,sans-serif;display:grid;gap:2px}
 .nshop .tier button b{font-size:16px}.nshop .tier button small{color:#c6ff3d}.nshop .pk{width:100%;text-align:left;background:linear-gradient(135deg,#3a2a6b,#1b2338);border:1px solid #ad8dff;border-radius:14px;padding:12px;color:#fff;cursor:pointer;margin-top:10px;font:600 14px Inter,system-ui,sans-serif}
 .shop-grid{display:grid;gap:18px}.shop-g{display:grid;gap:12px}.shop-g h2{margin:0;font-size:22px;display:flex;gap:8px;align-items:center}
@@ -3320,30 +3322,64 @@ const st=document.createElement('style');st.textContent=`.nshop{position:fixed;i
 .shop-inf{border-color:rgba(198,255,61,.5);background:linear-gradient(135deg,rgba(198,255,61,.14),rgba(173,141,255,.12))}.shop-inf .price{color:var(--lime)}
 .shop-my{display:grid;gap:6px}.shop-my div{display:flex;gap:10px;justify-content:space-between;font-size:14px;padding:8px 12px;border-radius:10px;background:var(--pro-soft)}`;document.head.appendChild(st);
 const box=document.createElement('div');box.className='nshop';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');document.body.appendChild(box);
-let cur=null,sent=null,busy=false,errT='';
+let cur=null,sent=null,busy=false,errT='',step='item',ord=null,ordSt=null,ordUnsub=null;
+const BANK=()=>window.NEXUS_BANK&&window.NEXUS_BANK.acc?window.NEXUS_BANK:null;
+const mkCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='NX';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c;};
 function signedIn(){const u=ND&&ND.user;return !!(u&&!u.anon&&ND.mode==='cloud');}
 function itemHTML(id){const I=ITEMS[id];if(!I)return'';const g=G[I.g];
   const what=I.li?`<ul>${I.li.map(x=>`<li>${esc(L(x[0],x[1]))}</li>`).join('')}</ul>`:`<p>${esc(L('Cộng thẳng vào ','Added straight to '))}<b>${g.n}</b> ${esc(L('trên tài khoản của bạn.','on your account.'))}</p>`;
   let act;if(I.pack&&owned(I.pack))act=`<div class="ok">✅ ${esc(L('Bạn đã có gói này.','You already own this pack.'))}</div>`;
   else if(sent===id)act=`<div class="ok">✅ <b>${esc(L('Đã gửi yêu cầu mua.','Order sent.'))}</b><br>${esc(L('Admin Nexus sẽ nhắn bạn trong CommsHub để hướng dẫn chuyển khoản. Admin xác nhận đã nhận tiền là đồ tự vào game (đang chơi thì thoát ra vào lại).','The Nexus admin will message you in CommsHub with how to pay. Once the admin confirms the payment, everything arrives in the game by itself (if you are playing, leave and come back).'))}</div>`;
   else if(!signedIn())act=`<p>${esc(L('Cần đăng nhập để đồ mua đi theo tài khoản của bạn.','Sign in so what you buy stays with your account.'))}</p><button class="go" data-shop-signin>${esc(L('Đăng nhập','Sign in'))}</button>`;
-  else act=`<button class="go" data-shop-order="${id}" ${busy?'disabled':''}>${esc(L('Mua · ','Buy · '))}${vnd(I.price)}</button><div class="er">${esc(errT)}</div>`;
+  else act=`<button class="go" data-shop-pay="${id}">${esc(L('Mua · ','Buy · '))}${vnd(I.price)}</button>`;
   return`<h3>${I.g==='all'?'♾️':g.ic} ${esc(L(I.n[0],I.n[1]))}</h3>${I.g!=='all'?`<p style="opacity:.7">${g.n}</p>`:''}<div class="pr">${vnd(I.price)}</div>${I.pack?`<p style="opacity:.75">${esc(L('Mua 1 lần, dùng mãi.','Pay once, keep forever.'))}</p>`:''}${what}${act}`;}
 function groupHTML(g){const G0=G[g],pk=g+'_pack';
   return`<h3>${G0.ic} ${esc(L(g==='sol'?'Mua tiền đô':'Mua kim cương',g==='sol'?'Buy dollars':'Buy diamonds'))} · ${G0.n}</h3>
   <div class="tier">${TIERS.map(([d,p])=>{const id=g==='sol'?'sol_c'+d:g+'_d'+d,I=ITEMS[id];return`<button data-shop="${id}"><b>${esc(L(I.n[0],I.n[1]))}</b><small>${vnd(p)}</small></button>`;}).join('')}</div>
   <button class="pk" data-shop="${pk}">⭐ ${esc(L(ITEMS[pk].n[0],ITEMS[pk].n[1]))} · ${vnd(ITEMS[pk].price)}${owned(g)?' ✅':''}<br><small style="opacity:.8">${esc(L(ITEMS[pk].li[0][0],ITEMS[pk].li[0][1]))} · ${esc(L(ITEMS[pk].li[1][0],ITEMS[pk].li[1][1]))}</small></button>
   <button class="pk" data-shop="all">♾️ ${esc(L(ITEMS.all.n[0],ITEMS.all.n[1]))} · ${vnd(500000)}${owned('all')?' ✅':''}<br><small style="opacity:.8">${esc(L('Gói tổng của cả Rim Rush, Last Zone và Solaria','The packs for Rim Rush, Last Zone and Solaria together'))}</small></button>`;}
-function draw(){if(!cur)return;box.innerHTML=`<div class="nshop-box"><button class="nshop-x" data-shop-x aria-label="${esc(L('Đóng','Close'))}">×</button>${G[cur]?groupHTML(cur):itemHTML(cur)}</div>`;}
-function open(id){cur=ITEMS[id]||G[id]?id:'all';sent=null;errT='';box.hidden=false;draw();}
-function close(){box.hidden=true;cur=null;}
-async function order(id){const I=ITEMS[id];if(!I||busy)return;busy=true;errT='';draw();
-  try{await ND.addOrder(id,I.price);sent=id;}catch(e){errT=e&&/permission/i.test(String(e.code||e.message))?L('Máy chủ chưa mở cửa hàng. Báo admin cập nhật luật bảo mật Firestore.','The server shop is not open yet. Ask the admin to update the Firestore rules.'):L('Chưa gửi được, thử lại.','Could not send, try again.');}
+function payHTML(id){const I=ITEMS[id],nm=esc(L(I.n[0],I.n[1])),top=`<h3>${nm}</h3><div class="pr">${vnd(I.price)}</div>`;
+  if(step==='pay')return top+`<p>${esc(L('Bạn muốn trả tiền bằng cách nào?','How would you like to pay?'))}</p>
+    <button class="pk" data-pay-m="bank">🏦 <b>${esc(L('Chuyển khoản (quét mã QR)','Bank transfer (scan QR)'))}</b><br><small style="opacity:.8">${esc(L('Chuyển xong là gói tự kích hoạt.','Your pack turns on by itself once the money arrives.'))}</small></button>
+    <button class="pk" data-pay-m="cash">💵 <b>${esc(L('Tiền mặt','Cash'))}</b><br><small style="opacity:.8">${esc(L('Điền chỗ hẹn, gặp admin đưa tiền, admin bấm OK là có gói.','Pick a place to meet, hand the money to the admin, and the admin turns your pack on.'))}</small></button>
+    <button class="go" style="background:#2b3550;color:#fff;margin-top:10px" data-pay-m="back">${esc(L('Quay lại','Back'))}</button>`;
+  if(step==='bank'){const B=BANK();if(!B)return top+`<p>${esc(L('Chuyển khoản chưa mở. Chọn tiền mặt nhé.','Bank transfer is not open yet. Please choose cash.'))}</p><button class="go" data-pay-m="cash">${esc(L('Trả tiền mặt','Pay cash'))}</button>`;
+    if(ordSt==='done')return top+`<div class="ok">✅ <b>${esc(L('Đã nhận tiền, gói đã kích hoạt!','Payment received, your pack is on!'))}</b><br>${esc(L('Vào game là có (đang chơi thì thoát ra vào lại).','Open the game to get it (if you are playing, leave and come back).'))}</div>`;
+    if(!ord)return top+`<p>${esc(L('Đang tạo mã QR...','Making your QR code...'))}</p><div class="er">${esc(errT)}</div>`;
+    const qr=`https://img.vietqr.io/image/${encodeURIComponent(B.bank)}-${encodeURIComponent(B.acc)}-compact2.png?amount=${I.price}&addInfo=${ord.code}&accountName=${encodeURIComponent(B.name||'')}`;
+    return top+`<p>${esc(L('Mở app ngân hàng, quét mã này. Số tiền và nội dung đã điền sẵn.','Open your banking app and scan this code. The amount and message are filled in.'))}</p>
+    <img src="${qr}" alt="QR" style="width:100%;max-width:300px;display:block;margin:8px auto;border-radius:12px;background:#fff">
+    <div class="ok" style="font-size:13px">${esc(L('Ngân hàng','Bank'))}: <b>${esc(B.bank)}</b> · ${esc(L('Số tài khoản','Account'))}: <b>${esc(B.acc)}</b>${B.name?' · '+esc(B.name):''}<br>${esc(L('Số tiền','Amount'))}: <b>${vnd(I.price)}</b><br>${esc(L('Nội dung chuyển khoản','Transfer message'))}: <b style="color:#ffd23f;font-size:16px;letter-spacing:1px">${ord.code}</b><br><small>${esc(L('Ghi đúng nội dung này, không thêm bớt, để gói tự kích hoạt.','Keep this exact message so the pack turns on by itself.'))}</small></div>
+    <p style="opacity:.75;font-size:13px">⏳ ${esc(L('Đang chờ tiền về... Cứ để trang này mở, tiền về là hiện ✅. Đóng cũng không sao, gói vẫn kích hoạt.','Waiting for the money... Keep this open and you will see ✅. Closing is fine too, the pack still turns on.'))}</p>`;}
+  if(step==='cash'){if(ordSt==='done')return top+`<div class="ok">✅ <b>${esc(L('Admin đã nhận tiền, gói đã kích hoạt!','The admin got the money, your pack is on!'))}</b></div>`;
+    if(ordSt==='cancel')return top+`<div class="ok">❌ ${esc(L('Đơn này đã bị huỷ.','This order was cancelled.'))}</div>`;
+    if(ord)return top+`<div class="ok">✅ <b>${esc(L('Đã gửi đơn.','Order sent.'))}</b><br>${esc(L('Admin sẽ gặp bạn ở chỗ hẹn để nhận tiền. Nhận xong admin bấm OK là gói tự vào game.','The admin will meet you at the place you chose. Once they get the money and press OK, the pack goes into your game.'))}</div>`;
+    const u=ND&&ND.user||{};
+    return top+`<form data-cash-f style="display:grid;gap:10px;margin-top:8px">
+      <label style="display:grid;gap:4px;font-size:13px">1. ${esc(L('Gói bạn mua','Pack'))}<input class="ci" value="${nm} · ${vnd(I.price)}" readonly></label>
+      <label style="display:grid;gap:4px;font-size:13px">2. ${esc(L('Họ và tên đầy đủ','Full name'))}<input class="ci" name="full" maxlength="60" required autocomplete="name"></label>
+      <label style="display:grid;gap:4px;font-size:13px">3. Email<input class="ci" name="email" type="email" maxlength="80" required value="${esc(u.email||'')}" autocomplete="email"></label>
+      <label style="display:grid;gap:4px;font-size:13px">4. ${esc(L('Địa chỉ đưa tiền','Where to hand over the money'))}<input class="ci" name="place" maxlength="200" required placeholder="${esc(L('VD: Cổng trường, căn tin...','e.g. School gate, canteen...'))}"></label>
+      <label style="display:grid;gap:4px;font-size:13px">${esc(L('Thời gian','Time'))}<input class="ci" name="when" maxlength="80" required placeholder="${esc(L('VD: Thứ 2, 16:30','e.g. Monday, 4:30 pm'))}"></label>
+      <button class="go" type="submit" ${busy?'disabled':''}>Submit</button><div class="er">${esc(errT)}</div></form>`;}
+  return'';}
+function draw(){if(!cur)return;box.innerHTML=`<div class="nshop-box"><button class="nshop-x" data-shop-x aria-label="${esc(L('Đóng','Close'))}">×</button>${G[cur]?groupHTML(cur):step!=='item'&&ITEMS[cur]?payHTML(cur):itemHTML(cur)}</div>`;}
+function resetPay(){step='item';ord=null;ordSt=null;errT='';busy=false;if(ordUnsub){ordUnsub();ordUnsub=null;}}
+function follow(id){if(ordUnsub)ordUnsub();ordUnsub=ND.watchOrder(id,d=>{const was=ordSt;ordSt=d&&d.st;if(ordSt!==was)draw();});}
+async function placeOrder(method,extra){const I=ITEMS[cur];if(!I||busy)return;busy=true;errT='';draw();
+  try{const code=mkCode(),id=await ND.addOrder(cur,I.price,Object.assign({method,code},extra||{}));ord={id,code};follow(id);}
+  catch(e){errT=e&&/permission/i.test(String(e.code||e.message))?L('Máy chủ chưa mở cửa hàng. Báo admin cập nhật luật bảo mật Firestore.','The server shop is not open yet. Ask the admin to update the Firestore rules.'):L('Chưa gửi được, thử lại.','Could not send, try again.');}
   busy=false;draw();renderPage();}
+function open(id){cur=ITEMS[id]||G[id]?id:'all';sent=null;resetPay();box.hidden=false;draw();}
+function close(){box.hidden=true;cur=null;resetPay();}
 box.addEventListener('click',e=>{const t=e.target;if(t===box||t.closest('[data-shop-x]')){close();return;}
-  const o=t.closest('[data-shop-order]');if(o){order(o.dataset.shopOrder);return;}
+  const py=t.closest('[data-shop-pay]');if(py){cur=py.dataset.shopPay;resetPay();step='pay';draw();return;}
+  const pm=t.closest('[data-pay-m]');if(pm){const m=pm.dataset.payM;if(m==='back'){resetPay();draw();return;}step=m;ord=null;ordSt=null;errT='';draw();if(m==='bank'&&BANK())placeOrder('bank');return;}
   if(t.closest('[data-shop-signin]')){close();if(window.NexusCity)window.NexusCity.close();location.hash='#sign-in';return;}
-  const s=t.closest('[data-shop]');if(s){cur=s.dataset.shop;sent=null;errT='';draw();}});
+  const s=t.closest('[data-shop]');if(s){cur=s.dataset.shop;sent=null;resetPay();draw();}});
+box.addEventListener('submit',e=>{const f=e.target.closest('[data-cash-f]');if(!f)return;e.preventDefault();const v=k=>(f.elements[k].value||'').trim();
+  if(!v('full')||!v('place')||!v('when')||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))){errT=L('Điền đủ 4 mục, email cho đúng nhé.','Fill in all 4 items with a valid email.');const er=f.querySelector('.er');if(er)er.textContent=errT;return;}
+  placeOrder('cash',{full:v('full'),email:v('email'),place:v('place'),when:v('when')});});
 ['keydown','keyup','keypress'].forEach(k=>box.addEventListener(k,e=>{e.stopPropagation();if(e.key==='Escape'&&k==='keydown')close();}));
 document.addEventListener('click',e=>{const s=e.target.closest('[data-shop]');if(s&&!box.contains(s)){e.preventDefault();open(s.dataset.shop);}});
 
@@ -3357,7 +3393,7 @@ function renderPage(){const el=document.getElementById('shopPage');if(!el)return
   const grp=g=>`<div class="shop-g"><h2>${G[g].ic} ${G[g].n} <span class="muted small" style="font-weight:400">${esc(L(g==='sol'?'· gói lẻ: mua tiền đô':'· gói lẻ: mua kim cương',g==='sol'?'· top-ups: buy dollars':'· top-ups: buy diamonds'))}</span></h2><div class="shop-row">${pack(g+'_pack')}${tiers(g)}</div></div>`;
   const my=mine.slice().sort((a,b)=>((b.at&&b.at.seconds)||0)-((a.at&&a.at.seconds)||0)).slice(0,10);
   el.innerHTML=`<div class="shop-grid">${pack('all','shop-inf')}${grp('rr')}${grp('lz')}${grp('sol')}
-   <div class="card" style="padding:18px;display:grid;gap:8px"><h3 style="margin:0">${esc(L('Mua thế nào?','How to buy'))}</h3><p class="muted small" style="margin:0">${esc(L('Bấm Mua để gửi yêu cầu. Admin Nexus nhắn bạn trong CommsHub để hướng dẫn chuyển khoản. Admin xác nhận đã nhận tiền là đồ tự vào game trên tài khoản của bạn.','Press Buy to send an order. The Nexus admin messages you in CommsHub with how to pay. Once the admin confirms the payment, everything appears in the game on your account.'))}</p>
+   <div class="card" style="padding:18px;display:grid;gap:8px"><h3 style="margin:0">${esc(L('Mua thế nào?','How to buy'))}</h3><p class="muted small" style="margin:0">${esc(L('Bấm Mua rồi chọn cách trả: chuyển khoản bằng mã QR (tiền về là gói tự kích hoạt) hoặc tiền mặt (điền chỗ hẹn, đưa tiền cho admin, admin bấm OK là có gói).','Press Buy, then pick how to pay: bank transfer by QR code (the pack turns on by itself when the money arrives) or cash (pick a place, hand the money to the admin, and the admin turns your pack on).'))}</p>
    ${my.length?`<div class="shop-my">${my.map(o=>{const I=ITEMS[o.item];return`<div><span>${I?esc(L(I.n[0],I.n[1])):esc(o.item)} · ${vnd(o.price||0)}</span><b>${esc(L(...(ST[o.st]||ST.new)))}</b></div>`;}).join('')}</div>`:''}</div></div>`;
   const ps=document.getElementById('proStatus');if(ps){const p=ND&&ND.packs?ND.packs():{},have=[p.rr&&'Rim Rush',p.lz&&'Last Zone',p.sol&&'Solaria'].filter(Boolean);
     ps.textContent=!signedIn()?L('Đăng nhập để đồ mua đi theo tài khoản của bạn.','Sign in so what you buy stays with your account.'):have.length?L('Bạn đã có gói tổng: ','Your packs: ')+have.join(', '):L('Bạn chưa mua gói nào.','You have not bought a pack yet.');}}
@@ -3369,8 +3405,10 @@ function adWatch(){if(adUnsub){adUnsub();adUnsub=null;}adOrders=[];adErr=null;if
 function adRender(){const el=document.getElementById('adOrders');if(!el)return;
   if(adErr){el.innerHTML=`<p class="muted small">${esc(L('Máy chủ chưa cho đọc đơn mua. Cần dán lại luật bảo mật Firestore mới.','The server does not allow reading orders yet. Paste in the new Firestore rules.'))}</p>`;return;}
   const live=adOrders.filter(o=>o.st==='new'),old=adOrders.filter(o=>o.st!=='new').slice(0,20);
-  const row=o=>{const I=ITEMS[o.item],t=o.at&&o.at.toDate?o.at.toDate().toLocaleString('vi-VN'):'';return`<div class="ban"><span><b>${esc(o.name||o.uid)}</b> · ${I?esc(L(I.n[0],I.n[1])):esc(o.item)} · <b>${vnd(o.price||0)}</b><br><small class="muted">${esc(t)}${o.st!=='new'?' · '+esc(L(...(ST[o.st]||ST.new))):''}</small></span>
-    ${o.st==='new'?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-lime btn-sm" type="button" data-ord-ok="${o.id}">${esc(L('Đã nhận tiền · Kích hoạt','Paid · Activate'))}</button><button class="btn btn-ghost btn-sm" type="button" data-ord-no="${o.id}">${esc(L('Huỷ','Cancel'))}</button></span>`:''}</div>`;};
+  const row=o=>{const I=ITEMS[o.item],t=o.at&&o.at.toDate?o.at.toDate().toLocaleString('vi-VN'):'';const how=o.method==='cash'?'💵 '+L('Tiền mặt','Cash'):o.method==='bank'?'🏦 '+L('Chuyển khoản','Transfer')+' · '+L('nội dung','message')+' '+(o.code||''):'';
+    const info=o.method==='cash'?`<br>${esc(L('Họ tên','Name'))}: <b>${esc(o.full||'')}</b> · ${esc(o.email||'')}<br>📍 ${esc(o.place||'')} · 🕒 ${esc(o.when||'')}`:'';
+    return`<div class="ban"><span><b>${esc(o.name||o.uid)}</b> · ${I?esc(L(I.n[0],I.n[1])):esc(o.item)} · <b>${vnd(o.price||0)}</b><br><small class="muted">${esc(how)} · ${esc(t)}${o.st!=='new'?' · '+esc(L(...(ST[o.st]||ST.new))):''}</small>${info}</span>
+    ${o.st==='new'?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-lime btn-sm" type="button" data-ord-ok="${o.id}">OK · ${esc(L('Đã nhận tiền','Paid'))}</button><button class="btn btn-ghost btn-sm" type="button" data-ord-no="${o.id}">Cancel</button></span>`:''}</div>`;};
   el.innerHTML=(live.length?live.map(row).join(''):`<p class="muted small">${esc(L('Chưa có đơn nào đang chờ.','No orders waiting.'))}</p>`)+(old.length?`<details style="margin-top:8px"><summary class="muted small">${esc(L('Đơn đã xử lý','Handled orders'))} (${old.length})</summary>${old.map(row).join('')}</details>`:'');}
 document.addEventListener('click',async e=>{const ok=e.target.closest('[data-ord-ok]'),no=e.target.closest('[data-ord-no]');if(!ok&&!no)return;
   const id=(ok||no).dataset[ok?'ordOk':'ordNo'],o=adOrders.find(x=>x.id===id);if(!o)return;const b=ok||no;

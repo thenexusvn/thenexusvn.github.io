@@ -917,3 +917,9 @@ Python helper scripts used during development:
 - Owner: picking Meltdown in the pause menu did nothing until they quit and pressed Go to city again.
 - index.html (city launcher): `setGfx` now sets `gfxDirty` to whether the choice differs from `gfxBuilt` and shows a bilingual hint in `#cStatus`. `resume()` reloads like `langDirty` when `gfxDirty` (calls `game.stop()` first, which writes the save, then boots back into the same mode via `nexus-city-boot`). `begin()` now always calls `game.stop()` before its reload so progress is saved.
 - Tested on /dev/: Good → pause → Meltdown → Resume reloads into Meltdown at the same spot.
+
+## Shop payment choice: QR transfer or cash (14 Dec 2026)
+- Buy → `step` 'pay' (choose) → 'bank' or 'cash' in the NexusShop dialog (`payHTML`, `placeOrder`, `follow` uses `NexusData.watchOrder`). Every order gets `code` NX+6 (`mkCode`) and `method`.
+- Bank: VietQR image `img.vietqr.io/image/{bank}-{acc}-compact2.png?amount&addInfo=code` from `window.NEXUS_BANK` {bank,acc,name} in firebase-config.js (empty acc = bank option says closed). Dialog flips to ✅ when the order turns 'done'.
+- Auto activation: `tools/pay-worker.js` (Cloudflare Worker) receives SePay webhooks (header `Apikey SEPAY_API_KEY`), finds the NX code, checks amount ≥ price, signs in as the bot account (BOT_EMAIL/BOT_PASSWORD secrets) and commits entitlements + order st 'done'. firestore.rules `isBot()` needs the bot UID pasted in.
+- Cash: form (pack prefilled, full name, email, place, time) → order fields full/email/place/when; admin rows show them; buttons "OK · Đã nhận tiền" (grantOrder) and "Cancel".
