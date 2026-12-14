@@ -928,3 +928,4 @@ Python helper scripts used during development:
 - `startGather`: bar speed `spd = 1 + clamp((dist-1.5)/7.5,0,1)` (up to 2x from ~9 m; gather `dur = ACTDUR.gather/spd`). Green zone centre `a.gz` is random on the bar (width unchanged: `shotWindow/ACTDUR.gather`). `gatherFill(a)` = t/dur.
 - `releaseGather`: green = |fill - gz| < width. `doRel`: a human (`hum(p)`) green jumper sets `p.sure` → no block, always in. AI keeps the old +.24 green bonus; AI release time `gz*dur + gauss*sig/spd`, so AI accuracy is unchanged. `IDEAL` no longer used.
 - Meter HUD draws fill and the green zone from `gz`. Help text for J updated.
+- Follow-up (`?v=20261214shot2`): the bar ping-pongs while J is held (`gatherFill` = triangle wave of t/dur). Humans auto-release after 4×dur (two up-down trips); AI still releases on the first pass.

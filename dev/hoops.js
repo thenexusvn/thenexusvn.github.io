@@ -509,7 +509,7 @@ function startGather(p){if(!canAct(p)||!has(p))return false;p.sure=false;
   setAct(p,'gather',{spd,gz:rnd(lo,hi)});p.act.dur=ACTDUR.gather/spd;p.vx*=.3;p.vz*=.3;contestCue(p,.35);return true;}
 function shotWindow(p){const t3=isThree(p.x,p.z,p.team),s=t3?p.st.sh3:p.st.mid;let w=.03+s/1800;if(buffOn(p,'rain'))w*=2;if(buffOn(p,'fade')||buffOn(p,'snipe'))w*=1.3;return w;}
 const IDEAL=.62;
-function gatherFill(a){return clamp(a.t/a.dur,0,1);}
+function gatherFill(a){const c=(a.t/a.dur)%2;return c<=1?c:2-c;}/* bar goes up and down while J is held */
 function releaseGather(p){const a=p.act;if(!a||a.k!=='gather')return;const off=Math.abs(gatherFill(a)-a.gz),wf=shotWindow(p)/ACTDUR.gather,q=1-clamp(off*ACTDUR.gather/.42,0,1),green=off<wf;
   const fade=p.H.id==='kobe'||p.H.id==='durant'||p.sbT>0;setAct(p,'shoot',{q,green,fade,rel:false});if(p===G.me)meterFlash(green);}
 function startDrive(p,type){if(!canAct(p)||!has(p))return false;p.sure=false;const d=rimD(p);
@@ -546,7 +546,7 @@ function contestCue(p,delay){for(const o of opp(p)){if(o.ctrl!=='ai')continue;co
 
 function actStep(p,dt){const a=p.act;if(!a)return;if(a.remote){a.t=Math.min(a.dur,a.t+dt);return;}a.t+=dt;const u=clamp(a.t/a.dur,0,1),rx=rimX(p.team);
   switch(a.k){
-  case'gather':if((p.ctrl==='ai'&&a.rel!=null&&a.t>=a.rel)||a.t>=a.dur)releaseGather(p);if(!has(p)&&p.act===a)p.act=null;return;
+  case'gather':if((p.ctrl==='ai'&&a.rel!=null&&a.t>=a.rel)||a.t>=a.dur*(p.ctrl==='ai'?1:4))releaseGather(p);if(!has(p)&&p.act===a)p.act=null;return;
   case'shoot':{const jh=jumpH(p)*.85;p.y=jh*Math.sin(Math.PI*u);if(a.fade){const bx=p.x-rx,bz=p.z,bl=hyp(bx,bz)||1;p.x+=bx/bl*dt*.9;p.z+=bz/bl*dt*.9;}
     if(u>=.42&&!a.rel){a.rel=true;release(p,'j',a.q,a.green);}break;}
   case'drive':{if(!has(p)){p.act=null;return;}const tx=rx-Math.sign(rx)*.1,dx=tx-p.x,dz=-p.z,d=hyp(dx,dz);
