@@ -698,7 +698,7 @@ function humanKey(k,down){const p=G&&G.me;if(!p||G.phase==='over')return;
   case' ':startJump(p);break;
   case'e':if(hb)startPass(p,bestPass(p,ix,iz));else if(B.own&&B.own.team===p.team){p.callT=G.time;note(L('Chuyền đây!','Pass it here!'));if(!G.host)netSend({k:'call'});}break;
   case'r':if(hb)startDrive(p,'lay');break;
-  case'k':if(hb){if(p.H.id==='kobe'&&(p.fades|0)<5){if(startFade(p)){p.fades=(p.fades|0)+1;note(L('Fadeaway còn ','Fadeaways left: ')+(5-p.fades)+'/5');}}else startDrive(p,'upd');}break;
+  case'k':if(hb){if(p.H.id==='kobe'&&(p.fades|0)<4){if(startFade(p)){p.fades=(p.fades|0)+1;note(L('Fadeaway còn ','Fadeaways left: ')+(4-p.fades)+'/4');}}else startDrive(p,'upd');}break;
   case't':if(hb)startDrive(p,'dnk');break;
   case'y':if(hb)startMove(p,'spin',ix,iz);break;
   case'u':if(hb)startMove(p,'cross',ix,iz);break;
@@ -722,7 +722,7 @@ hud.innerHTML=`<div class="sz-bug" hidden><div class="t"><i style="background:${
 <div class="sz-help" hidden></div><div class="sz-me" hidden><div class="sz-ab"></div><div><b class="mn"></b><div class="ml" style="font-size:12px;opacity:.85"></div></div></div>
 <div class="sz-meter"><s></s><i></i></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
 const $=s=>hud.querySelector(s);
-const HELP=[['WASD',['Di chuyển','Move']],['Shift',['Chạy nhanh','Sprint']],['J',['Giữ để ném, thả ở vạch xanh · Chặn','Hold to shoot, release on green · Block']],['R',['Lên rổ','Layup']],['K',['Up-and-under (Kobe: 5 cú fadeaway chắc vào mỗi trận)','Up-and-under (Kobe: 5 sure fadeaways per match)']],['T',['Úp rổ','Dunk']],['E',['Chuyền · Gọi bóng','Pass · Call for ball']],
+const HELP=[['WASD',['Di chuyển','Move']],['Shift',['Chạy nhanh','Sprint']],['J',['Giữ để ném, thả ở vạch xanh · Chặn','Hold to shoot, release on green · Block']],['R',['Lên rổ','Layup']],['K',['Up-and-under (Kobe: 4 cú fadeaway chắc vào mỗi trận)','Up-and-under (Kobe: 4 sure fadeaways per match)']],['T',['Úp rổ','Dunk']],['E',['Chuyền · Gọi bóng','Pass · Call for ball']],
   ['Y',['Xoay người','Spin']],['U',['Đảo bóng','Crossover']],['O',['Lùi bước','Step-back']],['V',['Bóng sau lưng','Behind the back']],['G',['Cướp bóng','Steal']],['Space',['Nhảy','Jump']],['F',['Chiêu riêng','Signature']],['C',['Đổi camera','Camera']],['Esc',['Tạm dừng','Pause']]];
 function helpHTML(){return HELP.map(([k,t])=>`<span><kbd>${k}</kbd>${LL(t)}</span>`).join('');}
 let popT=0,noteT=0;
