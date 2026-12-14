@@ -3131,7 +3131,7 @@ try{const sv=JSON.parse(localStorage.getItem('nexus-city2-save')||'null');if(sv)
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
 async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusCity2)await load('city.js?v=20261214shop1');}
 let gfx=localStorage.getItem('nexus-city-gfx')||(matchMedia('(pointer:coarse)').matches?'low':'mid');if(gfx==='high')gfx='mid';
-let gfxDirty=false,gfxBuilt=null;function setGfx(v){if(game&&gfxBuilt&&v!==gfxBuilt)gfxDirty=true;gfx=v;try{localStorage.setItem('nexus-city-gfx',v);}catch(_){}document.querySelectorAll('[data-gfx]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gfx===v)));if(game&&game.setGfx)game.setGfx(v);}
+let gfxDirty=false,gfxBuilt=null;function setGfx(v){if(game&&gfxBuilt){gfxDirty=v!==gfxBuilt;const st=document.getElementById('cStatus');if(st){const en=window.NexusI18n&&window.NexusI18n.lang==='en';st.textContent=gfxDirty?(en?'Press Resume to switch graphics (the city reloads in a few seconds, your progress is saved).':'Bấm Tiếp tục để đổi đồ hoạ (thành phố tải lại vài giây, tiến độ vẫn giữ).'):'';}}gfx=v;try{localStorage.setItem('nexus-city-gfx',v);}catch(_){}document.querySelectorAll('[data-gfx]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gfx===v)));if(game&&game.setGfx)game.setGfx(v);}
 document.querySelectorAll('[data-gfx]').forEach(b=>b.addEventListener('click',()=>setGfx(b.dataset.gfx)));setGfx(gfx);
 function setChar(c){if(c==='minh')c='joseph';if(c==='vy')c='oscar';char=c;document.querySelectorAll('.c-char').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.char===c)));}
 document.querySelectorAll('.c-char').forEach(b=>b.addEventListener('click',()=>setChar(b.dataset.char)));setChar(char);
@@ -3143,7 +3143,7 @@ function storyLine(){const{st,beat}=storyInfo();const prog=!!(st&&!st.done&&(st.
   const go=$('#cStoryGo');if(go)go.textContent=prog?SL('Tiếp tục','Continue'):SL('Bắt đầu','Start');const nw=$('#cStoryNew');if(nw){nw.hidden=!(prog||(st&&st.done));nw.textContent=SL('Chơi lại từ đầu','Restart from the beginning');}const bk=$('#cStoryBack');if(bk)bk.textContent=SL('Quay lại','Back');}
 function showStart(mode){$('#cStart').hidden=false;$('#cNew').hidden=mode!=='new';$('#cResume').hidden=mode!=='resume';$('#cStoryP').hidden=mode!=='story';storyLine();const f=mode==='new'?$('#cStoryBtn'):mode==='story'?$('#cStoryGo'):$('#cResumeBtn');if(f)f.focus();}
 let langDirty=false;window.addEventListener('nexus-lang',()=>{if(game)langDirty=true;});
-async function begin(tutorial,mode){mode=mode||'free';if(game){if(curMode===mode&&!tutorial&&!gfxDirty&&!langDirty){resume();return;}if(langDirty)try{game.stop();}catch(_){}try{sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial,mode}));}catch(_){}location.reload();return;}if(loading)return;curMode=mode;loading=true;$('#cGoTut').disabled=$('#cGo').disabled=true;$('#cStatus').textContent='Đang dựng thành phố, chờ vài giây...';
+async function begin(tutorial,mode){mode=mode||'free';if(game){if(curMode===mode&&!tutorial&&!gfxDirty&&!langDirty){resume();return;}try{game.stop();}catch(_){}try{sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial,mode}));}catch(_){}location.reload();return;}if(loading)return;curMode=mode;loading=true;$('#cGoTut').disabled=$('#cGo').disabled=true;$('#cStatus').textContent='Đang dựng thành phố, chờ vài giây...';
   try{await ensure();}catch(_){$('#cStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;$('#cGoTut').disabled=$('#cGo').disabled=false;return;}
   await new Promise(r=>setTimeout(r,40));
   let mp=null;if(mode==='multi'){for(let i=0;i<50&&!(window.firebase&&window.NexusData.mode==='cloud'&&window.NexusData.user);i++)await new Promise(r=>setTimeout(r,200));const SL=(v,e)=>(window.NexusI18n&&window.NexusI18n.lang==='en')?e:v;const cfg=window.NEXUS_FIREBASE_CONFIG||{};
@@ -3160,7 +3160,7 @@ $('#cStoryNew').addEventListener('click',()=>{if(!confirm((window.NexusI18n&&win
 $('#cModes').addEventListener('click',()=>showStart('new'));
 try{const b=JSON.parse(sessionStorage.getItem('nexus-city-boot')||'null');if(b){sessionStorage.removeItem('nexus-city-boot');setTimeout(()=>{location.hash='#city';setTimeout(()=>{open();begin(b.tutorial,b.mode);},200);},300);}}catch(_){}
 function pause(){if(!game)return;game.setPaused(true);$('#cPause').textContent='Tiếp tục';showStart('resume');}
-function resume(){if(!game)return;if(langDirty){try{game.stop();sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial:false,mode:curMode||'free'}));}catch(_){}location.reload();return;}$('#cStart').hidden=true;$('#cPause').textContent='Tạm dừng';game.resume();}
+function resume(){if(!game)return;if(langDirty||gfxDirty){try{game.stop();sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial:false,mode:curMode||'free'}));}catch(_){}location.reload();return;}$('#cStart').hidden=true;$('#cPause').textContent='Tạm dừng';game.resume();}
 $('#cResumeBtn').addEventListener('click',resume);
 $('#cPause').addEventListener('click',()=>{if(!game)return;$('#cStart').hidden?pause():resume();});
 $('#cClose').addEventListener('click',close);
