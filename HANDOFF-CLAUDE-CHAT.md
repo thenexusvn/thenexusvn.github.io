@@ -963,3 +963,8 @@ Python helper scripts used during development:
 - Loose ball on clients (`ballClient`): buffered host ball snapshots in `NET.bs` instead of velocity extrapolation + lerp. Flights (`fly` events) unchanged.
 
 - 2026-12-17 later: owner asked for ~50 Hz. hoops.js netTick now `+1/50`, box scores every 25th /g write.
+
+## Rim Rush buzzer and sounds (17 Dec 2026)
+- A shot started before the game clock hits 0 (gather, jumper, layup, dunk, drive) still goes up and counts; the end of game waits up to 3 s for it (`shotLive`, `SHOTK`). After 0 no new action can start (`buzzed()` in `canAct`). Same for the 3-point contest.
+- At 0: arena horn `SFX.buzzer`, red LED frame round both backboards (`hoop.led`), red edge flash `.sz-bzr`, red clock (`.clk.red`, also last 5 s). Runs in `bzTick` on host and online guests. Made shot released with <1 s left pops "BUZZER BEATER!" (`fx('bzb')`, uses `B.fl.clockLeft`).
+- Sounds: last-5-second ticks, richer bounce/swish/rim/backboard, shot release, catch on pass and rebound, crowd murmur loop and rhythmic clapping when the other team has the ball (`ambTick`).
