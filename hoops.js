@@ -667,7 +667,7 @@ function score(p,pts,type){if(G&&G.mode){const h=hoopOf(rimX(p.team));netKick(h,
 /* ---------- movement ---------- */
 function spdOf(p){let s=5.1*(.78+p.st.spd/350);if(buffOn(p,'stride'))s*=1.3;if(buffOn(p,'flash'))s*=1.4;if(buffOn(p,'tank'))s*=1.15;if(has(p))s*=.93;if(p.ctrl==='ai'&&G&&!G.online)s*=diffOf(p).spd;return s;}
 const POSACT={meteor:1,upd:1,tpat:1,tkick:1,ttoss:1,lay:1,dnk:1,hang:1,drop:1,spin:1,cross:1,btb:1,stepb:1};
-function moveStep(p,dt){if(p.ctrl==='net'){const k=1-Math.exp(-dt*14);p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;p.y+=(p.ny-p.y)*k;p.f=lerpA(p.f,p.nf,k);p.spd=lerp(p.spd,p.nspd||0,k);p.ph+=p.spd*dt*2.3;if(p.stun>0)p.stun-=dt;return;}
+function moveStep(p,dt){if(p.ctrl==='net'){const k=1-Math.exp(-dt*14),sn=snapAt(p,35);if(sn){p.x=sn[1];p.y=sn[2];p.z=sn[3];p.f=sn[4];}else{p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;p.y+=(p.ny-p.y)*k;p.f=lerpA(p.f,p.nf,k);}p.spd=lerp(p.spd,p.nspd||0,k);p.ph+=p.spd*dt*2.3;if(p.stun>0)p.stun-=dt;return;}
   for(const k in p.cd)if(p.cd[k]>0)p.cd[k]-=dt;if(p.buffT>0)p.buffT-=dt;if(p.sbT>0)p.sbT-=dt;
   if(p.stun>0){p.stun-=dt;p.vx=p.vz=0;p.spd=0;if(p.y>0)p.y=Math.max(0,p.y-dt*4);return;}
   const a=p.act&&p.act.k;
@@ -716,7 +716,7 @@ function ballStep(dt){rimSndT-=dt;
     if(d<bd&&B.y<p.y+p.H.h*1.24&&B.y>p.y-.3){bd=d;best=p;}}
   if(best){if(B.reb){best.box.reb++;B.reb=false;}if(G.poss!==best.team)G.shot=24;G.poss=best.team;setOwner(best);best.act=best.act&&best.act.k==='jump'?best.act:null;}}
 function outOfBounds(){if(G.mode)return;const lt=B.lt;const team=lt?1-lt.team:1-G.poss;fx('out',null);G.phase='dead';G.deadT=1.1;G.nextTeam=team;G.nextX=B.x;G.nextZ=B.z;B.vx=B.vz=0;}
-function teleport(p,x,z){p.x=p.nx=x;p.z=p.nz=z;p.vx=p.vz=0;p.act=null;if(p.ctrl==='net')netSend({k:'tp',w:p.sid,x,z});}
+function teleport(p,x,z){p.sb=null;p.x=p.nx=x;p.z=p.nz=z;p.vx=p.vz=0;p.act=null;if(p.ctrl==='net')netSend({k:'tp',w:p.sid,x,z});}
 function inbound(team,x,z){const tm=G.ps.filter(p=>p.team===team&&!p.gone);if(!tm.length){G.phase='live';return;}
   let rec=tm[0];const me=tm.find(p=>p.ctrl==='me');if(G.online)rec=pick(tm);else if(me&&Math.random()<.7)rec=me;else rec=pick(tm);
   const hx=rimX(1-team);if(x==null){x=hx-Math.sign(hx)*1.4;z=rnd(-1.6,1.6);}else{x=clamp(x,-13.5,13.5);z=clamp(z,-7,7);}
@@ -912,7 +912,7 @@ function showPause(){if(!G)return;paused=!G.online;screen(`<div class="sz-box" s
 
 /* ---------- match lifecycle ---------- */
 function clearMatch(){if(G){G.toss=null;G.ps.forEach(removePlayer);}G=null;paused=false;setOwner(null);B.st='loose';B.x=0;B.y=1;B.z=0;B.vx=B.vy=B.vz=0;}
-function lineUp(){for(const p of G.ps){const rx=rimX(p.team),sp=SPOTS[G.fmt][p.idx%SPOTS[G.fmt].length];p.x=p.nx=-Math.sign(rx)*(1.6+sp[0]*.45);p.z=p.nz=sp[1]*.8;p.f=Math.atan2(Math.sign(rx),0);p.y=0;p.act=null;}}
+function lineUp(){for(const p of G.ps){const rx=rimX(p.team),sp=SPOTS[G.fmt][p.idx%SPOTS[G.fmt].length];p.sb=null;p.x=p.nx=-Math.sign(rx)*(1.6+sp[0]*.45);p.z=p.nz=sp[1]*.8;p.f=Math.atan2(Math.sign(rx),0);p.y=0;p.act=null;}}
 function beginMatch(cfg){clearMatch();screen('');
   G=Object.assign({ps:[],score:[0,0],clock:240,shot:24,phase:'intro',introT:3.2,time:0,poss:0,ot:false,done:false,deadT:0,nextTeam:0,host:true,online:false},cfg);
   G.me=G.ps.find(p=>p.ctrl==='me');lineUp();const first=cfg.first!=null?cfg.first:(Math.random()<.5?0:1);
@@ -1135,6 +1135,23 @@ function tourAfter(win){const T0=SAVE.tour;if(!T0)return null;const C=SAVE.cups=
    lz/q/{sid}   lobby presence {u,n,t,g:'bb',x,z,h,r,j,up}   r = ring (1,2,3), j = time the player stepped in
    lz/inv/{sid} match id for that player
    lz/m/{mid}   {g:'bb',mode,host,t0,p:{sid:{n,h,tm,i,u}}} · s/{sid} player state 12/s · g host state 12/s · e/ events */
+/* smooth online motion (same jitter buffer as Nexus City / Last Zone) */
+/* jitter buffer: each update carries the sender's own clock (pt, ms). We map it onto our clock with the smallest offset seen
+   (the fastest delivery), so a late or bunched network delivery no longer bunches the motion. The render delay adapts per
+   remote: about one send interval plus the measured network jitter, eased so it never jumps. */
+function snapTime(o,pt){const now=performance.now();if(!(pt>0))return now;const off=now-pt;
+  if(o.off==null||off<o.off||off-o.off>2500)o.off=off;else o.off+=(off-o.off)*.002;
+  const late=now-(pt+o.off);o.jit=o.jit==null?late:o.jit+(late-o.jit)*(late>o.jit?.06:.015);return pt+o.off;}
+function snapPush(o,x,y,z,h,t){if(t==null)t=performance.now();const b=o.sb||(o.sb=[]);const l=b[b.length-1];
+  if(l){if(t<=l[0]+3){if(t>=l[0]-3){l[1]=x;l[2]=y;l[3]=z;l[4]=h;}return;}const g=t-l[0];if(g<500)o.gap=o.gap==null?g:o.gap+(g-o.gap)*.08;}
+  b.push([t,x,y,z,h]);if(b.length>40)b.shift();}
+function snapAt(o,min){const b=o.sb;if(!b||!b.length)return null;const now=performance.now();
+  const tg=Math.min(320,Math.max(min,(o.gap||25)*1.3+(o.jit||0)*1.2+10));o.dl=o.dl==null?tg:o.dl+(tg-o.dl)*(tg>o.dl?.08:.01);
+  const rt=now-o.dl;if(rt<=b[0][0])return b[0];
+  for(let i=b.length-1;i>0;i--){const a=b[i-1],c=b[i];if(rt>=a[0]){if(rt<=c[0]){const k=(rt-a[0])/Math.max(1,c[0]-a[0]);return[rt,a[1]+(c[1]-a[1])*k,a[2]+(c[2]-a[2])*k,a[3]+(c[3]-a[3])*k,lerpA(a[4],c[4],k)];}break;}}
+  /* late: keep going the same way for a short while (less and less), then hold */
+  const c=b[b.length-1],a=b.length>1?b[b.length-2]:c,gap=Math.max(1,c[0]-a[0]);if(gap>600||a===c)return c;
+  const e=Math.min(rt-c[0],200),k=(e-e*e/400)/gap;return[rt,c[1]+(c[1]-a[1])*k,c[2]+(c[2]-a[2])*k,c[3]+(c[3]-a[3])*k,lerpA(c[4],c[4]+angD(c[4],a[4]),k)];}
 const NET={db:null,off:0,uid:null,sid:null,name:'',offs:[],mid:null,sendT:0,g:null,lastG:0,flight:null,gn:0};
 const netNow=()=>Date.now()+NET.off;
 const toArr=(v,n)=>{const o=[];for(let i=0;i<n;i++)o.push(v&&v[i]!=null?+v[i]:0);return o;};
@@ -1145,7 +1162,7 @@ async function netConnect(){const ND=window.NexusData,fb=window.firebase;if(!fb|
   if(!NET.db){NET.db=fb.database();NET.db.ref('.info/serverTimeOffset').on('value',s=>{NET.off=s.val()||0;});}
   NET.uid=ND.user.uid;NET.name=(opt.playerName||ND.user.name||L('Người chơi','Player')).slice(0,16);if(!NET.sid)NET.sid=NET.uid.slice(0,10)+'_'+Math.random().toString(36).slice(2,7);}
 function netOn(ref,ev,fn){ref.on(ev,fn);NET.offs.push(()=>ref.off(ev,fn));}
-function netLeave(){NET.offs.forEach(f=>{try{f();}catch(_){}});NET.offs=[];NET.mid=null;NET.g=null;NET.flight=null;}
+function netLeave(){NET.offs.forEach(f=>{try{f();}catch(_){}});NET.offs=[];NET.mid=null;NET.g=null;NET.flight=null;NET.bs={};}
 
 /* lobby: a hall with three desks; stand in the ring in front of a desk to queue */
 const lobbyScene=new T.Scene();lobbyScene.background=new T.Color(lin('#0a0d18'));lobbyScene.fog=new T.Fog(lin('#0a0d18'),22,45);
@@ -1198,10 +1215,10 @@ async function joinMatch(mid){LOB.joining=true;let m=null;try{m=(await NET.db.re
   for(const[sid,e]of ent)ps.push(newPlayer({hero:HMAP[e.h]?e.h:'curry',team:e.tm,ctrl:sid===NET.sid?'me':'net',idx:e.i,sid,name:e.n,up:toArr(e.u,4)}));
   beginMatch({ps,fmt:m.mode,online:true,host:m.host===NET.sid,first:m.first||0,names:[L('ĐỘI VÀNG','GOLD'),L('ĐỘI XANH','BLUE')]});
   G.introT=Math.max(1.5,(m.t0-netNow())/1000);NET.lastG=netNow();const base='lz/m/'+mid;const joinT=netNow()-3000;
-  const onS=s=>{const p=G&&G.ps.find(q=>q.sid===s.key);const v=s.val();if(!p||p.ctrl==='me'||!v)return;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;p.seen=netNow();p.gone=false;
+  const onS=s=>{const p=G&&G.ps.find(q=>q.sid===s.key);const v=s.val();if(!p||p.ctrl==='me'||!v)return;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;if(!(v.pt>0)||v.pt!==p.lpt){p.lpt=v.pt;snapPush(p,v.x,v.y||0,v.z,v.f||0,snapTime(p,v.pt));}p.seen=netNow();p.gone=false;
     p.act=v.a>=0&&ACODES[v.a]?{k:ACODES[v.a],t:(v.u||0)*ACTDUR[ACODES[v.a]],dur:ACTDUR[ACODES[v.a]],remote:true}:null;if(!G.host)p.stun=v.st||0;p.poster=!!v.pz;if(p.poster&&G.host){p.stun=Math.max(p.stun,v.st||0);}};
   netOn(NET.db.ref(base+'/s'),'child_added',onS);netOn(NET.db.ref(base+'/s'),'child_changed',onS);
-  if(!G.host)netOn(NET.db.ref(base+'/g'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
+  if(!G.host)netOn(NET.db.ref(base+'/g'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();{const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}}G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
     if(g.bx)for(const p of G.ps)if(g.bx[p.sid])p.box=g.bx[p.sid];});
   netOn(NET.db.ref(base+'/e'),'child_added',s=>{const e=s.val();if(!e||!G||e.s===NET.sid||(e.t||0)<joinT)return;netEvent(e);});}
 function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
@@ -1219,9 +1236,9 @@ function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
   case'stun':if(e.w===NET.sid){G.me.stun=e.d;G.me.stunMax=e.d;G.me.act=null;if(e.pz){G.me.poster=true;if(e.f!=null)G.me.f=e.f;}}return;
   case'end':finish(e);return;}}
 function netTick(dt){if(!NET.mid||!G)return;NET.sendT-=dt;const now=netNow();
-  if(NET.sendT<=0){NET.sendT=1/12;const me=G.me,a=me.act;NET.db.ref('lz/m/'+NET.mid+'/s/'+NET.sid).set({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0}).catch(()=>{});
-    if(G.host){NET.gn++;const g={vx:+B.vx.toFixed(2),vy:+B.vy.toFixed(2),vz:+B.vz.toFixed(2),x:+B.x.toFixed(2),y:+B.y.toFixed(2),z:+B.z.toFixed(2),o:B.own?B.own.sid:'',p:G.phase,c:+G.clock.toFixed(1),k:+G.shot.toFixed(1),a:G.score[0],b:G.score[1],ot:G.ot?1:0};
-      if(NET.gn%6===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}NET.db.ref('lz/m/'+NET.mid+'/g').set(g).catch(()=>{});}}
+  if(NET.sendT<=0){NET.sendT=Math.max(-.02,NET.sendT)+1/30;const pt=Math.round(performance.now());const me=G.me,a=me.act;NET.db.ref('lz/m/'+NET.mid+'/s/'+NET.sid).set({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt}).catch(()=>{});
+    if(G.host){NET.gn++;const g={vx:+B.vx.toFixed(2),vy:+B.vy.toFixed(2),vz:+B.vz.toFixed(2),x:+B.x.toFixed(2),y:+B.y.toFixed(2),z:+B.z.toFixed(2),o:B.own?B.own.sid:'',p:G.phase,c:+G.clock.toFixed(1),k:+G.shot.toFixed(1),a:G.score[0],b:G.score[1],ot:G.ot?1:0,pt};
+      if(NET.gn%15===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}NET.db.ref('lz/m/'+NET.mid+'/g').set(g).catch(()=>{});}}
   if(G.host){for(const p of G.ps)if(p.ctrl==='net'){if(!p.seen)p.seen=now;if(now-p.seen>10000&&!p.gone){p.gone=true;p.M.R.visible=false;p.M.sh.visible=false;if(B.own===p)setOwner(null);note(p.name+L(' đã rời trận',' left the match'));}}}
   else if(G.phase!=='over'&&now-NET.lastG>9000&&!G.done){netLeave();G.done=true;screen(`<div class="sz-box" style="width:min(460px,100%);text-align:center"><div class="sz-h">${L('Mất kết nối với trận đấu','Lost connection to the match')}</div><div class="sz-row"><button class="sz-b" data-a="online">${L('Về sảnh','Lobby')}</button><button class="sz-b g" data-a="menu">Menu</button></div></div>`);}}
 /* clients that are not the host: ball comes from the host */
@@ -1229,7 +1246,7 @@ function ballClient(dt){const g=NET.g,fl=NET.flight;
   if(fl){const a=fl.a,u=(netNow()-fl.t0)/1000/a[6];if(u<1){B.own=null;B.x=lerp(a[0],a[3],u);B.z=lerp(a[2],a[5],u);B.y=lerp(a[1],a[4],u)+4*a[7]*u*(1-u);return;}if(!g||!g.o||u>2.5)NET.flight=null;}
   if(!g)return;const o=g.o?G.ps.find(p=>p.sid===g.o):null;if(o&&!(fl&&(netNow()-fl.t0)/1000<fl.a[6]+.3&&!fl.pass)){B.own=o;B.st='hold';ballFollow(o,dt);return;}
   if(o&&fl&&fl.pass){B.own=o;B.st='hold';ballFollow(o,dt);NET.flight=null;return;}
-  B.own=null;B.st='loose';const age=Math.min(.25,(netNow()-(NET.gT||netNow()))/1000),vx=g.vx||0,vy=g.vy||0,vz=g.vz||0;
+  B.own=null;B.st='loose';{const sn=NET.bs&&NET.bs.lpt&&snapAt(NET.bs,35);if(sn){B.x=sn[1];B.y=Math.max(BR,sn[2]);B.z=sn[3];return;}}const age=Math.min(.25,(netNow()-(NET.gT||netNow()))/1000),vx=g.vx||0,vy=g.vy||0,vz=g.vz||0;
   const px=g.x+vx*age,pz=g.z+vz*age,py=Math.max(BR,g.y+vy*age-4.9*age*age),k=1-Math.exp(-dt*(vx||vy||vz?20:14));B.x+=(px-B.x)*k;B.y+=(py-B.y)*k;B.z+=(pz-B.z)*k;}
 
 /* ---------- main loop ---------- */
