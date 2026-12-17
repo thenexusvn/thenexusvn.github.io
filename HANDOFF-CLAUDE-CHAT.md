@@ -961,3 +961,5 @@ Python helper scripts used during development:
 - hoops.js netTick: player state `/s/{sid}` and host game state `/g` now 30 Hz (was 12) with sender clock `pt`; box scores every 15th `/g` write (~2 s).
 - Same jitter buffer as city.js (`snapTime`, `snapPush`, `snapAt`) copied above `const NET`. `moveStep` for `ctrl==='net'` draws from `snapAt(p,35)` (falls back to the old lerp toward nx/nz). `teleport` and `lineUp` clear `p.sb` so old snapshots don't drag a player back.
 - Loose ball on clients (`ballClient`): buffered host ball snapshots in `NET.bs` instead of velocity extrapolation + lerp. Flights (`fly` events) unchanged.
+
+- 2026-12-17 later: owner asked for ~50 Hz. hoops.js netTick now `+1/50`, box scores every 25th /g write.
