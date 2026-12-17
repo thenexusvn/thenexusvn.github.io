@@ -593,7 +593,7 @@ const PRO=(()=>{const g=new T.Group();g.visible=false;scene.add(g);const lowQ=mo
   const sgnGeo=new T.PlaneGeometry(.95,.6);sgnGeo.translate(0,2.0,.12);
   SG.forEach((s,k)=>{const L2=ups.filter(p=>p.sign===k);if(!L2.length)return;const m=new T.MeshLambertMaterial({map:signTex(s),side:T.DoubleSide,color:lin('#b8b8b8')});inst(sgnGeo,m,L2,place(0),.22,.04);});
   /* photographers kneeling on the baselines */
-  for(const s of[-1,1])for(const z of[1.9,3.1,4.3,-2.3]){const pg=new T.Group();pg.position.set(s*15.25,0,z);pg.rotation.y=-s*Math.PI/2;g.add(pg);
+  for(const s of[-1,1])for(const z of[2.6,3.8,5]){const pg=new T.Group();pg.position.set(s*15.25,0,z);pg.rotation.y=-s*Math.PI/2;g.add(pg);
     const bd=new T.Mesh(bodyS,mat(pick(['#111','#20242f','#3a3f4c']),{roughness:.8}));bd.position.y=-.1;pg.add(bd);const hd=new T.Mesh(headG,mat(pick(SKIN),{roughness:.7}));hd.position.y=1.05;pg.add(hd);
     const cam=new T.Mesh(new T.BoxGeometry(.18,.14,.3),mat('#0c0c0c',{roughness:.4}));cam.position.set(0,1.02,.2);pg.add(cam);const lens=new T.Mesh(new T.CylinderGeometry(.05,.05,.28,8),mat('#1a1a1a'));lens.rotation.x=Math.PI/2;lens.position.set(0,1.02,.45);pg.add(lens);}
   /* --- warm lights for this arena (added to the scene, switched with the arena) --- */
@@ -1894,7 +1894,7 @@ function pathAt(pts,u){let L=0;const ls=[];for(let i=1;i<pts.length;i++){const l
   let s=u*L;for(let i=0;i<ls.length;i++){if(s<=ls[i]||i===ls.length-1){const k=ls[i]?clamp(s/ls[i],0,1):1;const a=pts[i],b=pts[i+1];return{x:lerp(a.x,b.x,k),z:lerp(a.z,b.z,k),f:Math.atan2(b.x-a.x,b.z-a.z),L};}s-=ls[i];}}
 function cineIntro(dt){const C=G.cine;if(G.online&&!G.host&&G.phase==='intro')G.introT-=dt;
   const e=C.len-Math.max(0,G.introT);const focus=e<C.tb+C.d*.5?0:1,X0=-Math.sign(rimX(focus));
-  const cd=new T.Vector3(-X0*.55,0,.84).normalize(),camF=Math.atan2(cd.x,cd.z);let cx=0,cz=0,cn=0;
+  const cd=new T.Vector3(-X0*.4,0,.92).normalize(),camF=Math.atan2(cd.x,cd.z);let cx=0,cz=0,cn=0;
   for(const p of G.ps){if(!p.L0)continue;const sx=Math.sign(rimX(p.team)),X=-sx,ts=(p.team?C.tb:0)+p.ci*C.d,t=e-ts;
     const T0={x:X*(ARENA_PRO?24:17.85),z:TUNZ},E={x:X*15.6,z:TUNZ},Cp={x:X*(12.3-.9*(p.ci%2)),z:-4.2+p.ci*1.45},Lp=p.L0;p.icp=null;p.y=0;
     if(t<0){cineSet(p,T0.x,T0.z,X>0?-Math.PI/2:Math.PI/2,0,dt);cineVis(p,false);continue;}
@@ -1906,7 +1906,7 @@ function cineIntro(dt){const C=G.cine;if(G.online&&!G.host&&G.phase==='intro')G.
     if(p.team===focus&&t>=0&&t<IW+ICEL+.3){cx+=p.x;cz+=p.z;cn++;}}
   const left=G.introT;
   if(left<1.3){CCAM.on=true;CCAM.k=2.2;CCAM.p.set(0,8,14);CCAM.t.set(0,.9,0);}
-  else{CCAM.on=true;CCAM.k=2.4;const tx=cn?cx/cn:X0*16,tz=cn?cz/cn:TUNZ,dist=5.6+C.n*.6;CCAM.t.set(tx,1.15,tz);CCAM.p.set(tx+cd.x*dist,2.0,tz+cd.z*dist);}
+  else{CCAM.on=true;CCAM.k=2.4;const tx=cn?cx/cn:X0*17,tz=cn?cz/cn:TUNZ,dist=5.6+C.n*.6;CCAM.t.set(tx,1.15,tz);CCAM.p.set(tx+cd.x*dist,2.0,tz+cd.z*dist);}
   introHud(e,focus);hud.classList.add('cine');
   if(G.phase!=='intro'||G.introT<=0){C.done=true;CCAM.on=false;cineHudOff();for(const p of G.ps){cineVis(p,true);p.icp=null;}if(G.firstMsg){pop(G.firstMsg,'#ffd23f');G.firstMsg=null;}}}
 let cineEl=null;
