@@ -982,3 +982,12 @@ Python helper scripts used during development:
 - `myLook()` = {f,t,b,s,h}; `makeBody(hero,col,trim,lk)` takes a look (or an old FITS object) and calls `dressBody` (sleeves, hood, long shorts/tights/pants, detailed `shoeBuild`, `hairBuild` styles). Textures `clPaint` (seeded), `topMats`, `botMats`, `legMat`, `shoeMats`.
 - Worn everywhere: single, tournament, contest, online lobby and online matches (`lookCode()` in lobby queue `lk`, copied into match players, `lookParse`). Online players in their own clothes get a team-coloured ring under them.
 - UI: `showWardrobe(tab)`, `clClick` (data-clt / data-cli / data-clb), 3D try-on preview `PV`/`pvTick` (drag to turn, wheel zoom, camera focuses the part), 3D thumbnails `thumb(id)`.
+
+## 2026-12-17 — Rim Rush: realistic dunk motion (owner: "dunk contest looks jerky and fake", `?v=20261217dunk2`)
+- Joints use critically damped springs (`JS`, SmoothDamp) during `DNKA` acts (dnk, hang, drop, land) and 0.35 s after (`p.dsm`, `p.sprOn`); no run hip-bob during dunks. Measured joint jerk ~3–4× lower.
+- `dnk` horizontal path: hermite with start slope `a.m0` from the run-up speed (`sp0` in drive, max 2.9), end speed 0; drive→dnk calls `actStep` once so there is no frozen frame at take-off.
+- `dnk` vertical: one gravity arc peaking above the rim (`Hp`=top+.32 contest, +.2 long game dunks), lands on the rim with downward speed `a.vy`.
+- `hang`: rim catches the fall (`vy*.5*t*e^-7t`), legs swing forward and settle (pendulum); arms reach forward to the rim front. Rim bends: hoop `rim`, `rb`/`rbv`/`hold` spring in `hoopTick` (rotates about the back bracket, net follows), impulse at hang start. `hoopTick` now gets slow-mo dt.
+- `drop` duration from height (gravity); contest `land` 0.5 s with impact-then-recover knees.
+- Contest slow-mo ramps softer (in 4.5/s, out 2.6/s, TS .3 from v>.5, .4 through hang); dunk camera pushes in with slow-mo and smooths in real time.
+- `_dbg` gained `startContest`, `contestKey`, `hoops`.
