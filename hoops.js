@@ -1176,9 +1176,8 @@ function showMenu(){leaveLobby();clearMatch();rackClear();const d=dailyFix(SAVE)
   <button class="sz-b big" data-a="contest">🏅 ${L('Contest · Thi tài','Contest')} <small>${L('úp rổ · ném 3 điểm','dunks · threes')}</small></button>
   <button class="sz-b big" data-a="online">${L('Chơi online','Online')} <small>1v1 · 2v2 · 3v3</small></button>
   <button class="sz-b g" data-a="arena">🏟️ ${L('Sân đấu','Arena')} <small>${SAVE.arena===0?L('Sân cổ điển','Classic court'):L('Sân chuyên nghiệp','Pro arena')}</small></button>
-  <button class="sz-b g" data-a="heroes">${L('Cầu thủ','Players')} <small>${L(HEROES.length+' người','players: '+HEROES.length)}${secretOk()?'':' · 🔒 '+L('Bí Mật','Secret')}</small></button>
+  <button class="sz-b g" data-a="heroes">${L('Cầu thủ','Player')} <small>${L(HEROES.length+' người · nâng cấp','players: '+HEROES.length+' · upgrades')}${secretOk()?'':' · 🔒 '+L('Bí Mật','Secret')}</small></button>
   <button class="sz-b g" data-a="wardrobe">👕 ${L('Cửa hàng đồ · Tủ đồ','Fashion shop · Wardrobe')} <small>${L('áo · quần · giày · tóc','tops · bottoms · shoes · hair')}</small></button>
-  <button class="sz-b g" data-a="upgrade">${L('Nâng cấp cầu thủ','Upgrade players')} <small class="sz-gem">${SAVE.dia}</small></button>
   <button class="sz-b g" data-a="shop">💎 ${L('Mua kim cương','Buy diamonds')} <small>${L('gói lẻ và Gói Siêu Sao','top-ups and the Superstar Pack')}</small></button>
   <button class="sz-b g" data-a="daily">${L('Nhiệm vụ và quà','Missions and gifts')} <small>${ready?`<b style="color:#3dff7a">${ready} ${L('quà chờ nhận','to claim')}</b>`:L('mỗi ngày','daily')}</small></button>
   <button class="sz-b g" data-a="ref">🎁 ${L('Mã mời bạn bè','Invite code')} <small>${L('nhập mã nhận quà','enter a code, get a gift')}</small></button></div>
@@ -1191,10 +1190,9 @@ function showSingle(){const seg=(a,cur,key)=>`<div class="sz-seg">${a.map((x,i)=
   <div style="font-size:13px;opacity:.8">${L('Trận 4 phút, đội nhiều điểm hơn thắng. Hòa thì ai ghi trước sẽ thắng.','4-minute match, most points wins. A tie goes to the next basket.')}</div></div>
   <b>${L('Chọn cầu thủ','Pick your player')}</b>${heroGrid(SAVE.hero)}${heroDetail(SAVE.hero)}
   <div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button><button class="sz-b big" data-a="play">${L('Vào trận','Play')}</button></div></div>`);}
-function showHeroes(){screen(`<div class="sz-box"><div class="sz-h">${L('Cầu thủ','Players')}</div><div style="opacity:.8">${L('Mỗi người có điểm mạnh và chiêu riêng (phím F). Cầu thủ Bí Mật có trong Gói Siêu Sao.','Each has their own strengths and a signature skill (F key). The Secret player comes with the Superstar Pack.')}</div>
-  ${heroGrid(SAVE.hero)}${heroDetail(SAVE.hero)}<div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button><button class="sz-b" data-a="upgrade">${L('Nâng cấp người này','Upgrade this player')}</button></div></div>`);}
+function showHeroes(){showUpgrade();}
 function showUpgrade(){const id=SAVE.hero,u=HMAP[id].lock?[UMAX,UMAX,UMAX,UMAX]:SAVE.up[id]||[0,0,0,0];
-  screen(`<div class="sz-box"><div class="sz-h">${L('Nâng cấp cầu thủ','Upgrade players')}</div><div style="opacity:.8">${L('Mỗi cấp +3 cho các chỉ số trong nhóm. Kim cương kiếm được khi chơi, làm nhiệm vụ và nhận quà mỗi ngày.','Each level adds +3 to that group of stats. Earn diamonds by playing, doing missions and the daily gift.')}</div>
+  screen(`<div class="sz-box"><div class="sz-h">${L('Cầu thủ','Player')}</div><div style="opacity:.8">${L('Chọn cầu thủ để xem điểm mạnh, chiêu riêng (phím F) và nâng cấp. Mỗi cấp +3 cho các chỉ số trong nhóm. Kim cương kiếm được khi chơi, làm nhiệm vụ và nhận quà mỗi ngày. Cầu thủ Bí Mật có trong Gói Siêu Sao.','Pick a player to see their strengths, signature skill (F key) and upgrades. Each level adds +3 to that group of stats. Earn diamonds by playing, doing missions and the daily gift. The Secret player comes with the Superstar Pack.')}</div>
   ${heroGrid(id)}<div class="sz-card sz-up">${UPG.map((g,i)=>{const lv=u[i]|0,c=UCOST[lv];return`<div><b>${LL(g.n)}</b> <small style="opacity:.6">${g.st.map(k=>LL(STATN[k])).join(', ')}</small><div class="sz-pips">${UCOST.map((_,j)=>`<i class="${j<lv?'on':''}"></i>`).join('')}</div></div>
     ${lv>=UMAX?`<b style="color:#3dff7a">${L('Tối đa','Max')}</b>`:`<button class="sz-b" data-up="${i}" ${SAVE.dia<c?'disabled':''}><span class="sz-gem" style="color:#141414">${c}</span></button>`}`;}).join('')}</div>
   ${heroDetail(id)}<div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button></div></div>`);}
