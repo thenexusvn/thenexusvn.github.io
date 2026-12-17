@@ -956,3 +956,8 @@ Python helper scripts used during development:
 - World ghosts (traffic/peds) use the owner's mapped time of the update that carried the new `w` (`o.wlt`).
 - Host hysteresis: you stay a guest until the host is > 0.95·cull away (was flip at 0.8 both ways), so traffic isn't wiped and respawned repeatedly.
 - Test (simulated 45 Hz, 40 ms + jitter): remote speed std-dev 7.8 → 0.13 m/s, delay ~120 ms.
+
+## 2026-12-17 — Rim Rush online smoothness (owner: "1v1 online is unplayable, too laggy")
+- hoops.js netTick: player state `/s/{sid}` and host game state `/g` now 30 Hz (was 12) with sender clock `pt`; box scores every 15th `/g` write (~2 s).
+- Same jitter buffer as city.js (`snapTime`, `snapPush`, `snapAt`) copied above `const NET`. `moveStep` for `ctrl==='net'` draws from `snapAt(p,35)` (falls back to the old lerp toward nx/nz). `teleport` and `lineUp` clear `p.sb` so old snapshots don't drag a player back.
+- Loose ball on clients (`ballClient`): buffered host ball snapshots in `NET.bs` instead of velocity extrapolation + lerp. Flights (`fly` events) unchanged.
