@@ -975,3 +975,10 @@ Python helper scripts used during development:
 - `doRel`: made up-and-under layup (`hook`) flies on a higher arc (dur .5, arc .8, no bank) and calls `fx('uau',p)` (sent to guests via the normal host fx event).
 - `fx` case 'uau' sets `UAU` {g,p,t,sd,rx}; `uauTick` (real time) runs it ~2 s; `slowMo` gives TS .28 for 1.45 s; `camStep` close baseline camera on the shooter's finishing side; `.sz-cine` letterbox; help bar hidden. Normal games only (not contests).
 - Online guests: `ballClient` flight time now subtracts `SLOWLOST` (real time lost to slow motion) so the ball stays in step with the slowed host. `_dbg.UAU`, `_dbg.TS` for tests.
+
+## Rim Rush: fashion shop (tops, bottoms, shoes, hair) (17 Dec 2026, `?v=20261217shop1`)
+- Wardrobe screen rebuilt as a shop: tabs Áo / Quần / Giày / Tóc (10 each, 190–450 💎) + old 20 outfit sets (`FITS`). Code block `FASHION SHOP` in hoops.js.
+- Data: `CLT`, `CLB`, `CLS`, `CLH` (map `CLMAP`), save `SAVE.cl={own:[ids],w:{t,b,s,h}}` (`clSave`, `clWorn`). A worn piece replaces that part of a worn set; wearing a set clears worn top/bottom. "Bộ mặc định" clears all.
+- `myLook()` = {f,t,b,s,h}; `makeBody(hero,col,trim,lk)` takes a look (or an old FITS object) and calls `dressBody` (sleeves, hood, long shorts/tights/pants, detailed `shoeBuild`, `hairBuild` styles). Textures `clPaint` (seeded), `topMats`, `botMats`, `legMat`, `shoeMats`.
+- Worn everywhere: single, tournament, contest, online lobby and online matches (`lookCode()` in lobby queue `lk`, copied into match players, `lookParse`). Online players in their own clothes get a team-coloured ring under them.
+- UI: `showWardrobe(tab)`, `clClick` (data-clt / data-cli / data-clb), 3D try-on preview `PV`/`pvTick` (drag to turn, wheel zoom, camera focuses the part), 3D thumbnails `thumb(id)`.
