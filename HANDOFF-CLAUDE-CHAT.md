@@ -1016,3 +1016,8 @@ Python helper scripts used during development:
 
 - 17 Dec 2026 later (`?v=20261217arena5`): owner asked to remove the arena picker from the Single player screen (the menu button `data-a="arena"` stays).
 - Same day (`?v=20261217arena6`): long menu screens were cut off at the top (flex centring). `.sz-scr` now align-items:flex-start and `.sz-box` margin:auto 0, so the 1v1/2v2 row shows and scrolls.
+
+## Rim Rush: real net and shot endings (17 Dec 2026)
+- Net is now a tiny cloth (12 strings x 6 knots): `netBuild`, `netSim` (called from `hoopTick`), `netDraw`, `netKick`, `netFlip`. The ball pushes the knots; when the ball drops out of the bottom the net whips up, harder on a clean swish (no rim/glass touch in the last 0.7 s, tracked in `h.lastHit`).
+- Shot endings: `shotPlan(p,type,made,d,q,cont,green,human)` returns the first target plus a list of hops (`B.fl.seq`). Makes: swish, glass (old bank path), rattle 1-3 times then in, roll round the rim then in. Misses: clank 1-3 times then out, glass then rim then out, roll round and out, airball (fx 'airball'). Each hop goes to guests as a 'fly' message with `s` = contact kind, so guests hear rim/glass via `hitFx`.
+- `SFX.roll` = soft tick of the ball rolling on the rim. `_dbg` gained `doRel`, `shotPlan`, `setOwner`.
