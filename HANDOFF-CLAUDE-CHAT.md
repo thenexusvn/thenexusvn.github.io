@@ -995,3 +995,9 @@ Python helper scripts used during development:
 ## Rim Rush sound fix (17 Dec 2026)
 - Owner heard no sound at all (Mac). `ac()` now resumes any non-running state (Safari "interrupted") and plays one silent sample on creation to unlock WebKit; any tap on the page while the game runs calls `ac()`.
 - New in-match speaker button `.sz-snd` (top right): shows 🔇 + "Tap for sound" if the audio engine is not running, red when muted. M key / button now show a note (`sndNote`), since a stray M press used to mute silently and the mute is saved (`SAVE.vol`).
+
+## Rim Rush realistic sounds (17 Dec 2026)
+- Sample-style sounds built once into buffers (`SYN`: dribble, pat, swish, rattle, squeak), played by `sbPlay(k,vol,rate)` with a gym echo (`gym()` convolver). Volume falls off with camera distance (`vAt`).
+- Dribble now sounds on every floor hit (old code only caught every other bounce) plus a soft palm pat at the top. Loose-ball bounces use the same sound.
+- Sneaker squeak (`squeakP`, 0.3 s cooldown per player) on spin/crossover/step-back/behind-the-back, and on hard stops or sharp cuts at speed (`p.cutOn` in `moveStep`, also for online players).
+- Swish on makes and in the 3-point contest; net rattle on dunks.
