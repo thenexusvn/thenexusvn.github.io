@@ -968,3 +968,10 @@ Python helper scripts used during development:
 - A shot started before the game clock hits 0 (gather, jumper, layup, dunk, drive) still goes up and counts; the end of game waits up to 3 s for it (`shotLive`, `SHOTK`). After 0 no new action can start (`buzzed()` in `canAct`). Same for the 3-point contest.
 - At 0: arena horn `SFX.buzzer`, red LED frame round both backboards (`hoop.led`), red edge flash `.sz-bzr`, red clock (`.clk.red`, also last 5 s). Runs in `bzTick` on host and online guests. Made shot released with <1 s left pops "BUZZER BEATER!" (`fx('bzb')`, uses `B.fl.clockLeft`).
 - Sounds: last-5-second ticks, richer bounce/swish/rim/backboard, shot release, catch on pass and rebound, crowd murmur loop and rhythmic clapping when the other team has the ball (`ambTick`).
+
+## Rim Rush: up-and-under hook with slow motion (17 Dec 2026, `?v=20261217uau1`)
+- Owner: K up and under; when it works, slow motion, camera zoom, a hook finish, and the opponent online sees it too.
+- `pose()` case 'upd': second half is now a hook (left arm sweeps out and over, knee drive, torso turn).
+- `doRel`: made up-and-under layup (`hook`) flies on a higher arc (dur .5, arc .8, no bank) and calls `fx('uau',p)` (sent to guests via the normal host fx event).
+- `fx` case 'uau' sets `UAU` {g,p,t,sd,rx}; `uauTick` (real time) runs it ~2 s; `slowMo` gives TS .28 for 1.45 s; `camStep` close baseline camera on the shooter's finishing side; `.sz-cine` letterbox; help bar hidden. Normal games only (not contests).
+- Online guests: `ballClient` flight time now subtracts `SLOWLOST` (real time lost to slow motion) so the ball stays in step with the slowed host. `_dbg.UAU`, `_dbg.TS` for tests.
