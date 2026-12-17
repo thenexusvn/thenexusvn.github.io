@@ -1008,3 +1008,8 @@ Python helper scripts used during development:
 - Block `MATCH CINEMATICS` (before main loop): `cineInit()` from `beginMatch` (not contests) sets `G.cine` and `G.introT=introLen(n)`; `cineIntro` places players as a pure function of intro time (tunnel → celebrate `CSTY` styles via `p.icp` pose override in `pose()` → jog to line-up), team 0 then team 1; camera via `CCAM` (camStep). Lower third `.sz-intro`, skip button `.sz-skip`/Space/Enter (`skipIntro`, single only). Online: `createMatch` t0 now +intro length, guests count `introT` down locally.
 - `cineOutro`: after the final buzzer (1.7 s celebrate) players pair up at half court and shake hands; host `rules()` waits `G.hsEnd` before `finish()`.
 - `_dbg` gained `PRO`, `applyArena`, `skipIntro`, `CCAM`.
+
+## 17 Dec 2026: Rim Rush one "Player" screen
+- Menu: removed the "Upgrade players" button; the "Players" button is now "Cầu thủ / Player" (small text: count · upgrades).
+- `showHeroes()` now just calls `showUpgrade()`; `showUpgrade` header is "Cầu thủ / Player" with the merged intro text (skills, upgrades, Secret player). `data-a="upgrade"` still works.
+- hoops.js?v=20261217player1.
