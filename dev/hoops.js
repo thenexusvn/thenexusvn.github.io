@@ -132,13 +132,17 @@ let NB=null;
 function noise(d,vol,fq,q,type,delay){const a=ac();if(!a||!VOL)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
   const t=a.currentTime+(delay||0),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;f.type=type||'bandpass';f.frequency.value=fq;f.Q.value=q||1;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol*VOL,t+Math.min(.08,d*.3));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t,Math.random());s.stop(t+d+.05);}
 const SFX={
- bounce(){tone(110,.1,'sine',.32,55);},
- swish(){noise(.32,.22,4200,.8,'highpass');},
- rim(){tone(560,.32,'triangle',.16,520);tone(1180,.18,'sine',.07);},
- board(){tone(170,.14,'square',.1,110);},
+ bounce(){tone(150,.13,'sine',.34,62);tone(310,.05,'triangle',.07,180);noise(.05,.1,1100,1.4);},
+ swish(){noise(.34,.22,4200,.8,'highpass');noise(.45,.1,2400,1.2,null,.05);noise(.25,.05,7000,.7,'highpass',.12);},
+ rim(){tone(520,.45,'triangle',.15,505);tone(1180,.3,'sine',.07,1160);tone(1730,.2,'sine',.04);noise(.07,.12,3200,2);},
+ board(){tone(170,.16,'square',.09,105);noise(.08,.14,900,1);tone(95,.18,'sine',.18,60);},
+ release(){noise(.16,.06,1600,.9);},
+ catch(){noise(.05,.16,2200,1.1);tone(240,.05,'sine',.1,160);},
+ tick(){tone(1250,.09,'square',.05);},
+ clap(){noise(.05,.11,1500,1.3);noise(.04,.06,2600,1.2,null,.012);},
  squeak(){tone(1900+Math.random()*500,.07,'sine',.035,2600);},
  whistle(){tone(2300,.32,'sine',.13,2350);tone(2600,.32,'sine',.06,2650);},
- buzzer(){tone(196,.9,'sawtooth',.14);tone(200,.9,'square',.06);},
+ buzzer(){tone(233,1.5,'sawtooth',.13);tone(237,1.5,'sawtooth',.1);tone(117,1.5,'square',.07);tone(466,1.4,'sawtooth',.035);},
  cheer(big){noise(big?2.4:1.4,big?.22:.13,900,.35);noise(big?2:1.1,big?.12:.07,2200,.5,null,.05);},
  ooh(){tone(260,.8,'sine',.05,200);noise(.9,.08,700,.6);},
  steal(){tone(420,.08,'square',.08,900);},
@@ -193,6 +197,9 @@ const CSS=`
 .sz-bug .c{display:grid;justify-items:center;padding:4px 14px;background:rgba(255,255,255,.06);min-width:84px}
 .sz-bug .c b{font-size:22px;font-variant-numeric:tabular-nums}.sz-bug .c small{font-size:11px;color:#ffd23f}
 .sz-bug .c small.low{color:#ff5a5a}
+.sz-bug .c b.red{color:#ff3d3d;text-shadow:0 0 12px #ff1a1a}
+.sz-bzr{position:absolute;inset:0;box-shadow:inset 0 0 0 6px #ff1a1a,inset 0 0 120px rgba(255,20,20,.55);opacity:0;transition:opacity .08s}
+.sz-bzr.on{opacity:1}
 .sz-help{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;background:rgba(8,10,18,.6);padding:6px 12px;border-radius:10px;max-width:96vw}
 .sz-help span{white-space:nowrap;opacity:.9}.sz-help kbd{font:800 11px Inter;background:#fff;color:#111;border-radius:4px;padding:1px 5px;margin-right:3px}
 .sz-me{position:absolute;left:14px;bottom:56px;display:flex;gap:10px;align-items:center;background:rgba(8,10,18,.75);padding:8px 12px 8px 8px;border-radius:14px}
@@ -348,7 +355,10 @@ function buildHoop(s){const g=new T.Group();scene.add(g);
     for(const d of[.5,-.5]){const b=(i+o+d)/N*Math.PI*2;pts.push(Math.cos(a)*r1,y1,Math.sin(a)*r1,Math.cos(b)*r2,y2,Math.sin(b)*r2);}}
   const ng=new T.BufferGeometry();ng.setAttribute('position',new T.Float32BufferAttribute(pts,3));
   const net=new T.LineSegments(ng,new T.LineBasicMaterial({color:lin('#f4f4f4'),transparent:true,opacity:.85}));net.position.set(s*RIMX,RIMY-.01,0);g.add(net);
-  hoops.push({s,x:s*RIMX,net,g,glass,sw:0,swv:0,shake:0,broken:0});}
+  /* red buzzer lights round the backboard, lit when the game clock runs out */
+  const led=new T.Group(),lm=new T.MeshBasicMaterial({color:lin('#ff1a1a')}),lb=(w,h,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(.035,h,w),lm);m.position.set(s*(BBX-.02),y,z);led.add(m);};
+  lb(1.86,.08,2.92,0);lb(1.86,.08,3.93,0);lb(.08,1.09,3.425,-.93);lb(.08,1.09,3.425,.93);led.visible=false;g.add(led);
+  hoops.push({s,x:s*RIMX,net,g,glass,led,sw:0,swv:0,shake:0,broken:0});}
 buildHoop(1);buildHoop(-1);
 const hoopOf=x=>x>0?hoops[0]:hoops[1];
 function netKick(h,k){h.swv+=k;}
@@ -524,7 +534,11 @@ function ballRender(){const dx=B.x-_bpx,dz=B.z-_bpz,dl=hyp(dx,dz);_bpx=B.x;_bpz=
 function setOwner(p){B.own=p;B.st=p?'hold':'loose';B.fl=null;B.pa=null;if(p){B.lt=p;p.hold=0;p.cd.grab=0;}}
 
 /* ---------- actions (host decides results) ---------- */
-function canAct(p){return !p.act&&p.stun<=0&&G&&G.phase==='live';}
+function canAct(p){return !p.act&&p.stun<=0&&G&&G.phase==='live'&&!buzzed();}
+/* buzzer: clock at 0 in a timed game. A shot already started before it still goes up and counts. */
+function buzzed(){return !!G&&G.mode!=='dunk'&&!G.ot&&G.clock<=0;}
+const SHOTK={gather:1,shoot:1,lay:1,dnk:1,hang:1,upd:1,meteor:1,drive:1};
+function shotLive(dt){const o=B.own,k=o&&o.act&&o.act.k;if(!k||!SHOTK[k])return false;G.bzW=(G.bzW||0)+dt;return G.bzW<3;}
 function setAct(p,k,extra){p.act=Object.assign({k,t:0,dur:ACTDUR[k]},extra||{});}
 function startGather(p){if(!canAct(p)||!has(p))return false;p.sure=false;
   /* mobile-style meter: fills once, green zone fixed near the top */
@@ -617,7 +631,7 @@ function doPass(p,to){if(!has(p)||!to)return;const d=d2(p,to),dur=clamp(d/15+.1,
   netSend({k:'fly',m:'pa',a:[B.pa.sx,B.pa.sy,B.pa.sz,tx,1.25,tz,B.pa.dur,B.pa.arc],t0:netNow()});SFX.click();}
 
 /* release: shot, layup or dunk. Host decides if it goes in */
-function release(p,type,q,green){if(!G.host){if(p.ctrl==='me'){netSend({k:'rel',ty:type,q:q||0,g:green?1:0,x:p.x,z:p.z,u:p.uad?1:0,su:p.sure?1:0});p.uad=false;p.sure=false;}return;}doRel(p,type,q,green);}
+function release(p,type,q,green){if(type!=='d')SFX.release();if(!G.host){if(p.ctrl==='me'){netSend({k:'rel',ty:type,q:q||0,g:green?1:0,x:p.x,z:p.z,u:p.uad?1:0,su:p.sure?1:0});p.uad=false;p.sure=false;}return;}doRel(p,type,q,green);}
 function doRel(p,type,q,green){if(!has(p))return;const rx=rimX(p.team),d=hyp(p.x-rx,p.z),three=type==='j'&&isThree(p.x,p.z,p.team),st=p.st;
   p.box.fga++;if(three)p.box.tpa++;
   if(type==='m'){meteorRel(p);return;}
@@ -659,7 +673,7 @@ function posterTarget(p){let v=null,vd=3;for(const o of opp(p)){const od=d2(o,p)
 function tossStep(dt){const T0=G.toss;if(!T0)return;T0.t+=dt;const p=T0.p;
   if(T0.t>1.05&&T0.t<1.55){if(B.st!=='hold'||B.own!==p){B.own=p;B.st='hold';}}
   else if(T0.t>=1.55){G.toss=null;B.own=null;B.st='loose';B.reb=false;const a=p.f+(Math.random()<.5?1:-1)*rnd(.4,1);B.vx=Math.sin(a)*9;B.vz=Math.cos(a)*9;B.vy=6.5;SFX.bounce();}}
-function goNet(p,pts,type){if(type==='d')B.vy=-4;else if(!(B.vy<0))B.vy=-3;B.st='net';B.fl={t:0,dur:.32,x:rimX(p.team),p,pts,type};B.own=null;score(p,pts,type);}
+function goNet(p,pts,type){if(G&&!G.mode&&!G.ot&&B.fl&&B.fl.clockLeft!=null&&B.fl.clockLeft<1)setTimeout(()=>{if(G&&!G.done)fx('bzb',p);},450);if(type==='d')B.vy=-4;else if(!(B.vy<0))B.vy=-3;B.st='net';B.fl={t:0,dur:.32,x:rimX(p.team),p,pts,type};B.own=null;score(p,pts,type);}
 function score(p,pts,type){if(G&&G.mode){const h=hoopOf(rimX(p.team));netKick(h,type==='d'?2.6:1.6);if(type==='d')h.shake=.6;contestScore(p,pts,type);return;}const team=p?p.team:0;G.score[team]+=pts;if(p){p.box.pts+=pts;p.box.fgm++;if(pts===3)p.box.tpm++;if(p.passFrom&&G.time-p.passT<6&&p.passFrom.team===p.team&&p.passFrom!==p){p.passFrom.box.ast++;}p.passFrom=null;}
   const h=hoopOf(rimX(team));netKick(h,type==='d'||type==='m'?2.6:1.6);if(type==='d')h.shake=.6;
   fx(type==='m'?'meteor':type==='d'?'dunk':pts===3?'three':'make',p);if(G.ot){G.phase='over';G.overT=0;return;}G.phase='dead';G.deadT=1.7;G.nextTeam=1-team;}
@@ -700,7 +714,7 @@ function ballStep(dt){rimSndT-=dt;
   if(B.st==='pass'){const a=B.pa;a.t+=dt;const u=Math.min(1,a.t/a.dur);B.x=lerp(a.sx,a.tx,u);B.z=lerp(a.sz,a.tz,u);B.y=lerp(a.sy,a.ty,u)+4*a.arc*u*(1-u);
     for(const o of opp(a.from)){if(o.stun>0||a.chk.has(o)||buffOn(a.from,'dime'))continue;if(hyp(o.x-B.x,o.z-B.z)<(hum(o)?.95:.7)&&B.y<o.y+o.H.h+.45){a.chk.add(o);let ch=o.st.stl/(hum(o)?230:320);if(o.ctrl==='ai'&&!G.online&&o.team!==G.me.team)ch*=[.4,.75,1,1.75][G.diff];if(buffOn(o,'flash'))ch=Math.max(ch,.6);
       if(Math.random()<ch){o.box.stl++;setOwner(o);G.shot=24;fx('steal',o);return;}}}
-    if(u>=1){const to=a.to;if(to.gone||to.stun>0){B.st='loose';B.vx=(a.tx-a.sx)/a.dur*.5;B.vz=(a.tz-a.sz)/a.dur*.5;B.vy=0;}else{setOwner(to);to.passFrom=a.from;to.passT=G.time;}}return;}
+    if(u>=1){const to=a.to;if(!(to.gone||to.stun>0))SFX.catch();if(to.gone||to.stun>0){B.st='loose';B.vx=(a.tx-a.sx)/a.dur*.5;B.vz=(a.tz-a.sz)/a.dur*.5;B.vy=0;}else{setOwner(to);to.passFrom=a.from;to.passT=G.time;}}return;}
   /* loose ball */
   if(B.noIn>0)B.noIn-=dt;const py=B.y;B.vy-=9.8*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;
   if(B.y<BR){B.y=BR;if(B.vy<-1.2){B.vy=-B.vy*.68;if(B.vy>1.5)SFX.bounce();}else B.vy=0;B.vx*=.88;B.vz*=.88;
@@ -714,7 +728,7 @@ function ballStep(dt){rimSndT-=dt;
   let best=null,bd=.8;for(const p of G.ps){if(p.gone||p.stun>0||p.cd.grab>0)continue;const a=p.act&&p.act.k;if(a==='dnk'||a==='hang'||a==='lay'||a==='upd'||a==='shoot'||a==='drop'||a==='meteor')continue;
     const d=hyp(p.x-B.x,p.z-B.z);if(buffOn(p,'glass')&&B.reb&&d<4&&B.y<4.2){B.vx+=(p.x-B.x)*dt*6;B.vz+=(p.z-B.z)*dt*6;}
     if(d<bd&&B.y<p.y+p.H.h*1.24&&B.y>p.y-.3){bd=d;best=p;}}
-  if(best){if(B.reb){best.box.reb++;B.reb=false;}if(G.poss!==best.team)G.shot=24;G.poss=best.team;setOwner(best);best.act=best.act&&best.act.k==='jump'?best.act:null;}}
+  if(best){SFX.catch();if(B.reb){best.box.reb++;B.reb=false;}if(G.poss!==best.team)G.shot=24;G.poss=best.team;setOwner(best);best.act=best.act&&best.act.k==='jump'?best.act:null;}}
 function outOfBounds(){if(G.mode)return;const lt=B.lt;const team=lt?1-lt.team:1-G.poss;fx('out',null);G.phase='dead';G.deadT=1.1;G.nextTeam=team;G.nextX=B.x;G.nextZ=B.z;B.vx=B.vz=0;}
 function teleport(p,x,z){p.sb=null;p.x=p.nx=x;p.z=p.nz=z;p.vx=p.vz=0;p.act=null;if(p.ctrl==='net')netSend({k:'tp',w:p.sid,x,z});}
 function inbound(team,x,z){const tm=G.ps.filter(p=>p.team===team&&!p.gone);if(!tm.length){G.phase='live';return;}
@@ -728,9 +742,9 @@ function rules(dt){
   if(G.phase==='dead'){G.deadT-=dt;if(G.deadT<=0)inbound(G.nextTeam,G.nextX,G.nextZ);return;}
   if(G.phase==='over'){G.overT+=dt;if(G.overT>2.4&&!G.done)finish();return;}
   if(G.phase!=='live')return;
-  const prev=G.clock;if(!G.ot)G.clock=Math.max(0,G.clock-dt);if(prev>0&&G.clock===0)SFX.buzzer();
+  if(!G.ot)G.clock=Math.max(0,G.clock-dt);
   if(B.own&&!G.ot||B.own&&G.ot){G.poss=B.own.team;G.shot-=dt;if(G.shot<=0){const o=B.own;fx('clock',o);G.phase='dead';G.deadT=1.2;G.nextTeam=1-o.team;G.nextX=o.x;G.nextZ=o.z;setOwner(null);B.vx=B.vz=0;B.vy=1;}}
-  if(G.clock<=0&&!G.ot&&B.st!=='fly'&&B.st!=='net'){if(G.score[0]!==G.score[1]){G.phase='over';G.overT=0;fx('final',null);}else{G.ot=true;fx('ot',null);}}}
+  if(G.clock<=0&&!G.ot&&B.st!=='fly'&&B.st!=='net'&&!shotLive(dt)){if(G.score[0]!==G.score[1]){G.phase='over';G.overT=0;fx('final',null);}else{G.ot=true;G.bzW=0;fx('ot',null);}}}
 
 /* ---------- effects and pop-ups (host sends them to everyone) ---------- */
 function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kind,w:p?p.sid:''});const nm=p?p.H.n:'';const mine=p&&G&&p.team===G.me.team;
@@ -750,7 +764,8 @@ function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kin
   case'miss':if(remote)SFX.rim();break;
   case'out':SFX.whistle();note(L('Bóng ra ngoài','Out of bounds'));break;
   case'clock':SFX.buzzer();note(L('Hết 24 giây!','Shot clock violation!'));break;
-  case'final':SFX.buzzer();pop(L('HẾT GIỜ!','FINAL!'),'#fff');break;
+  case'final':if(!(bzT>0))SFX.buzzer();crowd.cheer(3);SFX.cheer(true);pop(L('HẾT GIỜ!','FINAL!'),'#fff');break;
+  case'bzb':crowd.cheer(6);SFX.cheer(true);pop(L('NÉM KỊP GIỜ!','BUZZER BEATER!'),'#ff3d3d');break;
   case'ot':SFX.whistle();pop(L('HÒA! Ai ghi trước sẽ thắng','TIED! Next basket wins'),'#ffd23f');break;}}
 let shake=0;
 
@@ -836,7 +851,7 @@ function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$
 const hud=document.createElement('div');hud.className='sz';root.appendChild(hud);
 hud.innerHTML=`<div class="sz-bug" hidden><div class="t"><i style="background:${COLS[0][0]}"></i><span class="na"></span><em class="sa">0</em></div><div class="c"><b class="clk">6:00</b><small class="shc">24</small></div><div class="t"><em class="sb">0</em><span class="nb"></span><i style="background:${COLS[1][0]}"></i></div></div>
 <div class="sz-help" hidden></div><div class="sz-me" hidden><div class="sz-ab"></div><div><b class="mn"></b><div class="ml" style="font-size:12px;opacity:.85"></div></div></div>
-<div class="sz-meter"><s></s><i></i></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
+<div class="sz-meter"><s></s><i></i></div><div class="sz-bzr"></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
 const $=s=>hud.querySelector(s);
 const HELP=[['WASD',['Di chuyển','Move']],['Shift',['Chạy nhanh','Sprint']],['J',['Giữ để ném, thả trúng ô xanh là vào chắc · Chặn','Hold to shoot, green = sure basket · Block']],['R',['Lên rổ','Layup']],['K',['Up-and-under (Kobe: 4 cú fadeaway chắc vào mỗi trận)','Up-and-under (Kobe: 4 sure fadeaways per match)']],['T',['Úp rổ','Dunk']],['E',['Chuyền · Gọi bóng','Pass · Call for ball']],
   ['Y',['Xoay người','Spin']],['U',['Đảo bóng','Crossover']],['O',['Lùi bước','Step-back']],['V',['Bóng sau lưng','Behind the back']],['G',['Cướp bóng','Steal']],['Space',['Nhảy','Jump']],['F',['Chiêu riêng','Signature']],['C',['Đổi camera','Camera']],['Esc',['Tạm dừng','Pause']]];
@@ -852,7 +867,7 @@ function hudStep(dt){if(popT>0){popT-=dt;if(popT<=0)$('.sz-pop').classList.remov
   const inMatch=!!G&&!G.done;$('.sz-bug').hidden=!inMatch;$('.sz-help').hidden=!inMatch||helpOff||mobile;$('.sz-me').hidden=!inMatch;$('.sz-touch').hidden=!(inMatch&&mobile);$('.sz-top').hidden=inMatch;
   if(!inMatch){$('.sz-meter').style.display='none';return;}
   $('.na').textContent=G.names[0];$('.nb').textContent=G.names[1];$('.sa').textContent=G.score[0];$('.sb').textContent=G.score[1];
-  const clkT=G.mode==='dunk'?L('LƯỢT ','DUNK ')+Math.min(5,G.C.n+1)+'/5':G.ot?L('HIỆP PHỤ','OT'):fmtClock(G.clock);$('.clk').textContent=clkT;const sc=$('.shc');sc.textContent=G.phase==='live'&&B.own&&!G.mode?Math.ceil(Math.max(0,G.shot)):'';sc.className='shc'+(G.shot<5?' low':'');
+  const clkT=G.mode==='dunk'?L('LƯỢT ','DUNK ')+Math.min(5,G.C.n+1)+'/5':G.ot?L('HIỆP PHỤ','OT'):fmtClock(G.clock);$('.clk').textContent=clkT;$('.clk').classList.toggle('red',buzzed()||(G.mode!=='dunk'&&!G.ot&&G.clock<=5&&G.phase==='live'));const sc=$('.shc');sc.textContent=G.phase==='live'&&B.own&&!G.mode?Math.ceil(Math.max(0,G.shot)):'';sc.className='shc'+(G.shot<5?' low':'');
   const me=G.me;if(me){const ab=me.H.ab,p=me.cd.ab>0?(1-me.cd.ab/ab.cd)*100:100,el=$('.sz-ab');el.style.setProperty('--p',p+'%');el.classList.toggle('live',me.buffT>0);
     $('.mn').textContent=me.H.n+' · '+LL(ab.n);$('.ml').textContent=`${me.box.pts} ${L('điểm','pts')} · ${me.box.reb} ${L('bắt bóng','reb')} · ${me.box.ast} ${L('kiến tạo','ast')}`;
     const m=$('.sz-meter');if(me.act&&me.act.k==='gather'){_pv.set(me.x,me.y+me.H.h+.2,me.z).project(camera);const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;
@@ -1071,7 +1086,7 @@ function contestTick(dt){const C=G.C,me=G.me;
   if(G.phase!=='live')return;
   if(C.k==='3pt'){G.clock=Math.max(0,G.clock-dt);C.line=L('Giá ','Rack ')+(C.rack+1)+'/5 · '+L('bóng ','ball ')+(C.ball+1)+'/5'+(C.ball===4?' · '+L('bóng vàng 2 điểm','money ball'):'');
     const busy=has(me)||B.st==='fly'||B.st==='net'||(me.act&&me.act.k!=='drop');
-    if(G.clock<=0&&B.st!=='fly'&&B.st!=='net'){contestEnd();return;}
+    if(G.clock<=0&&B.st!=='fly'&&B.st!=='net'&&!shotLive(dt)){contestEnd();return;}
     if(busy){C.wait=.35;return;}C.wait-=dt;if(C.wait>0)return;
     C.ball++;if(C.ball>=5){C.ball=0;C.rack++;if(C.rack>=5){contestEnd();return;}}
     cTeleport(C.rack);setOwner(me);return;}
@@ -1249,6 +1264,26 @@ function ballClient(dt){const g=NET.g,fl=NET.flight;
   B.own=null;B.st='loose';{const sn=NET.bs&&NET.bs.lpt&&snapAt(NET.bs,35);if(sn){B.x=sn[1];B.y=Math.max(BR,sn[2]);B.z=sn[3];return;}}const age=Math.min(.25,(netNow()-(NET.gT||netNow()))/1000),vx=g.vx||0,vy=g.vy||0,vz=g.vz||0;
   const px=g.x+vx*age,pz=g.z+vz*age,py=Math.max(BR,g.y+vy*age-4.9*age*age),k=1-Math.exp(-dt*(vx||vy||vz?20:14));B.x+=(px-B.x)*k;B.y+=(py-B.y)*k;B.z+=(pz-B.z)*k;}
 
+/* ---------- buzzer, countdown and crowd sounds ---------- */
+let bzT=0,bzG=null,bzPrev=0,bzSec=99,ambN=null,ambG=null,clapT=0,clapN=0;
+function bzTick(dt){
+  if(G!==bzG){bzG=G;bzPrev=G?G.clock:0;bzSec=99;bzT=0;}
+  if(G&&G.mode!=='dunk'&&!G.ot&&G.phase==='live'){const c=G.clock;
+    if(bzPrev>0&&c<=0){bzT=2.6;SFX.buzzer();crowd.cheer(2.5);}
+    else if(c>0&&c<=5){const sec=Math.ceil(c);if(sec<bzSec){bzSec=sec;SFX.tick();}}
+    bzPrev=c;}
+  const on=bzT>0;if(on)bzT-=dt;const blink=on&&Math.floor(bzT*6)%2===0;
+  for(const h of hoops)h.led.visible=blink||(on&&bzT>1.9);
+  const e=$('.sz-bzr');if(e)e.classList.toggle('on',on&&(blink||bzT>1.9));
+  ambTick(dt);}
+/* low crowd murmur in matches, and rhythmic clapping when the other team has the ball */
+function ambTick(dt){const a=AC;if(!a||!VOL){if(ambG)ambG.gain.value=0;return;}
+  if(!ambN&&NB){try{ambN=a.createBufferSource();ambN.buffer=NB;ambN.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=700;ambG=a.createGain();ambG.gain.value=0;ambN.connect(f);f.connect(ambG);ambG.connect(a.destination);ambN.start();}catch(_){ambN=null;}}
+  const live=!!G&&!G.done&&!paused&&!LOB.on;if(ambG)ambG.gain.setTargetAtTime(live?.028*VOL:0,a.currentTime,.4);
+  if(!live||G.mode||G.phase!=='live'||!B.own||!G.me||B.own.team===G.me.team){clapN=0;return;}
+  clapT-=dt;if(clapT>0)return;if(clapN<=0){clapN=Math.random()<.5?8:0;clapT=clapN?.1:3;return;}
+  SFX.clap();clapN--;clapT=clapN%2?.32:.62;}
+
 /* ---------- main loop ---------- */
 let raf=0,last=0,running=false,paused=false,menuT=0;
 function matchStep(dt){G.time+=dt;if(helpT>0)helpT-=dt;
@@ -1264,7 +1299,7 @@ function step(dt){
   if(G&&!paused)matchStep(dt*slowMo(dt));
   else if(!G){menuT+=dt;const a=menuT*.08;camera.position.set(Math.sin(a)*19,7+Math.sin(menuT*.2)*1.5,Math.cos(a)*15);camera.lookAt(0,1.5,0);
     B.vy-=9.8*dt;B.y+=B.vy*dt;if(B.y<BR){B.y=BR;B.vy=6.5;}B.x=0;B.z=0;}
-  hoopTick(dt);fxTick(dt);crowd.tick(dt,performance.now()/1000);ballRender();renderer.render(scene,camera);hudStep(dt);}
+  bzTick(dt);hoopTick(dt);fxTick(dt);crowd.tick(dt,performance.now()/1000);ballRender();renderer.render(scene,camera);hudStep(dt);}
 function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(dt>0)step(dt);}
 
 /* ---------- input ---------- */
