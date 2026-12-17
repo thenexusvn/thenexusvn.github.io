@@ -1015,3 +1015,4 @@ Python helper scripts used during development:
 - hoops.js?v=20261217player1.
 
 - 17 Dec 2026 later (`?v=20261217arena5`): owner asked to remove the arena picker from the Single player screen (the menu button `data-a="arena"` stays).
+- Same day (`?v=20261217arena6`): long menu screens were cut off at the top (flex centring). `.sz-scr` now align-items:flex-start and `.sz-box` margin:auto 0, so the 1v1/2v2 row shows and scrolls.

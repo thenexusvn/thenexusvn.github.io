@@ -187,8 +187,8 @@ const CSS=`
 .sz *{box-sizing:border-box}
 .sz [hidden]{display:none!important}
 .sz button{font:inherit;cursor:pointer}
-.sz-scr{position:absolute;inset:0;pointer-events:auto;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,rgba(10,14,28,.35),rgba(4,6,12,.82));overflow:auto;padding:70px 16px 24px}
-.sz-box{width:min(980px,100%);display:grid;gap:16px}
+.sz-scr{position:absolute;inset:0;pointer-events:auto;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 50% 30%,rgba(10,14,28,.35),rgba(4,6,12,.82));overflow:auto;padding:70px 16px 24px}
+.sz-box{width:min(980px,100%);display:grid;gap:16px;margin:auto 0}
 .sz-title{font:900 clamp(40px,8vw,84px)/.9 Inter,sans-serif;letter-spacing:-2px;text-align:center;background:linear-gradient(180deg,#fff 10%,#ffd23f 60%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px rgba(255,140,30,.35))}
 .sz-sub{text-align:center;opacity:.8;font-size:14px;letter-spacing:3px;text-transform:uppercase}
 .sz-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
