@@ -991,3 +991,7 @@ Python helper scripts used during development:
 - `drop` duration from height (gravity); contest `land` 0.5 s with impact-then-recover knees.
 - Contest slow-mo ramps softer (in 4.5/s, out 2.6/s, TS .3 from v>.5, .4 through hang); dunk camera pushes in with slow-mo and smooths in real time.
 - `_dbg` gained `startContest`, `contestKey`, `hoops`.
+
+## Rim Rush sound fix (17 Dec 2026)
+- Owner heard no sound at all (Mac). `ac()` now resumes any non-running state (Safari "interrupted") and plays one silent sample on creation to unlock WebKit; any tap on the page while the game runs calls `ac()`.
+- New in-match speaker button `.sz-snd` (top right): shows 🔇 + "Tap for sound" if the audio engine is not running, red when muted. M key / button now show a note (`sndNote`), since a stray M press used to mute silently and the mute is saved (`SAVE.vol`).
