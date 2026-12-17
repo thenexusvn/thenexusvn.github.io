@@ -1906,7 +1906,7 @@ function cineIntro(dt){const C=G.cine;if(G.online&&!G.host&&G.phase==='intro')G.
     if(p.team===focus&&t>=0&&t<IW+ICEL+.3){cx+=p.x;cz+=p.z;cn++;}}
   const left=G.introT;
   if(left<1.3){CCAM.on=true;CCAM.k=2.2;CCAM.p.set(0,8,14);CCAM.t.set(0,.9,0);}
-  else{CCAM.on=true;CCAM.k=2.4;const tx=cn?cx/cn:X0*17,tz=cn?cz/cn:TUNZ,dist=5.6+C.n*.6;CCAM.t.set(tx,1.15,tz);CCAM.p.set(tx+cd.x*dist,2.0,tz+cd.z*dist);}
+  else{CCAM.on=true;CCAM.k=2.4;const tx=X0*Math.min(16.2,Math.abs(cn?cx/cn:17)),tz=cn?cz/cn:TUNZ,dist=5.6+C.n*.6;CCAM.t.set(tx,1.15,tz);CCAM.p.set(tx+cd.x*dist,2.0,tz+cd.z*dist);}
   introHud(e,focus);hud.classList.add('cine');
   if(G.phase!=='intro'||G.introT<=0){C.done=true;CCAM.on=false;cineHudOff();for(const p of G.ps){cineVis(p,true);p.icp=null;}if(G.firstMsg){pop(G.firstMsg,'#ffd23f');G.firstMsg=null;}}}
 let cineEl=null;
