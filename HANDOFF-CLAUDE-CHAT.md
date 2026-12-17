@@ -1013,3 +1013,5 @@ Python helper scripts used during development:
 - Menu: removed the "Upgrade players" button; the "Players" button is now "Cầu thủ / Player" (small text: count · upgrades).
 - `showHeroes()` now just calls `showUpgrade()`; `showUpgrade` header is "Cầu thủ / Player" with the merged intro text (skills, upgrades, Secret player). `data-a="upgrade"` still works.
 - hoops.js?v=20261217player1.
+
+- 17 Dec 2026 later (`?v=20261217arena5`): owner asked to remove the arena picker from the Single player screen (the menu button `data-a="arena"` stays).

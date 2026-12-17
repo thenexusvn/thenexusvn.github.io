@@ -1186,7 +1186,6 @@ function showSingle(){const seg=(a,cur,key)=>`<div class="sz-seg">${a.map((x,i)=
   screen(`<div class="sz-box"><div class="sz-h">${L('Chơi đơn','Single player')}</div>
   <div class="sz-card" style="display:grid;gap:12px"><div><b>${L('Chế độ','Mode')}</b>${seg([1,2,3,5].map(n=>({v:n,t:n+'v'+n})),SAVE.fmt,'fmt')}</div>
   <div><b>${L('Độ khó','Difficulty')}</b>${seg(DIFF.map((d,i)=>({v:i,t:LL(d.n),s:LL(d.d)})),SAVE.diff,'diff')}</div>
-  <div><b>${L('Sân đấu','Arena')}</b>${seg([{v:1,t:L('Sân chuyên nghiệp','Pro arena'),s:L('đèn vàng, khán giả','gold lights, big crowd')},{v:0,t:L('Sân cổ điển','Classic court')}],SAVE.arena===0?0:1,'arena')}</div>
   <div style="font-size:13px;opacity:.8">${L('Trận 4 phút, đội nhiều điểm hơn thắng. Hòa thì ai ghi trước sẽ thắng.','4-minute match, most points wins. A tie goes to the next basket.')}</div></div>
   <b>${L('Chọn cầu thủ','Pick your player')}</b>${heroGrid(SAVE.hero)}${heroDetail(SAVE.hero)}
   <div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button><button class="sz-b big" data-a="play">${L('Vào trận','Play')}</button></div></div>`);}
