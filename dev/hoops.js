@@ -126,7 +126,7 @@ function dailyFix(s){const d=today();if(s.day.d!==d){const pool=MISS.slice().sor
 
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,VOL=1;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(_){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC;}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();/* Safari: play one silent sample inside the tap so the sound engine unlocks */const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);}catch(_){}}if(AC&&AC.state!=='running'){try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{});}catch(_){}}return AC;}
 function tone(f,d,type,vol,f2,delay){const a=ac();if(!a||!VOL)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol*VOL,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
 let NB=null;
 function noise(d,vol,fq,q,type,delay){const a=ac();if(!a||!VOL)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
@@ -215,6 +215,8 @@ const CSS=`
 .sz-bug .c b.red{color:#ff3d3d;text-shadow:0 0 12px #ff1a1a}
 .sz-bzr{position:absolute;inset:0;box-shadow:inset 0 0 0 6px #ff1a1a,inset 0 0 120px rgba(255,20,20,.55);opacity:0;transition:opacity .08s}
 .sz-bzr.on{opacity:1}
+.sz-snd{position:absolute;right:14px;top:14px;z-index:5;pointer-events:auto;background:rgba(10,12,20,.75);border:0;color:#fff;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800}
+.sz-snd.off{background:#ff3d3d}
 .sz-cine{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(#000 0 9%,transparent 9% 91%,#000 91%),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
 .sz-cine.on{opacity:1}
 .sz-help{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;background:rgba(8,10,18,.6);padding:6px 12px;border-radius:10px;max-width:96vw}
@@ -880,7 +882,7 @@ function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$
 const hud=document.createElement('div');hud.className='sz';root.appendChild(hud);
 hud.innerHTML=`<div class="sz-bug" hidden><div class="t"><i style="background:${COLS[0][0]}"></i><span class="na"></span><em class="sa">0</em></div><div class="c"><b class="clk">6:00</b><small class="shc">24</small></div><div class="t"><em class="sb">0</em><span class="nb"></span><i style="background:${COLS[1][0]}"></i></div></div>
 <div class="sz-help" hidden></div><div class="sz-me" hidden><div class="sz-ab"></div><div><b class="mn"></b><div class="ml" style="font-size:12px;opacity:.85"></div></div></div>
-<div class="sz-meter"><s></s><i></i></div><div class="sz-bzr"></div><div class="sz-cine"></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
+<div class="sz-meter"><s></s><i></i></div><div class="sz-bzr"></div><button class="sz-snd" data-a="mute" hidden></button><div class="sz-cine"></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
 const $=s=>hud.querySelector(s);
 const HELP=[['WASD',['Di chuyển','Move']],['Shift',['Chạy nhanh','Sprint']],['J',['Giữ để ném, thả trúng ô xanh là vào chắc · Chặn','Hold to shoot, green = sure basket · Block']],['R',['Lên rổ','Layup']],['K',['Up-and-under (Kobe: 4 cú fadeaway chắc vào mỗi trận)','Up-and-under (Kobe: 4 sure fadeaways per match)']],['T',['Úp rổ','Dunk']],['E',['Chuyền · Gọi bóng','Pass · Call for ball']],
   ['Y',['Xoay người','Spin']],['U',['Đảo bóng','Crossover']],['O',['Lùi bước','Step-back']],['V',['Bóng sau lưng','Behind the back']],['G',['Cướp bóng','Steal']],['Space',['Nhảy','Jump']],['F',['Chiêu riêng','Signature']],['C',['Đổi camera','Camera']],['Esc',['Tạm dừng','Pause']]];
@@ -889,11 +891,13 @@ let popT=0,noteT=0;
 function pop(t,c){const e=$('.sz-pop');e.textContent=t;e.style.color=c||'#fff';e.classList.add('on');popT=1.3;}
 function note(t){const e=$('.sz-note');e.textContent=t;e.classList.add('on');noteT=1.6;}
 function meterFlash(g,off,wf,g3){note(g?(g3>1?L('HOÀN HẢO! Lần sau ô xanh 3 điểm nhỏ hơn','PERFECT! Next 3-point green is smaller'):L('HOÀN HẢO! Vào chắc!','PERFECT! Sure basket!')):off<0?(off>-wf*3?L('Hơi sớm','Slightly early'):L('Quá sớm','Early')):(off<wf*3?L('Hơi trễ','Slightly late'):L('Quá trễ','Late')));}
+function sndNote(){if(G&&!G.done)note(VOL?L('Đã bật tiếng','Sound on'):L('Đã tắt tiếng · bấm M hoặc nút loa để bật lại','Sound off · press M or the speaker button'));}
 function topBar(){$('.sz-top').innerHTML=`<span class="sz-gem">${SAVE.dia}</span><button class="sz-b g" data-a="mute" style="padding:4px 10px;font-size:13px">${VOL?'🔊':'🔇'}</button>`;}
 const fmtClock=c=>{c=Math.max(0,c);if(c<60&&c>0)return c.toFixed(1);const m=Math.floor(c/60),s=Math.floor(c%60);return m+':'+String(s).padStart(2,'0');};
 const _pv=new T.Vector3();
 function hudStep(dt){if(popT>0){popT-=dt;if(popT<=0)$('.sz-pop').classList.remove('on');}if(noteT>0){noteT-=dt;if(noteT<=0)$('.sz-note').classList.remove('on');}
   const inMatch=!!G&&!G.done;$('.sz-bug').hidden=!inMatch;$('.sz-help').hidden=!inMatch||helpOff||mobile;$('.sz-me').hidden=!inMatch;$('.sz-touch').hidden=!(inMatch&&mobile);$('.sz-top').hidden=inMatch;
+  {const sb=$('.sz-snd');sb.hidden=!inMatch;if(inMatch){const live=!!AC&&AC.state==='running',t=!VOL?'🔇':live?'🔊':'🔇 '+L('Bấm để bật tiếng','Tap for sound');if(sb.textContent!==t){sb.textContent=t;sb.classList.toggle('off',!VOL||!live);}}}
   if(!inMatch){$('.sz-meter').style.display='none';return;}
   $('.na').textContent=G.names[0];$('.nb').textContent=G.names[1];$('.sa').textContent=G.score[0];$('.sb').textContent=G.score[1];
   const clkT=G.mode==='dunk'?L('LƯỢT ','DUNK ')+Math.min(5,G.C.n+1)+'/5':G.ot?L('HIỆP PHỤ','OT'):fmtClock(G.clock);$('.clk').textContent=clkT;$('.clk').classList.toggle('red',buzzed()||(G.mode!=='dunk'&&!G.ot&&G.clock<=5&&G.phase==='live'));const sc=$('.shc');sc.textContent=G.phase==='live'&&B.own&&!G.mode?Math.ceil(Math.max(0,G.shot)):'';sc.className='shc'+(G.shot<5?' low':'');
@@ -1636,9 +1640,9 @@ function onKey(e,down){if(!running)return;const tg=e.target;if(tg&&(tg.tagName==
   if(down&&k==='escape'){if(G&&!G.done){if($('.sz-scr'))resume();else showPause();}return;}
   if(down&&k==='c'){camMode=1-camMode;return;}
   if(down&&k==='h'){helpOff=!helpOff;return;}
-  if(down&&k==='m'){VOL=VOL?0:1;SAVE.vol=VOL;saveNow();topBar();return;}
+  if(down&&k==='m'){VOL=VOL?0:1;SAVE.vol=VOL;saveNow();topBar();sndNote();return;}
   if(G&&!G.done&&!paused)humanKey(k,down);}
-const kd=e=>onKey(e,true),ku=e=>onKey(e,false);addEventListener('keydown',kd);addEventListener('keyup',ku);
+const kd=e=>onKey(e,true),ku=e=>onKey(e,false);{const un=()=>{if(running)ac();};document.addEventListener('pointerdown',un,true);document.addEventListener('touchend',un,true);}addEventListener('keydown',kd);addEventListener('keyup',ku);
 const blurFn=()=>{for(const k in KEY)KEY[k]=false;};addEventListener('blur',blurFn);
 function resume(){screen('');paused=false;}
 hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;ac();SFX.click();
@@ -1655,7 +1659,7 @@ hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   case'tour':clearMatch();showTour();break;case'tstart':tourStart();break;case'tplay':tourPlay();break;case'tquit':SAVE.tour=null;saveNow();showTour();break;case'online':netLeave();clearMatch();enterLobby();break;
   case'ref':{if(window.NexusRef)window.NexusRef.open();break;}
   case'gift':{const d=dailyFix(SAVE);if(!d.gift){d.gift=true;SAVE.dia+=30;saveNow();SFX.coin();}showDaily();break;}
-  case'mute':VOL=VOL?0:1;SAVE.vol=VOL;saveNow();topBar();break;
+  case'mute':if(VOL&&(!AC||AC.state!=='running')){ac();break;}VOL=VOL?0:1;SAVE.vol=VOL;saveNow();topBar();sndNote();break;
   case'resume':resume();break;case'help':helpOff=!helpOff;showPause();break;
   case'quit':if(G&&G.online){netLeave();}showMenu();break;}});
 /* touch controls */
