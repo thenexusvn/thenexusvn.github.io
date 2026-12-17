@@ -135,6 +135,7 @@ const SFX={
  bounce(){tone(150,.13,'sine',.34,62);tone(310,.05,'triangle',.07,180);noise(.05,.1,1100,1.4);},
  swish(){noise(.34,.22,4200,.8,'highpass');noise(.45,.1,2400,1.2,null,.05);noise(.25,.05,7000,.7,'highpass',.12);},
  rim(){tone(520,.45,'triangle',.15,505);tone(1180,.3,'sine',.07,1160);tone(1730,.2,'sine',.04);noise(.07,.12,3200,2);},
+ roll(){tone(1180,.05,'sine',.018,1100);noise(.05,.035,3000,2);},
  board(){tone(170,.16,'square',.09,105);noise(.08,.14,900,1);tone(95,.18,'sine',.18,60);},
  release(){noise(.16,.06,1600,.9);},
  catch(){noise(.05,.16,2200,1.1);tone(240,.05,'sine',.1,160);},
@@ -387,6 +388,73 @@ const jumbo=(()=>{const c=cvs(512,256),g=c.getContext('2d'),t=ctex(c);const m=ne
 
 /* hoops */
 const hoops=[];
+/* real net and shot endings (17 Dec 2026). The net is a tiny cloth: 12 strings x 6 knots, pinned to the rim, kept in shape by soft springs.
+   The ball pushes the knots aside, and when it drops out of the bottom the net whips up (higher on a clean swish).
+   Shots end in a swish, off the glass, rattling on the rim 1-3 times, rolling round the rim, or an airball (shotPlan). */
+const NNS=12,NNR=6;
+function netBuild(){const n=NNS*(NNR+1),R=new Float32Array(n*3);
+  for(let j=0;j<=NNR;j++)for(let i=0;i<NNS;i++){const o=(j%2)*.5,a=(i+o)/NNS*Math.PI*2,u=j/NNR,r=RIMR-.098*Math.pow(u,.8),k=(j*NNS+i)*3;R[k]=Math.cos(a)*r;R[k+1]=-.46*u;R[k+2]=Math.sin(a)*r;}
+  const lk=[];for(let j=0;j<NNR;j++)for(let i=0;i<NNS;i++){const a=j*NNS+i,o=j%2;lk.push(a,(j+1)*NNS+(o?(i+1)%NNS:i),a,(j+1)*NNS+(o?i:(i+NNS-1)%NNS));}
+  const ln=new Float32Array(lk.length/2);for(let m=0;m<ln.length;m++){const a=lk[m*2]*3,b=lk[m*2+1]*3;ln[m]=Math.hypot(R[a]-R[b],R[a+1]-R[b+1],R[a+2]-R[b+2]);}
+  return{n,R,P:Float32Array.from(R),V:new Float32Array(n*3),O:new Float32Array(n*3),lk,ln};}
+function netDraw(h){const t=h.nt,a=h.net.geometry.attributes.position,A=a.array,P=t.P,lk=t.lk;for(let m=0;m<lk.length;m++){const k=lk[m]*3;A[m*3]=P[k];A[m*3+1]=P[k+1];A[m*3+2]=P[k+2];}a.needsUpdate=true;}
+function netKick(h,k){if(!h)return;const t=h.nt,V=t.V,tw=(Math.random()-.5)*k*.5;h.wake=3;
+  for(let q=NNS;q<t.n;q++){const u=Math.floor(q/NNS)/NNR,i=q*3,x=t.R[i],z=t.R[i+2],r=Math.hypot(x,z)||1;V[i+1]-=k*.45*u;V[i]+=-z/r*tw*u;V[i+2]+=x/r*tw*u;}}
+function netFlip(h,F){const t=h.nt,V=t.V,tw=(Math.random()-.5)*F*.35;h.wake=4;
+  for(let q=NNS;q<t.n;q++){const u=Math.floor(q/NNS)/NNR,i=q*3,x=t.R[i],z=t.R[i+2],r=Math.hypot(x,z)||1,up=F*Math.pow(u,1.25)*(.85+Math.random()*.3);
+    V[i+1]+=up;V[i]+=x/r*F*.28*u-z/r*tw*u;V[i+2]+=z/r*F*.28*u+x/r*tw*u;}}
+function netSim(h,dt){const t=h.nt,P=t.P,V=t.V,O=t.O,R=t.R,lk=t.lk,ln=t.ln,n=t.n;
+  /* ball in the net's own frame (the rim can bend a little; that tilt is ignored here) */
+  const bx=B.x-h.x,by=B.y-(h.net.position.y+h.g.position.y),bz=B.z,bh=Math.hypot(bx,bz);
+  if(bh<.7&&by<.45&&by>-1)h.wake=Math.max(h.wake,1.2);
+  /* the ball fell out of the bottom: whip the net up, harder when it touched nothing */
+  if(bh<RIMR-.02&&by<0&&by>-.38)h.inn=Math.max(h.inn,Math.min(9,-B.vy||2));
+  else if(h.inn&&by<=-.38&&bh<RIMR+.08){const clean=performance.now()-h.lastHit>700;netFlip(h,(clean?3.4:2.2)+clamp(h.inn-2.4,0,3)*.45);h.inn=0;}
+  else if(by>.05||bh>RIMR+.1)h.inn=0;
+  if(h.wake<=0)return;h.wake-=dt;
+  const SUB=3,st=Math.min(dt,.05)/SUB,rr=BR+.018,dmp=Math.exp(-st*3.2);
+  for(let s=0;s<SUB;s++){
+    for(let q=NNS;q<n;q++){const i=q*3;for(let c=0;c<3;c++){O[i+c]=P[i+c];V[i+c]=(V[i+c]+(R[i+c]-P[i+c])*85*st)*dmp;}if(P[i+1]>R[i+1])V[i+1]-=8*st;P[i]+=V[i]*st;P[i+1]+=V[i+1]*st;P[i+2]+=V[i+2]*st;}
+    for(let it=0;it<3;it++)for(let m=0;m<ln.length;m++){const a=lk[m*2],b=lk[m*2+1],ia=a*3,ib=b*3,dx=P[ib]-P[ia],dy=P[ib+1]-P[ia+1],dz=P[ib+2]-P[ia+2],d=Math.hypot(dx,dy,dz),L0=ln[m];
+      if(d<=L0||d<1e-6)continue;const e=(d-L0)/d,wa=a<NNS?0:.5,wb=a<NNS?1:.5;P[ia]+=dx*e*wa;P[ia+1]+=dy*e*wa;P[ia+2]+=dz*e*wa;P[ib]-=dx*e*wb;P[ib+1]-=dy*e*wb;P[ib+2]-=dz*e*wb;}
+    for(let q=NNS;q<n;q++){const i=q*3,dx=P[i]-bx,dy=P[i+1]-by,dz=P[i+2]-bz,d=Math.hypot(dx,dy,dz);if(d<rr&&d>1e-5){const k=rr/d;P[i]=bx+dx*k;P[i+1]=by+dy*k;P[i+2]=bz+dz*k;}}
+    for(let q=NNS;q<n;q++){const i=q*3;for(let c=0;c<3;c++)V[i+c]=(P[i+c]-O[i+c])/st;}}
+  netDraw(h);}
+/* a contact during a scripted shot: sound, rim wobble, glass shake (host and guests) */
+function hitFx(ev,x){const h=hoopOf(x);if(!h||!ev)return;h.lastHit=performance.now();h.wake=Math.max(h.wake,2);
+  if(ev==='rim'){SFX.rim();h.rbv+=.25+Math.random()*.25;netKick(h,.35);}
+  else if(ev==='roll'){SFX.roll();h.rbv+=.04;}
+  else if(ev==='board'){SFX.board();h.shake=Math.max(h.shake||0,.22);}}
+/* where the ball goes after it reaches the hoop. Returns the first target and the hops after it (each hop starts with a contact) */
+function shotPlan(p,type,made,d,q,cont,green,human){const rx=rimX(p.team),sg=Math.sign(rx),a0=Math.atan2(p.z,p.x-rx),TOP=RIMY+BR+.012,seq=[];
+  const spot=(a,r)=>[rx+Math.cos(a)*r,TOP,Math.sin(a)*r];
+  const hop=(pt,arc,ev,dur)=>{arc=Math.max(.012,arc);return{tx:pt[0],ty:pt[1],tz:pt[2],arc,dur:dur||clamp(Math.sqrt(8*arc/9.8),.09,.6),ev};};
+  /* keep a point clear of the glass behind the rim */
+  const safe=a=>{let k=0;const sd=Math.sin(a)>=0?1:-1;while(sg*Math.cos(a)>.35&&k++<12)a+=sd*.18;return a;};
+  const center=[rx-Math.cos(a0)*.02,RIMY,-Math.sin(a0)*.02];
+  const rattle=(nb,last)=>{let a=a0+rnd(-.45,.45),h=rnd(.16,.42),fr=true,first=spot(a,RIMR+.025);
+    for(let b=1;b<nb;b++){fr=!fr;a=safe(fr?a0+rnd(-.6,.6):a0+Math.PI+rnd(-.7,.7));seq.push(hop(spot(a,RIMR-.015),h,'rim'));h*=rnd(.38,.6);}
+    return{first,a,h};};
+  const out=(a,h)=>{a=safe(a+rnd(-.35,.35));const r=RIMR+BR+rnd(.1,.32);seq.push(hop([rx+Math.cos(a)*r,RIMY+rnd(-.08,.06),Math.sin(a)*r],Math.max(.08,h*rnd(.7,1.2)),'rim'));};
+  const roll=(a,dir,span)=>{const nst=Math.max(3,Math.ceil(span/.45));for(let k=1;k<=nst;k++)seq.push(hop(spot(safe(a+dir*span*k/nst),RIMR-.008),.012,k===1?'rim':'roll',.075+.09*k/nst));return a+dir*span;};
+  if(made){
+    const sw=type==='l'?.45:green?.72:.4+.28*(q||0);
+    if(Math.random()<sw)return{t:center,seq,k:'swish'};
+    if(Math.random()<.3){/* rolls round the rim and drops in */const a=a0+rnd(-.5,.5);roll(a,Math.random()<.5?1:-1,rnd(1.3,3.6));seq.push(hop(center,.03,'roll',.2));return{t:spot(a,RIMR+.01),seq,k:'roll'};}
+    const R=rattle(1+(Math.random()*2.6|0));seq.push(hop(center,Math.max(.04,R.h*.8),'rim'));return{t:R.first,seq,k:'rattle'};}
+  /* misses */
+  const air=type==='j'?clamp(.04+Math.max(0,d-6.4)*.08+(human?(1-(q||0))*.08:.04)+cont*.35,.02,.35):0;
+  if(Math.random()<air){const s2=Math.random()<.5,lat=(Math.random()<.5?1:-1);
+    if(s2){/* short */const r=RIMR+BR+rnd(.18,.5);return{t:[rx+Math.cos(a0)*r,RIMY-rnd(.12,.35),Math.sin(a0)*r+rnd(-.2,.2)],seq,k:'air'};}
+    let ax=a0+lat*Math.PI/2;if(sg*Math.cos(ax)>0)ax=a0-lat*Math.PI/2;return{t:[rx+Math.cos(a0)*.05+Math.cos(ax)*rnd(.5,.75),RIMY-rnd(.1,.3),Math.sin(ax)*rnd(.5,.75)],seq,k:'air'};}
+  const r=Math.random();
+  if(r<(d<4.5?.32:.2)){/* off the glass, onto the rim, out */const tz=(Math.abs(p.z)>.15?Math.sign(p.z):1)*rnd(0,.4);
+    const a=safe(a0+Math.PI+rnd(-.5,.5));seq.push(hop(spot(a,RIMR-.01),rnd(.04,.12),'board'));if(Math.random()<.5){const a2=a0+rnd(-.4,.4);seq.push(hop(spot(a2,RIMR-.01),rnd(.1,.22),'rim'));out(a2,.15);}else out(a,.18);
+    return{t:[sg*(BBX-BR-.012),RIMY+rnd(.2,.55),tz],seq,k:'board'};}
+  if(r<.32){/* rolls round and falls out */const a=a0+rnd(-.5,.5),e=roll(a,Math.random()<.5?1:-1,rnd(1,3.2));const o=safe(e);const rr2=RIMR+BR+rnd(.06,.16);seq.push(hop([rx+Math.cos(o)*rr2,RIMY-.02,Math.sin(o)*rr2],.03,'roll',.16));return{t:spot(a,RIMR+.01),seq,k:'roll'};}
+  /* clank: 1 to 3 bounces on the rim, then out */
+  const R=rattle(1+(Math.random()<.45?0:Math.random()*2.4|0));out(R.a,R.h);return{t:R.first,seq,k:'rim'};}
+
 function buildHoop(s){const g=new T.Group();scene.add(g);
   const pad=mat('#1b1e2c',{roughness:.6}),steel=mat('#c9ced8',{roughness:.35,metalness:.7}),orange=mat('#ff5a14',{roughness:.4,metalness:.4,emissive:lin('#3a0d00')});
   const base=new T.Mesh(new T.BoxGeometry(1.4,1.1,1.8),pad);base.position.set(s*16.1,.55,0);g.add(base);
@@ -398,15 +466,13 @@ function buildHoop(s){const g=new T.Group();scene.add(g);
   edge(.59,.04,3.07,0);edge(.59,.04,3.5,0);edge(.04,.45,3.285,-.295);edge(.04,.45,3.285,.295);
   const rim=new T.Mesh(new T.TorusGeometry(RIMR,.018,8,28),orange);rim.rotation.x=Math.PI/2;rim.position.set(s*RIMX,RIMY,0);g.add(rim);
   const br=new T.Mesh(new T.BoxGeometry(.18,.05,.1),orange);br.position.set(s*(BBX-.09),RIMY,0);g.add(br);
-  /* net: strands drawn as lines, swung by a little spring */
-  const pts=[],N=12,R=5;for(let i=0;i<N;i++)for(let j=0;j<R;j++){const o=(j%2)*.5,r1=RIMR-j*.018,r2=RIMR-(j+1)*.018,y1=-j*.09,y2=-(j+1)*.09,a=(i+o)/N*Math.PI*2;
-    for(const d of[.5,-.5]){const b=(i+o+d)/N*Math.PI*2;pts.push(Math.cos(a)*r1,y1,Math.sin(a)*r1,Math.cos(b)*r2,y2,Math.sin(b)*r2);}}
-  const ng=new T.BufferGeometry();ng.setAttribute('position',new T.Float32BufferAttribute(pts,3));
-  const net=new T.LineSegments(ng,new T.LineBasicMaterial({color:lin('#f4f4f4'),transparent:true,opacity:.85}));net.position.set(s*RIMX,RIMY-.01,0);g.add(net);
+  /* net: a small cloth of knots and strings (netBuild/netSim), pushed by the ball and whipped up by a clean make */
+  const NT=netBuild(),ng=new T.BufferGeometry(),npa=new T.BufferAttribute(new Float32Array(NT.lk.length*3),3);npa.setUsage(T.DynamicDrawUsage);ng.setAttribute('position',npa);
+  const net=new T.LineSegments(ng,new T.LineBasicMaterial({color:lin('#f4f4f4'),transparent:true,opacity:.9}));net.frustumCulled=false;net.position.set(s*RIMX,RIMY-.01,0);g.add(net);
   /* red buzzer lights round the backboard, lit when the game clock runs out */
   const led=new T.Group(),lm=new T.MeshBasicMaterial({color:lin('#ff1a1a')}),lb=(w,h,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(.035,h,w),lm);m.position.set(s*(BBX-.02),y,z);led.add(m);};
   lb(1.86,.08,2.92,0);lb(1.86,.08,3.93,0);lb(.08,1.09,3.425,-.93);lb(.08,1.09,3.425,.93);led.visible=false;g.add(led);
-  hoops.push({s,x:s*RIMX,net,g,glass,led,rim,cls:[base,pole,arm],sw:0,swv:0,shake:0,broken:0,rb:0,rbv:0,hold:0});}
+  hoops.push({s,x:s*RIMX,net,g,glass,led,rim,cls:[base,pole,arm],shake:0,broken:0,rb:0,rbv:0,hold:0,nt:NT,wake:1,inn:0,lastHit:0});netDraw(hoops[hoops.length-1]);}
 buildHoop(1);buildHoop(-1);
 /* ===== PRO ARENA (17 Dec 2026): warm gold lights, seating bowl with fans holding signs, glossy maple floor, padded stanchions,
    shot clocks, centre-hung video board, LED ribbon and courtside boards, player tunnels. SAVE.arena: 0 = classic court, else pro ===== */
@@ -629,8 +695,7 @@ function applyArena(){const pro=SAVE.arena!==0;ARENA_PRO=pro;for(const o of CLSO
 crowdC.g.traverse(o=>{if(o.isInstancedMesh)o.frustumCulled=false;});
 applyArena();
 const hoopOf=x=>x>0?hoops[0]:hoops[1];
-function netKick(h,k){h.swv+=k;}
-function hoopTick(dt){for(const h of hoops){h.swv+=(-h.sw*120-h.swv*9)*dt;h.sw+=h.swv*dt;h.net.scale.set(1-h.sw*.25,1+h.sw,1-h.sw*.25);
+function hoopTick(dt){for(const h of hoops){netSim(h,dt);
   /* rim bends down under a hanging dunker, then snaps back and rings (rotates about the back bracket) */
   const tg=h.hold>0?.06:0;if(h.hold>0)h.hold-=dt;h.rbv+=((tg-h.rb)*260-h.rbv*6.5)*dt;h.rb=clamp(h.rb+h.rbv*dt,-.05,.12);const th=h.rb,dy=(BBX-RIMX)*Math.sin(th);h.rim.rotation.y=h.s*th;h.rim.position.y=RIMY-dy;h.net.position.y=RIMY-.01-dy;h.net.rotation.z=h.s*th;
   if(h.shake>0){h.shake-=dt;h.g.position.y=Math.sin(h.shake*80)*.03*h.shake;}else h.g.position.y=0;}}
@@ -937,13 +1002,11 @@ function doRel(p,type,q,green){if(!has(p))return;const rx=rimX(p.team),d=hyp(p.x
   if(type==='d'){B.own=null;B.lt=p;p.box.dnk+=made?1:0;if(made){goNet(p,pts,'d');if(hum(p))posterize(p,rx);}else{B.st='loose';B.reb=true;B.x=rx-Math.sign(rx)*.3;B.y=RIMY+.1;B.vx=-Math.sign(rx)*rnd(2,4);B.vz=rnd(-2,2);B.vy=rnd(2,3.5);SFX.rim();fx('rimout',p);}return;}
   /* flight */
   const sx=B.x,sy=B.y,sz=B.z;let tx=rx,ty=RIMY+.05,tz=0;
-  const sgn=Math.sign(rx),side=Math.abs(p.z)>.15?Math.sign(p.z):(Math.random()<.5?1:-1);let bank=false,hit=null;
+  const sgn=Math.sign(rx),side=Math.abs(p.z)>.15?Math.sign(p.z):(Math.random()<.5?1:-1);let bank=false,hit=null,seq=null;
   if(made&&!uad&&!three&&Math.abs(p.z)>(type==='l'?.35:1.1)&&d>1&&d<6.8&&Math.random()<(type==='l'?.6:.4)){bank=true;tx=sgn*(BBX-BR-.03);ty=RIMY+rnd(.38,.55);tz=side*rnd(.18,.3);}
-  else if(!made){if(Math.random()<(d<4?.4:.25)){hit='board';tx=sgn*(BBX-BR+.01);ty=RIMY+rnd(.15,.6);tz=side*rnd(0,.45);}
-    else{hit='rim';const toward=Math.atan2(p.z,p.x-rx),ang=toward+rnd(-1.1,1.1)+(Math.random()<.45?Math.PI:0),qx=rx+Math.cos(ang)*RIMR,qz=Math.sin(ang)*RIMR;
-      const ox=qx-rx,oz=qz,ol=hyp(ox,oz)||1,nx=ox/ol*.7,nz=oz/ol*.7,ny=.7;tx=qx+nx*(BR-.03);ty=RIMY+ny*(BR-.03);tz=qz+nz*(BR-.03);}}
+  else{const pl=shotPlan(p,type,made,d,q,cont,green,hum(p));tx=pl.t[0];ty=pl.t[1];tz=pl.t[2];seq=pl.seq;hit=pl.k;}
   const hook=uad&&made&&type==='l',dur=hook?.5:(type==='l'?.42:.62+d*.055)*(bank?.92:1),arc=hook?.8:type==='l'?.55:1.05+d*.08;
-  B.own=null;B.st='fly';B.lt=p;B.fl={sx,sy,sz,tx,ty,tz,dur,arc,t:0,made,p,pts,type,three,bank,hit,clockLeft:G.clock};
+  B.own=null;B.st='fly';B.lt=p;B.fl={sx,sy,sz,tx,ty,tz,dur,arc,t:0,made,p,pts,type,three,bank,hit,seq,clockLeft:G.clock};
   netSend({k:'fly',m:'sh',a:[sx,sy,sz,tx,ty,tz,dur,arc],t0:netNow()});if(hook&&!G.mode)fx('uau',p);}
 /* dunk ON someone: the defender is knocked flat, the dunker lands over them and taunts (humans only) */
 function posterize(p,rx){let v=null,vd=1.55;for(const o of opp(p)){const od=d2(o,p);if(od<vd&&o.stun<=0){vd=od;v=o;}}if(!v)return;
@@ -987,10 +1050,13 @@ function ballStep(dt){rimSndT-=dt;
     if(u>=1){const rx=rimX(f.p.team);
       if(f.bank){/* off the glass and down into the rim */f.bank=false;SFX.board();if(f.type==='m')fx('shatter',f.p);const h=hoopOf(rx);if(h)h.shake=Math.max(h.shake||0,.25);
         Object.assign(f,{sx:B.x,sy:B.y,sz:B.z,tx:rx-Math.sign(rx)*.03,ty:RIMY+.02,tz:B.z*.15,t:0,dur:.24,arc:.04});netSend({k:'fly',m:'sh',a:[f.sx,f.sy,f.sz,f.tx,f.ty,f.tz,f.dur,f.arc],t0:netNow()});return;}
+      if(f.seq&&f.seq.length){/* next hop of a rattle, roll or glass bounce */const n=f.seq.shift();hitFx(n.ev,rx);
+        Object.assign(f,{sx:B.x,sy:B.y,sz:B.z,tx:n.tx,ty:n.ty,tz:n.tz,t:0,dur:n.dur,arc:n.arc});netSend({k:'fly',m:'sh',a:[f.sx,f.sy,f.sz,f.tx,f.ty,f.tz,f.dur,f.arc],t0:netNow(),s:n.ev});return;}
       if(f.made){goNet(f.p,f.pts,f.type);}
-      else{/* hand the ball to real physics right at the rim or glass so it bounces off naturally */B.st='loose';B.reb=true;B.noIn=.9;G.shot=24;netKick(hoopOf(rx),.5);fx('miss',f.p);
+      else if(f.hit==='air'){B.st='loose';B.reb=true;B.noIn=.9;G.shot=24;fx('airball',f.p);}
+      else{/* hand the ball to real physics right at the rim or glass so it bounces off naturally */B.st='loose';B.reb=true;B.noIn=.9;G.shot=24;netKick(hoopOf(rx),.4);fx('miss',f.p);
         const sp=hyp(B.vx,B.vz);if(sp>9){B.vx*=9/sp;B.vz*=9/sp;}B.vz+=rnd(-.4,.4);}}return;}
-  if(B.st==='net'){const f=B.fl;f.t+=dt;const k=1-Math.exp(-dt*16);B.x+=(f.x-B.x)*k;B.z+=(0-B.z)*k;if(!(B.vy<0))B.vy=-2;B.vy+=(-2.1-B.vy)*Math.min(1,dt*10);B.y=Math.min(B.y,RIMY)+B.vy*dt;
+  if(B.st==='net'){const f=B.fl;f.t+=dt;const k=1-Math.exp(-dt*16);B.x+=(f.x-B.x)*k;B.z+=(0-B.z)*k;if(!(B.vy<0))B.vy=-2.4;B.vy+=(-2.9-B.vy)*Math.min(1,dt*7);B.y=Math.min(B.y,RIMY)+B.vy*dt;
     if(B.y<=RIMY-.62||f.t>.6){B.st='loose';B.vx=-Math.sign(f.x)*.6;B.vz=rnd(-.3,.3);B.reb=false;}return;}
   if(B.st==='pass'){const a=B.pa;a.t+=dt;const u=Math.min(1,a.t/a.dur);B.x=lerp(a.sx,a.tx,u);B.z=lerp(a.sz,a.tz,u);B.y=lerp(a.sy,a.ty,u)+4*a.arc*u*(1-u);
     for(const o of opp(a.from)){if(o.stun>0||a.chk.has(o)||buffOn(a.from,'dime'))continue;if(hyp(o.x-B.x,o.z-B.z)<(hum(o)?.95:.7)&&B.y<o.y+o.H.h+.45){a.chk.add(o);let ch=o.st.stl/(hum(o)?230:320);if(o.ctrl==='ai'&&!G.online&&o.team!==G.me.team)ch*=[.4,.75,1,1.75][G.diff];if(buffOn(o,'flash'))ch=Math.max(ch,.6);
@@ -1001,9 +1067,9 @@ function ballStep(dt){rimSndT-=dt;
   if(B.y<BR){B.y=BR;if(B.vy<-1.2){B.vy=-B.vy*.68;if(B.vy>1.2)sbPlay('dribble',Math.min(.7,B.vy*.13)*vAt(B.x,B.z),1);}else B.vy=0;B.vx*=.88;B.vz*=.88;
     if(G.phase==='live'&&(Math.abs(B.x)>CL+.05||Math.abs(B.z)>CW+.05))outOfBounds();}
   if(B.vy===0&&B.y<=BR){B.vx*=1-Math.min(1,dt*1.4);B.vz*=1-Math.min(1,dt*1.4);}
-  for(const s of[1,-1]){const bx=s*BBX;if(Math.abs(B.z)<.9+BR&&B.y>2.9-BR&&B.y<3.95+BR&&Math.abs(B.x-bx)<BR+.03&&s*B.vx>0){B.x=bx-s*(BR+.03);B.vx=-B.vx*.55;SFX.board();}
+  for(const s of[1,-1]){const bx=s*BBX;if(Math.abs(B.z)<.9+BR&&B.y>2.9-BR&&B.y<3.95+BR&&Math.abs(B.x-bx)<BR+.03&&s*B.vx>0){B.x=bx-s*(BR+.03);B.vx=-B.vx*.55;SFX.board();hoopOf(bx).lastHit=performance.now();}
     const cx=s*RIMX,hx=B.x-cx,hz=B.z,hl=hyp(hx,hz)||1e-4,qx=cx+hx/hl*RIMR,qz=hz/hl*RIMR,dx=B.x-qx,dy=B.y-RIMY,dz=B.z-qz,dl=hyp(dx,dy,dz);
-    if(dl<BR+.02&&dl>1e-4){const nx=dx/dl,ny=dy/dl,nz=dz/dl;B.x=qx+nx*(BR+.021);B.y=RIMY+ny*(BR+.021);B.z=qz+nz*(BR+.021);const vn=B.vx*nx+B.vy*ny+B.vz*nz;if(vn<0){B.vx-=1.55*vn*nx;B.vy-=1.55*vn*ny;B.vz-=1.55*vn*nz;if(rimSndT<=0){SFX.rim();rimSndT=.15;}}}
+    if(dl<BR+.02&&dl>1e-4){const nx=dx/dl,ny=dy/dl,nz=dz/dl;B.x=qx+nx*(BR+.021);B.y=RIMY+ny*(BR+.021);B.z=qz+nz*(BR+.021);const vn=B.vx*nx+B.vy*ny+B.vz*nz;if(vn<0){B.vx-=1.55*vn*nx;B.vy-=1.55*vn*ny;B.vz-=1.55*vn*nz;if(rimSndT<=0){SFX.rim();rimSndT=.15;const h=hoopOf(cx);h.lastHit=performance.now();h.rbv+=Math.min(.5,-vn*.12);}}}
     if(py>=RIMY&&B.y<RIMY&&hl<RIMR-.06&&B.vy<0&&G.phase==='live'&&!(B.noIn>0)){const team=s>0?0:1;const lt=B.lt&&B.lt.team===team?B.lt:G.ps.find(q=>q.team===team);if(lt){B.vx*=.2;B.vz*=.2;goNet(lt,2,'t');return;}}}
   if(G.phase!=='live')return;
   let best=null,bd=.8;for(const p of G.ps){if(p.gone||p.stun>0||p.cd.grab>0)continue;const a=p.act&&p.act.k;if(a==='dnk'||a==='hang'||a==='lay'||a==='upd'||a==='shoot'||a==='drop'||a==='meteor')continue;
@@ -1042,7 +1108,8 @@ function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kin
   case'fireball':fireT=Math.max(fireT,2.2);SFX.fire();break;
   case'shatter':shatterBoard(p?rimX(p.team):RIMX);SFX.shatter();shake=1.1;crowd.cheer(5);break;
   case'meteor':SFX.cheer(true);crowd.cheer(6);pop(L('BỂ BẢNG! +10 ĐIỂM','BACKBOARD SMASHED! +10'),'#ff6a00');note('+10 '+nm);break;
-  case'miss':if(remote)SFX.rim();break;
+  case'miss':break;
+  case'airball':SFX.ooh();crowd.cheer(.6);pop(L('BÓNG BAY!','AIRBALL!'),'#c9ced8');note(L('Ném hụt cả vành','Missed everything'));break;
   case'out':SFX.whistle();note(L('Bóng ra ngoài','Out of bounds'));break;
   case'clock':SFX.buzzer();note(L('Hết 24 giây!','Shot clock violation!'));break;
   case'final':if(!(bzT>0))SFX.buzzer();crowd.cheer(3);SFX.cheer(true);pop(L('HẾT GIỜ!','FINAL!'),'#fff');break;
@@ -1822,7 +1889,7 @@ function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
     case'ab':p.buff=p.H.ab.k;p.buffT=p.H.ab.dur;if(p.buff==='fly')p.flyArm=true;return;
     case'call':p.callT=G.time;return;}}
   switch(e.k){
-  case'fly':NET.flight={a:toArr(e.a,8),t0:e.t0||e.t,pass:e.m==='pa'};return;
+  case'fly':NET.flight={a:toArr(e.a,8),t0:e.t0||e.t,pass:e.m==='pa'};if(e.s)hitFx(e.s,NET.flight.a[0]);return;
   case'fx':{const w=G.ps.find(q=>q.sid===e.w);fx(e.m,w,true);if(e.m==='dunk'||e.m==='make'||e.m==='three'){const t=w?w.team:0;const h=hoopOf(rimX(t));netKick(h,e.m==='dunk'?2.6:1.6);if(e.m==='dunk')h.shake=.6;}return;}
   case'tp':if(e.w===NET.sid){teleport(G.me,e.x,e.z);}return;
   case'stun':if(e.w===NET.sid){G.me.stun=e.d;G.me.stunMax=e.d;G.me.act=null;if(e.pz){G.me.poster=true;if(e.f!=null)G.me.f=e.f;}}return;
@@ -2004,7 +2071,7 @@ return{
   stop(){running=false;cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
   setPaused(b){if(b&&G&&!G.online&&!G.done)showPause();},
   destroy(){this.stop();if(paidOff)paidOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
-  _dbg:{get G(){return G;},B,KEY,step,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,hoops,PRO,applyArena,skipIntro,CCAM}};
+  _dbg:{get G(){return G;},B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,hoops,PRO,applyArena,skipIntro,CCAM}};
 }
 window.SlamZone={create,HEROES};
 })();
