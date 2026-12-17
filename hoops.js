@@ -1123,7 +1123,7 @@ function humanKey(k,down){const p=G&&G.me;if(!p||G.phase==='over')return;if(G.mo
 let camMode=0,camYaw=0;const camT=new T.Vector3(),camP=new T.Vector3(0,10,20);
 function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$('.sz-help');if(hp)hp.style.opacity=(G.mode==='dunk'&&me&&me.act)||(UAU&&UAU.t<1.75)?'0':'';
   const fx0=lerp(B.x,me?me.x:B.x,.35),fz0=lerp(B.z,me?me.z:B.z,.3);
-  if(CCAM.on&&G.phase!=='live'&&G.phase!=='dead'){const kc=1-Math.exp(-dt*CCAM.k);camP.lerp(CCAM.p,kc);camT.lerp(CCAM.t,kc);}
+  if(CCAM.on&&G.phase!=='live'&&G.phase!=='dead'){const kc=CCAM.snap?1:1-Math.exp(-dt*CCAM.k);CCAM.snap=false;camP.lerp(CCAM.p,kc);camT.lerp(CCAM.t,kc);}
   else if(G.phase==='intro'){const a=G.introT*.5;camP.lerp(new T.Vector3(Math.sin(a)*14,6+G.introT,Math.cos(a)*16),k);camT.lerp(new T.Vector3(0,1.5,0),k);}
   else if(G.mode==='dunk'&&me&&me.act&&(['dnk','hang','drop','land'].includes(me.act.k)||me.act.k==='drive'&&rimD(me)<7)){const rx=rimX(0),sg=Math.sign(rx),sd=1,z=clamp((1-TS)/.7,0,1),kc=1-Math.exp(-dt/Math.max(TS,.3)*2.6);camP.lerp(new T.Vector3(rx-sg*lerp(5.2,3.7,z),lerp(1.7,1.95,z),sd*lerp(6.4,4.7,z)),kc);camT.lerp(new T.Vector3(lerp(me.x,rx,.4+.15*z),lerp(1.75,2.45,z),me.z*.4),kc);}
   else if(UAU&&UAU.t<1.75&&UAU.p&&!UAU.p.gone){const p=UAU.p,rx=UAU.rx,sg=Math.sign(rx),kc=1-Math.exp(-dt*(TS<.9?22:7)),z=Math.min(1,UAU.t*2.2);camP.lerp(new T.Vector3(rx-sg*lerp(4.5,1.6,z),lerp(2.8,1.45,z),UAU.sd*lerp(7.5,4.6,z)),kc);camT.lerp(new T.Vector3(lerp(p.x,rx,.4),lerp(1.8,2.35,z),lerp(p.z,0,.35)),kc);}
@@ -1874,7 +1874,7 @@ function introGap(n){return n>1?Math.min(.45,1.4/(n-1)):0;}
 function introLen(n){const d=introGap(n);return 2*d*(n-1)+3+IW+ICEL+IJOG+.5;}
 function cineInit(){G.cine=null;G.hs=null;CCAM.on=false;if(G.mode)return;
   const n=Math.max(1,...[0,1].map(t=>G.ps.filter(p=>p.team===t).length)),d=introGap(n);
-  G.cine={len:introLen(n),n,d,tb:d*(n-1)+3,done:false};G.introT=G.cine.len;
+  G.cine={len:introLen(n),n,d,tb:d*(n-1)+3,done:false};CCAM.snap=true;G.introT=G.cine.len;
   for(const t of[0,1])G.ps.filter(p=>p.team===t).sort((a,b)=>a.idx-b.idx).forEach((p,i)=>{p.ci=i;let h=7;for(const ch of p.H.id+i)h=(h*31+ch.charCodeAt(0))%997;p.csty=CSTY[(h+t*3)%CSTY.length];p.L0={x:p.x,z:p.z,f:p.f};});}
 function celebPose(k,t,p){const w=Math.min(1,t*5)*Math.min(1,(ICEL-t)*5),o={};
   switch(k){
