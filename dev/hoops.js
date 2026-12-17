@@ -200,6 +200,8 @@ const CSS=`
 .sz-bug .c b.red{color:#ff3d3d;text-shadow:0 0 12px #ff1a1a}
 .sz-bzr{position:absolute;inset:0;box-shadow:inset 0 0 0 6px #ff1a1a,inset 0 0 120px rgba(255,20,20,.55);opacity:0;transition:opacity .08s}
 .sz-bzr.on{opacity:1}
+.sz-cine{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(#000 0 9%,transparent 9% 91%,#000 91%),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
+.sz-cine.on{opacity:1}
 .sz-help{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;background:rgba(8,10,18,.6);padding:6px 12px;border-radius:10px;max-width:96vw}
 .sz-help span{white-space:nowrap;opacity:.9}.sz-help kbd{font:800 11px Inter;background:#fff;color:#111;border-radius:4px;padding:1px 5px;margin-right:3px}
 .sz-me{position:absolute;left:14px;bottom:56px;display:flex;gap:10px;align-items:center;background:rgba(8,10,18,.75);padding:8px 12px 8px 8px;border-radius:14px}
@@ -497,7 +499,7 @@ function pose(p,dt){const M=p.M,a=p.act,u=a?clamp(a.t/a.dur,0,1):0,k=1-Math.exp(
     case'reach':lean=.55;hipY-=.12;sRx=-1.1;eR=-.1;kL=kR=.8;hL=hR=-.4;break;
     case'pass':sLx=sRx=-1.45+u*.3;eL=eR=-.4+u*.35;lean=.15;break;
     case'celeb':sLx=sRx=-2.9+Math.sin(a.t*10)*.25;eL=eR=-.3;hipY+=Math.abs(Math.sin(a.t*7))*.08;break;
-    case'upd':if(u<.38){const v=Math.sin(Math.PI*u/.38);sLx=sRx=-1.5-1.3*v;eL=eR=-1.2+v;hL=hR=-.3;kL=kR=.6-.4*v;hipY-=.1*(1-v);lean=.05;}else{sLx=-3;eL=-.15;sRx=-1.4;eR=-.6;hR=-1.3;kR=1.5;hL=.2;kL=.25;lean=.1;}break;
+    case'upd':if(u<.38){const v=Math.sin(Math.PI*u/.38);sLx=sRx=-1.5-1.3*v;eL=eR=-1.2+v;hL=hR=-.3;kL=kR=.6-.4*v;hipY-=.1*(1-v);lean=.05;}else{const w=ease(clamp((u-.38)/.4,0,1));sLz=-1.35-1.55*w;sLx=-.35-.45*w;eL=-.35+.3*w;sRx=-1.25;eR=-1.1;sRz=.55;hR=-1.35;kR=1.55;hL=.2;kL=.2;lean=.06-.22*w;tRy=-.55*w;}break;
     case'tpat':{const w=Math.min(1,u*5)*Math.min(1,(1-u)*6);lean=.9*w;hipY-=.25*w;hL=hR=-.6*w;kL=kR=1.1*w;sRx=-1.25*w;eR=-.2;sRz=.15+Math.sin(a.t*14)*.35*w;sLx=-.3;sLz=-.4;break;}
     case'tkick':{const v=Math.max(0,Math.sin(u*Math.PI*3));hR=-1.1*v;kR=.25+1.2*v;sLx=sRx=-.6;sLz=-.6;sRz=.6;lean=-.12;break;}
     case'ttoss':{if(u<.45){sLx=sRx=-1.3;eL=eR=-.5;lean=.1;}else{const v=Math.min(1,(u-.45)*5);sRx=-1.3-1.7*v;eR=-.1;sLx=-.4;lean=-.2*v;tRy=.5*v;}break;}}
@@ -657,13 +659,13 @@ function doRel(p,type,q,green){if(!has(p))return;const rx=rimX(p.team),d=hyp(p.x
   /* flight */
   const sx=B.x,sy=B.y,sz=B.z;let tx=rx,ty=RIMY+.05,tz=0;
   const sgn=Math.sign(rx),side=Math.abs(p.z)>.15?Math.sign(p.z):(Math.random()<.5?1:-1);let bank=false,hit=null;
-  if(made&&!three&&Math.abs(p.z)>(type==='l'?.35:1.1)&&d>1&&d<6.8&&Math.random()<(type==='l'?.6:.4)){bank=true;tx=sgn*(BBX-BR-.03);ty=RIMY+rnd(.38,.55);tz=side*rnd(.18,.3);}
+  if(made&&!uad&&!three&&Math.abs(p.z)>(type==='l'?.35:1.1)&&d>1&&d<6.8&&Math.random()<(type==='l'?.6:.4)){bank=true;tx=sgn*(BBX-BR-.03);ty=RIMY+rnd(.38,.55);tz=side*rnd(.18,.3);}
   else if(!made){if(Math.random()<(d<4?.4:.25)){hit='board';tx=sgn*(BBX-BR+.01);ty=RIMY+rnd(.15,.6);tz=side*rnd(0,.45);}
     else{hit='rim';const toward=Math.atan2(p.z,p.x-rx),ang=toward+rnd(-1.1,1.1)+(Math.random()<.45?Math.PI:0),qx=rx+Math.cos(ang)*RIMR,qz=Math.sin(ang)*RIMR;
       const ox=qx-rx,oz=qz,ol=hyp(ox,oz)||1,nx=ox/ol*.7,nz=oz/ol*.7,ny=.7;tx=qx+nx*(BR-.03);ty=RIMY+ny*(BR-.03);tz=qz+nz*(BR-.03);}}
-  const dur=(type==='l'?.42:.62+d*.055)*(bank?.92:1),arc=type==='l'?.55:1.05+d*.08;
+  const hook=uad&&made&&type==='l',dur=hook?.5:(type==='l'?.42:.62+d*.055)*(bank?.92:1),arc=hook?.8:type==='l'?.55:1.05+d*.08;
   B.own=null;B.st='fly';B.lt=p;B.fl={sx,sy,sz,tx,ty,tz,dur,arc,t:0,made,p,pts,type,three,bank,hit,clockLeft:G.clock};
-  netSend({k:'fly',m:'sh',a:[sx,sy,sz,tx,ty,tz,dur,arc],t0:netNow()});}
+  netSend({k:'fly',m:'sh',a:[sx,sy,sz,tx,ty,tz,dur,arc],t0:netNow()});if(hook&&!G.mode)fx('uau',p);}
 /* dunk ON someone: the defender is knocked flat, the dunker lands over them and taunts (humans only) */
 function posterize(p,rx){let v=null,vd=1.55;for(const o of opp(p)){const od=d2(o,p);if(od<vd&&o.stun<=0){vd=od;v=o;}}if(!v)return;
   v.f=Math.atan2(rx-v.x,-v.z);const k=['tpat','tkick','ttoss'][Math.random()*3|0];
@@ -765,6 +767,7 @@ function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kin
   case'out':SFX.whistle();note(L('Bóng ra ngoài','Out of bounds'));break;
   case'clock':SFX.buzzer();note(L('Hết 24 giây!','Shot clock violation!'));break;
   case'final':if(!(bzT>0))SFX.buzzer();crowd.cheer(3);SFX.cheer(true);pop(L('HẾT GIỜ!','FINAL!'),'#fff');break;
+  case'uau':if(p){const rx=rimX(p.team);const ez=p.act&&p.act.k==='upd'?p.act.ez:null;UAU={g:G,p,t:0,sd:ez?Math.sign(ez):Math.abs(p.z)>.2?Math.sign(p.z):1,rx};}SFX.ooh();crowd.cheer(4);SFX.cheer(true);pop(L('MÓC RỔ UP AND UNDER!','UP AND UNDER!'),'#3de0ff');note(nm);break;
   case'bzb':crowd.cheer(6);SFX.cheer(true);pop(L('NÉM KỊP GIỜ!','BUZZER BEATER!'),'#ff3d3d');break;
   case'ot':SFX.whistle();pop(L('HÒA! Ai ghi trước sẽ thắng','TIED! Next basket wins'),'#ffd23f');break;}}
 let shake=0;
@@ -839,10 +842,11 @@ function humanKey(k,down){const p=G&&G.me;if(!p||G.phase==='over')return;if(G.mo
 
 /* ---------- camera ---------- */
 let camMode=0,camYaw=0;const camT=new T.Vector3(),camP=new T.Vector3(0,10,20);
-function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$('.sz-help');if(hp)hp.style.opacity=G.mode==='dunk'&&me&&me.act?'0':'';
+function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$('.sz-help');if(hp)hp.style.opacity=(G.mode==='dunk'&&me&&me.act)||(UAU&&UAU.t<1.75)?'0':'';
   const fx0=lerp(B.x,me?me.x:B.x,.35),fz0=lerp(B.z,me?me.z:B.z,.3);
   if(G.phase==='intro'){const a=G.introT*.5;camP.lerp(new T.Vector3(Math.sin(a)*14,6+G.introT,Math.cos(a)*16),k);camT.lerp(new T.Vector3(0,1.5,0),k);}
   else if(G.mode==='dunk'&&me&&me.act&&(['dnk','hang','drop','land'].includes(me.act.k)||me.act.k==='drive'&&rimD(me)<7)){const rx=rimX(0),sg=Math.sign(rx),sd=1,kc=1-Math.exp(-dt*3);camP.lerp(new T.Vector3(rx-sg*5.2,1.7,sd*6.4),kc);camT.lerp(new T.Vector3(lerp(me.x,rx,.4),1.75,me.z*.4),kc);}
+  else if(UAU&&UAU.t<1.75&&UAU.p&&!UAU.p.gone){const p=UAU.p,rx=UAU.rx,sg=Math.sign(rx),kc=1-Math.exp(-dt*(TS<.9?22:7)),z=Math.min(1,UAU.t*2.2);camP.lerp(new T.Vector3(rx-sg*lerp(4.5,1.6,z),lerp(2.8,1.45,z),UAU.sd*lerp(7.5,4.6,z)),kc);camT.lerp(new T.Vector3(lerp(p.x,rx,.4),lerp(1.8,2.35,z),lerp(p.z,0,.35)),kc);}
   else if(camMode===0){camP.lerp(new T.Vector3(fx0*.8,8,14+fz0*.25),k);camT.lerp(new T.Vector3(fx0*.9,.9,fz0*.35),k);}
   else{const tx=me?me.x:B.x,tz=me?me.z:B.z;camYaw=0;camP.lerp(new T.Vector3(tx*.92,5.4,tz+10),k);camT.lerp(new T.Vector3(tx,1.3,tz*.6),k);}
   camera.position.copy(camP);if(shake>0){shake-=dt;camera.position.x+=Math.sin(shake*90)*shake*.25;camera.position.y+=Math.cos(shake*70)*shake*.2;}camera.lookAt(camT);}
@@ -851,7 +855,7 @@ function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$
 const hud=document.createElement('div');hud.className='sz';root.appendChild(hud);
 hud.innerHTML=`<div class="sz-bug" hidden><div class="t"><i style="background:${COLS[0][0]}"></i><span class="na"></span><em class="sa">0</em></div><div class="c"><b class="clk">6:00</b><small class="shc">24</small></div><div class="t"><em class="sb">0</em><span class="nb"></span><i style="background:${COLS[1][0]}"></i></div></div>
 <div class="sz-help" hidden></div><div class="sz-me" hidden><div class="sz-ab"></div><div><b class="mn"></b><div class="ml" style="font-size:12px;opacity:.85"></div></div></div>
-<div class="sz-meter"><s></s><i></i></div><div class="sz-bzr"></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
+<div class="sz-meter"><s></s><i></i></div><div class="sz-bzr"></div><div class="sz-cine"></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
 const $=s=>hud.querySelector(s);
 const HELP=[['WASD',['Di chuyển','Move']],['Shift',['Chạy nhanh','Sprint']],['J',['Giữ để ném, thả trúng ô xanh là vào chắc · Chặn','Hold to shoot, green = sure basket · Block']],['R',['Lên rổ','Layup']],['K',['Up-and-under (Kobe: 4 cú fadeaway chắc vào mỗi trận)','Up-and-under (Kobe: 4 sure fadeaways per match)']],['T',['Úp rổ','Dunk']],['E',['Chuyền · Gọi bóng','Pass · Call for ball']],
   ['Y',['Xoay người','Spin']],['U',['Đảo bóng','Crossover']],['O',['Lùi bước','Step-back']],['V',['Bóng sau lưng','Behind the back']],['G',['Cướp bóng','Steal']],['Space',['Nhảy','Jump']],['F',['Chiêu riêng','Signature']],['C',['Đổi camera','Camera']],['Esc',['Tạm dừng','Pause']]];
@@ -1258,8 +1262,8 @@ function netTick(dt){if(!NET.mid||!G)return;NET.sendT-=dt;const now=netNow();
   else if(G.phase!=='over'&&now-NET.lastG>9000&&!G.done){netLeave();G.done=true;screen(`<div class="sz-box" style="width:min(460px,100%);text-align:center"><div class="sz-h">${L('Mất kết nối với trận đấu','Lost connection to the match')}</div><div class="sz-row"><button class="sz-b" data-a="online">${L('Về sảnh','Lobby')}</button><button class="sz-b g" data-a="menu">Menu</button></div></div>`);}}
 /* clients that are not the host: ball comes from the host */
 function ballClient(dt){const g=NET.g,fl=NET.flight;
-  if(fl){const a=fl.a,u=(netNow()-fl.t0)/1000/a[6];if(u<1){B.own=null;B.x=lerp(a[0],a[3],u);B.z=lerp(a[2],a[5],u);B.y=lerp(a[1],a[4],u)+4*a[7]*u*(1-u);return;}if(!g||!g.o||u>2.5)NET.flight=null;}
-  if(!g)return;const o=g.o?G.ps.find(p=>p.sid===g.o):null;if(o&&!(fl&&(netNow()-fl.t0)/1000<fl.a[6]+.3&&!fl.pass)){B.own=o;B.st='hold';ballFollow(o,dt);return;}
+  if(fl){if(fl.l0==null)fl.l0=SLOWLOST;fl.el=(netNow()-fl.t0)/1000-(SLOWLOST-fl.l0);const a=fl.a,u=fl.el/a[6];if(u<1){B.own=null;B.x=lerp(a[0],a[3],u);B.z=lerp(a[2],a[5],u);B.y=lerp(a[1],a[4],u)+4*a[7]*u*(1-u);return;}if(!g||!g.o||u>2.5)NET.flight=null;}
+  if(!g)return;const o=g.o?G.ps.find(p=>p.sid===g.o):null;if(o&&!(fl&&fl.el<fl.a[6]+.3&&!fl.pass)){B.own=o;B.st='hold';ballFollow(o,dt);return;}
   if(o&&fl&&fl.pass){B.own=o;B.st='hold';ballFollow(o,dt);NET.flight=null;return;}
   B.own=null;B.st='loose';{const sn=NET.bs&&NET.bs.lpt&&snapAt(NET.bs,35);if(sn){B.x=sn[1];B.y=Math.max(BR,sn[2]);B.z=sn[3];return;}}const age=Math.min(.25,(netNow()-(NET.gT||netNow()))/1000),vx=g.vx||0,vy=g.vy||0,vz=g.vz||0;
   const px=g.x+vx*age,pz=g.z+vz*age,py=Math.max(BR,g.y+vy*age-4.9*age*age),k=1-Math.exp(-dt*(vx||vy||vz?20:14));B.x+=(px-B.x)*k;B.y+=(py-B.y)*k;B.z+=(pz-B.z)*k;}
@@ -1293,10 +1297,12 @@ function matchStep(dt){G.time+=dt;if(helpT>0)helpT-=dt;
   separate();ballStep(dt);if(G.toss)tossStep(dt);if(G.mode)contestTick(dt);else rules(dt);for(const p of G.ps)pose(p,dt);camStep(dt);if(G.online)netTick(dt);
   if(G.phase==='over'&&!G.celeb){G.celeb=true;const w=G.score[0]>G.score[1]?0:1;for(const p of G.ps)if(p.team===w&&p.ctrl!=='net'){p.act=null;setAct(p,'celeb',{dur:4});}}}
 /* contest dunks: slow motion around the slam */
-let TS=1;function slowMo(dt){let w=1;const a=G.me&&G.me.act;if(G.mode==='dunk'&&a&&a.cine){if(a.k==='dnk'&&dnkV(a)>.62)w=.38;else if(a.k==='hang'&&a.t<.3)w=.5;}TS+=(w-TS)*Math.min(1,dt*(w<TS?10:5));return TS;}
+let TS=1,UAU=null,SLOWLOST=0;/* up-and-under finish: slow motion + close camera (both players online see it via fx 'uau') */
+function uauTick(dt){const c=$('.sz-cine');if(UAU&&(!G||G!==UAU.g||G.done||UAU.t>2.1))UAU=null;if(UAU)UAU.t+=dt;if(c)c.classList.toggle('on',!!UAU&&UAU.t<1.75);}
+function slowMo(dt){let w=1;const a=G.me&&G.me.act;if(UAU&&UAU.t<1.45)w=UAU.t<.08?.6:.28;if(G.mode==='dunk'&&a&&a.cine){if(a.k==='dnk'&&dnkV(a)>.62)w=.38;else if(a.k==='hang'&&a.t<.3)w=.5;}TS+=(w-TS)*Math.min(1,dt*(w<TS?10:5));return TS;}
 function step(dt){
   if(LOB.on){lobbyStep(dt);renderer.render(lobbyScene,camera);hudStep(dt);return;}
-  if(G&&!paused)matchStep(dt*slowMo(dt));
+  if(G&&!paused){uauTick(dt);const sm=slowMo(dt);SLOWLOST+=dt*(1-sm);matchStep(dt*sm);}
   else if(!G){menuT+=dt;const a=menuT*.08;camera.position.set(Math.sin(a)*19,7+Math.sin(menuT*.2)*1.5,Math.cos(a)*15);camera.lookAt(0,1.5,0);
     B.vy-=9.8*dt;B.y+=B.vy*dt;if(B.y<BR){B.y=BR;B.vy=6.5;}B.x=0;B.z=0;}
   bzTick(dt);hoopTick(dt);fxTick(dt);crowd.tick(dt,performance.now()/1000);ballRender();renderer.render(scene,camera);hudStep(dt);}
@@ -1349,7 +1355,7 @@ return{
   stop(){running=false;cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
   setPaused(b){if(b&&G&&!G.online&&!G.done)showPause();},
   destroy(){this.stop();if(paidOff)paidOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
-  _dbg:{get G(){return G;},B,KEY,step,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET}};
+  _dbg:{get G(){return G;},B,KEY,step,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;}}};
 }
 window.SlamZone={create,HEROES};
 })();
