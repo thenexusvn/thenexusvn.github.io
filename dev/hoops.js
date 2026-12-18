@@ -1746,11 +1746,14 @@ const lbF=k=>k==='3pt'?'k3':'dk',lbBest=k=>SAVE[k==='3pt'?'best3':'bestDk']|0;
 function lbDb(){const ND=window.NexusData,fb=window.firebase;if(!fb||!fb.firestore||!ND||ND.mode!=='cloud')return null;try{return fb.firestore();}catch(_){return null;}}
 function lbMember(){const u=window.NexusData&&window.NexusData.user;return !!(lbDb()&&u&&u.uid&&!u.anon&&!u.local);}
 async function lbLoad(k){const db=lbDb();if(!db)throw new Error('off');const f=lbF(k),s=await db.collection('rrlb').orderBy(f,'desc').limit(20).get();
-  return LB.top[k]=s.docs.map(d=>({uid:d.id,n:String(d.data().name||'?'),t:d.data()[f]|0})).filter(r=>r.t>0);}
+  LB.top[k]=s.docs.map(d=>({uid:d.id,n:String(d.data().name||'?'),t:d.data()[f]|0})).filter(r=>r.t>0);
+  if(lbMember()){try{const u=window.NexusData.user,me=await db.collection('rrlb').doc(u.uid).get(),bk=k==='3pt'?'best3':'bestDk';LB.mine=LB.mine||{};LB.mine[k]=me.exists?(me.data()[f]|0):0;
+    if(LB.mine[k]>(SAVE[bk]|0)){SAVE[bk]=LB.mine[k];saveNow();}}catch(_){}}
+  return LB.top[k];}
 async function lbSubmit(k){const db=lbDb(),u=window.NexusData.user;if(!db||!lbMember())throw new Error('signin');const f=lbF(k),best=lbBest(k);if(best<=0)throw new Error('zero');
   const ref=db.collection('rrlb').doc(u.uid),name=String(u.name||L('Người chơi','Player')).slice(0,24);
   await db.runTransaction(async tx=>{const s=await tx.get(ref),d={name,at:firebase.firestore.FieldValue.serverTimestamp()};d[f]=Math.max(s.exists?(s.data()[f]|0):0,best);tx.set(ref,d,{merge:true});});}
-function lbHTML(k){const rows=LB.top[k],u=window.NexusData&&window.NexusData.user,uid=u&&u.uid,best=lbBest(k),mine=rows&&rows.find(r=>r.uid===uid);
+function lbHTML(k){const rows=LB.top[k],u=window.NexusData&&window.NexusData.user,uid=u&&u.uid,best=lbBest(k),mine=rows&&(rows.find(r=>r.uid===uid)||(LB.mine&&LB.mine[k]?{t:LB.mine[k]}:null));
   let list;if(!lbDb())list=`<div style="opacity:.8">${L('Bảng xếp hạng cần mạng và chỉ có khi chơi trên web Nexus.','The leaderboard needs a connection and works only on the Nexus site.')}</div>`;
   else if(LB.err[k])list=`<div style="opacity:.8">${L('Chưa tải được bảng xếp hạng. Thử lại sau nhé.','Could not load the leaderboard. Try again later.')}</div>`;
   else if(!rows)list=`<div style="opacity:.7">${L('Đang tải…','Loading…')}</div>`;
@@ -1780,7 +1783,7 @@ function contestEnd(){if(G.done)return;G.done=true;popT=.01;noteT=.01;rackClear(
   <div class="sz-sub" style="text-align:center">${C.k==='3pt'?L('Thi ném 3 điểm','3-point contest'):L('Thi úp rổ','Dunk contest')}</div>
   <div class="sz-card" style="text-align:center">${L('Lượt này','This round')}: <b>${mine}</b> · ${L('Kỷ lục của bạn','Your best')}: <b>${SAVE[bk]|0}</b> · ${L('Nhận được','Earned')} <span class="sz-gem">+${gems}</span></div>
   ${lbHTML(C.k)}
-  <div class="sz-row"><button class="sz-b g" data-a="contest">${L('Về Contest','Back to Contest')}</button><button class="sz-b big" data-a="${C.k==='3pt'?'c3pt':'cdunk'}">${L('Chơi lại','Play again')}</button></div></div>`);SFX.coin();lbRefresh(C.k);}
+  <div class="sz-row"><button class="sz-b g" data-a="contest">${L('Về Contest','Back to Contest')}</button><button class="sz-b big" data-a="${C.k==='3pt'?'c3pt':'cdunk'}">${L('Chơi lại','Play again')}</button></div></div>`);SFX.coin();if(rec&&lbMember())lbAct('lbsend',C.k);else lbRefresh(C.k);}
 function showContest(){screen(`<div class="sz-box" style="width:min(520px,100%)"><div class="sz-h">🏅 ${L('Contest · Thi tài','Contest')}</div>
   <div class="sz-menu"><button class="sz-b big" data-a="cdunk">${L('Thi úp rổ','Dunk contest')} <small>${L(Object.keys(DST).length+' kiểu úp · kỷ lục ',Object.keys(DST).length+' dunks · best ')}${SAVE.bestDk|0}</small></button>
   <button class="sz-b big" data-a="c3pt">${L('Thi ném 3 điểm','3-point contest')} <small>${L('5 giá · 60 giây · kỷ lục ','5 racks · 60 s · best ')}${SAVE.best3|0}</small></button>
