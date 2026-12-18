@@ -1279,7 +1279,7 @@ function showPause(){if(!G)return;paused=!G.online;screen(`<div class="sz-box" s
 
 /* ---------- match lifecycle ---------- */
 function clearMatch(){if(G){if(G.cine)cineHudOff();CCAM.on=false;G.toss=null;G.ps.forEach(removePlayer);}G=null;paused=false;setOwner(null);B.st='loose';B.x=0;B.y=1;B.z=0;B.vx=B.vy=B.vz=0;}
-function lineUp(){for(const p of G.ps){const rx=rimX(p.team),sp=SPOTS[G.fmt][p.idx%SPOTS[G.fmt].length];p.sb=null;p.x=p.nx=-Math.sign(rx)*(1.6+sp[0]*.45);p.z=p.nz=sp[1]*.8;p.f=Math.atan2(Math.sign(rx),0);p.y=0;p.act=null;}}
+function lineUp(){for(const p of G.ps){const rx=rimX(p.team),sp=SPOTS[G.fmt][p.idx%SPOTS[G.fmt].length];p.sb=null;p.x=p.nx=-Math.sign(rx)*(1.6+sp[0]*.45);p.z=p.nz=sp[1]*.8;p.f=p.nf=Math.atan2(Math.sign(rx),0);p.y=p.ny=0;p.act=null;}}
 function beginMatch(cfg){clearMatch();screen('');
   G=Object.assign({ps:[],score:[0,0],clock:240,shot:24,phase:'intro',introT:3.2,time:0,poss:0,ot:false,done:false,deadT:0,nextTeam:0,host:true,online:false},cfg);
   G.me=G.ps.find(p=>p.ctrl==='me');lineUp();const first=cfg.first!=null?cfg.first:(Math.random()<.5?0:1);
@@ -1869,15 +1869,16 @@ async function createMatch(sel){LOB.creating=true;try{const ref=NET.db.ref('lz/m
   sel.forEach(([k,e],i)=>p[k]={n:String(e.n||'').slice(0,16),h:HMAP[e.h]?e.h:'curry',tm:i%2,i:Math.floor(i/2),u:toArr(e.up,4).map(v=>clamp(v|0,0,5)),lk:typeof e.lk==='string'?e.lk.slice(0,80):''});
   await ref.set({g:'bb',mode:LOB.ring,host:NET.sid,t0:netNow()+3500+Math.round(introLen(LOB.ring)*1000),p,first:Math.random()<.5?0:1,at:firebase.database.ServerValue.TIMESTAMP});
   const up={};for(const[k]of sel)up['lz/inv/'+k]=mid;await NET.db.ref().update(up);}catch(e){console.warn('slam create',e);}setTimeout(()=>LOB.creating=false,4000);}
-async function joinMatch(mid){LOB.joining=true;let m=null;try{m=(await NET.db.ref('lz/m/'+mid).get()).val();}catch(_){}LOB.joining=false;if(!m||m.g!=='bb'||!m.p||!m.p[NET.sid])return;
+/* host game state lives at /gs: it used to be /g, which overwrote the g:'bb' marker, so a slow joiner saw no match and stayed in the lobby */
+async function joinMatch(mid){LOB.joining=true;try{NET.db.ref('lz/q/'+NET.sid).remove();}catch(_){}let m=null;try{m=(await NET.db.ref('lz/m/'+mid).get()).val();}catch(_){}LOB.joining=false;if(!m||(m.g!=='bb'&&!(m.g&&typeof m.g==='object'))||!m.p||!m.p[NET.sid])return;
   leaveLobby();NET.mid=mid;const ps=[];const ent=Object.entries(m.p).sort((a,b)=>a[1].tm-b[1].tm||a[1].i-b[1].i);
   for(const[sid,e]of ent)ps.push(newPlayer({hero:HMAP[e.h]?e.h:'curry',team:e.tm,ctrl:sid===NET.sid?'me':'net',idx:e.i,sid,name:e.n,up:toArr(e.u,4),fit:sid===NET.sid?myLook():lookParse(e.lk)}));
   beginMatch({ps,fmt:m.mode,online:true,host:m.host===NET.sid,first:m.first||0,names:[L('ĐỘI VÀNG','GOLD'),L('ĐỘI XANH','BLUE')]});
-  G.introT=Math.max(1.5,(m.t0-netNow())/1000);NET.lastG=netNow();const base='lz/m/'+mid;const joinT=netNow()-3000;
+  G.introT=clamp((m.t0-netNow())/1000,1.5,introLen(m.mode||1)+4);NET.lastG=netNow();const base='lz/m/'+mid;const joinT=netNow()-3000;
   const onS=s=>{const p=G&&G.ps.find(q=>q.sid===s.key);const v=s.val();if(!p||p.ctrl==='me'||!v)return;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;if(!(v.pt>0)||v.pt!==p.lpt){p.lpt=v.pt;snapPush(p,v.x,v.y||0,v.z,v.f||0,snapTime(p,v.pt));}p.seen=netNow();p.gone=false;
     p.act=v.a>=0&&ACODES[v.a]?{k:ACODES[v.a],t:(v.u||0)*ACTDUR[ACODES[v.a]],dur:ACTDUR[ACODES[v.a]],remote:true}:null;if(!G.host)p.stun=v.st||0;p.poster=!!v.pz;if(p.poster&&G.host){p.stun=Math.max(p.stun,v.st||0);}};
   netOn(NET.db.ref(base+'/s'),'child_added',onS);netOn(NET.db.ref(base+'/s'),'child_changed',onS);
-  if(!G.host)netOn(NET.db.ref(base+'/g'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();{const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}}G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
+  if(!G.host)netOn(NET.db.ref(base+'/gs'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();{const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}}G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
     if(g.bx)for(const p of G.ps)if(g.bx[p.sid])p.box=g.bx[p.sid];});
   netOn(NET.db.ref(base+'/e'),'child_added',s=>{const e=s.val();if(!e||!G||e.s===NET.sid||(e.t||0)<joinT)return;netEvent(e);});}
 function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
@@ -1897,7 +1898,7 @@ function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
 function netTick(dt){if(!NET.mid||!G)return;NET.sendT-=dt;const now=netNow();
   if(NET.sendT<=0){NET.sendT=Math.max(-.02,NET.sendT)+1/50;const pt=Math.round(performance.now());const me=G.me,a=me.act;NET.db.ref('lz/m/'+NET.mid+'/s/'+NET.sid).set({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt}).catch(()=>{});
     if(G.host){NET.gn++;const g={vx:+B.vx.toFixed(2),vy:+B.vy.toFixed(2),vz:+B.vz.toFixed(2),x:+B.x.toFixed(2),y:+B.y.toFixed(2),z:+B.z.toFixed(2),o:B.own?B.own.sid:'',p:G.phase,c:+G.clock.toFixed(1),k:+G.shot.toFixed(1),a:G.score[0],b:G.score[1],ot:G.ot?1:0,pt};
-      if(NET.gn%25===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}NET.db.ref('lz/m/'+NET.mid+'/g').set(g).catch(()=>{});}}
+      if(NET.gn%25===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}NET.db.ref('lz/m/'+NET.mid+'/gs').set(g).catch(()=>{});}}
   if(G.host){for(const p of G.ps)if(p.ctrl==='net'){if(!p.seen)p.seen=now;if(now-p.seen>10000&&!p.gone){p.gone=true;p.M.R.visible=false;p.M.sh.visible=false;if(B.own===p)setOwner(null);note(p.name+L(' đã rời trận',' left the match'));}}}
   else if(G.phase!=='over'&&now-NET.lastG>9000&&!G.done){netLeave();G.done=true;screen(`<div class="sz-box" style="width:min(460px,100%);text-align:center"><div class="sz-h">${L('Mất kết nối với trận đấu','Lost connection to the match')}</div><div class="sz-row"><button class="sz-b" data-a="online">${L('Về sảnh','Lobby')}</button><button class="sz-b g" data-a="menu">Menu</button></div></div>`);}}
 /* clients that are not the host: ball comes from the host */
@@ -2071,7 +2072,7 @@ return{
   stop(){running=false;cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
   setPaused(b){if(b&&G&&!G.online&&!G.done)showPause();},
   destroy(){this.stop();if(paidOff)paidOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
-  _dbg:{get G(){return G;},B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,hoops,PRO,applyArena,skipIntro,CCAM}};
+  _dbg:{get G(){return G;},renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,hoops,PRO,applyArena,skipIntro,CCAM}};
 }
 window.SlamZone={create,HEROES};
 })();

@@ -1021,3 +1021,9 @@ Python helper scripts used during development:
 - Net is now a tiny cloth (12 strings x 6 knots): `netBuild`, `netSim` (called from `hoopTick`), `netDraw`, `netKick`, `netFlip`. The ball pushes the knots; when the ball drops out of the bottom the net whips up, harder on a clean swish (no rim/glass touch in the last 0.7 s, tracked in `h.lastHit`).
 - Shot endings: `shotPlan(p,type,made,d,q,cont,green,human)` returns the first target plus a list of hops (`B.fl.seq`). Makes: swish, glass (old bank path), rattle 1-3 times then in, roll round the rim then in. Misses: clank 1-3 times then out, glass then rim then out, roll round and out, airball (fx 'airball'). Each hop goes to guests as a 'fly' message with `s` = contact kind, so guests hear rim/glass via `hitFx`.
 - `SFX.roll` = soft tick of the ball rolling on the rim. `_dbg` gained `doRel`, `shotPlan`, `setOwner`.
+
+## 18 Dec 2026 — Rim Rush online: second player could not get into the match (`?v=20261218join1`)
+- Owner: "two people walk into the 1v1 ring, only one gets in, or the screen goes black".
+- Cause: the host wrote its 50 Hz game state to `lz/m/{mid}/g`, which overwrote the match marker `g:'bb'`. Anyone whose `joinMatch` read the match after the host's first write saw `m.g!=='bb'` and silently stayed in the lobby, while the host played against a ghost.
+- Fix (hoops.js): host state now at `lz/m/{mid}/gs` (writer in `netTick`, reader in `joinMatch`); `joinMatch` also accepts an object `g` and removes its own `lz/q` row before reading. Client intro wait clamped to `introLen(mode)+4` s (a bad clock can no longer hold the dark tunnel intro). `lineUp` sets `ny`/`nf` for remote players. `_dbg.renderer` added.
+- Tested with a fake RTDB (Playwright, 2 and 4 pages, 80–140 ms latency): 1v1 and 2v2 all players join and see each other move.
