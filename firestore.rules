@@ -197,6 +197,16 @@ service cloud.firestore {
         || (request.auth.uid != uid && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['followers'])));
     }
 
+    // Rim Rush: bảng xếp hạng thật của Thi úp rổ (dk, tối đa 250) và Thi ném 3 điểm (k3, tối đa 30). Chỉ tài khoản thật (không phải khách) đưa điểm của chính mình lên.
+    match /rrlb/{uid} {
+      allow read: if true;
+      allow create, update: if poster() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'dk', 'k3', 'at'])
+        && str(request.resource.data.name, 24)
+        && (!('dk' in request.resource.data) || (request.resource.data.dk is int && request.resource.data.dk >= 0 && request.resource.data.dk <= 250))
+        && (!('k3' in request.resource.data) || (request.resource.data.k3 is int && request.resource.data.k3 >= 0 && request.resource.data.k3 <= 30));
+      allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
+    }
     // dữ liệu game của từng tài khoản (Last Zone: kim cương, skin súng, thành tích; Nexus City: tiền, xe, đồ)
     // chỉ chủ tài khoản đọc và ghi được
     match /saves/{uid} {

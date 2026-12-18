@@ -1701,14 +1701,10 @@ function rackShow(){if(!rackG||!G||!G.C)return;const C=G.C;rackG.children.forEac
 function rivalsPick(n){return HEROES.filter(h=>!h.lock&&h.id!==SAVE.hero).sort(()=>Math.random()-.5).slice(0,n);}
 function startContest(kind){if(HMAP[SAVE.hero].lock&&!secretOk())SAVE.hero='curry';
   const me=newPlayer({hero:SAVE.hero,team:0,ctrl:'me',idx:0,sid:'a0',up:SAVE.up[SAVE.hero],fit:myLook()});
-  const rv=rivalsPick(3).map(h=>{const st=effStats(h.id,[3,3,3,3]);let s=[];
-    if(kind==='3pt'){for(let r=0;r<5;r++)for(let b=0;b<5;b++)s.push(Math.random()<.42+st.sh3/300?(b===4?2:1):0);}
-    else{for(let i=0;i<5;i++)s.push(Math.random()<.15?Math.round(rnd(20,28)):Math.round(clamp(34+st.dnk/14+gauss()*4,24,50)));}
-    return{h,s};});
-  beginMatch({ps:[me],fmt:1,diff:1,first:0,mode:kind,clock:kind==='3pt'?60:0,names:[L('BẠN','YOU'),kind==='3pt'?L('KỶ LỤC','BEST'):rv[0].h.n.toUpperCase()]});
-  G.C={k:kind,rack:0,ball:0,wait:.6,n:0,st:'ready',used:{},rv,line:''};G.introT=2;
+  beginMatch({ps:[me],fmt:1,diff:1,first:0,mode:kind,clock:kind==='3pt'?60:0,names:[L('BẠN','YOU'),L('KỶ LỤC','BEST')]});
+  G.C={k:kind,rack:0,ball:0,wait:.6,n:0,st:'ready',used:{},line:''};G.introT=2;
   if(kind==='3pt'){G.score[1]=SAVE.best3|0;rackBuild();cTeleport(0);pop(L('THI NÉM 3 ĐIỂM','3-POINT CONTEST'),'#ffd23f');}
-  else{dReset();pop(L('THI ÚP RỔ','DUNK CONTEST'),'#ff6a00');}
+  else{G.score[1]=SAVE.bestDk|0;dReset();pop(L('THI ÚP RỔ','DUNK CONTEST'),'#ff6a00');}
   setOwner(me);}
 function cTeleport(r){const me=G.me,[x,z]=RACKS[r];me.x=me.nx=x;me.z=me.nz=z;me.vx=me.vz=0;me.act=null;me.y=0;me.f=Math.atan2(rimX(0)-x,-z);rackShow();}
 function dReset(){const me=G.me;me.x=me.nx=1.5;me.z=me.nz=rnd(-3,3);me.vx=me.vz=0;me.act=null;me.y=0;me.dsty=null;me.f=Math.PI/2;setOwner(me);G.C.st='ready';
@@ -1740,22 +1736,55 @@ function contestTick(dt){const C=G.C,me=G.me;
     if(!has(me)){C.st='air';C.wait=1.1;}return;}
   if(C.st==='air'){if(me.act)return;C.wait-=dt;if(C.wait>0)return;
     const s=C.sty,b=DST[s].b,tot=b+(C.used[s]?-6:2)+rnd(-2,2.5);const j=judges(tot,C.make),sum=j.reduce((a,c)=>a+c,0);C.used[s]=1;
-    G.score[0]+=sum;me.box.pts+=sum;C.n++;const lead=C.rv.map(r=>({r,t:r.s.slice(0,C.n).reduce((a,c)=>a+c,0)})).sort((a,b2)=>b2.t-a.t)[0];G.names[1]=lead.r.h.n.toUpperCase();G.score[1]=lead.t;
+    G.score[0]+=sum;me.box.pts+=sum;C.n++;
     pop(sum+L(' ĐIỂM',' POINTS'),C.make?(sum>=47?'#ff6a00':'#ffd23f'):'#ff7a7a');note(L('Giám khảo','Judges')+': '+j.join(' · ')+(C.make?'':' · '+L('Trượt rồi!','Missed!')));SFX[sum>=45?'coin':'click']();
     C.st='score';C.wait=2.2;me.dsty=null;return;}
   if(C.st==='score'){C.wait-=dt;if(C.wait>0)return;if(C.n>=5){contestEnd();return;}dReset();}}
-function contestEnd(){if(G.done)return;G.done=true;popT=.01;noteT=.01;rackClear();const C=G.C,me=G.me,mine=G.score[0];
-  const rows=[{n:me.H.n,you:1,t:mine}].concat(C.rv.map(r=>({n:r.h.n,t:r.s.reduce((a,c)=>a+c,0)}))).sort((a,b)=>b.t-a.t),place=rows.findIndex(r=>r.you)+1;
-  const gems=[0,C.k==='3pt'?80:80,40,20,10][place]+(C.k==='3pt'?mine*2:Math.round(mine/10));SAVE.dia+=gems;
-  const bk=C.k==='3pt'?'best3':'bestDk',rec=mine>(SAVE[bk]|0);if(rec)SAVE[bk]=mine;saveNow();
-  screen(`<div class="sz-box" style="width:min(560px,100%)"><div class="sz-title" style="font-size:clamp(34px,6vw,58px)">${place===1?L('VÔ ĐỊCH!','CHAMPION!'):L('Hạng ','Place ')+place}</div>
+/* ---------- REAL LEADERBOARD (18 Dec 2026): contest high scores of real Nexus accounts, Firestore rrlb/{uid} {name,dk,k3,at}. Guests must sign in to post. ---------- */
+const LB={top:{},err:{},busy:0};
+const lbF=k=>k==='3pt'?'k3':'dk',lbBest=k=>SAVE[k==='3pt'?'best3':'bestDk']|0;
+function lbDb(){const ND=window.NexusData,fb=window.firebase;if(!fb||!fb.firestore||!ND||ND.mode!=='cloud')return null;try{return fb.firestore();}catch(_){return null;}}
+function lbMember(){const u=window.NexusData&&window.NexusData.user;return !!(lbDb()&&u&&u.uid&&!u.anon&&!u.local);}
+async function lbLoad(k){const db=lbDb();if(!db)throw new Error('off');const f=lbF(k),s=await db.collection('rrlb').orderBy(f,'desc').limit(20).get();
+  return LB.top[k]=s.docs.map(d=>({uid:d.id,n:String(d.data().name||'?'),t:d.data()[f]|0})).filter(r=>r.t>0);}
+async function lbSubmit(k){const db=lbDb(),u=window.NexusData.user;if(!db||!lbMember())throw new Error('signin');const f=lbF(k),best=lbBest(k);if(best<=0)throw new Error('zero');
+  const ref=db.collection('rrlb').doc(u.uid),name=String(u.name||L('Người chơi','Player')).slice(0,24);
+  await db.runTransaction(async tx=>{const s=await tx.get(ref),d={name,at:firebase.firestore.FieldValue.serverTimestamp()};d[f]=Math.max(s.exists?(s.data()[f]|0):0,best);tx.set(ref,d,{merge:true});});}
+function lbHTML(k){const rows=LB.top[k],u=window.NexusData&&window.NexusData.user,uid=u&&u.uid,best=lbBest(k),mine=rows&&rows.find(r=>r.uid===uid);
+  let list;if(!lbDb())list=`<div style="opacity:.8">${L('Bảng xếp hạng cần mạng và chỉ có khi chơi trên web Nexus.','The leaderboard needs a connection and works only on the Nexus site.')}</div>`;
+  else if(LB.err[k])list=`<div style="opacity:.8">${L('Chưa tải được bảng xếp hạng. Thử lại sau nhé.','Could not load the leaderboard. Try again later.')}</div>`;
+  else if(!rows)list=`<div style="opacity:.7">${L('Đang tải…','Loading…')}</div>`;
+  else if(!rows.length)list=`<div style="opacity:.8">${L('Chưa có ai trên bảng. Hãy là người đầu tiên!','No one on the board yet. Be the first!')}</div>`;
+  else list=`<table class="sz-tbl"><tr><th>#</th><th>${L('Người chơi','Player')}</th><th>${L('Điểm','Score')}</th></tr>${rows.slice(0,10).map((r,i)=>`<tr class="${r.uid===uid?'me':''}"><td>${i+1}</td><td>${esc(r.n)}${r.uid===uid?' ('+L('bạn','you')+')':''}</td><td><b>${r.t}</b></td></tr>`).join('')}${mine&&rows.indexOf(mine)>=10?`<tr class="me"><td>${rows.indexOf(mine)+1}</td><td>${esc(mine.n)} (${L('bạn','you')})</td><td><b>${mine.t}</b></td></tr>`:''}</table>`;
+  let act='';if(lbDb()){if(!lbMember())act=`<div style="font-size:13px;opacity:.85;margin-top:8px">${L('Khách cần đăng nhập tài khoản Nexus để đưa điểm cao lên bảng.','Guests need to sign in to a Nexus account to post a high score.')}</div><div class="sz-row" style="margin-top:6px"><button class="sz-b big" data-a="lbgoogle" data-k="${k}">${L('Đăng nhập Google','Sign in with Google')}</button><button class="sz-b g" data-a="lbsignin">${L('Đăng nhập bằng email','Sign in with email')}</button></div>`;
+    else if(best<=0)act=`<div style="font-size:13px;opacity:.8;margin-top:8px">${L('Chơi một lượt để có điểm cao rồi đưa lên bảng.','Play a round to set a high score, then post it.')}</div>`;
+    else if(mine&&mine.t>=best)act=`<div style="font-size:13px;opacity:.85;margin-top:8px">✓ ${L('Điểm cao nhất của bạn ('+best+') đã có trên bảng.','Your high score ('+best+') is on the board.')}</div>`;
+    else if(rows)act=`<div class="sz-row" style="margin-top:8px"><button class="sz-b big" data-a="lbsend" data-k="${k}"${LB.busy?' disabled':''}>📤 ${L('Đưa điểm cao '+best+' lên bảng xếp hạng','Post high score '+best+' to the leaderboard')}</button></div>`;}
+  return`<div class="sz-card sz-lb" data-k="${k}"><b>🌐 ${L('Bảng xếp hạng · người chơi thật','Leaderboard · real players')}</b><div style="margin-top:6px">${list}</div>${act}</div>`;}
+function lbPaint(k){const el=$('.sz-lb[data-k="'+k+'"]');if(!el)return;const d=document.createElement('div');d.innerHTML=lbHTML(k);el.replaceWith(d.firstChild);}
+function lbRefresh(k){if(!lbDb()){lbPaint(k);return;}LB.err[k]=0;lbLoad(k).catch(e=>{console.warn(e);LB.err[k]=1;}).then(()=>lbPaint(k));}
+function showBoard(k){k=k==='3pt'?'3pt':'dunk';const tab=(v,t)=>`<button class="${v===k?'on':''}" data-a="board" data-k="${v}">${t}</button>`;
+  screen(`<div class="sz-box" style="width:min(560px,100%)"><div class="sz-h">🏆 ${L('Bảng xếp hạng','Leaderboard')}</div><div class="sz-seg">${tab('dunk',L('Thi úp rổ','Dunk contest'))}${tab('3pt',L('Thi ném 3 điểm','3-point contest'))}</div>
+  <div style="font-size:13px;opacity:.85;margin:6px 0">${L('Kỷ lục của bạn: ','Your best: ')}<b>${lbBest(k)}</b></div>${lbHTML(k)}
+  <div class="sz-row"><button class="sz-b g" data-a="contest">${L('Về Contest','Back to Contest')}</button><button class="sz-b big" data-a="${k==='3pt'?'c3pt':'cdunk'}">${L('Chơi','Play')}</button></div></div>`);lbRefresh(k);}
+async function lbAct(a,k){const ND=window.NexusData;
+  if(a==='lbsignin'){location.hash='#sign-in';return;}
+  if(a==='lbgoogle'){try{await ND.signInGoogle();}catch(e){console.warn(e);note(L('Chưa đăng nhập được. Thử lại nhé.','Sign-in did not finish. Try again.'));return;}
+    for(let i=0;i<40&&!lbMember();i++)await new Promise(r=>setTimeout(r,100));if(!lbMember())return;if(lbBest(k)>0){LB.top[k]=null;lbPaint(k);a='lbsend';}else{lbRefresh(k);return;}}
+  if(a==='lbsend'){if(LB.busy)return;LB.busy=1;lbPaint(k);try{await lbSubmit(k);note(L('Đã đưa điểm lên bảng xếp hạng!','Score posted to the leaderboard!'));SFX.coin();}catch(e){console.warn(e);note(L('Chưa gửi được điểm. Thử lại sau nhé.','Could not post the score. Try again later.'));}LB.busy=0;lbRefresh(k);}}
+const lbOff=window.NexusData&&window.NexusData.on?window.NexusData.on('user',()=>{const el=$('.sz-lb');if(el)setTimeout(()=>lbRefresh(el.dataset.k),300);}):null;
+function contestEnd(){if(G.done)return;G.done=true;popT=.01;noteT=.01;rackClear();const C=G.C,mine=G.score[0];
+  const bk=C.k==='3pt'?'best3':'bestDk',rec=mine>(SAVE[bk]|0);if(rec)SAVE[bk]=mine;
+  const gems=20+(rec?60:0)+(C.k==='3pt'?mine*2:Math.round(mine/10));SAVE.dia+=gems;saveNow();
+  screen(`<div class="sz-box" style="width:min(560px,100%)"><div class="sz-title" style="font-size:clamp(34px,6vw,58px)">${rec?L('KỶ LỤC MỚI!','NEW RECORD!'):mine+L(' ĐIỂM',' POINTS')}</div>
   <div class="sz-sub" style="text-align:center">${C.k==='3pt'?L('Thi ném 3 điểm','3-point contest'):L('Thi úp rổ','Dunk contest')}</div>
-  <div class="sz-card"><table class="sz-tbl"><tr><th>#</th><th>${L('Cầu thủ','Player')}</th><th>${L('Điểm','Score')}</th></tr>${rows.map((r,i)=>`<tr class="${r.you?'me':''}"><td>${i+1}</td><td>${esc(r.n)}${r.you?' ('+L('bạn','you')+')':''}</td><td><b>${r.t}</b></td></tr>`).join('')}</table>
-  <div style="margin-top:8px">${rec?'🏅 '+L('Kỷ lục mới!','New record!')+' · ':''}${L('Nhận được','Earned')} <span class="sz-gem">+${gems}</span></div></div>
-  <div class="sz-row"><button class="sz-b g" data-a="contest">${L('Về Contest','Back to Contest')}</button><button class="sz-b big" data-a="${C.k==='3pt'?'c3pt':'cdunk'}">${L('Chơi lại','Play again')}</button></div></div>`);SFX.coin();}
+  <div class="sz-card" style="text-align:center">${L('Lượt này','This round')}: <b>${mine}</b> · ${L('Kỷ lục của bạn','Your best')}: <b>${SAVE[bk]|0}</b> · ${L('Nhận được','Earned')} <span class="sz-gem">+${gems}</span></div>
+  ${lbHTML(C.k)}
+  <div class="sz-row"><button class="sz-b g" data-a="contest">${L('Về Contest','Back to Contest')}</button><button class="sz-b big" data-a="${C.k==='3pt'?'c3pt':'cdunk'}">${L('Chơi lại','Play again')}</button></div></div>`);SFX.coin();lbRefresh(C.k);}
 function showContest(){screen(`<div class="sz-box" style="width:min(520px,100%)"><div class="sz-h">🏅 ${L('Contest · Thi tài','Contest')}</div>
   <div class="sz-menu"><button class="sz-b big" data-a="cdunk">${L('Thi úp rổ','Dunk contest')} <small>${L(Object.keys(DST).length+' kiểu úp · kỷ lục ',Object.keys(DST).length+' dunks · best ')}${SAVE.bestDk|0}</small></button>
-  <button class="sz-b big" data-a="c3pt">${L('Thi ném 3 điểm','3-point contest')} <small>${L('5 giá · 60 giây · kỷ lục ','5 racks · 60 s · best ')}${SAVE.best3|0}</small></button></div>
+  <button class="sz-b big" data-a="c3pt">${L('Thi ném 3 điểm','3-point contest')} <small>${L('5 giá · 60 giây · kỷ lục ','5 racks · 60 s · best ')}${SAVE.best3|0}</small></button>
+  <button class="sz-b big" data-a="board" data-k="dunk">🏆 ${L('Bảng xếp hạng','Leaderboard')} <small>${L('người chơi thật','real players')}</small></button></div>
   <div style="font-size:13px;opacity:.8">${L('Thi úp rổ: 5 lượt, mỗi phím là một kiểu úp, 5 giám khảo chấm tối đa 50 điểm. Kiểu khó điểm cao nhưng dễ trượt, lặp lại kiểu cũ bị trừ điểm.','Dunk contest: 5 dunks, every key is a different dunk, 5 judges score up to 50. Harder dunks score more but miss more often; repeating a dunk loses points.')}<br>${L('Thi ném 3 điểm: 5 giá bóng, quả cuối mỗi giá là bóng vàng 2 điểm. Ô xanh hẹp dần qua từng giá, thả trúng xanh vẫn có thể trượt.','3-point contest: 5 racks, the last ball of each rack is a money ball worth 2. The green zone shrinks every rack, and a green release can still rim out.')}</div>
   <div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button><button class="sz-b g" data-a="heroes">${L('Đổi cầu thủ','Change player')}</button></div></div>`);}
 
@@ -2049,7 +2078,7 @@ hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   if(t.dataset.claim!=null){const d=dailyFix(SAVE),m=d.ms[+t.dataset.claim],M=MISS.find(x=>x.k===m.k);if(!m.c&&m.p>=M.goal){m.c=true;SAVE.dia+=M.gem;saveNow();SFX.coin();}showDaily();return;}
   switch(t.dataset.a){
   case'menu':showMenu();break;case'single':showSingle();break;case'heroes':showHeroes();break;case'upgrade':showUpgrade();break;case'daily':showDaily();break;case'shop':showShop();break;
-  case'play':startSingle();break;case'wardrobe':showWardrobe();break;case'contest':clearMatch();rackClear();showContest();break;case'cdunk':startContest('dunk');break;case'c3pt':startContest('3pt');break;
+  case'play':startSingle();break;case'wardrobe':showWardrobe();break;case'contest':clearMatch();rackClear();showContest();break;case'cdunk':startContest('dunk');break;case'board':clearMatch();rackClear();showBoard(t.dataset.k);break;case'lbsend':case'lbgoogle':case'lbsignin':lbAct(t.dataset.a,t.dataset.k);break;case'c3pt':startContest('3pt');break;
   case'tour':clearMatch();showTour();break;case'tstart':tourStart();break;case'tplay':tourPlay();break;case'tquit':SAVE.tour=null;saveNow();showTour();break;case'online':netLeave();clearMatch();enterLobby();break;
   case'ref':{if(window.NexusRef)window.NexusRef.open();break;}
   case'gift':{const d=dailyFix(SAVE);if(!d.gift){d.gift=true;SAVE.dia+=30;saveNow();SFX.coin();}showDaily();break;}
@@ -2071,7 +2100,7 @@ return{
   start(){if(running)return;running=true;last=0;raf=requestAnimationFrame(frame);resize();},
   stop(){running=false;cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
   setPaused(b){if(b&&G&&!G.online&&!G.done)showPause();},
-  destroy(){this.stop();if(paidOff)paidOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
+  destroy(){this.stop();if(paidOff)paidOff();if(lbOff)lbOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
   _dbg:{get G(){return G;},renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,hoops,PRO,applyArena,skipIntro,CCAM}};
 }
 window.SlamZone={create,HEROES};
