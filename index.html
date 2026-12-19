@@ -2486,7 +2486,7 @@ async function makeGroup(){const name=$('#pplGName').value.trim().slice(0,40)||'
     await ref.set({type:'group',name,members,owner:HUB.uid,names,createdAt:FV.serverTimestamp(),lastAt:FV.serverTimestamp(),last:'',lastBy:''});$('#pplModal').hidden=true;HUB.rooms[ref.id]=HUB.rooms[ref.id]||{id:ref.id,type:'group',name,members};openRoom(ref.id);toast('Đã tạo nhóm “'+name+'”');}
   catch(err){toast(permMsg(err));}}
 function openRoom(id){HUB.roomCur=id;if(chUnsub)chUnsub();chUnsub=null;if(HUB.roomUnsub)HUB.roomUnsub();HUB.roomMsgs=[];$('#msgs').dataset.init='';markRead(id);renderChans();renderChat();
-  HUB.roomUnsub=ND._db.collection('rooms').doc(id).collection('messages').orderBy('createdAt','desc').limit(100).onSnapshot(s=>{HUB.roomMsgs=s.docs.map(d=>Object.assign({id:d.id},d.data())).reverse();markRead(id);renderChat();},e=>{console.warn(e);});
+  HUB.roomUnsub=ND._db.collection('rooms').doc(id).collection('messages').orderBy('createdAt','desc').limit(100).onSnapshot({includeMetadataChanges:true},s=>{HUB.roomMsgs=s.docs.map(d=>Object.assign({id:d.id,_p:d.metadata.hasPendingWrites},d.data({serverTimestamps:'estimate'}))).reverse();markRead(id);renderChat();},e=>{console.warn(e);});
   if(innerWidth<860)$('#msgIn').focus();}
 async function leaveRoom(){const r=HUB.rooms[HUB.roomCur];if(!r)return;const db=ND._db,FV=ND._FV;try{if(r.type==='group'&&r.owner!==HUB.uid)await db.collection('rooms').doc(r.id).update({members:FV.arrayRemove(HUB.uid)});else await db.collection('rooms').doc(r.id).delete();openChannel('chung');toast(r.type==='group'?'Đã rời nhóm':'Đã xoá cuộc trò chuyện');}catch(err){toast(permMsg(err));}}
 
@@ -2504,7 +2504,9 @@ renderChat=function(){if(!HUB.roomCur){$('#chLeave').hidden=true;$('#chIcon').in
     :`<div class="empty muted" style="padding:24px;text-align:center">Chưa có tin nhắn. Gửi lời chào đầu tiên đi 👋</div>`;
   if(atBottom||!box.dataset.init){box.scrollTop=box.scrollHeight;box.dataset.init=1;}};
 async function sendRoom(text){window.NexusMod.guard(text);const db=ND._db,FV=ND._FV,u=me(),id=HUB.roomCur;text=String(text).slice(0,500);
-  await db.collection('rooms').doc(id).collection('messages').add({text,uid:u.uid,name:String(u.name||'Ẩn danh').slice(0,40),createdAt:FV.serverTimestamp()});
+  const ref=db.collection('rooms').doc(id).collection('messages').doc();HUB.out=HUB.out||{};HUB.out[ref.id]={room:id,text,t:Date.now()};
+  try{await ref.set({text,uid:u.uid,name:String(u.name||'Ẩn danh').slice(0,40),createdAt:FV.serverTimestamp()});}catch(e){if(HUB.out[ref.id])HUB.out[ref.id].fail=true;if(HUB.roomCur===id)renderChat();throw e;}
+  delete HUB.out[ref.id];if(HUB.roomCur===id)renderChat();
   db.collection('rooms').doc(id).update({last:text.slice(0,80),lastBy:u.uid,lastAt:FV.serverTimestamp()}).catch(()=>{});}
 
 /* wire up */
@@ -2520,7 +2522,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pplModal').hid
 // messages in a room: delete my own, send through the room
 $('#msgs').addEventListener('click',async e=>{if(!HUB.roomCur)return;const b=e.target.closest('[data-delmsg]');if(!b)return;e.stopImmediatePropagation();try{await ND._db.collection('rooms').doc(HUB.roomCur).collection('messages').doc(b.dataset.delmsg).delete();}catch(err){toast(permMsg(err));}},true);
 $('#compose').addEventListener('submit',async e=>{if(!HUB.roomCur)return;e.preventDefault();e.stopImmediatePropagation();const v=$('#msgIn').value.trim();if(!v)return;if(ND.isBanned()){toast('Bạn đã bị quản trị viên chặn nhắn tin');return;}
-  $('#msgIn').value='';$('#msgs').dataset.init='';try{await sendRoom(v);}catch(err){$('#msgIn').value=v;toast(permMsg(err));}},true);
+  $('#msgIn').value='';$('#msgs').dataset.init='';try{await sendRoom(v);}catch(err){toast(permMsg(err));}},true);
 renderChans();hubStart();
 /* ===== MINI PINGS (19/12/2026): a small pill at the top for new messages and calls while the user is in another area or a game =====
    hubPing() runs on every rooms snapshot; pingCall() replaces the full ringing screen when pingAway(). Tap a message pill to open the chat (outside games). */
@@ -2572,6 +2574,46 @@ function pingCall(){pingCallOff();const box=pingBox(),p=HUB.people[CALL.peer],nm
     if(!b){callShow('in');return;}if(b.dataset.p==='ok')callAnswer(CALL.v);else callDecline();};
   box.prepend(c);}
 window.NexusPing={msg:pingMsg,call:pingCall,away:pingAway};
+
+/* ===== MESSAGE STATUS (19/12/2026): "Đang gửi…" / "Đã gửi" / "Đã xem" / "Gửi không được · Thử lại" under my messages in private chats and groups =====
+   HUB.out[mid] {room,text,t,fail}: my message writes still in flight (sendRoom). Firestore pending writes (_p) show "Đang gửi…"; after MST_SLOW they show "Gửi không được".
+   Seen: Realtime Database lz/m/seen_<roomId>/<uid> = server time when that member last looked at the open chat (same open tree as calls, no rules change). */
+HUB.out={};HUB.seen={};HUB.seenOff=null;HUB.seenRoom=null;HUB.seenMine={};
+const MST_SLOW=25000;
+(function(){const st=document.createElement('style');st.textContent=`.msg .mst{font-size:11.5px;color:var(--dim);margin-top:3px;display:flex;gap:8px;align-items:center}
+.msg .mst.seen{color:var(--lime)}.msg .mst.fail{color:#ff6b6b}.msg.failed .txt{opacity:.6}
+.msg .mst button{font:inherit;font-weight:700;color:inherit;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}`;document.head.appendChild(st);})();
+function mstWatch(id){if(HUB.seenRoom===id)return;if(HUB.seenOff){try{HUB.seenOff();}catch(_){}HUB.seenOff=null;}HUB.seenRoom=id;if(!id||!hubCloud())return;
+  callDB().then(db=>{if(HUB.seenRoom!==id)return;const r=db.ref('lz/m/seen_'+id);const h=r.on('value',s=>{HUB.seen[id]=s.val()||{};if(HUB.roomCur===id)renderChat();},()=>{});HUB.seenOff=()=>r.off('value',h);}).catch(()=>{});}
+function mstMark(){const id=HUB.roomCur,uid=HUB.uid;if(!id||!uid||!hubCloud()||document.hidden||(window.NexusPing&&window.NexusPing.away()))return;
+  let last=0;for(const m of HUB.roomMsgs)if(m.uid!==uid&&!m._p)last=Math.max(last,ND.tsMs(m.createdAt));
+  if(!last||(HUB.seenMine[id]||0)>=last)return;HUB.seenMine[id]=last;
+  callDB().then(db=>db.ref('lz/m/seen_'+id+'/'+uid).set(firebase.database.ServerValue.TIMESTAMP)).catch(()=>{HUB.seenMine[id]=0;});}
+function mstOf(m,r){const o=HUB.out[m.id];if(o&&o.fail)return 'fail';if(m._p)return o&&Date.now()-o.t>MST_SLOW?'fail':'sending';
+  const t=ND.tsMs(m.createdAt),sn=HUB.seen[r.id]||{},mem=r.members||[];for(const k in sn)if(k!==HUB.uid&&mem.includes(k)&&+sn[k]>=t)return 'seen';return 'sent';}
+const _renderChatMst=renderChat;
+renderChat=function(){const id=HUB.roomCur;if(!id){mstWatch(null);_renderChatMst();return;}
+  const r=HUB.rooms[id]||{id},u=me(),real=HUB.roomMsgs,have=new Set(real.map(m=>m.id));
+  const extra=Object.entries(HUB.out).filter(([k,o])=>o.fail&&o.room===id&&!have.has(k)).map(([k,o])=>({id:k,text:o.text,uid:u&&u.uid,name:u&&u.name,createdAt:o.t,_p:true}));
+  if(extra.length)HUB.roomMsgs=real.concat(extra);try{_renderChatMst();}finally{HUB.roomMsgs=real;}
+  mstWatch(id);mstMark();if(!u)return;const list=real.concat(extra);let lastMine=null;for(const m of list)if(m.uid===u.uid)lastMine=m;
+  const box=$('#msgs');
+  for(const m of list){if(m.uid!==u.uid)continue;const s=mstOf(m,r);if(m!==lastMine&&(s==='sent'||s==='seen'))continue;
+    const b=box.querySelector('[data-delmsg="'+CSS.escape(m.id)+'"]'),el=b&&b.closest('.msg');if(!el)continue;
+    const d=document.createElement('div');d.className='mst '+s;
+    d.innerHTML=s==='fail'?'<span>Gửi không được</span><button type="button" data-retry="'+esc(m.id)+'">Thử lại</button>':'<span>'+(s==='sending'?'Đang gửi…':s==='seen'?'Đã xem':'Đã gửi')+'</span>';
+    const tx=el.querySelector('.txt');(tx||el.lastElementChild).after(d);if(s==='fail')el.classList.add('failed');}};
+// retry or drop a message that did not go out (capture on document, so it runs before the room delete handler)
+document.addEventListener('click',e=>{const box=$('#msgs');if(!HUB.roomCur||!box||!box.contains(e.target))return;
+  const rb=e.target.closest('[data-retry]'),db_=e.target.closest('[data-delmsg]'),mid=rb?rb.dataset.retry:db_?db_.dataset.delmsg:null,o=mid&&HUB.out[mid];
+  if(!o||(!rb&&!o.fail))return;e.preventDefault();e.stopImmediatePropagation();
+  delete HUB.out[mid];try{ND._db.collection('rooms').doc(o.room).collection('messages').doc(mid).delete().catch(()=>{});}catch(_){}
+  if(rb){const prev=HUB.roomCur;HUB.roomCur=o.room;const p=sendRoom(o.text);HUB.roomCur=prev;p.catch(err=>toast(permMsg(err)));}
+  renderChat();},true);
+setInterval(()=>{if(HUB.roomCur&&!document.hidden&&HUB.roomMsgs.some(m=>m._p&&HUB.out[m.id]&&!HUB.out[m.id].shownSlow&&Date.now()-HUB.out[m.id].t>MST_SLOW&&(HUB.out[m.id].shownSlow=1)))renderChat();},3000);
+document.addEventListener('visibilitychange',mstMark);addEventListener('hashchange',()=>setTimeout(mstMark,300));
+Object.assign(window.NexusI18n.D,{'Đang gửi…':'Sending…','Đã gửi':'Sent','Đã xem':'Seen','Gửi không được':'Couldn’t send','Thử lại':'Retry'});
+window.NexusMst={of:mstOf,out:HUB.out,seen:HUB.seen};
 
 /* ===== COMMSHUB CALLS: voice and video calls in private chats (WebRTC, peer to peer) =====
    Signalling reuses the Realtime Database tree whose rules are already open to signed-in users, so no rules change:
