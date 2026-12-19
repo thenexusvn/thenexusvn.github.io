@@ -253,6 +253,7 @@ const CSS=`
 .sz-bzr.on{opacity:1}
 .sz-snd{position:absolute;right:14px;top:14px;z-index:5;pointer-events:auto;background:rgba(10,12,20,.75);border:0;color:#fff;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800}
 .sz-snd.off{background:#ff3d3d}
+.sz-cmb{position:absolute;right:14px;top:52px;z-index:5;pointer-events:auto;background:rgba(10,12,20,.75);border:0;color:#fff;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800}.sz-cmb.off{opacity:.6}.sz-cmb.talk{box-shadow:0 0 0 2px #ffd23f,0 0 14px #ffd23f}
 .sz-cine{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(#000 0 9%,transparent 9% 91%,#000 91%),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
 .sz-cine.on{opacity:1}
 .sz-help{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;background:rgba(8,10,18,.6);padding:6px 12px;border-radius:10px;max-width:96vw}
@@ -903,7 +904,7 @@ function releaseGather(p){const a=p.act;if(!a||a.k!=='gather')return;const off=M
 function startDrive(p,type){if(!canAct(p)||!has(p))return false;p.sure=false;const d=rimD(p);
   let max=type==='dnk'?(3.6+p.st.dnk/45):7.8;if(type==='dnk'&&buffOn(p,'fly'))max=8.2;if(type==='dnk'&&buffOn(p,'stride'))max=Math.max(max,7);if(type==='dnk'&&p.st.dnk<50)max=2.6;
   if(G.mode==='dunk')max=13;if(d>max){if(p===G.me)note(type==='dnk'?L('Xa quá, lại gần rổ hơn để úp','Too far, get closer to dunk'):L('Xa quá để lên rổ','Too far for a layup'));return false;}
-  setAct(p,'drive',{type,dur:3});contestCue(p,.6);return true;}
+  setAct(p,'drive',{type,dur:3});contestCue(p,.6);if(!G.online||G.host)fx('drv',p);else cmFx('drv',p);return true;}
 /* Kobe only: signature fadeaway on K, always goes in */
 function startFade(p){if(!canAct(p)||!has(p))return false;p.f=Math.atan2(rimX(p.team)-p.x,-p.z);p.vx=p.vz=0;p.sure=true;setAct(p,'shoot',{q:1,green:true,fade:true,rel:false});if(p===G.me)pop(L('FADEAWAY!','FADEAWAY!'),'#c9a6ff');return true;}
 function startMove(p,kind,ix,iz){if(!canAct(p)||!has(p)||p.cd.mv>0)return false;
@@ -1014,7 +1015,7 @@ function doRel(p,type,q,green){if(!has(p))return;const rx=rimX(p.team),d=hyp(p.x
   else{const pl=shotPlan(p,type,made,d,q,cont,green,hum(p));tx=pl.t[0];ty=pl.t[1];tz=pl.t[2];seq=pl.seq;hit=pl.k;}
   const hook=uad&&made&&type==='l',dur=hook?.5:(type==='l'?.42:.62+d*.055)*(bank?.92:1),arc=hook?.8:type==='l'?.55:1.05+d*.08;
   B.own=null;B.st='fly';B.lt=p;B.fl={sx,sy,sz,tx,ty,tz,dur,arc,t:0,made,p,pts,type,three,bank,hit,seq,clockLeft:G.clock};
-  netSend({k:'fly',m:'sh',a:[sx,sy,sz,tx,ty,tz,dur,arc],t0:netNow()});if(hook&&!G.mode)fx('uau',p);}
+  netSend({k:'fly',m:'sh',a:[sx,sy,sz,tx,ty,tz,dur,arc],t0:netNow()});if(hook&&!G.mode)fx('uau',p);if(type==='j'&&!G.mode)fx('rel',p);}
 /* dunk ON someone: the defender is knocked flat, the dunker lands over them and taunts (humans only) */
 function posterize(p,rx){let v=null,vd=1.55;for(const o of opp(p)){const od=d2(o,p);if(od<vd&&o.stun<=0){vd=od;v=o;}}if(!v)return;
   v.f=Math.atan2(rx-v.x,-v.z);const k=['tpat','tkick','ttoss'][Math.random()*3|0];
@@ -1101,7 +1102,7 @@ function rules(dt){
   if(G.clock<=0&&!G.ot&&B.st!=='fly'&&B.st!=='net'&&!shotLive(dt)){if(G.score[0]!==G.score[1]){G.phase='over';G.overT=0;fx('final',null);}else{G.ot=true;G.bzW=0;fx('ot',null);}}}
 
 /* ---------- effects and pop-ups (host sends them to everyone) ---------- */
-function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kind,w:p?p.sid:''});const nm=p?p.H.n:'';const mine=p&&G&&p.team===G.me.team;
+function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kind,w:p?p.sid:''});const nm=p?p.H.n:'';const mine=p&&G&&p.team===G.me.team;try{cmFx(kind,p);}catch(_){}
   switch(kind){
   case'make':sbPlay('swish',.6,1);crowd.cheer(1.2);SFX.cheer();note((mine?'+2 ':'')+nm);break;
   case'three':sbPlay('swish',.65,1);crowd.cheer(3);SFX.cheer(true);pop(L('3 ĐIỂM!','THREE!'),'#ffd23f');note('+3 '+nm);break;
@@ -1209,7 +1210,7 @@ function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$
 const hud=document.createElement('div');hud.className='sz';root.appendChild(hud);
 hud.innerHTML=`<div class="sz-bug" hidden><div class="t"><i style="background:${COLS[0][0]}"></i><span class="na"></span><em class="sa">0</em></div><div class="c"><b class="clk">6:00</b><small class="shc">24</small></div><div class="t"><em class="sb">0</em><span class="nb"></span><i style="background:${COLS[1][0]}"></i></div></div>
 <div class="sz-help" hidden></div><div class="sz-me" hidden><div class="sz-ab"></div><div><b class="mn"></b><div class="ml" style="font-size:12px;opacity:.85"></div></div></div>
-<div class="sz-meter"><s></s><i></i></div><div class="sz-bzr"></div><button class="sz-snd" data-a="mute" hidden></button><div class="sz-cine"></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
+<div class="sz-meter"><s></s><i></i></div><div class="sz-bzr"></div><button class="sz-snd" data-a="mute" hidden></button><button class="sz-cmb" data-a="cm" hidden></button><div class="sz-cine"></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
 const $=s=>hud.querySelector(s);
 const HELP=[['WASD',['Di chuyển','Move']],['Shift',['Chạy nhanh','Sprint']],['J',['Giữ để ném, thả trúng ô xanh là vào chắc · Chặn','Hold to shoot, green = sure basket · Block']],['R',['Lên rổ','Layup']],['K',['Up-and-under (Kobe: 4 cú fadeaway chắc vào mỗi trận)','Up-and-under (Kobe: 4 sure fadeaways per match)']],['T',['Úp rổ','Dunk']],['E',['Chuyền · Gọi bóng','Pass · Call for ball']],
   ['Y',['Xoay người','Spin']],['U',['Đảo bóng','Crossover']],['O',['Lùi bước','Step-back']],['V',['Bóng sau lưng','Behind the back']],['G',['Cướp bóng','Steal']],['Space',['Nhảy','Jump']],['F',['Chiêu riêng','Signature']],['C',['Đổi camera','Camera']],['Esc',['Tạm dừng','Pause']]];
@@ -1726,7 +1727,7 @@ function contestKey(p,k,down){const C=G.C;
 function judges(total,made){const j=[];if(!made){for(let i=0;i<5;i++)j.push(3+Math.floor(Math.random()*3));return j;}
   total=clamp(Math.round(total),30,50);for(let i=0;i<5;i++)j.push(Math.floor(total/5));let r=total-j[0]*5;while(r>0){const i=Math.floor(Math.random()*5);if(j[i]<10){j[i]++;r--;}}
   for(let s=0;s<3;s++){const a=Math.floor(Math.random()*5),b=Math.floor(Math.random()*5);if(a!==b&&j[a]<10&&j[b]>6){j[a]++;j[b]--;}}return j;}
-function contestScore(p,pts,type){const C=G.C;if(C.k==='3pt'){sbPlay('swish',.6,1);const v=C.ball===4?2:1;G.score[0]+=v;p.box.pts+=v;pop((v===2?L('BÓNG VÀNG ','MONEY BALL ')+'+2':'+1'),v===2?'#8fb8ff':'#3dff7a');SFX.coin();}
+function contestScore(p,pts,type){const C=G.C;if(C.k==='3pt'){sbPlay('swish',.6,1);const v=C.ball===4?2:1;G.score[0]+=v;p.box.pts+=v;pop((v===2?L('BÓNG VÀNG ','MONEY BALL ')+'+2':'+1'),v===2?'#8fb8ff':'#3dff7a');SFX.coin();cmFx(v===2?'c3money':'c3make',p);}
   else{fx('dunk',p);}}
 function contestTick(dt){const C=G.C,me=G.me;
   if(G.phase==='intro'){G.introT-=dt;if(G.introT<=0){G.phase='live';SFX.whistle();}return;}
@@ -1745,7 +1746,7 @@ function contestTick(dt){const C=G.C,me=G.me;
     const s=C.sty,b=DST[s].b,tot=b+(C.used[s]?-6:2)+rnd(-2,2.5);const j=judges(tot,C.make),sum=j.reduce((a,c)=>a+c,0);C.used[s]=1;
     G.score[0]+=sum;me.box.pts+=sum;C.n++;
     pop(sum+L(' ĐIỂM',' POINTS'),C.make?(sum>=47?'#ff6a00':'#ffd23f'):'#ff7a7a');note(L('Giám khảo','Judges')+': '+j.join(' · ')+(C.make?'':' · '+L('Trượt rồi!','Missed!')));SFX[sum>=45?'coin':'click']();
-    C.st='score';C.wait=2.2;me.dsty=null;return;}
+    C.st='score';C.wait=2.2;me.dsty=null;cmJudge(sum,C.make);return;}
   if(C.st==='score'){C.wait-=dt;if(C.wait>0)return;if(C.n>=5){contestEnd();return;}dReset();}}
 /* ---------- REAL LEADERBOARD (18 Dec 2026): contest high scores of real Nexus accounts, Firestore rrlb/{uid} {name,dk,k3,at}. Guests must sign in to post. ---------- */
 const LB={top:{},err:{},busy:0};
@@ -2052,13 +2053,100 @@ function matchStep(dt){G.time+=dt;if(helpT>0)helpT-=dt;
 let TS=1,UAU=null,SLOWLOST=0;/* up-and-under finish: slow motion + close camera (both players online see it via fx 'uau') */
 function uauTick(dt){const c=$('.sz-cine');if(UAU&&(!G||G!==UAU.g||G.done||UAU.t>2.1))UAU=null;if(UAU)UAU.t+=dt;if(c)c.classList.toggle('on',!!UAU&&UAU.t<1.75);}
 function slowMo(dt){let w=1;const a=G.me&&G.me.act;if(UAU&&UAU.t<1.45)w=UAU.t<.08?.6:.28;if(G.mode==='dunk'&&a&&a.cine){if(a.k==='dnk'&&dnkV(a)>.5)w=.3;else if(a.k==='hang'&&a.t<.42)w=.4;}TS+=(w-TS)*Math.min(1,dt*(w<TS?4.5:2.6));return TS;}
+/* ---------- COMMENTATOR (19 Dec 2026): a live play-by-play voice in every mode. Recorded lines in sfx/cm/ (gen.mp3 + one sprite per player),
+   index CMI {sprite:{key:[[start,len],...]}}. cmFx(kind,p) is fed from fx() (host and online guests), cmTick(dt) from step(). SAVE.cm=0 turns it off. ---------- */
+const CMI={"gen":{"open":[[0.1,2.241],[2.691,1.749]],"tip":[[4.79,1.282],[6.422,0.917]],"r3":[[7.689,0.444],[8.483,0.522],[9.355,0.479],[10.184,0.476]],"rj":[[11.011,0.442],[11.803,0.57],[12.722,0.61],[13.682,0.585]],"rnet":[[14.617,0.847]],"rbank":[[15.814,1.14]],"rmiss":[[17.304,0.711],[18.365,0.759],[19.474,0.78],[20.604,0.802],[21.756,0.802]],"air":[[22.909,0.802],[24.06,0.992]],"blk":[[25.402,0.864],[26.616,0.571]],"stl":[[27.537,0.633],[28.52,0.747]],"tie":[[29.617,0.835],[30.801,0.743]],"lead":[[31.894,1.213],[33.457,0.654]],"run":[[34.461,1.609],[36.42,1.282]],"late":[[38.052,2.535]],"ten":[[40.937,0.966]],"sclk":[[42.253,1.203]],"out":[[43.806,0.845],[45.002,0.658]],"final":[[46.01,0.976],[47.335,1.223]],"ot":[[48.908,2.061]],"bzb":[[51.32,1.311]],"meteor":[[52.981,1.777]],"rimout":[[55.108,1.121]],"poster":[[56.579,1.488]],"hype":[[58.417,1.118],[59.885,1.11],[61.345,1.225],[62.92,1.11],[64.38,1.334],[66.064,1.148]],"blow":[[67.561,1.376]],"c3open":[[69.287,2.807]],"cmoney":[[72.444,0.657],[73.451,0.479]],"chot":[[74.28,0.906],[75.536,0.646]],"ctime":[[76.532,0.527]],"cgreat":[[77.41,0.689]],"cdopen":[[78.449,2.653]],"c50":[[81.452,1.398]],"cbig":[[83.2,1.747]],"cok":[[85.297,0.847]],"cmiss":[[86.494,1.435]],"cwow":[[88.279,0.847]]},"curry":{"ann":[[0.1,1.501]],"rel3":[[1.951,1.037],[3.338,1.322]],"relj":[[5.011,0.998],[6.359,1.136]],"drive":[[7.845,1.166],[9.361,0.981]],"make":[[10.693,1.107],[12.15,1.035],[13.535,0.95]],"three":[[14.834,1.307],[16.491,1.221]],"lay":[[18.062,0.971],[19.383,1.232]],"dunk":[[20.965,1.21],[22.525,1.264],[24.139,1.148]],"block":[[25.637,1.163],[27.15,0.912]],"steal":[[28.412,1.059],[29.821,1.037]],"ankle":[[31.207,1.49]],"fire":[[33.047,1.011],[34.409,1.324]],"bring":[[36.083,1.4],[37.833,1.545]],"poster":[[39.728,2.016]],"uau":[[42.094,1.461]],"bzb":[[43.905,1.308]],"mvp":[[45.563,1.589]],"reb":[[47.502,0.926]]},"jordan":{"ann":[[0.1,1.698]],"rel3":[[2.148,1.038],[3.536,1.437]],"relj":[[5.324,1.056],[6.73,1.253]],"drive":[[8.332,1.234],[9.916,1.053]],"make":[[11.32,1.166],[12.835,1.127],[14.312,1.055]],"three":[[15.717,1.427],[17.495,1.236]],"lay":[[19.081,0.997],[20.427,1.297]],"dunk":[[22.074,1.234],[23.658,1.279],[25.287,1.198]],"block":[[26.834,1.187],[28.372,0.999]],"steal":[[29.721,1.161],[31.233,1.084]],"ankle":[[32.667,1.545]],"fire":[[34.562,1.057],[35.969,1.403]],"bring":[[37.723,1.504],[39.576,1.648]],"poster":[[41.574,2.058]],"uau":[[43.982,1.544]],"bzb":[[45.876,1.346]],"mvp":[[47.572,1.66]],"reb":[[49.582,1.009]]},"kobe":{"ann":[[0.1,1.737]],"rel3":[[2.187,0.958],[3.494,1.289]],"relj":[[5.133,0.96],[6.443,1.144]],"drive":[[7.937,1.118],[9.405,0.939]],"make":[[10.694,1.055],[12.099,1.023],[13.473,0.93]],"three":[[14.753,1.233],[16.335,1.16]],"lay":[[17.845,0.957],[19.151,1.144]],"dunk":[[20.646,1.217],[22.213,1.204],[23.767,1.106]],"block":[[25.223,1.132],[26.705,0.883]],"steal":[[27.938,1.056],[29.344,1.014]],"ankle":[[30.708,1.495]],"fire":[[32.552,0.99],[33.892,1.291]],"bring":[[35.533,1.397],[37.28,1.481]],"poster":[[39.111,1.998]],"uau":[[41.459,1.401]],"bzb":[[43.21,1.239]],"mvp":[[44.798,1.57]],"reb":[[46.718,0.947]]},"lebron":{"ann":[[0.1,1.554]],"rel3":[[2.004,1.122],[3.476,1.466]],"relj":[[5.291,1.162],[6.803,1.314]],"drive":[[8.467,1.315],[10.132,1.058]],"make":[[11.54,1.268],[13.158,1.21],[14.718,1.04]],"three":[[16.108,1.45],[17.908,1.299]],"lay":[[19.557,1.103],[21.01,1.357]],"dunk":[[22.716,1.258],[24.324,1.362],[26.036,1.194]],"block":[[27.581,1.191],[29.121,1.057]],"steal":[[30.528,1.123],[32.002,1.21]],"ankle":[[33.561,1.528]],"fire":[[35.439,1.087],[36.875,1.462]],"bring":[[38.687,1.583],[40.62,1.711]],"poster":[[42.681,2.103]],"uau":[[45.135,1.552]],"bzb":[[47.036,1.404]],"mvp":[[48.79,1.779]],"reb":[[50.92,1.01]]},"shaq":{"ann":[[0.1,1.777]],"rel3":[[2.227,0.931],[3.509,1.268]],"relj":[[5.126,0.949],[6.425,1.121]],"drive":[[7.896,1.131],[9.377,0.914]],"make":[[10.641,1.086],[12.077,1.001],[13.428,0.907]],"three":[[14.685,1.225],[16.26,1.144]],"lay":[[17.754,0.935],[19.04,1.185]],"dunk":[[20.575,1.192],[22.117,1.202],[23.669,1.089]],"block":[[25.108,1.113],[26.571,0.886]],"steal":[[27.807,0.954],[29.111,0.967]],"ankle":[[30.427,1.368]],"fire":[[32.146,0.954],[33.449,1.315]],"bring":[[35.114,1.371],[36.835,1.444]],"poster":[[38.629,1.984]],"uau":[[40.963,1.358]],"bzb":[[42.672,1.248]],"mvp":[[44.27,1.484]],"reb":[[46.104,0.865]]},"giannis":{"ann":[[0.1,2.033]],"rel3":[[2.483,1.036],[3.869,1.351]],"relj":[[5.57,1.035],[6.954,1.181]],"drive":[[8.486,1.226],[10.061,0.997]],"make":[[11.409,1.188],[12.947,1.103],[14.4,0.97]],"three":[[15.72,1.322],[17.391,1.192]],"lay":[[18.933,0.988],[20.272,1.274]],"dunk":[[21.896,1.255],[23.501,1.256],[25.107,1.166]],"block":[[26.623,1.164],[28.137,0.907]],"steal":[[29.394,1.118],[30.863,1.098]],"ankle":[[32.31,1.451]],"fire":[[34.111,1.046],[35.507,1.336]],"bring":[[37.193,1.437],[38.98,1.541]],"poster":[[40.871,2.055]],"uau":[[43.276,1.481]],"bzb":[[45.107,1.315]],"mvp":[[46.772,1.697]],"reb":[[48.819,0.927]]},"kyrie":{"ann":[[0.1,1.355]],"rel3":[[1.805,0.929],[3.084,1.252]],"relj":[[4.685,0.927],[5.962,1.078]],"drive":[[7.39,1.065],[8.806,0.919]],"make":[[10.075,1.036],[11.461,0.971],[12.782,0.865]],"three":[[13.996,1.224],[15.57,1.144]],"lay":[[17.064,0.908],[18.322,1.148]],"dunk":[[19.82,1.209],[21.379,1.158],[22.886,1.042]],"block":[[24.278,1.08],[25.708,0.862]],"steal":[[26.92,0.998],[28.268,0.948]],"ankle":[[29.566,1.422]],"fire":[[31.338,0.954],[32.642,1.254]],"bring":[[34.246,1.317],[35.913,1.421]],"poster":[[37.684,1.977]],"uau":[[40.011,1.38]],"bzb":[[41.741,1.23]],"mvp":[[43.322,1.462]],"reb":[[45.134,0.884]]},"durant":{"ann":[[0.1,1.672]],"rel3":[[2.122,1.013],[3.486,1.373]],"relj":[[5.209,0.994],[6.553,1.172]],"drive":[[8.075,1.168],[9.594,0.962]],"make":[[10.906,1.085],[12.341,1.12],[13.811,0.973]],"three":[[15.133,1.297],[16.78,1.154]],"lay":[[18.284,0.933],[19.567,1.209]],"dunk":[[21.127,1.229],[22.706,1.252],[24.308,1.105]],"block":[[25.763,1.149],[27.262,0.889]],"steal":[[28.501,1.12],[29.971,1.106]],"ankle":[[31.427,1.492]],"fire":[[33.269,0.974],[34.593,1.274]],"bring":[[36.216,1.393],[37.959,1.601]],"poster":[[39.91,1.961]],"uau":[[42.22,1.418]],"bzb":[[43.988,1.295]],"mvp":[[45.633,1.613]],"reb":[[47.596,1.011]]},"iverson":{"ann":[[0.1,1.422]],"rel3":[[1.872,1.119],[3.34,1.466]],"relj":[[5.156,1.124],[6.63,1.276]],"drive":[[8.257,1.299],[9.906,1.039]],"make":[[11.295,1.268],[12.913,1.184],[14.446,1.057]],"three":[[15.853,1.42],[17.623,1.363]],"lay":[[19.336,1.082],[20.767,1.337]],"dunk":[[22.454,1.398],[24.203,1.386],[25.938,1.261]],"block":[[27.55,1.256],[29.155,1.034]],"steal":[[30.539,1.232],[32.122,1.19]],"ankle":[[33.662,1.618]],"fire":[[35.63,1.11],[37.09,1.483]],"bring":[[38.922,1.585],[40.857,1.712]],"poster":[[42.919,2.227]],"uau":[[45.496,1.565]],"bzb":[[47.411,1.415]],"mvp":[[49.176,1.808]],"reb":[[51.334,1.03]]},"rodman":{"ann":[[0.1,1.697]],"rel3":[[2.147,1.077],[3.574,1.419]],"relj":[[5.343,1.056],[6.749,1.297]],"drive":[[8.396,1.249],[9.995,1.037]],"make":[[11.382,1.209],[12.941,1.119],[14.411,1.039]],"three":[[15.8,1.382],[17.532,1.293]],"lay":[[19.175,1.03],[20.555,1.286]],"dunk":[[22.191,1.251],[23.792,1.316],[25.458,1.158]],"block":[[26.966,1.165],[28.481,0.995]],"steal":[[29.826,1.125],[31.301,1.147]],"ankle":[[32.798,1.58]],"fire":[[34.728,1.047],[36.125,1.405]],"bring":[[37.88,1.5],[39.729,1.648]],"poster":[[41.727,2.128]],"uau":[[44.206,1.546]],"bzb":[[46.102,1.379]],"mvp":[[47.831,1.721]],"reb":[[49.901,0.986]]},"lamelo":{"ann":[[0.1,1.401]],"rel3":[[1.851,1.166],[3.368,1.523]],"relj":[[5.241,1.225],[6.816,1.352]],"drive":[[8.518,1.317],[10.184,1.104]],"make":[[11.638,1.254],[13.242,1.291],[14.883,1.08]],"three":[[16.313,1.514],[18.176,1.335]],"lay":[[19.861,1.163],[21.374,1.397]],"dunk":[[23.121,1.317],[24.787,1.378],[26.515,1.219]],"block":[[28.085,1.228],[29.663,1.059]],"steal":[[31.072,1.21],[32.631,1.223]],"ankle":[[34.204,1.596]],"fire":[[36.15,1.127],[37.627,1.464]],"bring":[[39.441,1.582],[41.373,1.792]],"poster":[[43.515,2.148]],"uau":[[46.013,1.564]],"bzb":[[47.927,1.453]],"mvp":[[49.73,1.8]],"reb":[[51.88,1.069]]},"bramah":{"ann":[[0.1,1.438]],"rel3":[[1.888,1.057],[3.295,1.355]],"relj":[[4.999,1.043],[6.392,1.194]],"drive":[[7.936,1.202],[9.487,1.055]],"make":[[10.893,1.144],[12.386,1.084],[13.821,1.018]],"three":[[15.188,1.362],[16.9,1.206]],"lay":[[18.456,1.039],[19.845,1.252]],"dunk":[[21.447,1.232],[23.029,1.254],[24.633,1.166]],"block":[[26.149,1.163],[27.662,0.929]],"steal":[[28.942,1.121],[30.412,1.053]],"ankle":[[31.815,1.508]],"fire":[[33.673,1.055],[35.077,1.361]],"bring":[[36.788,1.427],[38.565,1.616]],"poster":[[40.53,2.056]],"uau":[[42.937,1.482]],"bzb":[[44.769,1.302]],"mvp":[[46.42,1.658]],"reb":[[48.428,1.007]]},"luka":{"ann":[[0.1,1.885]],"rel3":[[2.335,1.056],[3.741,1.33]],"relj":[[5.421,1.015],[6.786,1.185]],"drive":[[8.321,1.207],[9.878,1.002]],"make":[[11.23,1.102],[12.682,1.107],[14.139,0.952]],"three":[[15.441,1.362],[17.152,1.234]],"lay":[[18.736,1.018],[20.104,1.232]],"dunk":[[21.685,1.236],[23.271,1.253],[24.874,1.148]],"block":[[26.372,1.101],[27.822,0.91]],"steal":[[29.082,1.078],[30.51,1.041]],"ankle":[[31.901,1.484]],"fire":[[33.735,1.019],[35.104,1.31]],"bring":[[36.764,1.475],[38.588,1.582]],"poster":[[40.521,1.997]],"uau":[[42.867,1.418]],"bzb":[[44.635,1.32]],"mvp":[[46.305,1.666]],"reb":[[48.322,0.946]]},"morant":{"ann":[[0.1,1.355]],"rel3":[[1.805,1.183],[3.338,1.502]],"relj":[[5.19,1.19],[6.73,1.326]],"drive":[[8.407,1.375],[10.132,1.176]],"make":[[11.658,1.269],[13.276,1.246],[14.872,1.164]],"three":[[16.386,1.542],[18.279,1.36]],"lay":[[19.988,1.164],[21.502,1.389]],"dunk":[[23.241,1.377],[24.967,1.425],[26.742,1.384]],"block":[[28.476,1.333],[30.159,1.085]],"steal":[[31.595,1.337],[33.282,1.243]],"ankle":[[34.874,1.643]],"fire":[[36.868,1.166],[38.383,1.462]],"bring":[[40.196,1.601],[42.147,1.813]],"poster":[[44.31,2.166]],"uau":[[46.826,1.674]],"bzb":[[48.85,1.468]],"mvp":[[50.667,1.799]],"reb":[[52.816,1.156]]},"secret":{"ann":[[0.1,1.542]],"rel3":[[1.992,1.385],[3.727,1.766]],"relj":[[5.843,1.389],[7.582,1.55]],"drive":[[9.482,1.599],[11.431,1.3]],"make":[[13.08,1.532],[14.963,1.465],[16.778,1.274]],"three":[[18.402,1.771],[20.523,1.592]],"lay":[[22.466,1.379],[24.195,1.656]],"dunk":[[26.201,1.569],[28.12,1.637],[30.108,1.491]],"block":[[31.949,1.471],[33.77,1.313]],"steal":[[35.433,1.419],[37.202,1.442]],"ankle":[[38.993,1.873]],"fire":[[41.217,1.391],[42.957,1.741]],"bring":[[45.048,1.846],[47.244,2.028]],"poster":[[49.623,2.446]],"uau":[[52.419,1.802]],"bzb":[[54.57,1.69]],"mvp":[[56.611,2.08]],"reb":[[59.041,1.348]]},"wemby":{"ann":[[0.1,1.609]],"rel3":[[2.059,1.015],[3.424,1.354]],"relj":[[5.128,0.996],[6.474,1.197]],"drive":[[8.021,1.202],[9.574,0.985]],"make":[[10.909,1.159],[12.418,1.106],[13.874,0.972]],"three":[[15.196,1.357],[16.903,1.233]],"lay":[[18.486,0.96],[19.796,1.242]],"dunk":[[21.388,1.231],[22.969,1.29],[24.609,1.143]],"block":[[26.102,1.183],[27.636,0.91]],"steal":[[28.895,1.084],[30.33,1.08]],"ankle":[[31.76,1.442]],"fire":[[33.552,1.022],[34.923,1.312]],"bring":[[36.585,1.473],[38.409,1.538]],"poster":[[40.297,1.977]],"uau":[[42.624,1.437]],"bzb":[[44.411,1.286]],"mvp":[[46.048,1.683]],"reb":[[48.081,0.965]]}};
+const CM={buf:{},want:{},src:null,g:null,cur:null,q:null,quiet:0,last:0,G:null,rel:{},streak:{},sc:[0,0],lead:-1,run:[0,0],said:{},hold:0,possT:0,possP:null,talk:0};
+const cmOn=()=>SAVE.cm!==0&&VOL>0;
+function cmLoad(name){if(!CMI[name]||CM.want[name]||!window.fetch)return;const a=ac();if(!a)return;CM.want[name]=1;
+  fetch(SFX_BASE+'cm/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(0)).then(ab=>new Promise((ok,no)=>{const q=a.decodeAudioData(ab,ok,no);if(q&&q.catch)q.catch(no);})).then(b=>{CM.buf[name]=b;}).catch(()=>{CM.want[name]=0;});}
+/* pick a clip: per-player line if that player has a sprite, else a general one; avoid repeating the last pick of a key */
+function cmClip(sp,key){const L0=CMI[sp]&&CMI[sp][key];if(!L0||!CM.buf[sp])return null;const lk=sp+key;let i=Math.random()*L0.length|0;if(L0.length>1&&i===CM.said[lk])i=(i+1)%L0.length;CM.said[lk]=i;return{b:CM.buf[sp],o:L0[i][0],d:L0[i][1],k:key};}
+const cmHero=p=>p&&p.H&&CMI[p.H.id]?p.H.id:null;
+function cmStop(f){const s=CM.src,g=CM.g;CM.src=null;CM.cur=null;if(!s)return;try{const a=AC,t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+(f||.06));s.stop(t+(f||.06)+.02);}catch(_){}}
+function cmPlay(c,pr){const a=AC;if(!a||a.state!=='running'||!c)return false;try{const s=a.createBufferSource(),g=a.createGain(),t=a.currentTime+.01,v=(SAVE.cmv||1)*VOL*1.15;s.buffer=c.b;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.setValueAtTime(v,t+Math.max(.03,c.d-.02));g.gain.linearRampToValueAtTime(0,t+c.d+.06);
+  s.connect(g);g.connect(a.destination);s.start(t,Math.max(0,c.o-.02),c.d+.08);CM.src=s;CM.g=g;CM.cur={pr,end:performance.now()/1000+c.d+.12,k:c.k};
+  s.onended=()=>{if(CM.src===s){CM.src=null;CM.cur=null;}};CM.last=performance.now()/1000;CM.talk=c.d;return true;}catch(_){return false;}}
+/* say(): pr 0 filler … 3 huge play. A bigger play cuts in; a same-size one waits up to `age` s; `chain` waits for the current line to end (result after "for three…") */
+function cmSay(sp,key,pr,o){if(!cmOn()||!G)return;o=o||{};const c=cmClip(sp,key)||(o.alt?cmClip('gen',o.alt):null);if(!c)return;const now=performance.now()/1000;
+  if(CM.cur&&now<CM.cur.end){if(pr>=CM.cur.pr+2||pr>=3&&CM.cur.pr<3&&!o.chain){cmStop();cmPlay(c,pr);return;}if(!CM.q||pr>=CM.q.pr)CM.q={c,pr,until:now+(o.age||1.4)+(CM.cur.end-now)};return;}
+  if(o.delay){CM.q={c,pr,at:now+o.delay,until:now+o.delay+1};return;}return cmPlay(c,pr);}
+function cmFx(kind,p){if(!G||!cmOn())return;const h=cmHero(p),now=performance.now()/1000,C3=G.mode==='3pt',DK=G.mode==='dunk';
+  const rel=p&&CM.rel[p.sid||p.H.id+p.team]||0,relRecent=now-rel<3.2;if(p&&kind!=='rel')CM.rel[p.sid||p.H.id+p.team]=0;
+  const sk=p?(p.sid||p.H.id+p.team):'';
+  const hit=()=>{CM.streak[sk]=(CM.streak[sk]||0)+1;return CM.streak[sk];};
+  switch(kind){
+  case'rel':{if(C3||DK||!h)return;const three=isThree(p.x,p.z,p.team);if(cmSay(h,three?'rel3':'relj',1.5,{age:.25})===true)CM.rel[sk]=now;return;}
+  case'drv':if(C3||!h||now-(CM.said['d'+sk]||0)<2)return;CM.said['d'+sk]=now;if(DK||Math.random()<.55)cmSay(h,'drive',1.2,{age:.6});return;
+  case'make':{const n=hit(),lay=p&&hyp(p.x-rimX(p.team),p.z)<2.2;
+    if(n>=3&&n%2===1&&h){cmSay(h,'fire',2.5);return;}
+    if(relRecent&&!lay){cmSay('gen',Math.random()<.25?'rnet':'rj',2,{chain:1,age:1.6});return;}
+    if(h)cmSay(h,lay?'lay':'make',1.8,{alt:'rj'});else cmSay('gen','rj',1.5);return;}
+  case'three':{if(C3)return;const n=hit();if(n>=3&&h&&Math.random()<.7){cmSay(h,'fire',3);return;}
+    if(relRecent){cmSay('gen',Math.random()<.2?'rnet':'r3',2.6,{chain:1,age:1.6});return;}h?cmSay(h,'three',2.6):cmSay('gen','r3',2.4);return;}
+  case'dunk':hit();if(h)cmSay(h,'dunk',3,{alt:'cwow'});else cmSay('gen','cwow',3);return;
+  case'miss':if(p)CM.streak[sk]=0;if(DK)return;if(C3){if(Math.random()<.18)cmSay('gen','rmiss',.5,{age:.5});return;}
+    if(relRecent)cmSay('gen','rmiss',1.6,{chain:1,age:1.6});else if(Math.random()<.3)cmSay('gen','rmiss',.8,{age:.6});return;
+  case'airball':if(p)CM.streak[sk]=0;cmSay('gen','air',2.2,{chain:relRecent?1:0,age:1.6});return;
+  case'block':if(h&&Math.random()<.75)cmSay(h,'block',3);else cmSay('gen','blk',3);return;
+  case'steal':if(h&&Math.random()<.7)cmSay(h,'steal',2.4,{alt:'stl'});else cmSay('gen','stl',2.4);return;
+  case'ankle':h?cmSay(h,'ankle',3):cmSay('gen','cwow',3);return;
+  case'rimout':cmSay('gen','rimout',2,{chain:1});return;
+  case'pz_tpat':case'pz_tkick':case'pz_ttoss':h&&Math.random()<.7?cmSay(h,'poster',3.5,{delay:.9}):cmSay('gen','poster',3.5,{delay:.9});return;
+  case'meteor':cmSay('gen','meteor',4);return;
+  case'out':cmSay('gen','out',.6,{age:.5});return;
+  case'clock':cmSay('gen','sclk',1.5);return;
+  case'final':cmSay('gen','final',4);{let m=null;for(const q of G.ps)if(!m||q.box.pts>m.box.pts)m=q;if(m&&m.box.pts>0&&cmHero(m)&&!G.mode)CM.q2={sp:cmHero(m),k:'mvp',at:now+1.9};}return;
+  case'ot':cmSay('gen','ot',4);return;
+  case'uau':h?cmSay(h,'uau',3.5):cmSay('gen','cwow',3.5);return;
+  case'bzb':h&&Math.random()<.6?cmSay(h,'bzb',4):cmSay('gen','bzb',4);return;
+  case'c3money':hit();if(Math.random()<.6)cmSay('gen','cmoney',1.5,{age:.6});return;
+  case'c3make':{const n=hit();if(n===4||n===7||n===10)cmSay('gen','chot',2);else if(n>=5&&h&&n%5===0)cmSay(h,'fire',2.5);return;}}}
+/* dunk contest judges */
+function cmJudge(sum,made){if(!made)cmSay('gen','cmiss',2);else if(sum>=48)cmSay('gen','c50',3);else if(sum>=42)cmSay('gen','cbig',2.5);else cmSay('gen','cok',1.5);}
+function cmTick(dt){{const hb=$('.sz-cmb'),sb=$('.sz-snd');if(hb&&sb){hb.hidden=sb.hidden;const t='🎙️'+(SAVE.cm===0?' '+L('Tắt','Off'):'');if(hb.textContent!==t)hb.textContent=t;hb.classList.toggle('off',SAVE.cm===0);hb.classList.toggle('talk',!!CM.cur&&performance.now()/1000<CM.cur.end);}}
+  if(!G){CM.G=null;if(CM.src)cmStop(.2);return;}const now=performance.now()/1000;
+  if(CM.G!==G){CM.G=G;cmStop(.1);CM.q=CM.q2=null;CM.rel={};CM.streak={};CM.sc=[G.score[0],G.score[1]];CM.lead=-1;CM.run=[0,0];CM.ann={};CM.tip=0;CM.late=0;CM.ten=0;CM.blow=0;CM.quiet=now;CM.possP=null;CM.cend=0;
+    if(SAVE.cm!==0){cmLoad('gen');for(const p of G.ps)if(cmHero(p))cmLoad(cmHero(p));}}
+  if(!cmOn()){if(CM.src)cmStop(.15);CM.q=null;return;}
+  
+  /* queued lines */
+  if(CM.q&&(!CM.cur||now>=CM.cur.end)){const q=CM.q;if(q.at&&now<q.at){}else{CM.q=null;if(now<=q.until)cmPlay(q.c,q.pr);}}
+  if(CM.q2&&now>=CM.q2.at&&(!CM.cur||now>=CM.cur.end)){const q=CM.q2;CM.q2=null;cmSay(q.sp,q.k,2);}
+  if(G.done&&G.mode)return;
+  /* walk-out intro: announce each team's lead player as they come out of the tunnel */
+  if(G.phase==='intro'&&G.cine&&!G.cine.done){const C=G.cine,e=C.len-Math.max(0,G.introT);
+    for(const tm of[0,1]){const ts=(tm?C.tb:0)+.15;if(!CM.ann[tm]&&e>=ts){CM.ann[tm]=1;const ps=G.ps.filter(p=>p.team===tm);const p=ps.find(p=>p.ctrl==='me')||ps.find(p=>p.ctrl==='net')||ps[0];if(cmHero(p))cmSay(cmHero(p),'ann',3);}}
+    if(!CM.tip&&G.introT<1.6){CM.tip=1;cmSay('gen','tip',3,{age:2});}return;}
+  if(G.phase==='intro'&&!CM.tip&&!G.cine){CM.tip=1;cmSay('gen',G.mode==='3pt'?'c3open':G.mode==='dunk'?'cdopen':'tip',2);return;}
+  if(!CM.tip&&G.phase==='live'){CM.tip=1;if(!G.mode&&now-CM.last>4)cmSay('gen','tip',2);}
+  if(G.mode==='3pt'){if(G.clock<=0&&!CM.cend){CM.cend=1;cmSay('gen',G.score[0]>=18?'cgreat':'ctime',2.5);}return;}
+  if(G.mode)return;
+  /* score story: ties, lead changes, runs */
+  const s0=G.score[0],s1=G.score[1];if(s0!==CM.sc[0]||s1!==CM.sc[1]){const t=s0>CM.sc[0]?0:1,d=(t?s1-CM.sc[1]:s0-CM.sc[0]);CM.sc=[s0,s1];
+    CM.run[t]+=d;CM.run[1-t]=0;const ld=s0===s1?2:s0>s1?0:1,prev=CM.lead;CM.lead=ld;
+    if(ld===2&&s0>0&&Math.random()<.7)CM.q2={sp:'gen',k:'tie',at:now+1.4};
+    else if(prev!==-1&&prev!==2&&ld!==2&&ld!==prev&&Math.random()<.8)CM.q2={sp:'gen',k:'lead',at:now+1.4};
+    else if(CM.run[t]>=8&&!CM.said['run'+t]){CM.said['run'+t]=1;CM.q2={sp:'gen',k:'run',at:now+1.4};}
+    if(CM.run[t]<4)CM.said['run'+t]=0;
+    if(!CM.blow&&Math.abs(s0-s1)>=15){CM.blow=1;CM.q2={sp:'gen',k:'blow',at:now+1.6};}}
+  /* clock */
+  if(!G.ot&&G.phase==='live'){const close=Math.abs(s0-s1)<=6;
+    if(!CM.late&&G.clock<30&&G.clock>20){CM.late=1;if(close)cmSay('gen','late',2.5,{age:3});}
+    if(!CM.ten&&G.clock<10.5&&G.clock>8){CM.ten=1;if(close)cmSay('gen','ten',2.8,{age:1.5});}}
+  /* fill the quiet: call the ball handler, or the crowd */
+  if(G.phase==='live'&&B.own){if(CM.possP!==B.own){CM.possP=B.own;CM.possT=now;}}else CM.possP=null;
+  const idle=now-Math.max(CM.last,CM.cur?CM.cur.end:0);
+  if(G.phase==='live'&&idle>6.5+Math.random()*4&&!CM.q){const o=B.own;CM.last=now;
+    if(o&&now-CM.possT>1&&cmHero(o)&&Math.random()<.6)cmSay(cmHero(o),'bring',.5,{age:.4});else cmSay('gen','hype',.4,{age:.4});}}
 function step(dt){
   if(PV.on)pvTick(dt);
   if(LOB.on){lobbyStep(dt);renderer.render(lobbyScene,camera);hudStep(dt);return;}
   if(G&&!paused){uauTick(dt);const sm=slowMo(dt);SLOWLOST+=dt*(1-sm);matchStep(dt*sm);}
   else if(!G){menuT+=dt;const a=menuT*.08;camera.position.set(Math.sin(a)*19,7+Math.sin(menuT*.2)*1.5,Math.cos(a)*15);camera.lookAt(0,ARENA_PRO?3.4:1.5,0);
     B.vy-=9.8*dt;B.y+=B.vy*dt;if(B.y<BR){B.y=BR;B.vy=6.5;}B.x=0;B.z=0;}
-  bzTick(dt);hoopTick(G&&!paused?dt*TS:dt);fxTick(dt);crowd.tick(dt,performance.now()/1000);ballRender();renderer.render(scene,camera);hudStep(dt);}
+  bzTick(dt);cmTick(dt);hoopTick(G&&!paused?dt*TS:dt);fxTick(dt);crowd.tick(dt,performance.now()/1000);ballRender();renderer.render(scene,camera);hudStep(dt);}
 function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(dt>0)step(dt);}
 
 /* ---------- input ---------- */
@@ -2093,6 +2181,7 @@ hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   case'ref':{if(window.NexusRef)window.NexusRef.open();break;}
   case'gift':{const d=dailyFix(SAVE);if(!d.gift){d.gift=true;SAVE.dia+=30;saveNow();SFX.coin();}showDaily();break;}
   case'mute':if(VOL&&(!AC||AC.state!=='running')){ac();break;}VOL=VOL?0:1;SAVE.vol=VOL;saveNow();topBar();sndNote();break;
+  case'cm':SAVE.cm=SAVE.cm===0?1:0;saveNow();if(SAVE.cm===0)cmStop(.1);else{cmLoad('gen');if(G)for(const p of G.ps)if(cmHero(p))cmLoad(cmHero(p));}note(SAVE.cm===0?L('Đã tắt bình luận viên','Commentator off'):L('Đã bật bình luận viên','Commentator on'));break;
   case'resume':resume();break;case'help':helpOff=!helpOff;showPause();break;
   case'quit':if(G&&G.online){netLeave();}showMenu();break;}});
 /* touch controls */
@@ -2111,7 +2200,7 @@ return{
   stop(){running=false;cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
   setPaused(b){if(b&&G&&!G.online&&!G.done)showPause();},
   destroy(){this.stop();if(paidOff)paidOff();if(lbOff)lbOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
-  _dbg:{get G(){return G;},renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,hoops,PRO,applyArena,skipIntro,CCAM}};
+  _dbg:{get G(){return G;},CM,cmFx,cmSay,renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,hoops,PRO,applyArena,skipIntro,CCAM}};
 }
 window.SlamZone={create,HEROES};
 })();
