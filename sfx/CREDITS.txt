@@ -1,4 +1,3 @@
-Rim Rush real sounds (all CC0 / public domain, from freesound.org), trimmed, cleaned and normalised for the game.
-swish1.mp3          "Basketball Swish" by vhschool2019        https://freesound.org/s/716930/
-swish2.mp3, swish3  "basketball through hoop.wav" by 21100495 https://freesound.org/s/655323/
-rim1..rim5.mp3      "basketball hoop" by jimmyfisher          https://freesound.org/s/402662/
+Rim Rush real sounds (CC0 / public domain, from freesound.org), trimmed, filtered and normalised for the game.
+swish.mp3  "Basketball Swish" by vhschool2019                                  https://freesound.org/s/716930/
+rim.mp3    "hit - metallic - basketball hoop pipe 01.wav" by Anthousai (high-passed, shortened)  https://freesound.org/s/406490/

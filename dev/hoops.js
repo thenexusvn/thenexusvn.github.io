@@ -134,7 +134,7 @@ function noise(d,vol,fq,q,type,delay){const a=ac();if(!a||!VOL)return;if(!NB){NB
 const SFX={
  bounce(){tone(150,.13,'sine',.34,62);tone(310,.05,'triangle',.07,180);noise(.05,.1,1100,1.4);},
  swish(){noise(.34,.22,4200,.8,'highpass');noise(.45,.1,2400,1.2,null,.05);noise(.25,.05,7000,.7,'highpass',.12);},
- rim(){if(SB.rimr){sbPlay('rimr',.55,.93+Math.random()*.14);return;}tone(520,.45,'triangle',.15,505);tone(1180,.3,'sine',.07,1160);tone(1730,.2,'sine',.04);noise(.07,.12,3200,2);},
+ rim(){if(SB.rimr){sbPlay('rimr',.5,1);return;}tone(520,.45,'triangle',.15,505);tone(1180,.3,'sine',.07,1160);tone(1730,.2,'sine',.04);noise(.07,.12,3200,2);},
  roll(){tone(1180,.05,'sine',.018,1100);noise(.05,.035,3000,2);},
  board(){tone(170,.16,'square',.09,105);noise(.08,.14,900,1);tone(95,.18,'sine',.18,60);},
  release(){noise(.16,.06,1600,.9);},
@@ -185,7 +185,7 @@ function sbPlay(k,vol,rate,delay){const a=ac();if(!a||!VOL||!(vol>0))return;try{
 /* real recorded swish and rim clank (18 Dec 2026): CC0 clips from Freesound in sfx/ (credits in sfx/CREDITS.txt).
    Fetched on the first sound; the synth versions play until they are decoded or if loading fails. */
 const SFX_BASE=(function(){try{const c=document.currentScript;return c&&c.src?new URL('sfx/',c.src).href:'sfx/';}catch(_){return'sfx/';}})();
-const REAL={swish:['swish1','swish2','swish3'],rimr:['rim1','rim2','rim3','rim4','rim5']};let realT=0;
+const REAL={swish:['swish'],rimr:['rim']};let realT=0;
 function realLoad(a){if(realT||!window.fetch)return;realT=1;for(const k in REAL){const bufs=[];for(const n of REAL[k])fetch(SFX_BASE+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(0)).then(ab=>new Promise((ok,no)=>{const q=a.decodeAudioData(ab,ok,no);if(q&&q.catch)q.catch(no);})).then(b=>{bufs.push(b);SB[k]=bufs;}).catch(()=>{});}}
 
 /* ---------- styles ---------- */
@@ -1102,8 +1102,8 @@ function rules(dt){
 /* ---------- effects and pop-ups (host sends them to everyone) ---------- */
 function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kind,w:p?p.sid:''});const nm=p?p.H.n:'';const mine=p&&G&&p.team===G.me.team;
   switch(kind){
-  case'make':sbPlay('swish',.6,.95+Math.random()*.1);crowd.cheer(1.2);SFX.cheer();note((mine?'+2 ':'')+nm);break;
-  case'three':sbPlay('swish',.65,.95+Math.random()*.1);crowd.cheer(3);SFX.cheer(true);pop(L('3 ĐIỂM!','THREE!'),'#ffd23f');note('+3 '+nm);break;
+  case'make':sbPlay('swish',.6,1);crowd.cheer(1.2);SFX.cheer();note((mine?'+2 ':'')+nm);break;
+  case'three':sbPlay('swish',.65,1);crowd.cheer(3);SFX.cheer(true);pop(L('3 ĐIỂM!','THREE!'),'#ffd23f');note('+3 '+nm);break;
   case'dunk':SFX.slam();sbPlay('rattle',.4,1);crowd.cheer(3.5);SFX.cheer(true);pop(L('ÚP RỔ!','SLAM DUNK!'),'#ff7a1a');note(nm);shake=.5;break;
   case'block':SFX.slam();SFX.ooh();crowd.cheer(2);pop(L('CHẶN BÓNG!','BLOCKED!'),'#5aa0ff');note(nm);break;
   case'steal':SFX.steal();crowd.cheer(1.5);pop(L('CƯỚP BÓNG!','STOLEN!'),'#3dff7a');note(nm);break;
@@ -1725,7 +1725,7 @@ function contestKey(p,k,down){const C=G.C;
 function judges(total,made){const j=[];if(!made){for(let i=0;i<5;i++)j.push(3+Math.floor(Math.random()*3));return j;}
   total=clamp(Math.round(total),30,50);for(let i=0;i<5;i++)j.push(Math.floor(total/5));let r=total-j[0]*5;while(r>0){const i=Math.floor(Math.random()*5);if(j[i]<10){j[i]++;r--;}}
   for(let s=0;s<3;s++){const a=Math.floor(Math.random()*5),b=Math.floor(Math.random()*5);if(a!==b&&j[a]<10&&j[b]>6){j[a]++;j[b]--;}}return j;}
-function contestScore(p,pts,type){const C=G.C;if(C.k==='3pt'){sbPlay('swish',.6,.95+Math.random()*.1);const v=C.ball===4?2:1;G.score[0]+=v;p.box.pts+=v;pop((v===2?L('BÓNG VÀNG ','MONEY BALL ')+'+2':'+1'),v===2?'#8fb8ff':'#3dff7a');SFX.coin();}
+function contestScore(p,pts,type){const C=G.C;if(C.k==='3pt'){sbPlay('swish',.6,1);const v=C.ball===4?2:1;G.score[0]+=v;p.box.pts+=v;pop((v===2?L('BÓNG VÀNG ','MONEY BALL ')+'+2':'+1'),v===2?'#8fb8ff':'#3dff7a');SFX.coin();}
   else{fx('dunk',p);}}
 function contestTick(dt){const C=G.C,me=G.me;
   if(G.phase==='intro'){G.introT-=dt;if(G.introT<=0){G.phase='live';SFX.whistle();}return;}

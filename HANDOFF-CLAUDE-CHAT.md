@@ -1040,3 +1040,4 @@ Python helper scripts used during development:
 - New folder `sfx/` (and `dev/sfx/`): `swish1-3.mp3`, `rim1-5.mp3`, all CC0 from Freesound, trimmed, de-noised and normalised. Sources in `sfx/CREDITS.txt`.
 - hoops.js: `SFX_BASE` (folder next to hoops.js), `REAL` (clip lists), `realLoad(a)` fetches and decodes them on the first sound (called from `ac()`). They fill `SB.swish` (replacing the synth swish) and `SB.rimr`. `SFX.rim()` plays `sbPlay('rimr',.55,…)` once loaded, else the old synth tone. Synth stays as fallback.
 - hoops.js?v=20261219sw1. Tested locally in headless Chromium: made shots played the recorded swish, misses the recorded rim hits.
+- Update (19 Dec, sw2): owner wanted ONE swish (the crispest) and ONE rim sound, higher and metallic (the old one sounded like wood). Now `sfx/swish.mp3` (716930, small 7 kHz lift) and `sfx/rim.mp3` (406490 metal hoop pipe hit, high-passed at 700 Hz, 0.9 s ring). Played at a fixed rate 1. Old swish1-3/rim1-5 removed.
