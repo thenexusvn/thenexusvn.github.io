@@ -1041,3 +1041,9 @@ Python helper scripts used during development:
 - hoops.js: `SFX_BASE` (folder next to hoops.js), `REAL` (clip lists), `realLoad(a)` fetches and decodes them on the first sound (called from `ac()`). They fill `SB.swish` (replacing the synth swish) and `SB.rimr`. `SFX.rim()` plays `sbPlay('rimr',.55,…)` once loaded, else the old synth tone. Synth stays as fallback.
 - hoops.js?v=20261219sw1. Tested locally in headless Chromium: made shots played the recorded swish, misses the recorded rim hits.
 - Update (19 Dec, sw2): owner wanted ONE swish (the crispest) and ONE rim sound, higher and metallic (the old one sounded like wood). Now `sfx/swish.mp3` (716930, small 7 kHz lift) and `sfx/rim.mp3` (406490 metal hoop pipe hit, high-passed at 700 Hz, 0.9 s ring). Played at a fixed rate 1. Old swish1-3/rim1-5 removed.
+
+## Rim Rush: bank shot on B (19 Dec 2026, `?v=20261219bank1`)
+- Owner asked for a shot that goes off the backboard. New key **B** (touch button "Đập bảng / Bank"): same hold-and-release meter as J, sets `p.bankW`.
+- `doRel` reads it as `bk` (jump shots only): a make always takes the existing `bank` flight (also from three); a miss calls `shotPlan(...,bk)`, which skips airballs and forces the glass-then-rim miss. Small chance tweak when not green: ×1.08 from the wing under 7 m, ×0.85 beyond 7.5 m, else ×0.95.
+- Online guests send `bk` in the `rel` message. Pop "ĐẬP BẢNG VÀO! / OFF THE GLASS!" on my made bank. Added to `HELP`, `TB_DEF` and the touch bar.
+- Dev sim: 20 B shots from the wing, every one hit the glass (15 made banks, 4 glass misses).
