@@ -1060,3 +1060,8 @@ Python helper scripts used during development:
 - New fx kinds: `rel` (jump shot release, from `doRel`) and `drv` (from `startDrive`); old guests ignore them.
 - In-match 🎙️ button `.sz-cmb` (`data-a="cm"`) under the sound button toggles `SAVE.cm` (0 = off); it glows while the commentator talks. Respects mute (`VOL`).
 - `_dbg` gained `CM`, `cmFx`, `cmSay`.
+
+### Update (19 Dec 2026, `?v=20261219cm2`): expressive voice, more lines
+- Owner: "too few lines, voice has no emotion". All clips re-recorded with Chatterbox TTS (Resemble AI, CPU, exaggeration .55/.85/1.15 by energy, voice cloned from a Kokoro male reference so no real person's voice). Pitch range roughly doubled vs Kokoro.
+- 450 recorded lines: `gen` 129 (many variants per key: r3, rj, rmiss, blk, stl, dnk, hype x18, pass, ank, fire, uau…) + 20 per hero (ann, rel3, relj, drive, make, three, lay, dunk, block, steal, fire, poster, bzb, mvp). Every clip was checked with Whisper; bad ones re-recorded or dropped.
+- Logic: hero keys ankle/bring/reb/uau removed (general `ank`, `uau`, `hype` used instead); dunks/blocks/steals mix hero and general lines; new fx-less `cmFx('ast')` from `score()` adds "Great pass!" after assists.
