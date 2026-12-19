@@ -1047,3 +1047,8 @@ Python helper scripts used during development:
 - `doRel` reads it as `bk` (jump shots only): a make always takes the existing `bank` flight (also from three); a miss calls `shotPlan(...,bk)`, which skips airballs and forces the glass-then-rim miss. Small chance tweak when not green: ×1.08 from the wing under 7 m, ×0.85 beyond 7.5 m, else ×0.95.
 - Online guests send `bk` in the `rel` message. Pop "ĐẬP BẢNG VÀO! / OFF THE GLASS!" on my made bank. Added to `HELP`, `TB_DEF` and the touch bar.
 - Dev sim: 20 B shots from the wing, every one hit the glass (15 made banks, 4 glass misses).
+
+### Update (same day, `?v=20261219bank2`): owner meant a random outcome, not a key
+- B key, its help line and touch button removed (`p.bankW`, `bk` net field and shotPlan `bk` param gone).
+- In `doRel`, a made shot now goes off the glass as one of the normal outcomes: jump shot from the wing (|z|>1.1, under 6.8 m) 35%, other 2s 15%, threes 12% wing / 5% straight; layups from the side 60% as before. Pop "ĐẬP BẢNG VÀO!" on my made banks.
+- Dev sim, 39 J shots from the wing: 10 banks, 11 swishes, plus rattles, rolls, glass misses and an airball.
