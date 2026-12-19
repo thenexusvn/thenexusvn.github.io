@@ -1034,3 +1034,9 @@ Python helper scripts used during development:
 - Block `REAL LEADERBOARD` (before `contestEnd`): Firestore `rrlb/{uid}` {name, dk (dunk best), k3 (3pt best), at}. `lbLoad(k)` top 20 by field, `lbSubmit(k)` transaction keeps the higher score, `lbHTML(k)` card, `lbPaint/lbRefresh`, `showBoard(k)` (Contest menu → 🏆 Leaderboard, tabs dunk/3pt), `lbAct` (click actions `lbsend`, `lbgoogle` = `NexusData.signInGoogle()` then auto-post, `lbsignin` = `#sign-in`). Guests (anonymous) see "sign in to post". Repaints on `NexusData.on('user')` (`lbOff` in destroy).
 - firestore.rules: new `match /rrlb/{uid}` (read all; write own doc, `poster()` = real account not banned, keys name/dk/k3/at, dk int 0–250, k3 int 0–30). Tested on the emulator. OWNER MUST ADD THIS BLOCK in the Firebase console (live rules may hold the real bot UID, so add the block instead of pasting the whole file).
 - Follow-up (`?v=20261218lb2`): a new record auto-posts for signed-in players (`contestEnd` → `lbAct('lbsend')`). `lbLoad` also reads the player's own `rrlb` doc (`LB.mine`) and raises local `SAVE.bestDk/best3` to it, so a new device shows the account's record.
+
+## Rim Rush: real swish and rim sounds (19 Dec 2026)
+- Owner asked for a real net swish and real ball-on-rim sound from the internet.
+- New folder `sfx/` (and `dev/sfx/`): `swish1-3.mp3`, `rim1-5.mp3`, all CC0 from Freesound, trimmed, de-noised and normalised. Sources in `sfx/CREDITS.txt`.
+- hoops.js: `SFX_BASE` (folder next to hoops.js), `REAL` (clip lists), `realLoad(a)` fetches and decodes them on the first sound (called from `ac()`). They fill `SB.swish` (replacing the synth swish) and `SB.rimr`. `SFX.rim()` plays `sbPlay('rimr',.55,…)` once loaded, else the old synth tone. Synth stays as fallback.
+- hoops.js?v=20261219sw1. Tested locally in headless Chromium: made shots played the recorded swish, misses the recorded rim hits.
