@@ -126,7 +126,7 @@ function dailyFix(s){const d=today();if(s.day.d!==d){const pool=MISS.slice().sor
 
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,VOL=1;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();/* Safari: play one silent sample inside the tap so the sound engine unlocks */const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);}catch(_){}}if(AC&&AC.state!=='running'){try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{});}catch(_){}}return AC;}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();/* Safari: play one silent sample inside the tap so the sound engine unlocks */const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);}catch(_){}}if(AC&&AC.state!=='running'){try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{});}catch(_){}}if(AC)realLoad(AC);return AC;}
 function tone(f,d,type,vol,f2,delay){const a=ac();if(!a||!VOL)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol*VOL,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
 let NB=null;
 function noise(d,vol,fq,q,type,delay){const a=ac();if(!a||!VOL)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
@@ -134,7 +134,7 @@ function noise(d,vol,fq,q,type,delay){const a=ac();if(!a||!VOL)return;if(!NB){NB
 const SFX={
  bounce(){tone(150,.13,'sine',.34,62);tone(310,.05,'triangle',.07,180);noise(.05,.1,1100,1.4);},
  swish(){noise(.34,.22,4200,.8,'highpass');noise(.45,.1,2400,1.2,null,.05);noise(.25,.05,7000,.7,'highpass',.12);},
- rim(){tone(520,.45,'triangle',.15,505);tone(1180,.3,'sine',.07,1160);tone(1730,.2,'sine',.04);noise(.07,.12,3200,2);},
+ rim(){if(SB.rimr){sbPlay('rimr',.55,.93+Math.random()*.14);return;}tone(520,.45,'triangle',.15,505);tone(1180,.3,'sine',.07,1160);tone(1730,.2,'sine',.04);noise(.07,.12,3200,2);},
  roll(){tone(1180,.05,'sine',.018,1100);noise(.05,.035,3000,2);},
  board(){tone(170,.16,'square',.09,105);noise(.08,.14,900,1);tone(95,.18,'sine',.18,60);},
  release(){noise(.16,.06,1600,.9);},
@@ -181,6 +181,12 @@ const SYN={
 function gym(a){if(GYM)return GYM;try{const n=Math.floor(a.sampleRate*1.5),ir=a.createBuffer(2,n,a.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<n;i++){const t=i/a.sampleRate;lp+=((Math.random()*2-1)-lp)*.35;d[i]=lp*Math.exp(-t*3.6)*(t<.012?0:1);}}
   const cv=a.createConvolver();cv.buffer=ir;const g=a.createGain();g.gain.value=.32;cv.connect(g);g.connect(a.destination);GYM=cv;}catch(_){GYM=a.destination;}return GYM;}
 function sbPlay(k,vol,rate,delay){const a=ac();if(!a||!VOL||!(vol>0))return;try{const L0=SB[k]||(SB[k]=SYN[k](a)),b=L0[Math.floor(Math.random()*L0.length)],s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=vol*VOL;s.connect(g);g.connect(a.destination);g.connect(gym(a));s.start(a.currentTime+(delay||0));}catch(_){}}
+
+/* real recorded swish and rim clank (18 Dec 2026): CC0 clips from Freesound in sfx/ (credits in sfx/CREDITS.txt).
+   Fetched on the first sound; the synth versions play until they are decoded or if loading fails. */
+const SFX_BASE=(function(){try{const c=document.currentScript;return c&&c.src?new URL('sfx/',c.src).href:'sfx/';}catch(_){return'sfx/';}})();
+const REAL={swish:['swish1','swish2','swish3'],rimr:['rim1','rim2','rim3','rim4','rim5']};let realT=0;
+function realLoad(a){if(realT||!window.fetch)return;realT=1;for(const k in REAL){const bufs=[];for(const n of REAL[k])fetch(SFX_BASE+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(0)).then(ab=>new Promise((ok,no)=>{const q=a.decodeAudioData(ab,ok,no);if(q&&q.catch)q.catch(no);})).then(b=>{bufs.push(b);SB[k]=bufs;}).catch(()=>{});}}
 
 /* ---------- styles ---------- */
 const CSS=`
