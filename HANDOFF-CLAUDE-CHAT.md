@@ -1071,3 +1071,11 @@ Python helper scripts used during development:
 - `hubPing()` chạy mỗi lần danh sách phòng (`rooms`) đổi: tin mới của người khác trong tin nhắn riêng hoặc nhóm → `pingMsg(r)` (ảnh đại diện, tên, nội dung, tiếng "bíp" nhẹ, tự ẩn sau 5 s, tối đa 3 ô). Không báo lần tải đầu, không báo khi đang mở đúng phòng đó trong CommsHub, bỏ qua dòng ghi cuộc gọi trừ "Cuộc gọi nhỡ". Bấm ô: ngoài game thì mở phòng chat, trong game thì chỉ đóng.
 - Cuộc gọi đến: `callRing` gọi `pingCall()` thay cho màn hình đổ chuông toàn màn hình khi `pingAway()` (đang chơi game `#gwrap`/`.city` hoặc không ở mục CommsHub). Nút đỏ từ chối, nút xanh nghe (`callAnswer(CALL.v)`), bấm vào tên mở màn hình gọi đầy đủ. `callEnd` gọi `pingCallOff()`.
 - Test: `window.NexusPing.msg(...)`, `NexusPing.call()` với `NexusCall._dbg` đặt sẵn st 'in'.
+
+## 19 Dec 2026: CommsHub message status (Đang gửi / Đã gửi / Đã xem / Gửi không được)
+- Block `MESSAGE STATUS` in `index.html` (just before `COMMSHUB CALLS`). Only in private chats and groups (`HUB.roomCur`), not public channels.
+- `sendRoom` now makes the doc id first and keeps `HUB.out[mid]={room,text,t,fail}` until the write is done. `openRoom` listens with `includeMetadataChanges` and marks `_p` (pending write), `createdAt` uses `serverTimestamps:'estimate'`.
+- `mstOf(m,r)`: fail (rejected, or pending > `MST_SLOW` 25 s) → "Gửi không được · Thử lại"; pending → "Đang gửi…"; else "Đã xem" if another member's seen time ≥ createdAt, else "Đã gửi". Sent/seen shows only under my last message; sending/failed under each one. A rejected message stays in the chat (input no longer refilled); Thử lại deletes the old doc and sends again.
+- Seen times: Realtime Database `lz/m/seen_<roomId>/<uid>` = server time (`mstMark` when the chat is open and visible, `mstWatch` listens). No rules change needed (same open tree as calls). Old app versions do not write seen.
+- English via the dictionary: Sending… / Sent / Seen / Couldn’t send / Retry.
+- Test: `python3 tools/test_msgstatus.py .` (fakefb.js now has pending/reject modes, orderBy, metadata and a small fake Realtime Database).
