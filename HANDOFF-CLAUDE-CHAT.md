@@ -1052,3 +1052,11 @@ Python helper scripts used during development:
 - B key, its help line and touch button removed (`p.bankW`, `bk` net field and shotPlan `bk` param gone).
 - In `doRel`, a made shot now goes off the glass as one of the normal outcomes: jump shot from the wing (|z|>1.1, under 6.8 m) 35%, other 2s 15%, threes 12% wing / 5% straight; layups from the side 60% as before. Pop "ĐẬP BẢNG VÀO!" on my made banks.
 - Dev sim, 39 J shots from the wing: 10 banks, 11 swishes, plus rattles, rolls, glass misses and an airball.
+
+## Rim Rush: live commentator voice (19 Dec 2026, `?v=20261219cm1`)
+- Owner asked for a lively play-by-play voice in every mode that calls players by name ("Curry makes the shot... boom").
+- Voice: recorded offline with Kokoro TTS (blend am_fenrir .6 + am_eric .4), three energy levels (faster, higher pitch, presence EQ, compression, loudness-normalised). Sprites in `sfx/cm/` (and `dev/sfx/cm/`): `gen.mp3` (general lines) + one per hero id (~31 lines each: ann, rel3, relj, drive, make, three, lay, dunk, block, steal, ankle, fire, bring, poster, uau, bzb, mvp, reb). Index `CMI` {sprite:{key:[[start,len]]}} is embedded in hoops.js. Generator scripts are not in the repo (lines list was in /tmp/cm/lines.py).
+- Block `COMMENTATOR` (before `function step`): `CM` state, `cmLoad` (fetches gen + the heroes in the match on match start), `cmSay(sprite,key,pr,{chain,age,delay,alt})` with priorities (bigger play cuts in, results chain after "X, for three..."), `cmFx(kind,p)` called at the top of `fx()` (so online guests hear host events), `cmJudge` (dunk contest scores), `cmTick` in `step()` (walk-out announcements per team, tip-off, ties / lead changes / runs / blowout, 30 s and 10 s left in close games, filler when quiet, 3pt contest end).
+- New fx kinds: `rel` (jump shot release, from `doRel`) and `drv` (from `startDrive`); old guests ignore them.
+- In-match 🎙️ button `.sz-cmb` (`data-a="cm"`) under the sound button toggles `SAVE.cm` (0 = off); it glows while the commentator talks. Respects mute (`VOL`).
+- `_dbg` gained `CM`, `cmFx`, `cmSay`.
