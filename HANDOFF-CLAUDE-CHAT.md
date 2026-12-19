@@ -1065,3 +1065,9 @@ Python helper scripts used during development:
 - Owner: "too few lines, voice has no emotion". All clips re-recorded with Chatterbox TTS (Resemble AI, CPU, exaggeration .55/.85/1.15 by energy, voice cloned from a Kokoro male reference so no real person's voice). Pitch range roughly doubled vs Kokoro.
 - 450 recorded lines: `gen` 129 (many variants per key: r3, rj, rmiss, blk, stl, dnk, hype x18, pass, ank, fire, uau…) + 20 per hero (ann, rel3, relj, drive, make, three, lay, dunk, block, steal, fire, poster, bzb, mvp). Every clip was checked with Whisper; bad ones re-recorded or dropped.
 - Logic: hero keys ankle/bring/reb/uau removed (general `ank`, `uau`, `hype` used instead); dunks/blocks/steals mix hero and general lines; new fx-less `cmFx('ast')` from `score()` adds "Great pass!" after assists.
+
+## Thông báo nhỏ tin nhắn và cuộc gọi (19/12/2026)
+- Khối `MINI PINGS` trong `index.html` (ngay trước `COMMSHUB CALLS`). Ô nhỏ hình viên thuốc ở giữa phía trên màn hình (`.nxp`, z-index 2147483600, nằm trên cả game).
+- `hubPing()` chạy mỗi lần danh sách phòng (`rooms`) đổi: tin mới của người khác trong tin nhắn riêng hoặc nhóm → `pingMsg(r)` (ảnh đại diện, tên, nội dung, tiếng "bíp" nhẹ, tự ẩn sau 5 s, tối đa 3 ô). Không báo lần tải đầu, không báo khi đang mở đúng phòng đó trong CommsHub, bỏ qua dòng ghi cuộc gọi trừ "Cuộc gọi nhỡ". Bấm ô: ngoài game thì mở phòng chat, trong game thì chỉ đóng.
+- Cuộc gọi đến: `callRing` gọi `pingCall()` thay cho màn hình đổ chuông toàn màn hình khi `pingAway()` (đang chơi game `#gwrap`/`.city` hoặc không ở mục CommsHub). Nút đỏ từ chối, nút xanh nghe (`callAnswer(CALL.v)`), bấm vào tên mở màn hình gọi đầy đủ. `callEnd` gọi `pingCallOff()`.
+- Test: `window.NexusPing.msg(...)`, `NexusPing.call()` với `NexusCall._dbg` đặt sẵn st 'in'.
