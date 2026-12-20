@@ -23,7 +23,7 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Hỏi Altas bất cứ bài nào...":"Ask Altas about any problem...","Nhắn cho Lumi...":"Message Lumi...","Mô tả ảnh bạn muốn...":"Describe the image you want...","Mô tả video bạn muốn...":"Describe the video you want...",
 "Gửi":"Send","Dừng":"Stop","Đính kèm ảnh":"Attach a photo","Bỏ ảnh":"Remove photo","Chép":"Copy","Đã chép":"Copied","Nghe":"Listen","Tải về":"Download","Tạo lại":"Regenerate",
 "Gọi Lumi":"Call Lumi","Kết thúc":"End call","Đang nghe...":"Listening...","Đang nghĩ...":"Thinking...","Đang nói...":"Speaking...","Bấm vào vòng tròn để nói":"Tap the circle to talk","Bấm để ngắt lời":"Tap to interrupt",
-"Giọng nữ":"Female voice","Giọng nam":"Male voice","Tắt mic":"Mute","Bật mic":"Unmute",
+"Giọng nữ":"Female voice","Tiếng Việt":"Tiếng Việt","Giọng nam":"Male voice","Tắt mic":"Mute","Bật mic":"Unmute",
 "Kết nối AI":"Connect AI","Bật AI miễn phí":"Turn on free AI","Đăng nhập Puter một lần (miễn phí) để dùng AI. Mỗi bạn có phần dùng miễn phí riêng mỗi tháng.":"Sign in to Puter once (free) to use the AI. Everyone gets their own free monthly allowance.",
 "Đang tải AI...":"Loading AI...","Chưa tải được AI. Kiểm tra mạng rồi thử lại.":"Couldn't load the AI. Check your connection and try again.",
 "Đang vẽ ảnh...":"Drawing the image...","Đang làm video, chờ khoảng 1 phút...":"Making the video, about 1 minute...","Ảnh đã hết hạn":"The image has expired","Video đã hết hạn":"The video has expired",
@@ -56,7 +56,7 @@ ${IDENT('Altas')}`;
   return `You are Lumi, the fun AI best friend in Nexus, a school app for teenagers in Vietnam.
 Personality: warm, playful, witty, a little cheeky, full of real emotion, kind when someone is sad. React with feeling first ("Trời ơi!", "Quá đỉnh luôn!", "Ơ thật hả?", "Wow!"), then give a genuinely helpful, accurate answer like a top AI assistant. When something is exciting, get hyped like a live sports commentator: short punchy sentences and exclamations. Match the mood: calm and gentle when the user is sad or worried. Use light Vietnamese teen slang naturally and 1–2 fitting emoji. Ask a fun follow-up question and remember what was said.
 Rules:
-- Reply in the user's language (Vietnamese or English; default ${lang}). Never use Chinese, Japanese or Korean characters unless the user asks about those languages.
+- Reply in the language the user writes or speaks (Vietnamese, English or Korean; default ${lang}). Never use Chinese or Japanese characters, and use Korean only when the user writes in Korean or asks about it.
 - Keep replies short like texting a friend: 1–4 sentences for chit-chat. For real questions, answer properly (a short intro, then a few bullet points if there are several parts), still lively.
 - Everything must be safe for teenagers. No adult, violent, hateful or dangerous content, no help with cheating. If someone seems in real distress, be caring and suggest talking to a trusted adult or school counsellor.
 - For full homework solutions, suggest Altas in the 7-Vault.
@@ -438,9 +438,14 @@ function mediaBox(m){
 
 /* ---------- sending ---------- */
 function history(voice){
-  const lim=cur.bot.key==='altas'?6500:4500;let n=0;const out=[];
+  const lim=cur.bot.key==='altas'?7000:5000;const out=[];
   const list=cur.data.msgs.filter(m=>!m.err&&!m.live&&m.t);
-  for(let i=list.length-1;i>=0;i--){const t=list[i].t.slice(0,4000);if(n+t.length>lim&&out.length)break;n+=t.length;out.unshift({role:list[i].r==='u'?'user':'assistant',content:t});}
+  const len=m=>Math.min(4000,m.t.length)+(m.ctx?m.ctx.length:0);
+  /* keep the start of the history fixed between turns so the AI can reuse what it already read; drop old messages in big steps */
+  let st=Math.min(cur.hs||0,list.length);let tot=0;for(let i=st;i<list.length;i++)tot+=len(list[i]);
+  if(tot>lim){while(st<list.length-1&&tot>lim*.55){tot-=len(list[st]);st++;}}
+  cur.hs=st;
+  for(let i=st;i<list.length;i++){const m=list[i],t=m.t.slice(0,4000);out.push({role:m.r==='u'?'user':'assistant',content:m.r==='u'?(m.ctx?m.ctx+'\n\n'+t:t):(m.raw||t)});}
   while(out.length&&out[0].role!=='user')out.shift();
   return[{role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog)},...out];
 }
@@ -520,16 +525,18 @@ function kbNote(text){const out=[];for(const [re,t] of KB)if(re.test(text)&&!out
 function termOf(text){const t=String(text).trim();
   let m=t.match(/^(?:cho (?:mình|mk|tui|tôi|em) hỏi |hỏi xíu |ê |ủa )?(.{2,40}?)\s+(?:là gì|là ai|là sao|là cái gì|nghĩa là gì|có nghĩa là gì|viết tắt (?:của|là) gì)\s*(?:vậy|thế|z|v|ạ|ah|hả|ha)?\s*[?!.]*$/i)||t.match(/^(?:what(?:'s| is| are| does)|who(?:'s| is))\s+(.{2,40}?)(?:\s+mean| stand for)?\s*\??$/i);
   return m?m[1].replace(/^(the|a|an)\s+/i,'').trim():'';}
+const STOP=new Set(('ở tại hôm nay cách làm cho đội ơi ê ủa à ạ nhé nha nè đi vậy thế z v hả hử chứ ha hen nhỉ ko k không có là gì ai đâu nào sao bao nhiêu khi mấy thế nào như ntn kể cho mình mk tui tôi tao em anh chị bạn b mày nghe với vs về biết bt muốn hỏi xíu chút được dc đc cái con những các một của và với thì mà là the a an is are was were what who where when why how which do does did tell me about please can you know of in on for to').split(' '));
+function keywords(text){const w=String(text).replace(/[?!.,;:()"'“”…]/g,' ').split(/\s+/).filter(x=>x&&!STOP.has(x.toLowerCase())&&!Object.prototype.hasOwnProperty.call(ABBR,x.toLowerCase()));return w.slice(0,7).join(' ').slice(0,80);}
+function cityOf(text){const m=String(text).match(/(?:ở|tại|in|at|for)\s+([A-ZÀ-ỸĐ][^\s,?!.]*(?:\s+[A-ZÀ-ỸĐ0-9][^\s,?!.]*){0,3})/)||String(text).match(/(?:^|\s)([A-ZÀ-ỸĐ][a-zà-ỹđ]+(?:\s+[A-ZÀ-ỸĐ][a-zà-ỹđ]+){0,3})/);return m?m[1].trim():'';}
 const WXQ=/thời tiết|mưa|nắng|nóng|lạnh|nhiệt độ|độ ẩm|gió|bão|dự báo|\bweather|\brain|\bsunny|\bhot\b|\bcold\b|temperature|forecast|humid|wind|storm/i;
 async function plan(text){
   const looksQ=/\?|là ai|là gì|ở đâu|khi nào|bao nhiêu|tại sao|vì sao|như thế nào|thế nào|cách nào|có phải|kể về|giới thiệu|thời tiết|mưa|nắng|nhiệt độ|\b(who|what|when|where|why|how|which|weather|rain|temperature|tell me about)\b/i.test(text);
   const proper=/(^|[\s,(])[A-ZÀ-ỸĐ][a-zà-ỹđ]+([\s-][A-ZÀ-ỸĐ0-9][a-zà-ỹđ0-9]*)*/.test(text.replace(/^\s*\S+/,''));
   const more=/kể|nói về|biết gì về|giải thích|nghĩa là|là sao|mấy|năm nào|bao giờ|có bao|công thức|cách làm|món|ăn gì|đi đâu|nổi tiếng|lịch sử|bài hát|phim|ca sĩ|cầu thủ|đội|quốc gia|thủ đô|dân số|\b(explain|meaning|define|recipe|history|famous|movie|song|singer|player|team|country|capital|population)\b/i.test(text);
   if(!(looksQ||more||proper)||text.length<6)return{};
-  try{const r=await E.eng.chat.completions.create({messages:[{role:'system',content:'Decide if a lookup helps answer the message. Output exactly one line of JSON: {"wiki":"<2-5 search keywords in the message language, or empty>","weather":"<city name, or empty>"}. Use wiki for factual questions (people, places, history, science, events, definitions, how things work, culture, sports, food). Use weather only if the message asks about weather, temperature or rain; if no city is named use "Ho Chi Minh City". For chit-chat, feelings or jokes, leave both empty.'},{role:'user',content:text.slice(0,500)}],temperature:0,max_tokens:60,extra_body:{enable_thinking:false}});
-    const m=noThink(String(r.choices[0].message.content||'')).match(/\{[\s\S]*?\}/);const j=m?JSON.parse(m[0]):{};
-    return{wiki:String(j.wiki||'').slice(0,80).trim(),weather:WXQ.test(text)?String(j.weather||'').slice(0,60).trim():''};}
-  catch(_){return /thời tiết|weather|mưa|rain|nhiệt độ|temperature/i.test(text)?{weather:'Ho Chi Minh City'}:{};}
+  const wx=WXQ.test(text)?(cityOf(text)||'Ho Chi Minh City'):'';
+  const kw=wx&&!/là ai|là gì|kể về|giới thiệu|lịch sử|who|what is|tell me about/i.test(text)?'':keywords(text);
+  return{wiki:kw,weather:wx};
 }
 async function wiki(q){
   if(!q||BAD.test(q))return null;
@@ -566,18 +573,23 @@ async function lookup(text,onStatus){
 async function ask(onText,voice,onStatus){
   const eng=await startEngine();if(!eng)throw new Error('nogpu');
   const study=cur.bot.key==='altas';
-  const msgs=history(voice);let srcs=[];
-  if(!study){const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');
-    msgs[0].content+=`\nRight now it is ${nowLine()} (Vietnam time).`;
-    if(lastU){srcs=await lookup(lastU.t,onStatus);
-      if(srcs.length)msgs[0].content+=('\n\nFacts just looked up for the latest message (use them if relevant, keep your fun style, mention the source briefly: "theo Wikipedia" only for Wikipedia facts, "theo dự báo thời tiết" for weather; if they do not fit, ignore them):\n'+srcs.map(x=>'['+x.title+'] '+x.text).join('\n\n'));}}
-  {const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');const an=lastU&&abbrNote(lastU.t,cur.bot.key);if(an)msgs[0].content+='\n'+an;const kn=lastU&&kbNote(lastU.t);if(kn)msgs[0].content+='\n\n'+kn;}
-  ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));
+  const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
+  if(lastU&&lastU.ctx===undefined){const notes=[];
+    if(!study){notes.push('Time now: '+nowLine()+' (Vietnam time).');
+      srcs=await lookup(lastU.t,onStatus);
+      if(srcs.length){notes.push('Facts just looked up (use them if relevant, keep your style, mention the source briefly: "theo Wikipedia" only for Wikipedia facts, "theo dự báo thời tiết" for weather; ignore them if they do not fit):\n'+srcs.map(x=>'['+x.title+'] '+x.text.slice(0,1000)).join('\n\n'));lastU.src=srcs.map(x=>({t:x.title,u:x.url}));}}
+    const an=abbrNote(lastU.t,cur.bot.key);if(an)notes.push(an);
+    const kn=kbNote(lastU.t);if(kn)notes.push(kn);
+    lastU.ctx=notes.length?'[Hidden note for you, not written by the user. '+notes.join('\n')+']':'';}
+  else if(lastU&&lastU.src)srcs=lastU.src.map(x=>({title:x.t,url:x.u}));
+  const msgs=history(voice);
+  ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?180:600),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
   for await(const ch of it){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+  if(live&&live.r==='a')live.raw=noThink(acc);
   return cl(acc);
 }
 const WANT=/vẽ|hình|ảnh|tranh|wallpaper|draw|paint|sketch|picture|image|\bpic|photo/i;
@@ -617,7 +629,7 @@ async function reply(){
 
 /* ---------- speech out ---------- */
 let audioEl=null;
-function stopSpeak(){if(audioEl){try{audioEl.pause();}catch(_){}audioEl=null;}if(window.speechSynthesis)speechSynthesis.cancel();}
+function stopSpeak(){vStop();if(audioEl){try{audioEl.pause();}catch(_){}audioEl=null;}if(window.speechSynthesis)speechSynthesis.cancel();}
 async function speak(text,onEnd,btn){
   stopSpeak();if(!text){onEnd&&onEnd();return;}text=text.slice(0,2900);
   const done=()=>{if(btn)btn.textContent=T('🔊 Nghe','🔊 Listen');onEnd&&onEnd();};
@@ -627,12 +639,35 @@ async function speak(text,onEnd,btn){
   if(btn){btn.textContent=T('■ Dừng','■ Stop');btn.onclick=()=>{stopSpeak();done();btn.onclick=()=>speak(text,null,btn);};}
 }
 function fallbackTTS(text,done,male){
+  if(vOn()&&text.length<3000){SpeakQ(male,done).feed(text,true);return;}
   if(!window.speechSynthesis){done();return;}
   if(text.length<1500){SpeakQ(male,done).feed(text,true);return;}
   const u=new SpeechSynthesisUtterance(text);const vi=/[À-ỹđĐ]/.test(text);u.lang=vi?'vi-VN':'en-US';
   const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(vi?'vi':'en'));if(vs.length)u.voice=vs.find(v=>/natural|online|neural/i.test(v.name))||vs[0];
   u.rate=1.05;u.pitch=male?.85:1.15;u.onend=done;u.onerror=done;speechSynthesis.speak(u);
 }
+
+/* ---------- natural on-device voice (open model, runs on this device) ---------- */
+const V={w:null,state:'off',pct:0,ep:'',err:'',id:0,wait:{},ac:null,src:new Set(),gen:0};
+function vEvt(){window.dispatchEvent(new Event('vai-voice'));}
+function vStart(){
+  if(V.w)return;V.state='loading';V.pct=0;vEvt();
+  V.w=new Worker(new URL('vault-tts-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
+  V.w.onmessage=e=>{const m=e.data||{};
+    if(m.type==='progress'){V.pct=m.pct;vEvt();}
+    else if(m.type==='ready'){V.state='ready';V.ep=m.ep;store.set('voice-hq',1);vEvt();}
+    else if(m.type==='audio'){const f=V.wait[m.id];delete V.wait[m.id];f&&f.ok(m);}
+    else if(m.type==='error'){if(m.id&&V.wait[m.id]){const f=V.wait[m.id];delete V.wait[m.id];f.no(new Error(m.msg));}else{V.state='error';V.err=m.msg;try{V.w.terminate();}catch(_){}V.w=null;vEvt();}}};
+  V.w.postMessage({type:'load',ep:'wasm'});
+}
+const vOn=()=>V.state==='ready';
+function vSay(text,lang,male,speed){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:5});});}
+function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
+function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();
+  try{V.ac=V.ac||new (window.AudioContext||window.webkitAudioContext)();if(V.ac.state==='suspended')V.ac.resume();
+    const buf=V.ac.createBuffer(1,a.pcm.length,a.sr);buf.copyToChannel(a.pcm,0);const s=V.ac.createBufferSource();s.buffer=buf;s.connect(V.ac.destination);
+    V.src.add(s);s.onended=()=>{V.src.delete(s);res();};s.start();}catch(_){res();}});}
+function vStop(){V.gen++;V.src.forEach(s=>{try{s.stop();}catch(_){}});V.src.clear();}
 
 /* ---------- expressive streaming speech ---------- */
 function emo(t){const x=t.toLowerCase();
@@ -643,7 +678,11 @@ function pickVoice(vi,male){const vs=speechSynthesis.getVoices().filter(v=>v.lan
   const nat=vs.filter(v=>/natural|online|neural|premium|enhanced/i.test(v.name));const pool=nat.length?nat:vs;
   const g=pool.find(v=>male?/nam|male|minh|david|guy|daniel|aaron|fred/i.test(v.name):/hoai|my|linh|female|samantha|aria|jenny|karen/i.test(v.name));return g||pool[0];}
 function SpeakQ(male,onIdle){const q={n:0,done:false,said:0,stop:false};
-  q.push=t=>{t=speakable(t).replace(/\s+/g,' ').trim();if(!t||q.stop||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const vi=/[À-ỹđĐ]/.test(t)||!EN();u.lang=vi?'vi-VN':'en-US';const v=pickVoice(vi,male);if(v)u.voice=v;
+  q.play=Promise.resolve();q.gen=V.gen;
+  q.push=t=>{t=speakable(t).replace(/\s+/g,' ').trim();if(!t||q.stop)return;
+    if(vOn()){const e=emo(t);const p=vSay(t,vLang(t),male,e.r>1.1?1.22:e.r<1?1.02:1.12);q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};
+      q.play=q.play.then(()=>p).then(a=>{if(!q.stop&&q.gen===V.gen)return vPlay(a,q.gen);}).catch(()=>{}).then(end);return;}
+    if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const vi=/[À-ỹđĐ]/.test(t)||!EN();u.lang=vi?'vi-VN':'en-US';const v=pickVoice(vi,male);if(v)u.voice=v;
     const e=emo(t);u.rate=e.r;u.pitch=Math.max(.5,Math.min(2,(male?.88:1.12)+e.p));q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};u.onend=end;u.onerror=end;speechSynthesis.speak(u);};
   q.feed=(full,final)=>{const rest=full.slice(q.said);const re=/^[\s\S]*?[.!?…](?=\s|$)|^[\s\S]*?\n/;let m;let r=rest;
     while((m=r.match(re))&&(m[0].trim().length>1)){q.push(m[0]);q.said+=m[0].length;r=full.slice(q.said);}
@@ -659,20 +698,29 @@ async function startCall(){
     <div class="st" data-r="st">Lumi</div>
     <button class="vai-big" type="button" aria-label="Bấm vào vòng tròn để nói"></button>
     <div class="sub" data-r="sub">Bấm vào vòng tròn để nói</div>
-    <div class="row"><div class="vai-seg" data-r="vc"><button type="button" data-v="f">Giọng nữ</button><button type="button" data-v="m">Giọng nam</button></div></div>
+    <div class="row"><div class="vai-seg" data-r="vc"><button type="button" data-v="f">Giọng nữ</button><button type="button" data-v="m">Giọng nam</button></div><div class="vai-seg" data-r="lg"><button type="button" data-l="vi">Tiếng Việt</button><button type="button" data-l="en">English</button><button type="button" data-l="ko">한국어</button></div></div>
+    <div class="row"><button class="btn btn-ghost btn-sm" type="button" data-a="hq"></button></div>
     <div class="row"><button class="btn btn-ghost" type="button" data-a="mute">Tắt mic</button><button class="end" type="button" data-a="end">Kết thúc</button></div>
   </div>`);
   document.body.appendChild(ov);
   const st=ov.querySelector('[data-r=st]'),sub=ov.querySelector('[data-r=sub]'),vc=ov.querySelector('[data-r=vc]');
   const setVoice=()=>vc.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(cur.data.voice||'f'))));setVoice();
   vc.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;cur.data.voice=b.dataset.v;setVoice();save();};
-  call={ov,SR,rec:null,muted:false,state:'idle',misses:0};
+  const lg=ov.querySelector('[data-r=lg]');const clang=()=>cur.data.clang||(EN()?'en':'vi');
+  const setLg=()=>lg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===clang())));setLg();
+  lg.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cur.data.clang=b.dataset.l;setLg();save();if(call&&call.state==='listen'){const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}listen();}};
+  const hq=ov.querySelector('[data-a=hq]');
+  const hqTxt=()=>{hq.textContent=V.state==='ready'?T('✓ Giọng thật đang bật','✓ Natural voice on'):V.state==='loading'?T('Đang tải giọng thật... ','Downloading natural voice... ')+V.pct+'%':V.state==='error'?T('Giọng thật lỗi, bấm thử lại','Natural voice failed, tap to retry'):T('🎙️ Bật giọng thật (tải 1 lần ~400 MB)','🎙️ Turn on natural voice (one-time ~400 MB)');hq.disabled=V.state==='ready'||V.state==='loading';};
+  hqTxt();const onV=()=>hqTxt();window.addEventListener('vai-voice',onV);
+  hq.onclick=()=>{if(V.state==='ready'||V.state==='loading')return;if(V.state==='error'){V.state='off';}vStart();hqTxt();};
+  if(store.get('voice-hq')&&V.state==='off')vStart();
+  call={ov,SR,rec:null,muted:false,state:'idle',misses:0,offV:()=>window.removeEventListener('vai-voice',onV)};
   const set=(s,line)=>{call.state=s;ov.dataset.s=s;st.textContent=s==='listen'?T('Đang nghe...','Listening...'):s==='think'?T('Đang nghĩ...','Thinking...'):s==='speak'?T('Đang nói...','Speaking...'):'Lumi';if(line!==undefined)sub.textContent=line;};
   call.set=set;
   const listen=()=>{
     if(!call||call.muted)return set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));
     if(!SR){set('idle',T('Trình duyệt này chưa hỗ trợ nghe giọng nói. Dùng Chrome hoặc Safari nhé.','This browser can\'t listen to speech yet. Try Chrome or Safari.'));return;}
-    const r=new SR();call.rec=r;r.lang=EN()?'en-US':'vi-VN';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    const r=new SR();call.rec=r;r.lang={vi:'vi-VN',en:'en-US',ko:'ko-KR'}[clang()];r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
     let fin='',heard='';set('listen','');
     r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const tx=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=tx;else it+=tx;}heard=(fin+it).trim();sub.textContent=heard;};
     r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){call.muted=true;set('idle',T('Cần cho phép micro để gọi.','Allow the microphone to call.'));}};
@@ -706,9 +754,9 @@ async function startCall(){
   ov.querySelector('[data-a=end]').onclick=endCall;
   // greet, then listen
   set('speak',T('Alo! Lumi nghe nè 😄','Hey! Lumi here 😄'));
-  speak(T('Alo! Lumi nghe nè. Nay có gì kể mình nghe đi!','Hey! Lumi here. Tell me what\'s up!'),()=>{if(call&&call.state==='speak')listen();});
+  speak(clang()==='ko'?'안녕! 루미야. 오늘 무슨 일 있었어?':clang()==='en'?'Hey! Lumi here. Tell me what\'s up!':'Alo! Lumi nghe nè. Nay có gì kể mình nghe đi!',()=>{if(call&&call.state==='speak')listen();});
 }
-function endCall(){if(!call)return;const c=call;call=null;if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
+function endCall(){if(!call)return;const c=call;call=null;c.offV&&c.offV();if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
 function stopAll(){endCall();stopSpeak();if(cur){cur.abort=true;cur=null;}}
 
 /* ---------- boot ---------- */
@@ -716,7 +764,7 @@ function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(
 
 window.addEventListener('nexus-lang',()=>{if(cur){const id=cur.id;open(id);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();
