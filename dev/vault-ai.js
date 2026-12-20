@@ -771,7 +771,7 @@ const V={w:null,state:'off',pct:0,ep:'',err:'',id:0,wait:{},ac:null,src:new Set(
 function vEvt(){window.dispatchEvent(new Event('vai-voice'));}
 function vStart(){
   clearTimeout(V.idleT);if(V.w)return;V.state='loading';V.pct=0;V.net=false;vEvt();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
-  V.w=new Worker(new URL('vault-tts-worker.js?v=2',SCRIPT_SRC||location.href),{type:'module'});
+  V.w=new Worker(new URL('vault-tts-worker.js?v=3',SCRIPT_SRC||location.href),{type:'module'});
   V.w.onmessage=e=>{const m=e.data||{};
     if(m.type==='progress'){V.pct=m.pct;V.net=!!m.net;vEvt();}
     else if(m.type==='ready'){V.state='ready';V.ep=m.ep;store.set('voice-hq',1);vEvt();}
