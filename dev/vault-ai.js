@@ -579,6 +579,15 @@ async function ask(onText,voice,onStatus){
   const study=cur.bot.key==='altas';
   const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
   if(lastU&&lastU.ctx===undefined){const notes=[];
+    if(voice){const t=lastU.t.toLowerCase(),d=cur.data;let role=null;
+      if(/(bà|bà nội|bà ngoại) (đây|nè|nói|hỏi)|cháu ơi.*\bbà\b|\bbà\b.*cháu ơi/.test(t))role=['bà','cháu'];
+      else if(/(ông|ông nội|ông ngoại) (đây|nè|nói|hỏi)|cháu ơi.*\bông\b|\bông\b.*cháu ơi/.test(t))role=['ông','cháu'];
+      else if(/(ba|bố|cha) (của|đây|nè)|chú (đây|nè)/.test(t))role=['chú','cháu'];
+      else if(/(mẹ|má) (của|đây|nè)|cô (đây|nè)/.test(t))role=['cô','cháu'];
+      else if(/cháu ơi|con ơi/.test(t))role=lastU.hz&&lastU.hz<165?['chú','cháu']:['cô','cháu'];
+      if(role)d.addr=role;
+      const a=d.addr||(lastU.hz?(lastU.hz<165?['anh','em']:lastU.hz>185?['chị','em']:null):null);
+      if(a&&!(cur.data.clang&&cur.data.clang!=='vi'))notes.push('Addressing for this call: call the speaker "'+a[0]+'" and call yourself "'+a[1]+'" (never mix in other pronouns).');}
     if(lastU.hz)notes.push('Voice hint: the speaker\'s voice is about '+lastU.hz+' Hz, so it sounds '+(lastU.hz<165?'male':lastU.hz>185?'female':'unclear')+'.');
     const mathy=/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
     if(!study||!mathy){if(!study)notes.push('Time now: '+nowLine()+' (Vietnam time).');
@@ -691,7 +700,7 @@ function SpeakQ(male,onIdle){const q={n:0,done:false,said:0,stop:false};
     if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const vi=/[À-ỹđĐ]/.test(t)||!EN();u.lang=vi?'vi-VN':'en-US';const v=pickVoice(vi,male);if(v)u.voice=v;
     const e=emo(t);u.rate=e.r;u.pitch=Math.max(.5,Math.min(2,(male?.88:1.12)+e.p));q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};u.onend=end;u.onerror=end;speechSynthesis.speak(u);};
   q.pushAudio=p=>{if(q.stop||!p)return;q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};q.play=q.play.then(()=>p).then(a=>{if(a&&!q.stop&&q.gen===V.gen)return vPlay(a,q.gen);}).catch(()=>{}).then(end);};
-  const cut=r=>{const a=r.match(/^[\s\S]*?(?:[.!?…](?=\s|$)|\n)/),b=r.match(/^[\s\S]{45,}?[,;:](?=\s)/);const x=a&&b?(a[0].length<=b[0].length?a:b):(a||b);return x&&x[0].trim().length>1?x[0]:null;};
+  const cut=r=>{const a=r.match(/^[\s\S]*?(?:[.!?…](?=\s|$)|\n)/),b=r.match(/^[\s\S]{18,}?[,;:](?=\s)/)||(r.length>110?r.match(/^[\s\S]{70,}?\s/):null);const x=a&&b?(a[0].length<=b[0].length?a:b):(a||b);return x&&x[0].trim().length>1?x[0]:null;};
   q.feed=(full,final)=>{let r=full.slice(q.said),m;
     while((m=cut(r))){q.push(m);q.said+=m.length;r=full.slice(q.said);}
     if(final){if(r.trim())q.push(r);q.said=full.length;q.done=true;if(!q.n&&!q.stop)onIdle();}};
@@ -706,6 +715,7 @@ function f0(b,sr){let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];rms=Math.s
 let call=null;
 async function startCall(){
   if(E.state!=='ready'){cur.setup=false;renderAll();toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
+  cur.data.addr=null;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const ov=h(`<div class="vai-voice" data-s="idle">
     <div class="st" data-r="st">Lumi</div>
@@ -732,8 +742,8 @@ async function startCall(){
   call.set=set;
   /* listening: keep the mic open through short pauses; answer when the person is really done */
   const endDelay=t=>{t=t.trim().toLowerCase();
-    if(/(ờ|ừm|ừ|ơ|à|thì|mà|là|và|với|của|nhưng|hoặc|kiểu|tại vì|vì|nên|để|cho|rồi|xong|um|uh|and|but|so|because|or|the|a|to|그리고|근데|그래서|음)$/.test(t))return 4200;
-    if(/(\?|không|ko|hả|hông|chưa|nhỉ|nha|nhé|đi|vậy|z|ạ|thế|sao|à\?|right|ok|okay|please|요|까|죠|니)$/.test(t)||t.split(/\s+/).length>=14)return 1500;
+    if(/(ờ|ừm|ừ|ơ|à|thì|mà|là|và|của|nhưng|hoặc|kiểu|tại vì|vì|nên|để|cho|rồi|xong|um|uh|and|but|so|because|or|the|a|to|그리고|근데|그래서|음)$/.test(t))return 4200;
+    if(/(\?|không|ko|hả|hông|chưa|nhỉ|nha|nhé|đi|vậy|z|ạ|thế|sao|với|vs|à\?|right|ok|okay|please|요|까|죠|니)$/.test(t)||t.split(/\s+/).length>=14)return 1500;
     return 2600;};
   const listen=()=>{
     if(!call||call.muted)return set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));
