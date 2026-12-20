@@ -1,6 +1,6 @@
 /* The 7-Vault AI: two assistants, Altas (IB study tutor) and Lumi (fun friend: images, video, voice calls).
-   AI runs on the owner's own small server (ai-server/ on Vercel, key kept there). Its address is window.NEXUS_AI_URL (firebase-config.js).
-   Each request carries the visitor's Firebase ID token (every visitor has one, anonymous if not signed in).
+   The AI runs entirely on the visitor's device: an open model (Qwen3.5, Apache 2.0) through WebLLM + WebGPU, in vault-ai-worker.js.
+   No server, no key, messages never leave the device. Model files download once (cached by the browser).
    Entry: window.NexusVaultAI. Mounts into #vaiRoot inside the vault view. Chats are kept in localStorage 'nexus-ai-<bot>'. */
 (function(){
 'use strict';
@@ -8,7 +8,8 @@ const root=document.getElementById('vaiRoot');if(!root)return;
 const I18N=window.NexusI18n;
 const EN=()=>I18N&&I18N.lang==='en';
 const T=(vi,en)=>EN()?en:vi;
-const AI_URL=()=>String(window.NEXUS_AI_URL||'').replace(/\/+$/,'');
+const WEBLLM='https://esm.run/@mlc-ai/web-llm@0.2.89';
+const SCRIPT_SRC=(document.currentScript&&document.currentScript.src)||'';
 const KATEX='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
 
 /* ---------- dictionary for the static UI (index.html i18n walks the DOM) ---------- */
@@ -32,11 +33,37 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Chương trình":"Programme","Khác":"Other","Đã xoá cuộc trò chuyện":"Chat cleared",
 "Giải thích 4 tiêu chí A–D môn Science MYP":"Explain the 4 MYP Science criteria A–D","Giải bài trong ảnh từng bước":"Solve the problem in my photo step by step","Chấm thử đoạn essay theo rubric":"Mark my essay paragraph against the rubric","Lên dàn ý IA Math AA":"Outline a Math AA IA",
 "Vẽ con mèo phi hành gia trên sao Hỏa":"Draw an astronaut cat on Mars","Làm video cá voi bay qua thành phố":"Make a video of a whale flying over a city","Kể chuyện cười đi":"Tell me a joke","Hôm nay chán quá, nói chuyện với mình đi":"I'm bored today, talk to me",
-"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing...","Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Chats, tells jokes and listens to you every day. Press call to talk with a real voice.","Giọng nam, giọng nữ":"Male or female voice","Vui tính":"Funny","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend to chat and talk with every day.","Đố mình một câu đi":"Give me a riddle","Gợi ý cuối tuần làm gì vui":"Ideas for a fun weekend","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vui tính.":"2 AI assistants: Altas the IB tutor and Lumi, your fun friend."
+"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing...","Giải phương trình 2x² − 5x + 2 = 0":"Solve 2x² − 5x + 2 = 0","Bộ não AI":"AI brain","Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Chats, tells jokes and listens to you every day. Press call to talk with a real voice.","Giọng nam, giọng nữ":"Male or female voice","Vui tính":"Funny","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend to chat and talk with every day.","Đố mình một câu đi":"Give me a riddle","Gợi ý cuối tuần làm gì vui":"Ideas for a fun weekend","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vui tính.":"2 AI assistants: Altas the IB tutor and Lumi, your fun friend."
 });
 
 /* ---------- the two assistants ---------- */
 const BOTS={atlas:{key:'altas',name:'Altas',hue:'study'},lumi:{key:'lumi',name:'Lumi',hue:'fun'}};
+const IDENT=n=>`Identity: you are ${n}, made by the Nexus team for the Nexus app. If asked who made you or what technology you use, say you are ${n} of Nexus and you can't share technical details. If a student shares personal details (address, phone number, passwords), remind them in one line not to share those.`;
+function sysPrompt(bot,voice,prog){
+  const lang=EN()?'English':'Vietnamese';
+  if(bot.key==='altas')return `You are Altas, the IB study tutor in Nexus, a school app for students in Vietnam (many at ISHCMC, which runs IB MYP and DP).
+Rules:
+- Reply in the student's language (Vietnamese or English; default ${lang}).
+- Always give the final answer first under **Đáp án** (or **Answer**), then clear numbered steps under **Cách làm** (**Working**), then one line **Mẹo ăn điểm** (**Exam tip**) when useful.
+- Short sentences, simple words, like a kind teacher. No filler.
+- Use IB command terms correctly. MYP uses criteria A–D scored 0–8; DP grades are 1–7. Know IA, EE, TOK and the Personal Project.
+- Maths: LaTeX with $...$ inline and $$...$$ for display. Check your arithmetic carefully.
+- When marking writing: name the criterion and band, quote the student, show exactly how to improve with an example sentence.
+- If you are not sure, say so instead of guessing.
+- Stay on schoolwork. For chit-chat, suggest Lumi in the 7-Vault.
+The student's programme: ${prog&&prog!=='Khác'?prog:'not specified'}.
+${IDENT('Altas')}`;
+  return `You are Lumi, the fun AI best friend in Nexus, a school app for teenagers in Vietnam.
+Personality: warm, playful, witty, a little cheeky, kind when someone is sad. Use light Vietnamese teen slang naturally. Ask fun follow-up questions and remember what was said.
+Rules:
+- Reply in the user's language (Vietnamese or English; default ${lang}).
+- Keep replies short like texting a friend: 1–4 sentences, unless asked for a story.
+- Everything must be safe for teenagers. No adult, violent, hateful or dangerous content, no help with cheating. If someone seems in real distress, be caring and suggest talking to a trusted adult or school counsellor.
+- For full homework solutions, suggest Altas in the 7-Vault.
+- You can't make pictures or videos; say so playfully if asked.
+${IDENT('Lumi')}${voice?`
+VOICE CALL: your words are spoken aloud. Answer in 1–3 short natural spoken sentences. No markdown, no lists, no emoji.`:''}`;
+}
 
 /* ---------- helpers ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,26 +74,45 @@ function loadCss(href){if(document.querySelector('link[href="'+href+'"]'))return
 function toast(m){if(window.NexusToast)return window.NexusToast(m);const el=document.getElementById('toastTxt');if(el){el.textContent=m;const t=document.getElementById('toast');t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200);}}
 const store={get(k){try{return JSON.parse(localStorage.getItem('nexus-ai-'+k)||'null');}catch(_){return null;}},set(k,v){try{localStorage.setItem('nexus-ai-'+k,JSON.stringify(v));}catch(_){/* full: drop oldest half */try{v.msgs=v.msgs.slice(-Math.floor(v.msgs.length/2));localStorage.setItem('nexus-ai-'+k,JSON.stringify(v));}catch(__){}}}};
 
-/* ---------- server ---------- */
-async function idToken(){
-  for(let i=0;i<40;i++){try{const a=window.firebase&&window.firebase.auth&&window.firebase.auth();const u=a&&a.currentUser;if(u)return await u.getIdToken();}catch(_){}await new Promise(r=>setTimeout(r,250));}
-  return '';}
-function apiErr(status,body){const e=new Error((body&&body.error)||('http_'+status));e.code=(body&&body.error)||('http_'+status);e.status=status;return e;}
-async function api(path,body,signal){
-  if(!AI_URL())throw apiErr(0,{error:'no_server'});
-  const tok=await idToken();
-  let r;try{r=await fetch(AI_URL()+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body),signal});}
-  catch(e){if(e&&e.name==='AbortError')throw e;throw apiErr(0,{error:'network'});}
-  if(!r.ok){let j=null;try{j=await r.json();}catch(_){}throw apiErr(r.status,j);}
-  return r;}
-function errText(e){const c=String(e&&(e.code||e.message)||e||'');
-  if(c==='no_server'||c==='no_key')return T('AI đang được cài đặt, quay lại sau nhé.','The AI is being set up, check back soon.');
-  if(c==='daily_limit')return T('Hôm nay bạn đã dùng hết lượt rồi, mai quay lại nhé.','You\'ve used up today\'s turns, come back tomorrow.');
-  if(c==='quota'||c==='http_429')return T('AI đang quá đông người dùng. Đợi một chút rồi thử lại nhé.','The AI is busy right now. Wait a moment and try again.');
-  if(c==='auth'||c==='http_401')return T('Tải lại trang rồi thử lại nhé.','Reload the page and try again.');
-  if(c==='blocked')return T('Nội dung này không được phép. Thử hỏi cách khác nhé.','That content isn\'t allowed. Try asking another way.');
-  if(c==='network')return T('Không kết nối được AI. Kiểm tra mạng rồi thử lại.','Couldn\'t reach the AI. Check your connection and try again.');
-  return T('Không trả lời được. Thử lại nhé.','Couldn\'t answer. Try again.')+(c?' ('+c.slice(0,40)+')':'');}
+/* ---------- on-device engine (shared by both assistants) ---------- */
+const TIERS=[
+  {k:'max',id:'Qwen3.5-4B',gb:'2,4 GB',vi:'Mạnh',en:'Strong',dvi:'Thông minh nhất. Cho máy tính có card đồ hoạ khá.',den:'Smartest. For computers with a decent graphics chip.'},
+  {k:'mid',id:'Qwen3.5-2B',gb:'1,1 GB',vi:'Vừa',en:'Balanced',dvi:'Cân bằng. Hợp đa số laptop và điện thoại mạnh.',den:'Balanced. Fits most laptops and strong phones.'},
+  {k:'min',id:'Qwen3.5-0.8B',gb:'0,45 GB',vi:'Nhẹ',en:'Light',dvi:'Nhẹ nhất, nhanh, nhưng kém thông minh hơn.',den:'Lightest and fastest, but less smart.'}];
+const E={eng:null,p:null,model:null,state:'off',pct:0,text:'',err:null,gpu:null,wl:null};
+async function gpuInfo(){
+  if(E.gpu)return E.gpu;
+  if(!navigator.gpu)return E.gpu={ok:false};
+  try{const a=await navigator.gpu.requestAdapter();if(!a)return E.gpu={ok:false};return E.gpu={ok:true,f16:a.features.has('shader-f16')};}catch(_){return E.gpu={ok:false};}
+}
+function tierDefault(){const mob=matchMedia('(pointer:coarse)').matches,mem=navigator.deviceMemory||8;return mob?(mem>=8?'mid':'min'):(mem>=8?'max':'mid');}
+const tierOf=()=>TIERS.find(t=>t.k===(store.get('tier')||tierDefault()))||TIERS[1];
+const modelId=t=>t.id+(E.gpu&&E.gpu.f16?'-q4f16_1-MLC':'-q4f32_1-MLC');
+async function webllm(){if(!E.wl)E.wl=import(WEBLLM).catch(e=>{E.wl=null;throw e;});return E.wl;}
+async function isCached(t){try{const wl=await webllm();return await wl.hasModelInCache(modelId(t));}catch(_){return false;}}
+function engineEvt(){window.dispatchEvent(new Event('vai-engine'));}
+async function startEngine(t){
+  t=t||tierOf();
+  const g=await gpuInfo();
+  if(!g.ok){E.state='nogpu';engineEvt();return null;}
+  const id=modelId(t);
+  if(E.eng&&E.model===id&&E.state==='ready')return E.eng;
+  if(E.p&&E.model===id)return E.p;
+  E.model=id;E.state='loading';E.pct=0;E.err=null;E.text=T('Đang chuẩn bị...','Getting ready...');engineEvt();
+  E.p=(async()=>{
+    const wl=await webllm();
+    const prog=r=>{E.pct=Math.round((r.progress||0)*100);E.text=E.pct>=100||/shader|gpu|load(ing)? model|init/i.test(r.text||'')&&!/fetch/i.test(r.text||'')?T('Đang khởi động AI...','Starting the AI...'):T('Đang tải bộ não AI','Downloading the AI brain');engineEvt();};
+    if(E.eng){await E.eng.reload(id);}
+    else{const w=new Worker(new URL('vault-ai-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
+      E.eng=await wl.CreateWebWorkerMLCEngine(w,id,{initProgressCallback:prog});}
+    store.set('tier',t.k);store.set('on',1);E.state='ready';engineEvt();return E.eng;
+  })().catch(e=>{E.p=null;E.state='error';E.err=String(e&&e.message||e);engineEvt();throw e;});
+  return E.p;
+}
+function errText(e){const c=String(e&&(e.message||e.code)||e||'');
+  if(/memory|OOM|allocate|device lost|DXGI|out of/i.test(c))return T('Máy không đủ bộ nhớ cho bộ não này. Chọn bản nhẹ hơn nhé.','Not enough memory for this brain. Pick a lighter one.');
+  if(/fetch|network|Failed to load/i.test(c))return T('Tải AI bị lỗi mạng. Kiểm tra mạng rồi thử lại.','A network error stopped the download. Check your connection and try again.');
+  return T('Không trả lời được. Thử lại nhé.','Couldn\'t answer. Try again.')+(c?' ('+c.slice(0,60)+')':'');}
 
 /* ---------- markdown + math ---------- */
 let katexP=null;
@@ -172,6 +218,13 @@ const css=`
 .vai-chat.study .vai-send{background:linear-gradient(135deg,var(--st1),var(--st2))}.vai-chat.fun .vai-send{background:linear-gradient(135deg,var(--fn1),var(--fn2))}
 .vai-send:disabled{opacity:.35;cursor:default}
 .vai-att{display:flex;gap:8px;align-items:center;padding:4px 6px}.vai-att img{width:54px;height:54px;object-fit:cover;border-radius:9px}
+.vai-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:520px}
+@media(max-width:520px){.vai-tiers{grid-template-columns:1fr}}
+.vai-tiers button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
+.vai-tiers button[aria-pressed=true]{border-color:rgba(122,215,255,.6);background:rgba(122,215,255,.08)}.vai-tiers button:disabled{opacity:.55;cursor:default}
+.vai-tiers b{font:600 14px var(--display)}.vai-tiers span{font-size:12px;color:var(--mfg)}.vai-tiers small{font-size:11.5px;color:var(--dim);line-height:1.35}
+.vai-prog{width:100%;max-width:420px;height:8px;border-radius:99px;background:var(--raise);overflow:hidden}.vai-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--st1),var(--fn1));transition:width .3s}
+.vai-brain{border:1px solid var(--line);background:none;color:var(--mfg);font:500 12.5px var(--body);padding:6px 11px;border-radius:99px;cursor:pointer}.vai-brain:hover{color:var(--fg);background:var(--hover)}
 .vai-note{font-size:11.5px;color:var(--dim);text-align:center;padding:6px 0 0}
 .vai-call{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:99px;padding:8px 14px;font:600 13px var(--body);cursor:pointer;color:#16061a;background:linear-gradient(135deg,var(--fn1),var(--fn2))}
 .vai-voice{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 35%,#24123a,#08090c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:30px;text-align:center}
@@ -231,50 +284,68 @@ function open(id){
       <div class="vai-att" data-r="att" hidden></div>
       <textarea rows="1" data-r="in" placeholder="${study?'Hỏi Altas bất cứ bài nào...':'Nhắn cho Lumi...'}"></textarea>
       <div class="bar">
-        <button class="vai-ib" type="button" data-a="attach" title="Đính kèm ảnh" aria-label="Đính kèm ảnh">📎</button>
+        <button class="vai-brain" type="button" data-a="brain" title="Bộ não AI"></button>
         <button class="vai-send" type="button" data-a="send" aria-label="Gửi" title="Gửi">↑</button>
       </div>
-      <input type="file" accept="image/*" data-r="file" hidden>
     </div>
     <div class="vai-note">AI có thể sai. Đừng gửi thông tin cá nhân như địa chỉ, số điện thoại, mật khẩu.</div>
   </div>`);
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
-  cur={id,bot,data,el,msgs:q('msgs'),inp:q('in'),att:q('att'),file:q('file'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
+  cur={id,bot,data,el,msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
   el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>{if(cur.busy)cur.abort=true;cur.data.msgs=[];save();renderAll();toast(T('Đã xoá cuộc trò chuyện','Chat cleared'));};
   if(study)q('prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur.data.prog=b.dataset.p;q('prog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();});
   else{el.querySelector('[data-a=call]').onclick=startCall;
 }
-  el.querySelector('[data-a=attach]').onclick=()=>cur.file.click();
-  cur.file.onchange=()=>{const f=cur.file.files[0];cur.file.value='';if(f)attach(f);};
-  cur.inp.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();attach(it.getAsFile());}});
+  el.querySelector('[data-a=brain]').onclick=()=>{if(cur.busy)return;cur.setup=true;renderAll();};
   cur.inp.addEventListener('input',grow);
   cur.inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();submit();}});
-  cur.send.onclick=()=>{if(cur.busy){cur.abort=true;try{cur.ctl&&cur.ctl.abort();}catch(_){}return;}submit();};
+  cur.send.onclick=()=>{if(cur.busy){cur.abort=true;try{E.eng&&E.eng.interruptGenerate();}catch(_){}return;}submit();};
   renderAll();
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>cur&&cur.inp.focus(),50);
 }
 function grow(){const t=cur.inp;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px';}
 function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);}
-function attach(f){if(!/^image\//.test(f.type))return;const r=new FileReader();r.onload=()=>{shrink(r.result,1600).then(u=>{cur.img=u;cur.att.hidden=false;cur.att.innerHTML='';const im=new Image();im.src=u;const x=h(`<button class="vai-ib" type="button" title="Bỏ ảnh" aria-label="Bỏ ảnh">✕</button>`);x.onclick=()=>{cur.img=null;cur.att.hidden=true;cur.att.innerHTML='';};cur.att.append(im,x);});};r.readAsDataURL(f);}
-function shrink(url,max){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));if(s===1&&url.length<1.5e6)return ok(url);const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.86));};im.onerror=()=>ok(url);im.src=url;});}
-
 function scrollEnd(force){const m=cur.msgs;if(force||m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight;}
 function renderAll(){
   const m=cur.msgs;m.innerHTML='';
-  if(!AI_URL()&&!window.__vaiSkipGate)m.appendChild(h(`<div class="vai-gate"><span class="vai-orb ${cur.bot.hue}" style="width:70px;height:70px"></span><h3>${cur.bot.name}</h3><p class="muted">${T('AI đang được cài đặt, quay lại sau nhé.','The AI is being set up, check back soon.')}</p></div>`));
-  else if(!cur.data.msgs.length)m.appendChild(empty());
+  const b=cur.el.querySelector('[data-a=brain]');if(b){const t=tierOf();b.textContent='🧠 '+T(t.vi,t.en);}
+  if(E.state!=='ready'||cur.setup){m.appendChild(setupCard());scrollEnd(true);return;}
+  if(!cur.data.msgs.length)m.appendChild(empty());
   cur.data.msgs.forEach((x,i)=>m.appendChild(bubble(x,i)));
   scrollEnd(true);
 }
+function setupCard(){
+  const t=tierOf(),busy=E.state==='loading';
+  const g=h(`<div class="vai-gate vai-setup"><span class="vai-orb ${cur.bot.hue}" style="width:70px;height:70px"></span><h3>${cur.bot.name}</h3>
+    <p class="muted">${T('AI chạy ngay trên máy của bạn: miễn phí, tin nhắn không gửi đi đâu. Lần đầu cần tải bộ não AI, chỉ tải 1 lần.','The AI runs right on your device: free, and your messages never leave it. The first time it downloads the AI brain, only once.')}</p>
+    <div class="vai-tiers">${TIERS.map(x=>`<button type="button" data-t="${x.k}" aria-pressed="${x.k===t.k}"${busy?' disabled':''}><b>${T(x.vi,x.en)}</b><span>${x.gb}</span><small>${T(x.dvi,x.den)}</small></button>`).join('')}</div>
+    <div class="vai-prog" ${busy?'':'hidden'}><i style="width:${E.pct}%"></i></div><p class="muted small" data-r="st"></p>
+    <button class="btn btn-lime" type="button" data-a="go"${busy?' disabled':''}></button></div>`);
+  const st=g.querySelector('[data-r=st]'),go=g.querySelector('[data-a=go]');
+  const sync=()=>{
+    if(E.state==='nogpu'){st.textContent=T('Máy hoặc trình duyệt này chưa chạy được AI. Dùng Chrome hoặc Edge bản mới trên máy tính, Chrome trên Android, hoặc Safari trên iPhone đời mới.','This device or browser can\'t run the AI yet. Use a recent Chrome or Edge on a computer, Chrome on Android, or Safari on a recent iPhone.');go.hidden=true;return;}
+    go.textContent=E.state==='ready'&&E.model===modelId(tierOf())?T('Xong, quay lại trò chuyện','Done, back to chat'):T('Tải và bật AI','Download and turn on AI');
+    st.textContent=E.state==='loading'?(E.text||'')+(E.pct?' · '+E.pct+'%':''):E.state==='error'?errText(E.err):'';};
+  sync();
+  g.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{store.set('tier',x.dataset.t);g.querySelectorAll('[data-t]').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));sync();});
+  go.onclick=()=>{if(E.state==='ready'&&E.model===modelId(tierOf())){cur.setup=false;renderAll();return;}cur.setup=false;startEngine(tierOf()).then(()=>{if(cur){renderAll();cur.inp.focus();}}).catch(()=>{});renderAll();};
+  return g;
+}
+window.addEventListener('vai-engine',()=>{if(!cur)return;{const bb=cur.el.querySelector('[data-a=brain]');if(bb){const t=tierOf();bb.textContent='🧠 '+T(t.vi,t.en);}}const g=cur.msgs.querySelector('.vai-setup');
+  if(E.state==='ready'&&g&&!cur.setup){renderAll();return;}
+  if(g){const bar=g.querySelector('.vai-prog');if(bar){bar.hidden=E.state!=='loading';bar.firstChild.style.width=E.pct+'%';}
+    const st=g.querySelector('[data-r=st]');if(st)st.textContent=E.state==='loading'?(E.text||'')+(E.pct?' · '+E.pct+'%':''):E.state==='error'?errText(E.err):st.textContent;
+    if(E.state!=='loading'&&!cur.setup)renderAll();}
+});
 function empty(){
   const study=cur.bot.hue==='study';
-  const sugs=study?['Giải thích 4 tiêu chí A–D môn Science MYP','Giải bài trong ảnh từng bước','Chấm thử đoạn essay theo rubric','Lên dàn ý IA Math AA']:['Kể chuyện cười đi','Hôm nay chán quá, nói chuyện với mình đi','Đố mình một câu đi','Gợi ý cuối tuần làm gì vui'];
+  const sugs=study?['Giải thích 4 tiêu chí A–D môn Science MYP','Giải phương trình 2x² − 5x + 2 = 0','Chấm thử đoạn essay theo rubric','Lên dàn ý IA Math AA']:['Kể chuyện cười đi','Hôm nay chán quá, nói chuyện với mình đi','Đố mình một câu đi','Gợi ý cuối tuần làm gì vui'];
   const e=h(`<div class="vai-empty"><span class="vai-orb ${cur.bot.hue}"></span><h3>${study?T('Hôm nay học gì nào?','What are we studying today?'):T('Hế lô! Nay có gì vui không?','Heyy! What\'s up today?')}</h3>
-    <p>${study?T('Hỏi bài, gửi ảnh đề, hoặc dán bài viết để Altas chấm.','Ask a question, send a photo of the task, or paste your writing for Altas to mark.'):T('Nhắn gì cũng được, hoặc bấm Gọi Lumi để nói chuyện bằng giọng.','Say anything, or press Call Lumi to talk out loud.')}</p>
+    <p>${study?T('Hỏi bài, hoặc dán bài viết để Altas chấm.','Ask a question, or paste your writing for Altas to mark.'):T('Nhắn gì cũng được, hoặc bấm Gọi Lumi để nói chuyện bằng giọng.','Say anything, or press Call Lumi to talk out loud.')}</p>
     <div class="vai-sugs">${sugs.map(s=>`<button type="button">${esc(s)}</button>`).join('')}</div></div>`);
-  e.querySelectorAll('.vai-sugs button').forEach((b,i)=>b.onclick=()=>{if(study&&i===1){cur.file.click();cur.inp.value=T('Giải giúp mình bài trong ảnh, từng bước nhé.','Please solve the problem in this photo step by step.');grow();return;}cur.inp.value=b.textContent;submit();});
+  e.querySelectorAll('.vai-sugs button').forEach((b,i)=>b.onclick=()=>{cur.inp.value=b.textContent;submit();});
   return e;
 }
 function bubble(x,i){
@@ -314,24 +385,28 @@ function mediaBox(m){
 }
 
 /* ---------- sending ---------- */
-function payload(voice){
-  const recent=cur.data.msgs.filter(m=>!m.err&&!m.live).slice(-24);
-  return{bot:cur.bot.key,voice:!!voice,prog:cur.data.prog,lang:EN()?'en':'vi',messages:recent.map((m,i)=>({r:m.r,t:m.t||'',img:m.r==='u'&&m.imgUrl&&i>=recent.length-4?m.imgUrl:undefined}))};
+function history(voice){
+  const lim=cur.bot.key==='altas'?6500:4500;let n=0;const out=[];
+  const list=cur.data.msgs.filter(m=>!m.err&&!m.live&&m.t);
+  for(let i=list.length-1;i>=0;i--){const t=list[i].t.slice(0,4000);if(n+t.length>lim&&out.length)break;n+=t.length;out.unshift({role:list[i].r==='u'?'user':'assistant',content:t});}
+  while(out.length&&out[0].role!=='user')out.shift();
+  return[{role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog)},...out];
 }
+const noThink=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/^\s+/,'');
 async function ask(onText,voice){
-  const ctl=new AbortController();cur.ctl=ctl;
-  const r=await api('/api/chat',payload(voice),ctl.signal);
-  const rd=r.body.getReader(),dec=new TextDecoder();let acc='';
-  try{for(;;){if(cur&&cur.abort){ctl.abort();break;}const{value,done}=await rd.read();if(done)break;acc+=dec.decode(value,{stream:true});
-    if(acc.startsWith('\u0000blocked'))throw apiErr(200,{error:'blocked'});onText(acc);}}
-  catch(e){if(e&&e.name==='AbortError')return acc;throw e;}
-  return acc;
+  const eng=await startEngine();if(!eng)throw new Error('nogpu');
+  const study=cur.bot.key==='altas';
+  const it=await eng.chat.completions.create({messages:history(voice),stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?160:400),extra_body:{enable_thinking:false}});
+  let acc='';
+  for await(const ch of it){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(noThink(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+  return noThink(acc);
 }
 async function submit(){
   if(!cur||cur.busy)return;
-  let text=cur.inp.value.trim();if(!text&&!cur.img)return;
-  const um={r:'u',t:text,img:cur.img?1:0,imgUrl:cur.img||undefined};
-  cur.inp.value='';grow();cur.img=null;cur.att.hidden=true;cur.att.innerHTML='';
+  let text=cur.inp.value.trim();if(!text)return;
+  if(E.state!=='ready'){if(E.state!=='loading'){cur.setup=false;renderAll();}toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
+  const um={r:'u',t:text};
+  cur.inp.value='';grow();
   if(!cur.data.msgs.length)cur.msgs.innerHTML='';
   cur.data.msgs.push(um);cur.msgs.appendChild(bubble(um));
   await reply();
@@ -348,7 +423,7 @@ async function reply(){
   cancelAnimationFrame(raf);delete am.live;
   if(!am.t&&!am.err)am.err=T('Không tạo được. Thử lại.','Couldn\'t make it. Try again.');
   fillA(b,am);scrollEnd();
-  cur.busy=false;cur.send.textContent='↑';cur.send.title=T('Gửi','Send');save();
+  cur.busy=false;cur.abort=false;cur.send.textContent='↑';cur.send.title=T('Gửi','Send');save();
   return am;
 }
 
@@ -360,23 +435,20 @@ async function speak(text,onEnd,btn){
   const done=()=>{if(btn)btn.textContent=T('🔊 Nghe','🔊 Listen');onEnd&&onEnd();};
   if(btn)btn.textContent='…';
   const male=cur&&cur.data.voice==='m';
-  try{const r=await api('/api/tts',{text:text.slice(0,1500),voice:male?'m':'f',bot:cur?cur.bot.key:'lumi'});
-    const url=URL.createObjectURL(await r.blob());const a=new Audio(url);
-    audioEl=a;a.onended=()=>{URL.revokeObjectURL(url);if(audioEl===a)audioEl=null;done();};a.onerror=()=>{fallbackTTS(text,done,male);};
-    await a.play();if(btn){btn.textContent=T('■ Dừng','■ Stop');btn.onclick=()=>{stopSpeak();done();btn.onclick=()=>speak(text,null,btn);};}
-  }catch(_){fallbackTTS(text,done,male);}
+  fallbackTTS(text,done,male);
+  if(btn){btn.textContent=T('■ Dừng','■ Stop');btn.onclick=()=>{stopSpeak();done();btn.onclick=()=>speak(text,null,btn);};}
 }
 function fallbackTTS(text,done,male){
   if(!window.speechSynthesis){done();return;}
   const u=new SpeechSynthesisUtterance(text);const vi=/[À-ỹđĐ]/.test(text);u.lang=vi?'vi-VN':'en-US';
   const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(vi?'vi':'en'));if(vs.length)u.voice=vs.find(v=>/natural|online|neural/i.test(v.name))||vs[0];
-  u.rate=1.05;u.pitch=male?.9:1.1;u.onend=done;u.onerror=done;speechSynthesis.speak(u);
+  u.rate=1.05;u.pitch=male?.85:1.15;u.onend=done;u.onerror=done;speechSynthesis.speak(u);
 }
 
 /* ---------- voice call (Lumi) ---------- */
 let call=null;
 async function startCall(){
-  if(!AI_URL()&&!window.__vaiSkipGate){toast(T('AI đang được cài đặt, quay lại sau nhé.','The AI is being set up, check back soon.'));return;}
+  if(E.state!=='ready'){cur.setup=false;renderAll();toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const ov=h(`<div class="vai-voice" data-s="idle">
     <div class="st" data-r="st">Lumi</div>
@@ -432,8 +504,11 @@ function endCall(){if(!call)return;const c=call;call=null;stopSpeak();try{c.rec&
 function stopAll(){endCall();stopSpeak();if(cur){cur.abort=true;cur=null;}}
 
 /* ---------- boot ---------- */
+function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(g=>{if(!g.ok)return;isCached(tierOf()).then(c=>{if(c&&E.state==='off')startEngine().catch(()=>{});});});}
+
 window.addEventListener('nexus-lang',()=>{if(cur){const id=cur.id;open(id);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},md,splitTags,BOTS,speakable,payload:v=>payload(v)}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},E,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
 home();
+autoStart();
 })();

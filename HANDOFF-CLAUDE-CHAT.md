@@ -1124,3 +1124,11 @@ Python helper scripts used during development:
 - Client: `window.NEXUS_AI_URL` in firebase-config.js (empty = "AI đang được cài đặt"). `vault-ai.js` `api()`, `ask()`, `payload()`, `idToken()`. Lumi no longer makes images/videos (Gemini image/video are paid only); the call screen still uses browser speech recognition + `/api/tts`.
 - Not live until the owner creates the Gemini key and the Vercel project, then the URL is pasted into NEXUS_AI_URL (root and dev firebase-config.js).
 - 20 Dec: owner wants the engine hidden. No model name in the UI or response headers (X-Model removed); prompts (_prompts.js) say they are Altas/Lumi built by the Nexus team and never name an outside AI company; privacy reminder line under the chat box and in prompts. ?v=20261220g2.
+
+## 20 Dec 2026: 7-Vault AI runs on-device (no outside AI company)
+- Gemini dropped (its API terms bar apps aimed at under-18s); owner wants no Claude/Gemini/Puter. `ai-server/` deleted, `NEXUS_AI_URL` removed.
+- `vault-ai.js` now runs an open model in the browser: WebLLM 0.2.89 from esm.run, engine in a module worker `vault-ai-worker.js` (`CreateWebWorkerMLCEngine`). Models Qwen3.5 (Apache 2.0): tiers `TIERS` max 4B (2.4 GB) / mid 2B (1.1 GB) / min 0.8B (0.45 GB), q4f16 if the GPU has shader-f16 else q4f32. Default: desktop with 8 GB+ → 4B, else 2B; phones → 2B or 0.8B. Choice in localStorage `nexus-ai-tier`; `nexus-ai-on` makes it auto-load next visit when the model is cached (`autoStart`).
+- One shared engine `E` for both bots (`startEngine`, `ask` streams with `extra_body.enable_thinking=false`, `<think>` stripped). Prompts in `sysPrompt()` (short: 4k context), history trimmed by characters in `history()`.
+- Setup card (`setupCard`) shows the tier choice and a progress bar; "🧠" chip in the composer reopens it. No WebGPU → message to use recent Chrome/Edge/Safari.
+- Photo attach removed (text-only model). Voice: browser speech recognition + device speechSynthesis voices.
+- Tested on /dev/ (Mac, Apple GPU): 0.8B loads in ~10 s, answers in Vietnamese but got the quadratic wrong; 4B got it right with clean steps in ~30 s.

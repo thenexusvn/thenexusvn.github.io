@@ -33,7 +33,7 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Chương trình":"Programme","Khác":"Other","Đã xoá cuộc trò chuyện":"Chat cleared",
 "Giải thích 4 tiêu chí A–D môn Science MYP":"Explain the 4 MYP Science criteria A–D","Giải bài trong ảnh từng bước":"Solve the problem in my photo step by step","Chấm thử đoạn essay theo rubric":"Mark my essay paragraph against the rubric","Lên dàn ý IA Math AA":"Outline a Math AA IA",
 "Vẽ con mèo phi hành gia trên sao Hỏa":"Draw an astronaut cat on Mars","Làm video cá voi bay qua thành phố":"Make a video of a whale flying over a city","Kể chuyện cười đi":"Tell me a joke","Hôm nay chán quá, nói chuyện với mình đi":"I'm bored today, talk to me",
-"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing...","Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Chats, tells jokes and listens to you every day. Press call to talk with a real voice.","Giọng nam, giọng nữ":"Male or female voice","Vui tính":"Funny","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend to chat and talk with every day.","Đố mình một câu đi":"Give me a riddle","Gợi ý cuối tuần làm gì vui":"Ideas for a fun weekend","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vui tính.":"2 AI assistants: Altas the IB tutor and Lumi, your fun friend."
+"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing...","Giải phương trình 2x² − 5x + 2 = 0":"Solve 2x² − 5x + 2 = 0","Bộ não AI":"AI brain","Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Chats, tells jokes and listens to you every day. Press call to talk with a real voice.","Giọng nam, giọng nữ":"Male or female voice","Vui tính":"Funny","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend to chat and talk with every day.","Đố mình một câu đi":"Give me a riddle","Gợi ý cuối tuần làm gì vui":"Ideas for a fun weekend","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vui tính.":"2 AI assistants: Altas the IB tutor and Lumi, your fun friend."
 });
 
 /* ---------- the two assistants ---------- */
@@ -101,7 +101,7 @@ async function startEngine(t){
   E.model=id;E.state='loading';E.pct=0;E.err=null;E.text=T('Đang chuẩn bị...','Getting ready...');engineEvt();
   E.p=(async()=>{
     const wl=await webllm();
-    const prog=r=>{E.pct=Math.round((r.progress||0)*100);E.text=/cache|load/i.test(r.text||'')&&E.pct>=100?T('Đang khởi động AI...','Starting the AI...'):(r.text||'');engineEvt();};
+    const prog=r=>{E.pct=Math.round((r.progress||0)*100);E.text=E.pct>=100||/shader|gpu|load(ing)? model|init/i.test(r.text||'')&&!/fetch/i.test(r.text||'')?T('Đang khởi động AI...','Starting the AI...'):T('Đang tải bộ não AI','Downloading the AI brain');engineEvt();};
     if(E.eng){await E.eng.reload(id);}
     else{const w=new Worker(new URL('vault-ai-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
       E.eng=await wl.CreateWebWorkerMLCEngine(w,id,{initProgressCallback:prog});}
@@ -333,7 +333,7 @@ function setupCard(){
   go.onclick=()=>{if(E.state==='ready'&&E.model===modelId(tierOf())){cur.setup=false;renderAll();return;}cur.setup=false;startEngine(tierOf()).then(()=>{if(cur){renderAll();cur.inp.focus();}}).catch(()=>{});renderAll();};
   return g;
 }
-window.addEventListener('vai-engine',()=>{if(!cur)return;const g=cur.msgs.querySelector('.vai-setup');
+window.addEventListener('vai-engine',()=>{if(!cur)return;{const bb=cur.el.querySelector('[data-a=brain]');if(bb){const t=tierOf();bb.textContent='🧠 '+T(t.vi,t.en);}}const g=cur.msgs.querySelector('.vai-setup');
   if(E.state==='ready'&&g&&!cur.setup){renderAll();return;}
   if(g){const bar=g.querySelector('.vai-prog');if(bar){bar.hidden=E.state!=='loading';bar.firstChild.style.width=E.pct+'%';}
     const st=g.querySelector('[data-r=st]');if(st)st.textContent=E.state==='loading'?(E.text||'')+(E.pct?' · '+E.pct+'%':''):E.state==='error'?errText(E.err):st.textContent;
