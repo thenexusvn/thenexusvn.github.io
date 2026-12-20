@@ -347,7 +347,7 @@ function open(cid,side){
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
   cur={id,cid,bot,data,el,side:!!side,files:[],msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
-  if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')vLater();
+  /* the natural voice is opened only for calls: loading it during text chat used ~1 GB and froze computers */
   el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>open(null,false);
   {const fi=q('file');el.querySelector('[data-a=plus]').onclick=()=>fi.click();fi.onchange=()=>{addFiles([...fi.files]);fi.value='';};
@@ -690,9 +690,8 @@ async function ask(onText,voice,onStatus){
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
-  /* big brains keep the graphics chip 100% busy; a tiny pause per word lets the screen breathe */
-  const heavy=['max','ultra'].includes(tierOf().k);void heavy;
-  for await(const ch of it){if(!voice&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,15));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+  /* the brain keeps the graphics chip 100% busy; a tiny pause per word lets the screen breathe */
+    for await(const ch of it){if(!voice&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,10));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
   if(live&&live.r==='a')live.raw=acc;
   return cl(acc);
 }
@@ -760,7 +759,7 @@ function fallbackTTS(text,done,male){
 const V={w:null,state:'off',pct:0,ep:'',err:'',id:0,wait:{},ac:null,src:new Set(),gen:0};
 function vEvt(){window.dispatchEvent(new Event('vai-voice'));}
 function vStart(){
-  if(V.w)return;V.state='loading';V.pct=0;V.net=false;vEvt();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
+  clearTimeout(V.idleT);if(V.w)return;V.state='loading';V.pct=0;V.net=false;vEvt();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
   V.w=new Worker(new URL('vault-tts-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
   V.w.onmessage=e=>{const m=e.data||{};
     if(m.type==='progress'){V.pct=m.pct;V.net=!!m.net;vEvt();}
@@ -770,8 +769,8 @@ function vStart(){
   V.w.postMessage({type:'load',ep:'wasm'});
 }
 const vOn=()=>V.state==='ready';
-/* open the natural voice only when the AI brain is loaded and quiet, so both never load at once (that froze slower PCs) */
-function vLater(){clearTimeout(vLater.t);let calm=0;const tick=()=>{if(V.state!=='off')return;const quiet=E.state==='ready'&&!(cur&&cur.busy);calm=quiet?calm+1:0;if(calm>=3)return vStart();vLater.t=setTimeout(tick,1000);};vLater.t=setTimeout(tick,1000);}
+/* give the memory back a while after a call ends */
+function vFree(){if(call||!V.w)return;try{V.w.terminate();}catch(_){}V.w=null;V.state='off';for(const k in V.wait){try{V.wait[k].no(new Error('freed'));}catch(_){}delete V.wait[k];}vEvt();}
 function vSay(text,lang,male,speed,steps){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5});});}
 function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
 function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();
@@ -924,7 +923,7 @@ async function startCall(){
     call.warming=ask(t=>{am.t=t;},true).catch(()=>{am.err='x';}).then(()=>{ask.maxT=0;delete am.live;if(!am.t)am.err='x';if(cur){cur.busy=false;save();}if(call)call.warming=null;});}
   prepFill();const onV2=()=>{if(call&&V.state==='ready')call.prepFill();};window.addEventListener('vai-voice',onV2);const offV=call.offV;call.offV=()=>{offV();window.removeEventListener('vai-voice',onV2);};
 }
-function endCall(){if(!call)return;const c=call;if(c.barge){c.barge.off=true;try{c.barge.r.abort();}catch(_){}}call=null;c.offV&&c.offV();clearTimeout(c.tm);if(c.pt){clearInterval(c.pt.iv);try{c.pt.st&&c.pt.st.getTracks().forEach(t=>t.stop());c.pt.ac&&c.pt.ac.close();}catch(_){}}if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
+function endCall(){if(!call)return;const c=call;clearTimeout(V.idleT);V.idleT=setTimeout(vFree,90000);if(c.barge){c.barge.off=true;try{c.barge.r.abort();}catch(_){}}call=null;c.offV&&c.offV();clearTimeout(c.tm);if(c.pt){clearInterval(c.pt.iv);try{c.pt.st&&c.pt.st.getTracks().forEach(t=>t.stop());c.pt.ac&&c.pt.ac.close();}catch(_){}}if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
 function stopAll(){endCall();stopSpeak();if(cur){cur.abort=true;cur=null;}}
 
 /* ---------- boot ---------- */
