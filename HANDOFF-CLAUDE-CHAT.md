@@ -1117,3 +1117,9 @@ Python helper scripts used during development:
 - Real AI answers were not tried (needs a Puter sign-in); UI, model pick, markdown/math, image tag and call screen were checked on /dev/ with a stubbed `puter.ai.chat`.
 - 20 Dec: owner renamed the study bot to "Altas" (all 'Atlas' in vault-ai.js, home card, whatsnew). ?v=20261220ai4.
 - 20 Dec: 'can't chat' fix: doSignIn() uses puter.auth.signIn({attempt_temp_user_creation:true}) (guest account, no signup), Send/Call also start sign-in from the click, signInErr() explains popup blocked / window closed / in-app browsers (Zalo, FB...), errors show their code. ?v=20261220ai5.
+
+## 20 Dec 2026: 7-Vault AI moved off Puter to the owner's own Gemini server
+- Owner rejected Puter (third-party sign-in) and chose free Gemini for both bots. Puter code is gone from `vault-ai.js`.
+- Server: folder `ai-server/` (Vercel project, Root Directory `ai-server`, env `GEMINI_API_KEY`; optional `DAILY_LIMIT_ALTAS/LUMI/TTS`, `ALLOWED_ORIGINS`, `FIREBASE_PROJECT`). Routes: `api/chat.js` (streams plain text, header `X-Model`, picks newest `gemini-*-flash` via the models list, falls back to flash-lite on 429), `api/tts.js` (Gemini Flash TTS via the Interactions API, fallback generateContent AUDIO; voices Leda/Puck for Lumi, Kore/Charon for Altas; returns WAV), `api/health.js`. System prompts live in `api/_prompts.js`. Every call needs the visitor's Firebase ID token (anonymous counts), checked with jose against project nexus-4012e. Per-user daily limits in memory.
+- Client: `window.NEXUS_AI_URL` in firebase-config.js (empty = "AI đang được cài đặt"). `vault-ai.js` `api()`, `ask()`, `payload()`, `idToken()`. Lumi no longer makes images/videos (Gemini image/video are paid only); the call screen still uses browser speech recognition + `/api/tts`.
+- Not live until the owner creates the Gemini key and the Vercel project, then the URL is pasted into NEXUS_AI_URL (root and dev firebase-config.js).

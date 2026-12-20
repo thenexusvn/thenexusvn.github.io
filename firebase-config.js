@@ -18,6 +18,9 @@ window.NEXUS_TURN = { servers: [{ urls: ["turn:free.expressturn.com:3478", "turn
 window.NEXUS_BANK = { bank: "", acc: "", name: "" };
 /* Chỉ cho email trường đăng video, VD "@truong.edu.vn". Để trống "" thì ai có tài khoản cũng đăng được. */
 window.NEXUS_SCHOOL_EMAIL_DOMAIN = "";
+
+// The 7-Vault AI server (folder ai-server/, deployed on Vercel). Paste its address here, e.g. "https://nexus-ai.vercel.app". Empty = AI shows "being set up".
+window.NEXUS_AI_URL = "";
 /* Ví dụ:
 window.NEXUS_FIREBASE_CONFIG = {
   apiKey: "AIza...",
