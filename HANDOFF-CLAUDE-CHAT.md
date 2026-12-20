@@ -1094,3 +1094,4 @@ Python helper scripts used during development:
 ## Icons: CourtDraft basketball, TheArena gamepad (20 Dec 2026)
 - `index.html` + `dev/index.html`: redrew the SVG symbols `i-trophy` (now a basketball) and `i-game` (now a proper gamepad with grips). Both are used only by the CourtDraft / TheArena nav, home cards and section eyebrows.
 - Follow-up: `i-trophy` is now a filled 3D basketball (own gradient `gBall` + clip `cBall`, explicit fill/stroke so it ignores the stroke-only icon CSS). `i-vault` is now an open book.
+- Owner asked for no colour: `i-trophy` ball now uses `currentColor` (fill at .22 opacity, seams and outline in currentColor) plus the white-to-black `gBall` shading overlay, so it looks 3D in whatever colour the icon is drawn.
