@@ -1188,3 +1188,9 @@ Python helper scripts used during development:
 - ☰ button (`data-a=side`) in the chat header opens a left drawer (`.vai-side`, `drawSide()`, `toggleSide()`, scrim closes it) listing chats newest first with title (first visible user message) and age (`ago()`); click opens it, 🗑 (shown on hover, always on touch) deletes (`chatDel`), ＋ Mới starts a new chat. The header ＋ Mới also starts a new chat instead of clearing.
 - Storage: index `nexus-ai-chats` = [{id,t,at}] (max 40), each chat in `nexus-ai-chat-<id>`, current in `nexus-ai-chat-cur`. `chatList()` migrates the old single chat `nexus-ai-lumi` once. `save()` now also keeps `hide`, `ctx`, `raw`, `hz`, `clang` so hidden call warm-ups stay hidden after reload and the exact history replays. `chatTouch()` adds a chat to the list only once it has a visible message. New chats copy programme/voice/language from the current chat.
 - `open(cid, side)` replaces `open(id)`; `cur.cid`, `cur.side`.
+
+## Vault AI n4 — attach pictures & files (2026-12-20)
+- Composer ＋ button (hidden file input), drag & drop onto `.vai-comp` (class `drop`), paste images. Max 4 files, 25 MB each.
+- `addFiles`/`drawFiles`/`readDoc`/`unzipText`/`thumbOf` in vault-ai.js. PDF via pdfjs-dist 4.10.38 (12 pages/6000 chars), .docx via built-in unzip, text/code read directly.
+- Pictures: new `vault-see-worker.js` (Transformers.js 4.3.2 + Florence-2-base-ft, MIT): MORE_DETAILED_CAPTION + OCR, posts `seen`. WebGPU fp16/q4, WASM q8. `seeStart`/`seeImage`. One-time ~300 MB download, all on device.
+- File contents go to the model as hidden notes (`um.att`, 3200 chars cap); bubble shows thumbnails/chips (`um.files`). Can send files without text.

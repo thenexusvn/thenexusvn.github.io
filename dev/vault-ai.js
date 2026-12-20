@@ -260,7 +260,15 @@ const css=`
 .vai-send{margin-left:auto;width:38px;height:38px;border-radius:12px;border:0;cursor:pointer;display:grid;place-items:center;font-size:17px;font-weight:700;color:#0a0b10}
 .vai-chat.study .vai-send{background:linear-gradient(135deg,var(--st1),var(--st2))}.vai-chat.fun .vai-send{background:linear-gradient(135deg,var(--fn1),var(--fn2))}
 .vai-send:disabled{opacity:.35;cursor:default}
-.vai-att{display:flex;gap:8px;align-items:center;padding:4px 6px}.vai-att img{width:54px;height:54px;object-fit:cover;border-radius:9px}
+.vai-att{display:flex;gap:8px;flex-wrap:wrap;padding:4px 6px}
+.vai-fitem{display:flex;align-items:center;gap:8px;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:5px 6px 5px 5px;max-width:260px}
+.vai-fitem img{width:44px;height:44px;object-fit:cover;border-radius:8px}.vai-fitem .ic{width:44px;height:44px;display:grid;place-items:center;font-size:22px}
+.vai-fitem .m{display:grid;min-width:0}.vai-fitem b{font:600 12.5px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vai-fitem small{font-size:11.5px;color:var(--mfg)}.vai-fitem.err small{color:#ff8a8a}
+.vai-fitem .x{border:0;background:none;color:var(--mfg);font-size:18px;cursor:pointer;padding:0 4px}
+.vai-plus{border:1px solid var(--line);background:none;color:var(--fg);width:34px;height:34px;border-radius:50%;font-size:19px;cursor:pointer;line-height:1}
+.vai-comp.drop{border-color:var(--lime,#c6f432);box-shadow:0 0 0 3px rgba(198,244,50,.18)}
+.vai-ufiles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.vai-ufiles .uimg{max-width:180px;max-height:180px;border-radius:10px;display:block}
+.vai-fchip{display:inline-block;background:rgba(255,255,255,.08);border-radius:8px;padding:4px 8px;font-size:12.5px}
 .vai-tiers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:520px}
 @media(max-width:520px){.vai-tiers{grid-template-columns:1fr}}
 .vai-tiers button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
@@ -329,6 +337,7 @@ function open(cid,side){
       <div class="vai-att" data-r="att" hidden></div>
       <textarea rows="1" data-r="in" placeholder="${study?'Hỏi Altas bất cứ bài nào...':'Nhắn cho Altas...'}"></textarea>
       <div class="bar">
+        <button class="vai-plus" type="button" data-a="plus" title="Thêm ảnh hoặc file" aria-label="Thêm ảnh hoặc file">＋</button><input type="file" data-r="file" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.html,.css,.js,.ts,.py,.java,.c,.cpp,.cs,.tex,.xml,.yaml,.yml">
         <button class="vai-brain" type="button" data-a="brain" title="Bộ não AI"></button>
         ${study?'':`<button class="vai-mode" type="button" data-a="draw" aria-pressed="false"><span>🎨</span> Vẽ</button>`}
         <button class="vai-send" type="button" data-a="send" aria-label="Gửi" title="Gửi">↑</button>
@@ -338,10 +347,17 @@ function open(cid,side){
   </div>`);
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
-  cur={id,cid,bot,data,el,side:!!side,msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
+  cur={id,cid,bot,data,el,side:!!side,files:[],msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
   if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')setTimeout(()=>{if(V.state==='off')vStart();},1500);
   el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>open(null,false);
+  {const fi=q('file');el.querySelector('[data-a=plus]').onclick=()=>fi.click();fi.onchange=()=>{addFiles([...fi.files]);fi.value='';};
+   const comp=q('comp');let dz=0;
+   el.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dz++;comp.classList.add('drop');}});
+   el.addEventListener('dragleave',()=>{if(--dz<=0){dz=0;comp.classList.remove('drop');}});
+   el.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();});
+   el.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();dz=0;comp.classList.remove('drop');addFiles([...e.dataTransfer.files]);});
+   q('in').addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();addFiles(fs);}});}
   el.querySelector('[data-a=side]').onclick=()=>toggleSide();el.querySelector('[data-a=scrim]').onclick=()=>toggleSide(false);
   if(cur.side){el.classList.add('side-open');drawSide();}
   if(q('prog'))q('prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur.data.prog=b.dataset.p;q('prog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();});
@@ -355,7 +371,43 @@ function open(cid,side){
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>cur&&cur.inp.focus(),50);
 }
 function grow(){const t=cur.inp;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px';}
-function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,clang:cur.data.clang,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,hide:m.hide?1:undefined,ctx:m.ctx,raw:m.raw,hz:m.hz,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);chatTouch(cur.cid,d);}
+function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,clang:cur.data.clang,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,hide:m.hide?1:undefined,files:m.files,att:m.att,ctx:m.ctx,raw:m.raw,hz:m.hz,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);chatTouch(cur.cid,d);}
+/* ---------- attachments: pictures and files, read on this device ---------- */
+const SEE={w:null,state:'off',pct:0,id:0,wait:{}};
+function seeStart(){if(SEE.w)return;SEE.state='loading';SEE.w=new Worker(new URL('vault-see-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
+  SEE.w.onmessage=e=>{const m=e.data||{};if(m.type==='progress'){SEE.pct=m.pct;cur&&drawFiles();}else if(m.type==='ready'){SEE.state='ready';cur&&drawFiles();}
+    else if(m.type==='seen'||m.type==='error'){const f=SEE.wait[m.id];if(f){delete SEE.wait[m.id];m.type==='seen'?f.ok(m):f.no(new Error(m.msg));}else if(m.type==='error'){SEE.state='error';try{SEE.w.terminate();}catch(_){}SEE.w=null;}}};
+  SEE.w.postMessage({type:'load'});}
+function seeImage(blob){seeStart();const id=++SEE.id;return new Promise((ok,no)=>{SEE.wait[id]={ok,no};SEE.w.postMessage({type:'see',id,blob});});}
+function thumbOf(file){return new Promise(res=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72));};im.onerror=()=>{URL.revokeObjectURL(u);res(null);};im.src=u;});}
+async function unzipText(buf,name){const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break;}if(e<0)throw new Error('zip');
+  let p=v.getUint32(e+16,true);const n=v.getUint16(e+10,true);const dec=new TextDecoder();
+  for(let k=0;k<n;k++){const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);const fn=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(fn!==name)continue;const lnl=v.getUint16(off+26,true),lxl=v.getUint16(off+28,true);const data=u8.subarray(off+30+lnl+lxl,off+30+lnl+lxl+csz);
+    if(meth===0)return dec.decode(data);const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(ds).text();}
+  throw new Error('no '+name);}
+async function readDoc(file){const n=file.name.toLowerCase();
+  if(/\.pdf$/.test(n)){const pdf=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+    const doc=await pdf.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let out='';for(let i=1;i<=Math.min(doc.numPages,12)&&out.length<6000;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();out+=tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n';}
+    return out.trim()||'(no text found in this PDF; it may be a scan)';}
+  if(/\.docx$/.test(n)){const x=await unzipText(await file.arrayBuffer(),'word/document.xml');return x.replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/\n{3,}/g,'\n\n').trim();}
+  return (await file.text()).replace(/\r/g,'');}
+function addFiles(list){if(!cur)return;for(const file of list){
+  if(cur.files.length>=4){toast(T('Tối đa 4 file một lần','Up to 4 files at a time'));break;}
+  if(file.size>25e6){toast(T('File quá lớn (tối đa 25 MB)','File too big (max 25 MB)'));continue;}
+  const img=/^image\//.test(file.type)||/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
+  const doc=/\.(pdf|docx|txt|md|csv|json|html?|css|js|ts|py|java|c|cpp|cs|tex|xml|ya?ml)$/i.test(file.name)||/^text\//.test(file.type);
+  if(!img&&!doc){toast(T('Altas chưa đọc được loại file này','Altas can\'t read this file type yet'));continue;}
+  const f={id:Math.random().toString(36).slice(2),name:file.name,kind:img?'img':'doc',st:'reading'};cur.files.push(f);
+  f.ready=(async()=>{try{
+    if(img){f.thumb=await thumbOf(file);drawFiles();const r=await seeImage(file);f.out='[Picture "'+file.name+'": '+(r.caption||'no description')+(r.text&&r.text.length>2?' | Text seen in the picture: '+r.text:'')+']';}
+    else{const t=await readDoc(file);f.out='[File "'+file.name+'":\n'+t.slice(0,3000)+(t.length>3000?'\n...':'')+']';}
+    f.st='ok';}catch(e){f.st='err';f.err=String(e&&e.message||e).slice(0,80);}drawFiles();})();}
+  drawFiles();}
+function drawFiles(){if(!cur)return;const box=cur.att;if(!box)return;box.hidden=!cur.files.length;
+  box.innerHTML=cur.files.map(f=>`<div class="vai-fitem ${f.st}" data-id="${f.id}">${f.thumb?`<img src="${f.thumb}" alt="">`:`<span class="ic">${f.kind==='img'?'🖼':'📄'}</span>`}<div class="m"><b>${esc(f.name)}</b><small>${f.st==='ok'?T('Sẵn sàng','Ready'):f.st==='err'?T('Không đọc được','Could not read'):f.kind==='img'?(SEE.state==='loading'?T('Đang tải bộ nhìn ảnh (1 lần) ','Loading the image reader (once) ')+SEE.pct+'%':T('Altas đang xem ảnh...','Altas is looking...')):T('Đang đọc...','Reading...')}</small></div><button type="button" class="x" aria-label="${T('Bỏ','Remove')}">×</button></div>`).join('');
+  box.querySelectorAll('.vai-fitem .x').forEach(b=>b.onclick=()=>{const id=b.parentNode.dataset.id;cur.files=cur.files.filter(x=>x.id!==id);drawFiles();});}
+
 /* ---------- many chats ---------- */
 function chatList(){let l=store.get('chats');if(Array.isArray(l))return l;l=[];const old=store.get('lumi');
   if(old&&old.msgs&&old.msgs.length){const id='c'+Date.now().toString(36);store.set('chat-'+id,old);l.push({id,t:chatTitle(old),at:Date.now()});}
@@ -420,6 +472,7 @@ function bubble(x,i){
   if(x.hide)return h('<div hidden></div>');
   if(x.r==='u'){const b=h(`<div class="vai-m u"><div class="b"></div></div>`);const inner=b.firstChild;
     if(x.imgUrl){const im=new Image();im.className='uimg';im.src=x.imgUrl;inner.appendChild(im);}else if(x.img)inner.appendChild(h(`<div class="muted small">🖼 ${T('Ảnh đính kèm','Attached photo')}</div>`));
+    if(x.files&&x.files.length){const fb=h('<div class="vai-ufiles"></div>');x.files.forEach(f=>fb.appendChild(f.th?Object.assign(new Image(),{src:f.th,className:'uimg',alt:f.n}):h(`<span class="vai-fchip">📄 ${esc(f.n)}</span>`)));inner.appendChild(fb);}
     inner.appendChild(document.createTextNode(x.t));return b;}
   const b=h(`<div class="vai-m a"><div style="min-width:0;max-width:100%"><div class="b"></div><div class="vai-media"></div><div class="tools"></div></div></div>`);
   fillA(b,x);return b;
@@ -623,6 +676,7 @@ async function ask(onText,voice,onStatus){
     if(!study||!mathy){if(!study)notes.push('Time now: '+nowLine()+' (Vietnam time).');
       srcs=await lookup(lastU.t,onStatus);
       if(srcs.length){notes.push('Facts just looked up automatically. Use them ONLY if they directly answer the question; then mention the source briefly ("theo Wikipedia" for Wikipedia, "theo dự báo thời tiết" for weather). If they are not about exactly what was asked, ignore them completely and never mention them or that you searched:\n'+srcs.map(x=>'['+x.title+'] '+x.text.slice(0,1000)).join('\n\n'));lastU.src=srcs.map(x=>({t:x.title,u:x.url}));}}
+    if(lastU.att)notes.push('The user attached files. Their content, read automatically on the device (pictures are described by an image reader, so trust the description and the text found in them; you cannot see the picture yourself):\n'+lastU.att);
     const an=abbrNote(lastU.t,cur.bot.key);if(an)notes.push(an);
     const kn=kbNote(lastU.t);if(kn)notes.push(kn);
     lastU.ctx=notes.length?'[Hidden note for you, not written by the user. '+notes.join('\n')+']':'';}
@@ -642,13 +696,17 @@ const WANT=/vẽ|hình|ảnh|tranh|wallpaper|draw|paint|sketch|picture|image|\bp
 const lastUT=()=>(([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'');
 async function submit(){
   if(!cur||cur.busy)return;
-  let text=cur.inp.value.trim();if(!text)return;
+  let text=cur.inp.value.trim();const files=cur.files.slice();if(!text&&!files.length)return;
   if(E.state!=='ready'){if(E.state!=='loading'){cur.setup=false;renderAll();}toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
   if(cur.draw){cur.drawText=text;text=T('Vẽ giúp mình: ','Draw this for me: ')+text;cur.draw=false;const db=cur.el.querySelector('[data-a=draw]');if(db)db.setAttribute('aria-pressed','false');cur.inp.placeholder=T('Nhắn cho Altas...','Message Altas...');}
-  const um={r:'u',t:text};
+  const um={r:'u',t:text||T('Xem giúp mình cái này','Have a look at this')};
+  if(files.length){um.files=files.map(f=>({n:f.name,k:f.kind,th:f.thumb||null}));cur.files=[];drawFiles();}
   cur.inp.value='';grow();
   if(!cur.data.msgs.length)cur.msgs.innerHTML='';
   cur.data.msgs.push(um);cur.msgs.appendChild(bubble(um));
+  if(files.length){cur.busy=true;const wait=h(`<div class="vai-m a"><div class="b"><span class="vai-dots"><i></i><i></i><i></i>&nbsp;${T('Altas đang xem file...','Altas is looking at your files...')}</span></div></div>`);cur.msgs.appendChild(wait);scrollEnd(true);
+    const parts=[];for(const f of files){try{await f.ready;}catch(_){}parts.push(f.out||('[File "'+f.name+'": '+(f.err||'could not be read')+']'));}
+    wait.remove();cur.busy=false;let all=parts.join('\n\n');if(all.length>3200)all=all.slice(0,3200)+'\n[...cut, the files are longer]';um.att=all;}
   await reply();
 }
 async function reply(){
