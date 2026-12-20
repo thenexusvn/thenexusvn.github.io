@@ -956,7 +956,7 @@ return{t,setLang,get lang(){return lang;},D};
 
     <div class="section-title"><h2>Khu vực</h2></div>
     <div class="zones">
-      <a class="card zone" href="#vault"><span class="ic"><svg class="i"><use href="#i-vault"/></svg></span><h3>The 7-Vault</h3><p>Bài thi điểm cao từ các kỳ trước, lọc theo môn và khối.</p><span class="chip chip-pro">Miễn phí</span></a>
+      <a class="card zone" href="#vault"><span class="ic"><svg class="i"><use href="#i-vault"/></svg></span><h3>The 7-Vault</h3><p>2 trợ lý AI: Atlas gia sư IB, Lumi bạn thân tạo ảnh, video.</p><span class="chip chip-pro">Miễn phí</span></a>
       <a class="card zone" href="#courtdraft"><span class="ic"><svg class="i"><use href="#i-trophy"/></svg></span><h3>CourtDraft</h3><p>Tạo trận, chia đội và rủ nhau ra sân bóng rổ.</p><span class="chip chip-lime">Miễn phí hoàn toàn</span></a>
       <a class="card zone" href="#arena"><span class="ic"><svg class="i"><use href="#i-game"/></svg></span><h3>TheArena</h3><p>Game trình duyệt chơi online nhiều người với cả trường.</p><span class="chip chip-pro">Chơi miễn phí</span></a>
       <a class="card zone" href="#sonicdeck"><span class="ic"><svg class="i"><use href="#i-head"/></svg></span><h3>SonicDeck</h3><p>Cải lương, bolero, nhạc Việt và 100 hit quốc tế phát ngay trong app. Học sinh đăng được nhạc tự làm.</p><span class="chip chip-pro">Miễn phí: đăng tới 100 bài</span></a>
@@ -967,7 +967,7 @@ return{t,setLang,get lang(){return lang;},D};
   </div></section>
 
   <!-- VAULT -->
-  <section class="view" data-view="vault" hidden><div class="vault-wip" style="min-height:70vh;display:grid;place-items:center"><h1 style="font-size:clamp(40px,7vw,88px);letter-spacing:-.02em;margin:0;opacity:.9">In progress</h1></div><div class="wrap" hidden>
+  <section class="view" data-view="vault" hidden><div class="wrap" id="vaiRoot"></div><div class="wrap" hidden>
     <div class="head">
       <span class="eyebrow"><svg class="i"><use href="#i-vault"/></svg>Tài liệu</span>
       <div class="head-row">
@@ -1489,6 +1489,7 @@ window.NexusMod=(function(){
 <script src="loopyfx.js?v=2"></script>
 <script src="xmas.js?v=20261212rr"></script>
 <script src="pwa.js?v=20261212app3"></script>
+<script src="vault-ai.js?v=20261220ai1" defer></script>
 <script>
 /* ===== NexusData: real shared data through Firebase (Auth + Firestore).
    Without a config it falls back to this browser only (localStorage), with the same API. ===== */
