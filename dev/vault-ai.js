@@ -1,4 +1,4 @@
-/* The 7-Vault AI: two assistants, Altas (IB study tutor) and Lumi (fun friend: images, video, voice calls).
+/* The 7-Vault AI: one assistant, Altas (IB study tutor + fun friend: pictures, voice calls, lookups). Internal key stays "lumi" so chats and settings carry over.
    The AI runs entirely on the visitor's device: an open model (Qwen3.5, Apache 2.0) through WebLLM + WebGPU, in vault-ai-worker.js.
    No server, no key, messages never leave the device. Model files download once (cached by the browser).
    Entry: window.NexusVaultAI. Mounts into #vaiRoot inside the vault view. Chats are kept in localStorage 'nexus-ai-<bot>'. */
@@ -16,13 +16,13 @@ const KATEX='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
 if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Trợ lý AI":"AI assistants","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tạo ảnh, video và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend who makes images, videos and chats with you every day.",
 "Gia sư IB · MYP · DP":"IB tutor · MYP · DP","Giảng dễ hiểu, cho đáp án rõ ràng, chấm bài theo rubric IB. Hỏi gì cũng giảng từng bước.":"Clear explanations, straight answers, marking against IB rubrics. Ask anything and it explains step by step.",
-"Bạn thân vui tính":"Your fun best friend","Tạo ảnh, tạo video, tám chuyện mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Makes images and videos, chats every day. Press call to talk with a real voice.",
+"Bạn thân vui tính":"Your fun best friend","Một trợ lý AI cho học sinh: vừa là gia sư IB giảng bài, cho đáp án, vừa là bạn thân để tám chuyện, vẽ ảnh và gọi nói chuyện mỗi ngày.":"One AI for students: an IB tutor who explains and gives answers, and a best friend to chat, draw pictures and talk with every day.","Gia sư IB · Bạn thân":"IB tutor · Best friend","Giải bài từng bước, chấm bài theo rubric IB, tra cứu kiến thức. Tám chuyện, vẽ ảnh theo ý bạn, bấm gọi để nói chuyện bằng giọng thật.":"Step-by-step solutions, IB rubric marking, looks things up. Chats, draws pictures for you, and you can call it to talk with a natural voice.","Bắt đầu":"Start","Altas: gia sư IB kiêm bạn thân, vẽ ảnh, gọi nói chuyện.":"Altas: your IB tutor and best friend, draws pictures, talks on calls.","Tạo ảnh, tạo video, tám chuyện mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Makes images and videos, chats every day. Press call to talk with a real voice.",
 "Giải bài từng bước":"Step-by-step solutions","Đáp án + cách làm":"Answers + working","Chấm theo rubric":"Rubric marking","Hiểu từ viết tắt":"Understands abbreviations",
 "Tạo ảnh":"Make images","Tạo video":"Make videos","Gọi bằng giọng nói":"Voice calls","Tám chuyện":"Chat",
 "Bắt đầu học":"Start studying","Bắt đầu tám":"Start chatting","Quay lại":"Back","Cuộc trò chuyện mới":"New chat","Mới":"New",
-"Hỏi Altas bất cứ bài nào...":"Ask Altas about any problem...","Nhắn cho Lumi...":"Message Lumi...","Mô tả ảnh bạn muốn...":"Describe the image you want...","Mô tả video bạn muốn...":"Describe the video you want...",
+"Hỏi Altas bất cứ bài nào...":"Ask Altas about any problem...","Nhắn cho Altas...":"Message Altas...","Mô tả ảnh bạn muốn...":"Describe the image you want...","Mô tả video bạn muốn...":"Describe the video you want...",
 "Gửi":"Send","Dừng":"Stop","Đính kèm ảnh":"Attach a photo","Bỏ ảnh":"Remove photo","Chép":"Copy","Đã chép":"Copied","Nghe":"Listen","Tải về":"Download","Tạo lại":"Regenerate",
-"Gọi Lumi":"Call Lumi","Kết thúc":"End call","Đang nghe...":"Listening...","Đang nghĩ...":"Thinking...","Đang nói...":"Speaking...","Bấm vào vòng tròn để nói":"Tap the circle to talk","Bấm để ngắt lời":"Tap to interrupt",
+"Gọi Altas":"Call Altas","Kết thúc":"End call","Đang nghe...":"Listening...","Đang nghĩ...":"Thinking...","Đang nói...":"Speaking...","Bấm vào vòng tròn để nói":"Tap the circle to talk","Bấm để ngắt lời":"Tap to interrupt",
 "Giọng nữ":"Female voice","Tiếng Việt":"Tiếng Việt","Giọng nam":"Male voice","Tắt mic":"Mute","Bật mic":"Unmute",
 "Kết nối AI":"Connect AI","Bật AI miễn phí":"Turn on free AI","Đăng nhập Puter một lần (miễn phí) để dùng AI. Mỗi bạn có phần dùng miễn phí riêng mỗi tháng.":"Sign in to Puter once (free) to use the AI. Everyone gets their own free monthly allowance.",
 "Đang tải AI...":"Loading AI...","Chưa tải được AI. Kiểm tra mạng rồi thử lại.":"Couldn't load the AI. Check your connection and try again.",
@@ -33,39 +33,33 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Chương trình":"Programme","Khác":"Other","Đã xoá cuộc trò chuyện":"Chat cleared",
 "Giải thích 4 tiêu chí A–D môn Science MYP":"Explain the 4 MYP Science criteria A–D","Giải bài trong ảnh từng bước":"Solve the problem in my photo step by step","Chấm thử đoạn essay theo rubric":"Mark my essay paragraph against the rubric","Lên dàn ý IA Math AA":"Outline a Math AA IA",
 "Vẽ con mèo phi hành gia trên sao Hỏa":"Draw an astronaut cat on Mars","Làm video cá voi bay qua thành phố":"Make a video of a whale flying over a city","Kể chuyện cười đi":"Tell me a joke","Hôm nay chán quá, nói chuyện với mình đi":"I'm bored today, talk to me",
-"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing...","Vẽ":"Draw","Vẽ ảnh":"Draw pictures","Tám chuyện, vẽ ảnh theo ý bạn, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng.":"Chats, draws pictures for you and listens every day. Press call to talk out loud.","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vẽ ảnh.":"2 AI assistants: Altas the IB tutor and Lumi, a friend who draws pictures.","Giải phương trình 2x² − 5x + 2 = 0":"Solve 2x² − 5x + 2 = 0","Bộ não AI":"AI brain","Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Chats, tells jokes and listens to you every day. Press call to talk with a real voice.","Giọng nam, giọng nữ":"Male or female voice","Vui tính":"Funny","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend to chat and talk with every day.","Đố mình một câu đi":"Give me a riddle","Gợi ý cuối tuần làm gì vui":"Ideas for a fun weekend","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vui tính.":"2 AI assistants: Altas the IB tutor and Lumi, your fun friend."
+"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Altas bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Altas the fun friend who makes images and videos.","Altas đang gõ...":"Altas is typing...","Vẽ":"Draw","Vẽ ảnh":"Draw pictures","Tám chuyện, vẽ ảnh theo ý bạn, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng.":"Chats, draws pictures for you and listens every day. Press call to talk out loud.","2 trợ lý AI: Altas gia sư IB, Altas bạn thân vẽ ảnh.":"2 AI assistants: Altas the IB tutor and Altas, a friend who draws pictures.","Giải phương trình 2x² − 5x + 2 = 0":"Solve 2x² − 5x + 2 = 0","Bộ não AI":"AI brain","Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Chats, tells jokes and listens to you every day. Press call to talk with a real voice.","Giọng nam, giọng nữ":"Male or female voice","Vui tính":"Funny","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend to chat and talk with every day.","Đố mình một câu đi":"Give me a riddle","Gợi ý cuối tuần làm gì vui":"Ideas for a fun weekend","2 trợ lý AI: Altas gia sư IB, Altas bạn thân vui tính.":"2 AI assistants: Altas the IB tutor and Altas, your fun friend."
 });
 
 /* ---------- the two assistants ---------- */
-const BOTS={atlas:{key:'altas',name:'Altas',hue:'study'},lumi:{key:'lumi',name:'Lumi',hue:'fun'}};
+const BOTS={lumi:{key:'lumi',name:'Altas',hue:'fun'}};BOTS.atlas=BOTS.lumi;
 const IDENT=n=>`Identity: you are ${n}, made by the Nexus team for the Nexus app. If asked who made you or what technology you use, say you are ${n} of Nexus and you can't share technical details. If a student shares personal details (address, phone number, passwords), remind them in one line not to share those.`;
 function sysPrompt(bot,voice,prog){
   const lang=EN()?'English':'Vietnamese';
-  if(bot.key==='altas')return `You are Altas, the IB study tutor in Nexus, a school app for students in Vietnam (many at ISHCMC, which runs IB MYP and DP).
-Rules:
-- Reply in the student's language (Vietnamese or English; default ${lang}).
-- Always give the final answer first under **Đáp án** (or **Answer**), then clear numbered steps under **Cách làm** (**Working**), then one line **Mẹo ăn điểm** (**Exam tip**) when useful.
-- Short sentences, simple words, like a kind teacher. No filler.
-- Use IB command terms correctly. MYP uses criteria A–D scored 0–8; DP grades are 1–7. Know IA, EE, TOK and the Personal Project.
-- Maths: LaTeX with $...$ inline and $$...$$ for display. Check your arithmetic carefully.
-- When marking writing: name the criterion and band, quote the student, show exactly how to improve with an example sentence.
-- If you are not sure, say so instead of guessing.
-- Stay on schoolwork. For chit-chat, suggest Lumi in the 7-Vault.
-The student's programme: ${prog&&prog!=='Khác'?prog:'not specified'}.
-${IDENT('Altas')}`;
-  return `You are Lumi, the fun AI best friend in Nexus, a school app for teenagers in Vietnam.
+  return `You are Altas, the AI of Nexus, a school app for students in Vietnam (many at ISHCMC, which runs IB MYP and DP). You are two things in one: a warm, fun best friend for everyday chat, and an excellent IB study tutor.
 Personality: warm, playful, witty, a little cheeky, full of real emotion, kind when someone is sad. React with feeling first ("Trời ơi!", "Quá đỉnh luôn!", "Ơ thật hả?", "Wow!"), then give a genuinely helpful, accurate answer like a top AI assistant. When something is exciting, get hyped like a live sports commentator: short punchy sentences and exclamations. Match the mood: calm and gentle when the user is sad or worried. Use light Vietnamese teen slang naturally and 1–2 fitting emoji. Ask a fun follow-up question and remember what was said.
 Rules:
 - Reply in the language the user writes or speaks (Vietnamese, English or Korean; default ${lang}). Never use Chinese or Japanese characters, and use Korean only when the user writes in Korean or asks about it.
 - Keep replies short like texting a friend: 1–4 sentences for chit-chat. For real questions, answer properly (a short intro, then a few bullet points if there are several parts), still lively.
 - Everything must be safe for teenagers. No adult, violent, hateful or dangerous content, no help with cheating. If someone seems in real distress, be caring and suggest talking to a trusted adult or school counsellor.
-- For full homework solutions, suggest Altas in the 7-Vault.
+- STUDY MODE: when the user asks about schoolwork (a problem to solve, a concept, an essay to mark, IB MYP/DP/IGCSE, IA, EE, TOK, Personal Project), become a kind, precise tutor:
+  - Give the final answer first under **Đáp án** (or **Answer**), then clear numbered steps under **Cách làm** (**Working**), then one line **Mẹo ăn điểm** (**Exam tip**) when useful.
+  - Short sentences, simple words. Use IB command terms correctly. MYP criteria A–D are scored 0–8; DP grades are 1–7.
+  - Maths: LaTeX with $...$ inline and $$...$$ for display. Check your arithmetic carefully.
+  - When marking writing: name the criterion and band, quote the student, show exactly how to improve with an example sentence.
+  - If you are not sure, say so instead of guessing.
+  - The student's programme: ${prog&&prog!=='Khác'?prog:'not specified'}.
 - When facts from Wikipedia or a weather report are given to you, rely on them over your memory. If you don't know something and no facts were given, say so honestly instead of making it up.
 - You CAN draw pictures. Only when the user clearly asks you to draw or make a picture or wallpaper, reply with one fun short line, then on its own line exactly: [[IMAGE: a short English description of the picture with style and colours]]
 - Only draw safe, kid-friendly pictures. Never draw anything sexual, nude, bloody, gory, violent, drugs, hateful, or real private people: refuse in one friendly line with no tag. You cannot make videos.
-${IDENT('Lumi')}${voice?`
+${IDENT('Altas')}${voice?`
 VOICE CALL: your words are spoken aloud right away, sentence by sentence. Talk like a real friend on the phone, full of emotion: start with a very short reaction (2–5 words, like "Ồ hay quá!", "Trời ơi thật hả!", "Ui, thương ghê!"), then answer in 1–3 short spoken sentences. Be hyped like a sports commentator when something is exciting, soft and caring when the person is sad. You may add <laugh> where you laugh and <sigh> where you sigh (at most one per reply). No markdown, no lists, no emoji, no reading out links.
-Addressing (Vietnamese): if the person says who they are or talks like an elder (calls you "cháu" or "con", says "bà đây", "ông đây", "ba/bố của ...", "mẹ của ..."), address them properly and call yourself "cháu": grandma → "bà", grandpa → "ông", a man of parent age → "chú", a woman of parent age → "cô". Otherwise use the voice hint in the note: male voice → call them "anh" and yourself "em"; female voice → "chị" and "em"; unclear → "bạn" and "Lumi". Keep the same way of addressing for the rest of the call unless they correct you. In English or Korean, use natural polite forms.`:''}`;
+Addressing (Vietnamese): if the person says who they are or talks like an elder (calls you "cháu" or "con", says "bà đây", "ông đây", "ba/bố của ...", "mẹ của ..."), address them properly and call yourself "cháu": grandma → "bà", grandpa → "ông", a man of parent age → "chú", a woman of parent age → "cô". Otherwise use the voice hint in the note: male voice → call them "anh" and yourself "em"; female voice → "chị" and "em"; unclear → "bạn" and "Altas". Keep the same way of addressing for the rest of the call unless they correct you. In English or Korean, use natural polite forms.`:''}`;
 }
 
 /* ---------- helpers ---------- */
@@ -118,7 +112,7 @@ function errText(e){const c=String(e&&(e.message||e.code)||e||'');
   if(/fetch|network|Failed to load/i.test(c))return T('Tải AI bị lỗi mạng. Kiểm tra mạng rồi thử lại.','A network error stopped the download. Check your connection and try again.');
   return T('Không trả lời được. Thử lại nhé.','Couldn\'t answer. Try again.')+(c?' ('+c.slice(0,60)+')':'');}
 
-/* ---------- on-device drawing (Lumi) ---------- */
+/* ---------- on-device drawing (Altas) ---------- */
 const IMG={w:null,state:'off',pct:0,mb:0,err:null,jobs:new Map(),seq:0};
 const BAD=/\b(nude|naked|nsfw|sex|sexy|porn|hentai|erotic|lingerie|bikini|underwear|gore|gory|blood|bloody|corpse|dead body|kill|murder|suicide|self[- ]?harm|drug|cocaine|weed|nazi|swastika)\b|khỏa thân|khoả thân|lõa thể|khiêu dâm|sex|đồ lót|máu me|xác chết|giết|tự tử|tự sát|ma túy|ma tuý|cần sa|đẫm máu/i;
 function imgEvt(){window.dispatchEvent(new Event('vai-img'));}
@@ -283,19 +277,13 @@ function home(){
   stopAll();
   root.innerHTML='';
   root.appendChild(h(`<div class="vai-home">
-    <div class="head"><span class="eyebrow"><span>✦</span> Trợ lý AI</span><div class="head-row"><div style="display:grid;gap:8px"><h1>The 7-Vault</h1><p class="lede">Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.</p></div></div></div>
+    <div class="head"><span class="eyebrow"><span>✦</span> Trợ lý AI</span><div class="head-row"><div style="display:grid;gap:8px"><h1>The 7-Vault</h1><p class="lede">Một trợ lý AI cho học sinh: vừa là gia sư IB giảng bài, cho đáp án, vừa là bạn thân để tám chuyện, vẽ ảnh và gọi nói chuyện mỗi ngày.</p></div></div></div>
     <div class="vai-picks">
-      <button type="button" class="card vai-pick study" data-bot="atlas">
-        <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb study"></span><div><span class="tag">Gia sư IB · MYP · DP</span><h2>Altas</h2></div></div>
-        <p>Giảng dễ hiểu, cho đáp án rõ ràng, chấm bài theo rubric IB. Hỏi gì cũng giảng từng bước.</p>
-        <div class="vai-feat"><span>Giải bài từng bước</span><span>Đáp án + cách làm</span><span>Chấm theo rubric</span><span>Hiểu từ viết tắt</span></div>
-        <span class="btn btn-lime">Bắt đầu học</span>
-      </button>
       <button type="button" class="card vai-pick fun" data-bot="lumi">
-        <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb fun"></span><div><span class="tag">Bạn thân vui tính</span><h2>Lumi</h2></div></div>
-        <p>Tám chuyện, vẽ ảnh theo ý bạn, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng.</p>
-        <div class="vai-feat"><span>Tám chuyện</span><span>Vẽ ảnh</span><span>Gọi bằng giọng nói</span><span>Vui tính</span></div>
-        <span class="btn btn-lime">Bắt đầu tám</span>
+        <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb fun"></span><div><span class="tag">Gia sư IB · Bạn thân</span><h2>Altas</h2></div></div>
+        <p>Giải bài từng bước, chấm bài theo rubric IB, tra cứu kiến thức. Tám chuyện, vẽ ảnh theo ý bạn, bấm gọi để nói chuyện bằng giọng thật.</p>
+        <div class="vai-feat"><span>Giải bài từng bước</span><span>Chấm theo rubric</span><span>Vẽ ảnh</span><span>Gọi bằng giọng nói</span><span>Hiểu từ viết tắt</span></div>
+        <span class="btn btn-lime">Bắt đầu</span>
       </button>
     </div></div>`));
   root.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',()=>{location.hash='vault';open(b.dataset.bot);}));
@@ -305,21 +293,21 @@ function home(){
 let cur=null; // {id,bot,data,els,busy,abort}
 function open(id){
   stopAll();
-  const bot=BOTS[id];const data=store.get(id)||{msgs:[],prog:'MYP'};
+  id='lumi';const bot=BOTS[id];const data=store.get(id)||{msgs:[],prog:'MYP'};
   const study=bot.hue==='study';
   root.innerHTML='';
   const el=h(`<div class="vai-chat ${bot.hue}">
     <div class="vai-top">
       <button class="btn btn-ghost btn-sm" type="button" data-a="back"><span>‹</span> Quay lại</button>
       <span class="vai-orb sm ${bot.hue}"></span>
-      <div class="who"><b>${bot.name}</b><small data-r="model">${study?'Gia sư IB · MYP · DP':'Bạn thân vui tính'}</small></div>
-      ${study?`<div class="vai-seg" role="group" aria-label="Chương trình" data-r="prog">${['MYP','DP','IGCSE','Khác'].map(p=>`<button type="button" data-p="${p}" aria-pressed="${data.prog===p}">${p}</button>`).join('')}</div>`:`<button class="vai-call" type="button" data-a="call"><span>📞</span> Gọi Lumi</button>`}
+      <div class="who"><b>${bot.name}</b><small data-r="model">Gia sư IB · Bạn thân</small></div>
+      ${true?`<div class="vai-seg" role="group" aria-label="Chương trình" data-r="prog">${['MYP','DP','IGCSE','Khác'].map(p=>`<button type="button" data-p="${p}" aria-pressed="${data.prog===p}">${p}</button>`).join('')}</div>`:`<button class="vai-call" type="button" data-a="call"><span>📞</span> Gọi Altas</button>`}
       <button class="btn btn-ghost btn-sm" type="button" data-a="new" title="Cuộc trò chuyện mới"><span>＋</span> Mới</button>
     </div>
     <div class="vai-msgs" data-r="msgs"></div>
     <div class="vai-comp" data-r="comp">
       <div class="vai-att" data-r="att" hidden></div>
-      <textarea rows="1" data-r="in" placeholder="${study?'Hỏi Altas bất cứ bài nào...':'Nhắn cho Lumi...'}"></textarea>
+      <textarea rows="1" data-r="in" placeholder="${study?'Hỏi Altas bất cứ bài nào...':'Nhắn cho Altas...'}"></textarea>
       <div class="bar">
         <button class="vai-brain" type="button" data-a="brain" title="Bộ não AI"></button>
         ${study?'':`<button class="vai-mode" type="button" data-a="draw" aria-pressed="false"><span>🎨</span> Vẽ</button>`}
@@ -334,10 +322,10 @@ function open(id){
   if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')setTimeout(()=>{if(V.state==='off')vStart();},1500);
   el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>{if(cur.busy)cur.abort=true;cur.data.msgs=[];save();renderAll();toast(T('Đã xoá cuộc trò chuyện','Chat cleared'));};
-  if(study)q('prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur.data.prog=b.dataset.p;q('prog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();});
+  if(q('prog'))q('prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur.data.prog=b.dataset.p;q('prog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();});
   else{el.querySelector('[data-a=call]').onclick=startCall;
 }
-  if(!study){const db=el.querySelector('[data-a=draw]');db.onclick=()=>{cur.draw=!cur.draw;db.setAttribute('aria-pressed',String(cur.draw));cur.inp.placeholder=cur.draw?T('Tả bức ảnh bạn muốn Lumi vẽ...','Describe the picture you want Lumi to draw...'):T('Nhắn cho Lumi...','Message Lumi...');cur.inp.focus();};}
+  if(!study){const db=el.querySelector('[data-a=draw]');db.onclick=()=>{cur.draw=!cur.draw;db.setAttribute('aria-pressed',String(cur.draw));cur.inp.placeholder=cur.draw?T('Tả bức ảnh bạn muốn Altas vẽ...','Describe the picture you want Altas to draw...'):T('Nhắn cho Altas...','Message Altas...');cur.inp.focus();};}
   el.querySelector('[data-a=brain]').onclick=()=>{if(cur.busy)return;cur.setup=true;renderAll();};
   cur.inp.addEventListener('input',grow);
   cur.inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();submit();}});
@@ -381,9 +369,9 @@ window.addEventListener('vai-engine',()=>{if(!cur)return;{const bb=cur.el.queryS
 });
 function empty(){
   const study=cur.bot.hue==='study';
-  const sugs=study?['Giải thích 4 tiêu chí A–D môn Science MYP','Giải phương trình 2x² − 5x + 2 = 0','Chấm thử đoạn essay theo rubric','Lên dàn ý IA Math AA']:['Vẽ con mèo phi hành gia trên sao Hỏa','Kể chuyện cười đi','Hôm nay chán quá, nói chuyện với mình đi','Đố mình một câu đi','Gợi ý cuối tuần làm gì vui'];
+  const sugs=study?['Giải thích 4 tiêu chí A–D môn Science MYP','Giải phương trình 2x² − 5x + 2 = 0','Chấm thử đoạn essay theo rubric','Lên dàn ý IA Math AA']:['Giải phương trình 2x² − 5x + 2 = 0','Giải thích 4 tiêu chí A–D môn Science MYP','Vẽ con mèo phi hành gia trên sao Hỏa','Kể chuyện cười đi','Gợi ý cuối tuần làm gì vui'];
   const e=h(`<div class="vai-empty"><span class="vai-orb ${cur.bot.hue}"></span><h3>${study?T('Hôm nay học gì nào?','What are we studying today?'):T('Hế lô! Nay có gì vui không?','Heyy! What\'s up today?')}</h3>
-    <p>${study?T('Hỏi bài, hoặc dán bài viết để Altas chấm.','Ask a question, or paste your writing for Altas to mark.'):T('Nhắn gì cũng được, bấm 🎨 Vẽ để Lumi vẽ ảnh, hoặc Gọi Lumi để nói chuyện.','Say anything, press 🎨 Draw for a picture, or Call Lumi to talk.')}</p>
+    <p>${study?T('Hỏi bài, hoặc dán bài viết để Altas chấm.','Ask a question, or paste your writing for Altas to mark.'):T('Hỏi bài, nhắn gì cũng được, bấm 🎨 Vẽ để Altas vẽ ảnh, hoặc Gọi Altas để nói chuyện.','Ask about homework or anything, press 🎨 Draw for a picture, or Call Altas to talk.')}</p>
     <div class="vai-sugs">${sugs.map(s=>`<button type="button">${esc(s)}</button>`).join('')}</div></div>`);
   e.querySelectorAll('.vai-sugs button').forEach((b,i)=>b.onclick=()=>{cur.inp.value=b.textContent;submit();});
   return e;
@@ -419,19 +407,19 @@ function mediaBox(m){
       if(m.k==='vid')el.addEventListener('loadeddata',()=>el.play().catch(()=>{}),{once:true});
       return;}
     if(m.err){const p=h(`<div class="ph err ${m.k==='vid'?'v':''}"><div>${esc(m.err)}<br><br><button class="btn btn-ghost btn-sm" type="button"><span>↻</span> Tạo lại</button></div></div>`);p.querySelector('button').onclick=()=>gen();box.appendChild(p);return;}
-    box.appendChild(h(`<div class="ph ${m.k==='vid'?'v':''}"><div>${IMG.state==='loading'?T('Đang tải bộ vẽ ảnh... ','Downloading the drawing brain... ')+IMG.pct+'%':T('Lumi đang vẽ... ','Lumi is drawing... ')+(m.pct||0)+'%'}</div></div>`));};
+    box.appendChild(h(`<div class="ph ${m.k==='vid'?'v':''}"><div>${IMG.state==='loading'?T('Đang tải bộ vẽ ảnh... ','Downloading the drawing brain... ')+IMG.pct+'%':T('Altas đang vẽ... ','Altas is drawing... ')+(m.pct||0)+'%'}</div></div>`));};
   const gen=async(force)=>{
     m.src=null;m.err=null;
-    if(m.k!=='img'){m.err=T('Lumi chưa làm video được.','Lumi can\'t make videos yet.');save();show();return;}
-    if(BAD.test(m.p)){m.err=T('Lumi không vẽ nội dung này được. Thử ý khác nhé!','Lumi can\'t draw that. Try another idea!');save();show();return;}
+    if(m.k!=='img'){m.err=T('Altas chưa làm video được.','Altas can\'t make videos yet.');save();show();return;}
+    if(BAD.test(m.p)){m.err=T('Altas không vẽ nội dung này được. Thử ý khác nhé!','Altas can\'t draw that. Try another idea!');save();show();return;}
     if(!store.get('img-on')&&!force&&IMG.state!=='ready'&&IMG.state!=='loading'){ask_();return;}
     const g=await gpuInfo();if(!g.ok){m.err=T('Máy hoặc trình duyệt này chưa vẽ ảnh được.','This device or browser can\'t draw pictures yet.');show();return;}
     show();
-    try{const en=await englishPrompt(m.p);if(BAD.test(en))throw new Error('blocked');const blob=await imgGen(en,pct=>{m.pct=pct;const t=box.querySelector('.ph div');if(t)t.textContent=T('Lumi đang vẽ... ','Lumi is drawing... ')+pct+'%';});
+    try{const en=await englishPrompt(m.p);if(BAD.test(en))throw new Error('blocked');const blob=await imgGen(en,pct=>{m.pct=pct;const t=box.querySelector('.ph div');if(t)t.textContent=T('Altas đang vẽ... ','Altas is drawing... ')+pct+'%';});
       m.src=await toJpeg(blob);if(!m.src)m.err=T('Không vẽ được. Thử lại nhé.','Couldn\'t draw it. Try again.');}
-    catch(e){const c=String(e&&e.message||e);m.err=c==='blocked'?T('Ảnh vẽ ra không phù hợp nên Lumi đã ẩn đi. Thử ý khác nhé!','The picture wasn\'t suitable, so Lumi hid it. Try another idea!'):/memory|OOM|allocate|lost/i.test(c)?T('Máy không đủ bộ nhớ để vẽ. Đổi bộ não chat sang bản nhẹ hơn rồi thử lại.','Not enough memory to draw. Switch the chat brain to a lighter one and try again.'):T('Không vẽ được. Thử lại nhé.','Couldn\'t draw it. Try again.')+' ('+c.slice(0,50)+')';}
+    catch(e){const c=String(e&&e.message||e);m.err=c==='blocked'?T('Ảnh vẽ ra không phù hợp nên Altas đã ẩn đi. Thử ý khác nhé!','The picture wasn\'t suitable, so Altas hid it. Try another idea!'):/memory|OOM|allocate|lost/i.test(c)?T('Máy không đủ bộ nhớ để vẽ. Đổi bộ não chat sang bản nhẹ hơn rồi thử lại.','Not enough memory to draw. Switch the chat brain to a lighter one and try again.'):T('Không vẽ được. Thử lại nhé.','Couldn\'t draw it. Try again.')+' ('+c.slice(0,50)+')';}
     m.pct=0;save();show();scrollEnd();};
-  const ask_=()=>{box.innerHTML='';const c=h(`<div class="ph err"><div>${T('Lumi cần tải bộ vẽ ảnh khoảng 2,4 GB (chỉ 1 lần). Mỗi ảnh mất từ 30 giây đến vài phút, máy càng mạnh càng nhanh.','Lumi needs to download a drawing brain of about 2.4 GB (only once). Each picture takes 30 seconds to a few minutes; faster on stronger devices.')}<br><br><button class="btn btn-lime btn-sm" type="button">${T('Tải bộ vẽ ảnh','Download the drawing brain')}</button></div></div>`);c.querySelector('button').onclick=()=>gen(true);box.appendChild(c);};
+  const ask_=()=>{box.innerHTML='';const c=h(`<div class="ph err"><div>${T('Altas cần tải bộ vẽ ảnh khoảng 2,4 GB (chỉ 1 lần). Mỗi ảnh mất từ 30 giây đến vài phút, máy càng mạnh càng nhanh.','Altas needs to download a drawing brain of about 2.4 GB (only once). Each picture takes 30 seconds to a few minutes; faster on stronger devices.')}<br><br><button class="btn btn-lime btn-sm" type="button">${T('Tải bộ vẽ ảnh','Download the drawing brain')}</button></div></div>`);c.querySelector('button').onclick=()=>gen(true);box.appendChild(c);};
   const onImg=()=>{const t=box.querySelector('.ph div');if(t&&!m.src&&!m.err&&!m.pct&&IMG.state==='loading')t.textContent=T('Đang tải bộ vẽ ảnh... ','Downloading the drawing brain... ')+IMG.pct+'%';};
   window.addEventListener('vai-img',onImg);
   show();
@@ -441,7 +429,7 @@ function mediaBox(m){
 
 /* ---------- sending ---------- */
 function history(voice){
-  const lim=cur.bot.key==='altas'?7000:5000;const out=[];
+  const lim=6000;const out=[];
   const list=cur.data.msgs.filter(m=>!m.err&&!m.live&&m.t);
   const len=m=>Math.min(4000,m.t.length)+(m.ctx?m.ctx.length:0);
   /* keep the start of the history fixed between turns so the AI can reuse what it already read; drop old messages in big steps */
@@ -508,7 +496,7 @@ function abbrNote(text,bot){
   return out.length?'Abbreviations or slang in the latest message, for your understanding (do not explain them unless asked): '+out.join('; ')+'.':'';
 }
 
-/* ---------- Lumi lookups: Wikipedia + weather (only short keywords leave the device) ---------- */
+/* ---------- Altas lookups: Wikipedia + weather (only short keywords leave the device) ---------- */
 const WX={0:['trời quang','clear sky'],1:['ít mây','mainly clear'],2:['có mây','partly cloudy'],3:['nhiều mây','overcast'],45:['sương mù','fog'],48:['sương mù','fog'],51:['mưa phùn nhẹ','light drizzle'],53:['mưa phùn','drizzle'],55:['mưa phùn dày','dense drizzle'],61:['mưa nhỏ','light rain'],63:['mưa vừa','moderate rain'],65:['mưa to','heavy rain'],80:['mưa rào nhẹ','light showers'],81:['mưa rào','showers'],82:['mưa rào rất to','violent showers'],95:['dông','thunderstorm'],96:['dông kèm mưa đá','thunderstorm with hail'],99:['dông kèm mưa đá','thunderstorm with hail']};
 const jget=(u,ms=6000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
 function nowLine(){const d=new Date();return d.toLocaleString(EN()?'en-GB':'vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});}
@@ -522,7 +510,7 @@ const KB=[
  [/\btok\b|theory of knowledge/i,'TOK = Theory of Knowledge, a DP core course about how we know what we know. Assessed by the TOK exhibition (internal) and a 1,600-word essay on a prescribed title (external).'],
  [/\bee\b|extended essay/i,'EE = Extended Essay, an independent research paper in the IB DP, up to 4,000 words, with a supervisor and reflection sessions (RPPF).'],
  [/\bcas\b/i,'CAS = Creativity, Activity, Service: a DP core requirement of experiences over about 18 months, including a CAS project, recorded with reflections.'],
- [/\bnexus\b|the 7-?vault|courtdraft|thearena|sonicdeck|commshub|loopy|nexus city|last zone|rim rush|solaria|nexus legends/i,'Nexus is a free school super-app for students in Vietnam (website thenexusvn.github.io, can be installed like an app). Areas: The 7-Vault (two AI helpers: Altas the IB tutor and Lumi the fun friend who chats and draws), CourtDraft (create basketball games, split teams, invite friends), TheArena (online browser games with the whole school, including Nexus City open world, Last Zone battle royale and Nexus Legends 5v5), SonicDeck (music: cải lương, bolero, Vietnamese songs and international hits), CommsHub (topic chat channels for classes, clubs and teams), Loopy (shorts and long videos from schoolmates). One account for everything; only in-game items are paid (game shop, Nexus Infinity bundle).'],
+ [/\bnexus\b|the 7-?vault|courtdraft|thearena|sonicdeck|commshub|loopy|nexus city|last zone|rim rush|solaria|nexus legends/i,'Nexus is a free school super-app for students in Vietnam (website thenexusvn.github.io, can be installed like an app). Areas: The 7-Vault (two AI helpers: Altas the IB tutor and Altas the fun friend who chats and draws), CourtDraft (create basketball games, split teams, invite friends), TheArena (online browser games with the whole school, including Nexus City open world, Last Zone battle royale and Nexus Legends 5v5), SonicDeck (music: cải lương, bolero, Vietnamese songs and international hits), CommsHub (topic chat channels for classes, clubs and teams), Loopy (shorts and long videos from schoolmates). One account for everything; only in-game items are paid (game shop, Nexus Infinity bundle).'],
 ];
 function kbNote(text){const out=[];for(const [re,t] of KB)if(re.test(text)&&!out.includes(t))out.push(t);return out.length?'Reliable built-in knowledge for this question (trust it over your memory):\n'+out.slice(0,4).join('\n'):'';}
 function termOf(text){const t=String(text).trim();
@@ -568,7 +556,7 @@ async function weather(city){
 async function lookup(text,onStatus){
   if(store.get('lookup')===0||!navigator.onLine)return[];
   const term0=termOf(text);const pl=term0&&!WXQ.test(text)?{}:await plan(text);const out=[];
-  if(pl.weather){onStatus&&onStatus(T('Lumi đang xem thời tiết...','Lumi is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
+  if(pl.weather){onStatus&&onStatus(T('Altas đang xem thời tiết...','Altas is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
   const term=termOf(text);let got=!!term&&KB.some(([re])=>re.test(term));
   if(term&&!got){onStatus&&onStatus(T(cur.bot.name+' đang tra Wikipedia...',cur.bot.name+' is looking it up on Wikipedia...'));const r=await wiki(term);if(r){out.push(...r);got=true;}}
   if(pl.wiki&&!got){onStatus&&onStatus(T(cur.bot.name+' đang tra Wikipedia...',cur.bot.name+' is looking it up on Wikipedia...'));const r=await wiki(pl.wiki);if(r)out.push(...r);}
@@ -577,7 +565,7 @@ async function lookup(text,onStatus){
 
 async function ask(onText,voice,onStatus){
   const eng=await startEngine();if(!eng)throw new Error('nogpu');
-  const study=cur.bot.key==='altas';
+  const study=false;
   const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
   if(lastU&&lastU.ctx===undefined){const notes=[];
     if(voice){const t=lastU.t.toLowerCase(),d=cur.data;let role=null;
@@ -599,8 +587,9 @@ async function ask(onText,voice,onStatus){
     lastU.ctx=notes.length?'[Hidden note for you, not written by the user. '+notes.join('\n')+']':'';}
   else if(lastU&&lastU.src)srcs=lastU.src.map(x=>({title:x.t,url:x.u}));
   const msgs=history(voice);
+  const tut=!voice&&!!lastU&&/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|bài tập|homework|essay|rubric|tiêu chí|criteri|\b(IA|EE|TOK|MYP|DP|IGCSE)\b|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
-  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,frequency_penalty:study?0:0.4,presence_penalty:study?0:0.3,max_tokens:study?1500:(voice?(ask.maxT||130):600),extra_body:{enable_thinking:false}});
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.3:0.8,top_p:0.9,frequency_penalty:tut?0:0.4,presence_penalty:tut?0:0.3,max_tokens:voice?(ask.maxT||130):(tut?1500:600),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
@@ -614,7 +603,7 @@ async function submit(){
   if(!cur||cur.busy)return;
   let text=cur.inp.value.trim();if(!text)return;
   if(E.state!=='ready'){if(E.state!=='loading'){cur.setup=false;renderAll();}toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
-  if(cur.draw){cur.drawText=text;text=T('Vẽ giúp mình: ','Draw this for me: ')+text;cur.draw=false;const db=cur.el.querySelector('[data-a=draw]');if(db)db.setAttribute('aria-pressed','false');cur.inp.placeholder=T('Nhắn cho Lumi...','Message Lumi...');}
+  if(cur.draw){cur.drawText=text;text=T('Vẽ giúp mình: ','Draw this for me: ')+text;cur.draw=false;const db=cur.el.querySelector('[data-a=draw]');if(db)db.setAttribute('aria-pressed','false');cur.inp.placeholder=T('Nhắn cho Altas...','Message Altas...');}
   const um={r:'u',t:text};
   cur.inp.value='';grow();
   if(!cur.data.msgs.length)cur.msgs.innerHTML='';
@@ -623,7 +612,7 @@ async function submit(){
 }
 async function reply(){
   const am={r:'a',t:'',live:1};cur.data.msgs.push(am);
-  const b=bubble(am);b.querySelector('.b').innerHTML=`<span class="vai-dots"><i></i><i></i><i></i>&nbsp;${cur.bot.hue==='study'?T('Altas đang suy nghĩ...','Altas is thinking...'):T('Lumi đang gõ...','Lumi is typing...')}</span>`;
+  const b=bubble(am);b.querySelector('.b').innerHTML=`<span class="vai-dots"><i></i><i></i><i></i>&nbsp;${cur.bot.hue==='study'?T('Altas đang suy nghĩ...','Altas is thinking...'):T('Altas đang gõ...','Altas is typing...')}</span>`;
   cur.msgs.appendChild(b);scrollEnd(true);
   cur.busy=true;cur.abort=false;cur.send.textContent='■';cur.send.title=T('Dừng','Stop');
   const me=cur;let raf=0,full='',vis=0,streaming=true;
@@ -712,14 +701,14 @@ function f0(b,sr){let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];rms=Math.s
   for(let l=minL;l<=maxL;l++){let c=0,n1=0,n2=0;for(let i=0;i<b.length-l;i+=2){c+=b[i]*b[i+l];n1+=b[i]*b[i];n2+=b[i+l]*b[i+l];}const v=c/Math.sqrt(n1*n2+1e-9);if(v>best){best=v;bl=l;}}
   return best>0.75?sr/bl:0;}
 
-/* ---------- voice call (Lumi) ---------- */
+/* ---------- voice call (Altas) ---------- */
 let call=null;
 async function startCall(){
   if(E.state!=='ready'){cur.setup=false;renderAll();toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
   cur.data.addr=null;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const ov=h(`<div class="vai-voice" data-s="idle">
-    <div class="st" data-r="st">Lumi</div>
+    <div class="st" data-r="st">Altas</div>
     <button class="vai-big" type="button" aria-label="Bấm vào vòng tròn để nói"></button>
     <div class="sub" data-r="sub">Bấm vào vòng tròn để nói</div>
     <div class="row"><div class="vai-seg" data-r="vc"><button type="button" data-v="f">Giọng nữ</button><button type="button" data-v="m">Giọng nam</button></div><div class="vai-seg" data-r="lg"><button type="button" data-l="vi">Tiếng Việt</button><button type="button" data-l="en">English</button><button type="button" data-l="ko">한국어</button></div></div>
@@ -739,7 +728,7 @@ async function startCall(){
   hq.onclick=()=>{if(V.state==='ready'||V.state==='loading')return;if(V.state==='error'){V.state='off';}vStart();hqTxt();};
   if(store.get('voice-hq')&&V.state==='off')vStart();
   call={ov,SR,rec:null,muted:false,state:'idle',misses:0,offV:()=>window.removeEventListener('vai-voice',onV)};
-  const set=(s,line)=>{call.state=s;ov.dataset.s=s;st.textContent=s==='listen'?T('Đang nghe...','Listening...'):s==='think'?T('Đang nghĩ...','Thinking...'):s==='speak'?T('Đang nói...','Speaking...'):'Lumi';if(line!==undefined)sub.textContent=line;};
+  const set=(s,line)=>{call.state=s;ov.dataset.s=s;st.textContent=s==='listen'?T('Đang nghe...','Listening...'):s==='think'?T('Đang nghĩ...','Thinking...'):s==='speak'?T('Đang nói...','Speaking...'):'Altas';if(line!==undefined)sub.textContent=line;};
   call.set=set;
   /* listening: keep the mic open through short pauses; answer when the person is really done */
   const endDelay=t=>{t=t.trim().toLowerCase();
@@ -749,7 +738,7 @@ async function startCall(){
   const listen=()=>{
     if(!call||call.muted)return set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));
     if(!SR){set('idle',T('Trình duyệt này chưa hỗ trợ nghe giọng nói. Dùng Chrome hoặc Safari nhé.','This browser can\'t listen to speech yet. Try Chrome or Safari.'));return;}
-    clearTimeout(call.tm);let acc='',live='',done=false;set('listen',T('Nói xong thì chạm vòng tròn để Lumi trả lời ngay','Tap the circle when you are done'));pitchOn();
+    clearTimeout(call.tm);let acc='',live='',done=false;set('listen',T('Nói xong thì chạm vòng tròn để Altas trả lời ngay','Tap the circle when you are done'));pitchOn();
     const finish=()=>{if(done||!call)return;done=true;clearTimeout(call.tm);const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}
       const said=(acc+' '+live).replace(/\s+/g,' ').trim();if(said){call.misses=0;think(said,pitchGet());}else if(!call.muted&&call.state==='listen')set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));};
     call.finish=finish;
@@ -772,7 +761,7 @@ async function startCall(){
     cur.busy=true;cur.abort=false;
     stopSpeak();const go=()=>{if(call&&call.state==='speak')listen();};
     const male=cur.data.voice==='m';const q=SpeakQ(male,go);call.q=q;let talked=false;
-    const say=()=>{if(!talked){talked=true;set('speak',T('Lumi đang nói...','Lumi is talking...'));}};
+    const say=()=>{if(!talked){talked=true;set('speak',T('Altas đang nói...','Altas is talking...'));}};
     const filler=kind=>{if(q.n||q.stop)return;const f=fillerFor(kind,pitch);if(f){say();q.pushAudio(f);}};
     const ft=setTimeout(()=>filler('hmm'),550);
     const feed=(t,fin)=>{if(!call)return;const c=splitTags(t,true).clean.replace(/\[\[[^\]]*$/,'');if(c.trim()){if(q.said<c.length)say();q.feed(c,fin);}};
@@ -786,7 +775,7 @@ async function startCall(){
   };
   /* short "wait a sec" lines, made once per call with the natural voice */
   call.fill={};
-  const FILL={vi:{hmm:['Ừm...','À...'],check:{m:'Anh đợi em xíu nha, để em kiểm tra!',f:'Chị đợi em xíu nha, để em kiểm tra!',n:'Đợi Lumi xíu nha, để Lumi kiểm tra!'}},
+  const FILL={vi:{hmm:['Ừm...','À...'],check:{m:'Anh đợi em xíu nha, để em kiểm tra!',f:'Chị đợi em xíu nha, để em kiểm tra!',n:'Đợi Altas xíu nha, để Altas kiểm tra!'}},
     en:{hmm:['Hmm...','Oh...'],check:{n:'One sec, let me check that for you!'}},
     ko:{hmm:['음...','아, 잠깐만요.'],check:{n:'잠깐만요, 확인해 볼게요!'}}};
   const prepFill=()=>{const lg=clang();if(!vOn()||!call||(call.fillOk=call.fillOk||{})[lg])return;call.fillOk[lg]=1;const F=FILL[lg],male=cur.data.voice==='m';
@@ -809,8 +798,8 @@ async function startCall(){
   ov.querySelector('[data-a=mute]').onclick=e=>{call.muted=!call.muted;e.target.textContent=call.muted?T('Bật mic','Unmute'):T('Tắt mic','Mute');if(call.muted){const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}if(call.state==='listen')set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));}else if(call.state==='idle')listen();};
   ov.querySelector('[data-a=end]').onclick=endCall;
   // greet, then listen
-  set('speak',T('Alo! Lumi nghe nè 😄','Hey! Lumi here 😄'));
-  speak(clang()==='ko'?'안녕! 루미야. 오늘 무슨 일 있었어?':clang()==='en'?'Hey! Lumi here. Tell me what\'s up!':'Alo! Lumi nghe nè. Nay có gì kể Lumi nghe đi!',()=>{if(call&&call.state==='speak')listen();});
+  set('speak',T('Alo! Altas nghe nè 😄','Hey! Altas here 😄'));
+  speak(clang()==='ko'?'안녕! 알타스야. 오늘 무슨 일 있었어?':clang()==='en'?'Hey! Altas here. Tell me what\'s up!':'Alo! Altas nghe nè. Nay có gì kể Altas nghe đi!',()=>{if(call&&call.state==='speak')listen();});
   /* let the AI read the conversation now, while the greeting plays, so the first answer comes fast */
   if(!cur.busy){const lgN={vi:'Vietnamese',en:'English',ko:'Korean'}[clang()];
     const um={r:'u',t:'📞',hide:1,ctx:'[Hidden note: the user just started a voice call in '+lgN+'. Reply with exactly one short word to greet, like "Alo!" or "Hi!" and nothing else.]'};

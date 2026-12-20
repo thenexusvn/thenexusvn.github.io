@@ -1171,3 +1171,9 @@ Python helper scripts used during development:
 - Addressing: voice pitch from a parallel mic stream (`pitchOn`/`f0`/`pitchGet`, stored as `um.hz`); `ask()` adds an addressing note: elder cues ("bà đây", "cháu ơi", "ba của…") set `cur.data.addr` (bà/ông/chú/cô + cháu, reset per call); else male → anh/em, female → chị/em.
 - Altas also gets Wikipedia/weather lookups unless the message looks like maths. `plan()` stricter: real capital letters (`\p{Lu}`), fewer trigger words, no lookups for jokes/feelings.
 - Tested on the owner's PC with a simulated microphone: grandma test answered with "bà/cháu"; filler sound plays at once after the person finishes.
+
+## 7-Vault: one assistant named Altas (n1)
+- Owner asked to remove the separate tutor and merge everything into one AI named **Altas**. Internally it is still the former Lumi (`BOTS.lumi`, key `'lumi'`, storage `nexus-ai-lumi`), so its chats, voice call, drawing, lookups and natural voice carry over; `BOTS.atlas` aliases it and `open()` always opens `'lumi'`. The old tutor chat (`nexus-ai-altas`) is no longer shown.
+- One system prompt: friend personality + a STUDY MODE block (Đáp án / Cách làm / Mẹo ăn điểm, IB criteria, LaTeX, rubric marking, programme). Programme picker (MYP/DP/IGCSE/Khác) shown in the chat header.
+- `ask()`: `tut` (maths/homework/IB words, not in calls) → temperature 0.3, max 1500 tokens, no repetition penalties; otherwise 0.8 / 600.
+- Every user-visible "Lumi" in vault-ai.js is now "Altas" (Korean 알타스). Home page shows one card; index.html card text updated.
