@@ -520,9 +520,14 @@ function mediaBox(m){
 }
 
 /* ---------- sending ---------- */
+const TUT=/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|bài tập|homework|essay|rubric|tiêu chí|criteri|\b(IA|EE|TOK|MYP|DP|IGCSE)\b|solve|equation|calculate|derivative|integral|prove/i;
 function history(voice,study){
   const lim=6000;const out=[];
   const list=cur.data.msgs.filter(m=>!m.err&&!m.live&&m.t);
+  /* homework: send only this question (and the previous one if it was homework too). Older chat in the history made the small brains solve the wrong sum */
+  if(study&&list.length){const u=list[list.length-1],sys={role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog,true)};const o=[sys];
+    const pa=list[list.length-2],pu=list[list.length-3];if(pa&&pu&&pa.r==='a'&&pu.r==='u'&&TUT.test(pu.t))o.push({role:'user',content:pu.t.slice(0,2000)},{role:'assistant',content:pa.t.slice(0,2000)});
+    o.push({role:'user',content:(u.ctx?u.ctx+'\n\n':'')+u.t.slice(0,4000)});return o;}
   const len=m=>Math.min(4000,m.t.length)+(m.ctx?m.ctx.length:0);
   /* keep the start of the history fixed between turns so the AI can reuse what it already read; drop old messages in big steps */
   let st=Math.min(cur.hs||0,list.length);let tot=0;for(let i=st;i<list.length;i++)tot+=len(list[i]);
@@ -683,7 +688,7 @@ async function ask(onText,voice,onStatus){
     const kn=kbNote(lastU.t);if(kn)notes.push(kn);
     lastU.ctx=notes.length?'[Hidden note for you, not written by the user. '+notes.join('\n')+']':'';}
   else if(lastU&&lastU.src)srcs=lastU.src.map(x=>({title:x.t,url:x.u}));
-  const tut=!voice&&!!lastU&&/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|bài tập|homework|essay|rubric|tiêu chí|criteri|\b(IA|EE|TOK|MYP|DP|IGCSE)\b|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
+  const tut=!voice&&!!lastU&&TUT.test(lastU.t);
   const msgs=history(voice,tut);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0:0.15,presence_penalty:tut?0:0.1,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
@@ -931,7 +936,7 @@ function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(
 
 window.addEventListener('nexus-lang',()=>{if(cur){open(cur.cid,cur.side);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();
