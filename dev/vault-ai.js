@@ -348,7 +348,7 @@ function open(cid,side){
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
   cur={id,cid,bot,data,el,side:!!side,files:[],msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
-  if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')setTimeout(()=>{if(V.state==='off')vStart();},1500);
+  if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')vLater();
   el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>open(null,false);
   {const fi=q('file');el.querySelector('[data-a=plus]').onclick=()=>fi.click();fi.onchange=()=>{addFiles([...fi.files]);fi.value='';};
@@ -765,6 +765,8 @@ function vStart(){
   V.w.postMessage({type:'load',ep:'wasm'});
 }
 const vOn=()=>V.state==='ready';
+/* open the natural voice only when the AI brain is loaded and quiet, so both never load at once (that froze slower PCs) */
+function vLater(){clearTimeout(vLater.t);let calm=0;const tick=()=>{if(V.state!=='off')return;const quiet=E.state==='ready'&&!(cur&&cur.busy);calm=quiet?calm+1:0;if(calm>=3)return vStart();vLater.t=setTimeout(tick,1000);};vLater.t=setTimeout(tick,1000);}
 function vSay(text,lang,male,speed,steps){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5});});}
 function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
 function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();
