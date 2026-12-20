@@ -1116,3 +1116,4 @@ Python helper scripts used during development:
 - UI strings: Vietnamese source plus entries merged into `NexusI18n.D` at the top of vault-ai.js. Test hooks: `NexusVaultAI._dbg` (cur, md, splitTags, pickModel), `window.__vaiSkipGate=true` skips the sign-in gate for mocked tests.
 - Real AI answers were not tried (needs a Puter sign-in); UI, model pick, markdown/math, image tag and call screen were checked on /dev/ with a stubbed `puter.ai.chat`.
 - 20 Dec: owner renamed the study bot to "Altas" (all 'Atlas' in vault-ai.js, home card, whatsnew). ?v=20261220ai4.
+- 20 Dec: 'can't chat' fix: doSignIn() uses puter.auth.signIn({attempt_temp_user_creation:true}) (guest account, no signup), Send/Call also start sign-in from the click, signInErr() explains popup blocked / window closed / in-app browsers (Zalo, FB...), errors show their code. ?v=20261220ai5.

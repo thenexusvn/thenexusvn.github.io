@@ -102,10 +102,19 @@ async function pickModel(fam){
   best=best||FALLBACK[fam][0];modelCache[fam]=best;const o=store.get('models')||{};o.t=Date.now();o[fam]=best;store.set('models',o);return best;
 }
 const prettyModel=id=>String(id||'').replace(/^claude-/,'Claude ').replace(/-(\d+)-(\d+)$/,' $1.$2').replace(/-(\d+)$/,' $1').replace(/(opus|sonnet)/,s=>s[0].toUpperCase()+s.slice(1));
-function errText(e){const s=String((e&&(e.code||e.message||e.error&&e.error.message))||e||'');
+async function doSignIn(){/* call straight from a click: the sign-in window is a popup */
+  try{if(!window.puter||!window.puter.auth)await puter();if(signedIn())return null;await window.puter.auth.signIn({attempt_temp_user_creation:true});return null;}catch(e){return e||{};}}
+function signInErr(e){const c=String(e&&(e.error||e.code||e.message)||e||'');
+  if(!window.puter)return T('Chưa tải được AI. Kiểm tra mạng rồi thử lại.','Couldn\'t load the AI. Check your connection and try again.');
+  const inApp=/FBAN|FBAV|Instagram|Zalo|TikTok|Messenger|Line\//i.test(navigator.userAgent);
+  if(inApp)return T('Mở Nexus bằng Chrome hoặc Safari để bật AI (trình duyệt trong app này chặn cửa sổ đăng nhập).','Open Nexus in Chrome or Safari to turn on the AI (this in-app browser blocks the sign-in window).');
+  if(/popup/i.test(c))return T('Trình duyệt chặn cửa sổ đăng nhập. Cho phép cửa sổ bật lên (pop-up) cho trang này rồi bấm lại.','The browser blocked the sign-in window. Allow pop-ups for this site and press again.');
+  if(/closed|cancel/i.test(c))return T('Cửa sổ đăng nhập đã bị đóng. Bấm lại để thử nhé.','The sign-in window was closed. Press again to retry.');
+  return T('Chưa bật được AI. Bấm lại để thử.','Couldn\'t turn on the AI. Press again to retry.')+(c?' ('+c.slice(0,60)+')':'');}
+function errText(e){const s=String((e&&(e.code||e.message||(typeof e.error==='string'?e.error:e.error&&(e.error.message||e.error.code))))||e||'');
   if(/insufficient|402|funds|quota|limit/i.test(s))return T('Hết lượt miễn phí tháng này của tài khoản Puter.','This Puter account\'s free allowance for the month is used up.');
   if(/moderat|flagged|policy|safety/i.test(s))return T('Nội dung này không được phép. Thử mô tả khác nhé.','That content isn\'t allowed. Try a different description.');
-  return T('Không tạo được. Thử lại.','Couldn\'t make it. Try again.');}
+  return T('Không tạo được. Thử lại.','Couldn\'t make it. Try again.')+(s&&s!=='[object Object]'?' ('+s.slice(0,80)+')':'');}
 
 /* ---------- markdown + math ---------- */
 let katexP=null;
@@ -316,11 +325,9 @@ function gate(){
     <p class="muted">Đăng nhập Puter một lần (miễn phí) để dùng AI. Mỗi bạn có phần dùng miễn phí riêng mỗi tháng.</p>
     <button class="btn btn-lime" type="button">Bật AI miễn phí</button><p class="muted small" data-r="gs"></p></div>`);
   const b=g.querySelector('button'),st=g.querySelector('[data-r=gs]');
-  b.onclick=async()=>{b.disabled=true;
-    try{if(!window.puter){st.textContent=T('Đang tải AI...','Loading AI...');await puter();}
-      await window.puter.auth.signIn();}catch(_){}
-    b.disabled=false;
-    if(signedIn()){renderAll();cur.inp.focus();}else st.textContent=window.puter?'':T('Chưa tải được AI. Kiểm tra mạng rồi thử lại.','Couldn\'t load the AI. Check your connection and try again.');};
+  b.onclick=async()=>{b.disabled=true;if(!window.puter)st.textContent=T('Đang tải AI...','Loading AI...');
+    const e=await doSignIn();b.disabled=false;
+    if(signedIn()){renderAll();cur.inp.focus();}else st.textContent=signInErr(e);};
   if(!window.puter)puter().catch(()=>{st.textContent=T('Chưa tải được AI. Kiểm tra mạng rồi thử lại.','Couldn\'t load the AI. Check your connection and try again.');});
   return g;
 }
@@ -405,7 +412,7 @@ async function ask(onText,voice){
 async function submit(){
   if(!cur||cur.busy)return;
   let text=cur.inp.value.trim();if(!text&&!cur.img)return;
-  if(!signedIn()&&!window.__vaiSkipGate){renderAll();return;}
+  if(!signedIn()&&!window.__vaiSkipGate){const e=await doSignIn();if(!signedIn()){renderAll();const gs=cur.msgs.querySelector('[data-r=gs]');if(gs)gs.textContent=signInErr(e);return;}renderAll();}
   if(cur.mode==='img')text=T('Tạo ảnh: ','Make an image: ')+text;else if(cur.mode==='vid')text=T('Tạo video: ','Make a video: ')+text;
   const um={r:'u',t:text,img:cur.img?1:0,imgUrl:cur.img||undefined};
   cur.inp.value='';grow();cur.img=null;cur.att.hidden=true;cur.att.innerHTML='';
@@ -455,8 +462,8 @@ function fallbackTTS(text,done,male){
 
 /* ---------- voice call (Lumi) ---------- */
 let call=null;
-function startCall(){
-  if(!signedIn()&&!window.__vaiSkipGate){renderAll();return;}
+async function startCall(){
+  if(!signedIn()&&!window.__vaiSkipGate){const e=await doSignIn();if(!signedIn()){renderAll();const gs=cur.msgs.querySelector('[data-r=gs]');if(gs)gs.textContent=signInErr(e);return;}renderAll();}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const ov=h(`<div class="vai-voice" data-s="idle">
     <div class="st" data-r="st">Lumi</div>
