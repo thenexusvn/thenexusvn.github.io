@@ -1220,3 +1220,10 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - Owner saw the 2B brain answer every message with "..., vậy mà vậy? 😄" (it copied its own earlier replies) and "Ch". Reproduced on device in call mode.
 - Call prompt shortened (one VOICE CALL paragraph, "never repeat earlier replies"; addressing comes from the hidden note).
 - `history()`: small brains (min/mid) see at most 10 messages in chat, 8 in calls; the start moves in half-window steps so the KV cache is still reused most turns.
+
+## Vault AI q3 — calls cut off mid-sentence (2026-12-20)
+- Simulated calls on the owner's Mac (fake SpeechRecognition, real brain + real voice) since the built-in browser blocks the mic.
+- Barge-in was too eager: the mic hears Altas on speakers, STT mishears accents, the echo filter missed → Altas stopped itself. `startBarge`: 1.5 s grace, accents ignored when comparing with `call.spoken`, needs 3+ new words (5 if not final).
+- Voice worker (`vault-tts-worker.js?v=3`): priority queue `Q.hi`/`Q.lo` with a macrotask yield between jobs; fillers are `lo` (`vSay(...,lo)`), so replies no longer wait ~5 s behind filler synthesis.
+- `termOf`: "... tên" questions and elder pronouns (cô, chú, bác, ông, bà, cháu, con, ơi) are never looked up.
+- Finding: Balanced (2B) gives nonsense in calls ("Cô ấy tên là Lý Nhã Kỳ"); Strong (4B) answers naturally at ~12 tok/s on the Mac. `slowTip` now only fires below 6 tok/s.

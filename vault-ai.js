@@ -84,7 +84,7 @@ async function isCached(t){try{const wl=await webllm();return await wl.hasModelI
 function engineEvt(){window.dispatchEvent(new Event('vai-engine'));}
 /* once: if the big brain runs slowly on this computer (it then makes the whole computer lag), offer the lighter one */
 async function slowTip(){if(store.get('slowtip')||!cur||!E.eng||!['max','ultra'].includes(tierOf().k))return;
-  let s='';try{s=await E.eng.runtimeStatsText();}catch(_){return;}const d=parseFloat((s.match(/decoding:\s*([\d.]+)/)||[])[1]);if(!(d<15)||!cur)return;
+  let s='';try{s=await E.eng.runtimeStatsText();}catch(_){return;}const d=parseFloat((s.match(/decoding:\s*([\d.]+)/)||[])[1]);if(!(d<6)||!cur)return; /* only for really slow computers: the Balanced brain is much weaker in conversation */
   store.set('slowtip',1);const mid=TIERS.find(t=>t.k==='mid');const have=await isCached(mid).catch(()=>false);if(!cur)return;
   const tip=h(`<div class="vai-tip">${T('Bộ não Mạnh hơi nặng với máy này nên có thể làm máy bị đơ. Chuyển sang bản Vừa cho mượt và nhanh gấp đôi nhé?','The Strong brain is heavy for this computer and can make it freeze. Switch to Balanced for a smooth chat about twice as fast?')}${have?'':T(' (tải thêm 1,1 GB một lần)',' (one-time 1.1 GB download)')}<div><button type="button" data-k="mid">${T('Chuyển sang Vừa','Switch to Balanced')}</button><button type="button" data-k="no">${T('Giữ bản Mạnh','Keep Strong')}</button></div></div>`);
   tip.onclick=e=>{const b=e.target.closest('button');if(!b)return;tip.remove();if(b.dataset.k!=='mid'||!cur)return;store.set('tier','mid');startEngine(tierOf()).then(()=>{if(cur)renderAll();}).catch(()=>{});renderAll();};
@@ -617,7 +617,7 @@ function termOf(text){const t=String(text).trim();
   let m=t.match(/^(?:cho (?:mình|mk|tui|tôi|em) hỏi |hỏi xíu |ê |ủa )?(.{2,40}?)\s+(?:là gì|là ai|là sao|là cái gì|nghĩa là gì|có nghĩa là gì|viết tắt (?:của|là) gì)\s*(?:vậy|thế|z|v|ạ|ah|hả|ha)?\s*[?!.]*$/i)||t.match(/^(?:what(?:'s| is| are| does)|who(?:'s| is))\s+(.{2,40}?)(?:\s+mean| stand for)?\s*\??$/i);
   if(!m)return '';const x=m[1].replace(/^(the|a|an)\s+/i,'').trim();
   /* questions about the people in the chat ("bạn tên gì", "what is your name") are not things to look up */
-  if(!/["“”']/.test(t)&&/(^|[\s,])(bạn|bn|em|mày|cậu|mình|mk|tui|tôi|tao|anh|chị|altas|you|your|my|me|i|xin chào|chào|hello|hi)(?=$|[\s,])/i.test(x))return '';
+  if(!/["“”']/.test(t)&&(/(^|\s)tên$/i.test(x)||/(^|[\s,])(bạn|bn|em|mày|cậu|mình|mk|tui|tôi|tao|anh|chị|cô|chú|bác|ông|bà|cháu|con|ơi|altas|you|your|my|me|i|xin chào|chào|hello|hi)(?=$|[\s,])/i.test(x)))return '';
   return x;}
 const STOP=new Set(('ở tại hôm nay cách làm cho đội ơi ê ủa à ạ nhé nha nè đi vậy thế z v hả hử chứ ha hen nhỉ ko k không có là gì ai đâu nào sao bao nhiêu khi mấy thế nào như ntn kể cho mình mk tui tôi tao em anh chị bạn b mày nghe với vs về biết bt muốn hỏi xíu chút được dc đc cái con những các một của và với thì mà là the a an is are was were what who where when why how which do does did tell me about please can you know of in on for to').split(' '));
 function keywords(text){const w=String(text).replace(/[?!.,;:()"'“”…]/g,' ').split(/\s+/).filter(x=>x&&!STOP.has(x.toLowerCase())&&!Object.prototype.hasOwnProperty.call(ABBR,x.toLowerCase()));return w.slice(0,7).join(' ').slice(0,80);}
@@ -771,7 +771,7 @@ const V={w:null,state:'off',pct:0,ep:'',err:'',id:0,wait:{},ac:null,src:new Set(
 function vEvt(){window.dispatchEvent(new Event('vai-voice'));}
 function vStart(){
   clearTimeout(V.idleT);if(V.w)return;V.state='loading';V.pct=0;V.net=false;vEvt();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
-  V.w=new Worker(new URL('vault-tts-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
+  V.w=new Worker(new URL('vault-tts-worker.js?v=3',SCRIPT_SRC||location.href),{type:'module'});
   V.w.onmessage=e=>{const m=e.data||{};
     if(m.type==='progress'){V.pct=m.pct;V.net=!!m.net;vEvt();}
     else if(m.type==='ready'){V.state='ready';V.ep=m.ep;store.set('voice-hq',1);vEvt();}
@@ -782,7 +782,7 @@ function vStart(){
 const vOn=()=>V.state==='ready';
 /* give the memory back a while after a call ends */
 function vFree(){if(call||!V.w)return;try{V.w.terminate();}catch(_){}V.w=null;V.state='off';for(const k in V.wait){try{V.wait[k].no(new Error('freed'));}catch(_){}delete V.wait[k];}vEvt();}
-function vSay(text,lang,male,speed,steps){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5});});}
+function vSay(text,lang,male,speed,steps,lo){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5,lo:!!lo});});}
 function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
 function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();
   try{V.ac=V.ac||new (window.AudioContext||window.webkitAudioContext)();if(V.ac.state==='suspended')V.ac.resume();
@@ -846,11 +846,15 @@ async function startCall(){
   call={ov,SR,rec:null,muted:false,state:'idle',misses:0,offV:()=>window.removeEventListener('vai-voice',onV)};
   const words=t=>String(t).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
   const stopBarge=()=>{const b=call&&call.barge;if(!b)return;call.barge=null;b.off=true;try{b.r.abort();}catch(_){}};
-  const startBarge=()=>{if(!SR||!call||call.muted||call.barge)return;const b={off:false};call.barge=b;
+  const startBarge=()=>{if(!SR||!call||call.muted||call.barge)return;const b={off:false,t0:performance.now()};call.barge=b;
     const go=()=>{if(b.off||!call||call.state!=='speak')return;const r=new SR();b.r=r;r.lang={vi:'vi-VN',en:'en-US',ko:'ko-KR'}[clang()];r.interimResults=true;r.continuous=true;
-      r.onresult=e=>{if(b.off)return;const t=e.results[e.results.length-1][0].transcript;let w=words(t);
-        const said=new Set(words(call.spoken||''));let i=0;while(i<w.length&&said.has(w[i]))i++;w=w.slice(i); // drop Altas's own words heard back
-        if(w.length<2||w.filter(x=>said.has(x)).length/w.length>0.6)return;
+      r.onresult=e=>{if(b.off)return;if(performance.now()-b.t0<1500)return; // the first moment of Altas talking is mostly its own echo
+        const last=e.results[e.results.length-1],t=last[0].transcript;const flat=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+        let w=words(t).map(flat);const said=new Set(words(call.spoken||'').map(flat));let i=0;while(i<w.length&&said.has(w[i]))i++;w=w.slice(i); // drop Altas's own words heard back (accents ignored: the mic often mishears them)
+        const fresh=w.filter(x=>!said.has(x));
+        /* only a real interruption: 3+ new words that are not Altas's own (on speakers the mic hears Altas, which used to cut it off mid-sentence) */
+        if(fresh.length<3||fresh.length/w.length<0.65)return;if(!last.isFinal&&fresh.length<5)return;
+        w=words(t).slice(words(t).length-w.length);
         stopBarge();if(call.q)call.q.stop=true;if(cur&&cur.busy)cur.abort=true;stopSpeak();listen(w.join(' '));};
       r.onerror=()=>{};r.onend=()=>{if(!b.off&&call&&call.state==='speak')setTimeout(go,150);};
       try{r.start();}catch(_){}};
@@ -906,7 +910,7 @@ async function startCall(){
     en:{hmm:['Hmm...','Oh...'],check:{n:'One sec, let me check that for you!'}},
     ko:{hmm:['음...','아, 잠깐만요.'],check:{n:'잠깐만요, 확인해 볼게요!'}}};
   const prepFill=()=>{const lg=clang();if(!vOn()||!call||(call.fillOk=call.fillOk||{})[lg])return;call.fillOk[lg]=1;const F=FILL[lg],male=cur.data.voice==='m';
-    const mk=(k,t)=>{call.fill[lg+k]=vSay(t,lg,male,1.25,4).catch(()=>null);};
+    const mk=(k,t)=>{call.fill[lg+k]=vSay(t,lg,male,1.25,4,true).catch(()=>null);};
     F.hmm.forEach((t,i)=>mk('hmm'+i,t));for(const g in F.check)mk('check'+g,F.check[g]);};
   const fillerFor=(kind,hz)=>{if(!vOn())return null;const lg=clang();if(kind==='hmm')return call.fill[lg+'hmm'+(Math.random()<.5?0:1)]||null;
     const g=hz?(hz<165?'m':'f'):'n';return call.fill[lg+'check'+g]||call.fill[lg+'checkn']||null;};

@@ -84,7 +84,7 @@ async function isCached(t){try{const wl=await webllm();return await wl.hasModelI
 function engineEvt(){window.dispatchEvent(new Event('vai-engine'));}
 /* once: if the big brain runs slowly on this computer (it then makes the whole computer lag), offer the lighter one */
 async function slowTip(){if(store.get('slowtip')||!cur||!E.eng||!['max','ultra'].includes(tierOf().k))return;
-  let s='';try{s=await E.eng.runtimeStatsText();}catch(_){return;}const d=parseFloat((s.match(/decoding:\s*([\d.]+)/)||[])[1]);if(!(d<15)||!cur)return;
+  let s='';try{s=await E.eng.runtimeStatsText();}catch(_){return;}const d=parseFloat((s.match(/decoding:\s*([\d.]+)/)||[])[1]);if(!(d<6)||!cur)return; /* only for really slow computers: the Balanced brain is much weaker in conversation */
   store.set('slowtip',1);const mid=TIERS.find(t=>t.k==='mid');const have=await isCached(mid).catch(()=>false);if(!cur)return;
   const tip=h(`<div class="vai-tip">${T('Bộ não Mạnh hơi nặng với máy này nên có thể làm máy bị đơ. Chuyển sang bản Vừa cho mượt và nhanh gấp đôi nhé?','The Strong brain is heavy for this computer and can make it freeze. Switch to Balanced for a smooth chat about twice as fast?')}${have?'':T(' (tải thêm 1,1 GB một lần)',' (one-time 1.1 GB download)')}<div><button type="button" data-k="mid">${T('Chuyển sang Vừa','Switch to Balanced')}</button><button type="button" data-k="no">${T('Giữ bản Mạnh','Keep Strong')}</button></div></div>`);
   tip.onclick=e=>{const b=e.target.closest('button');if(!b)return;tip.remove();if(b.dataset.k!=='mid'||!cur)return;store.set('tier','mid');startEngine(tierOf()).then(()=>{if(cur)renderAll();}).catch(()=>{});renderAll();};

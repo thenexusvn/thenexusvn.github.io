@@ -83,5 +83,12 @@ async function say(text,lang,voice,speed,steps){
 let chain=Promise.resolve();
 self.onmessage=e=>{const m=e.data||{};
   if(m.type==='load'){load(m.ep).catch(err=>post({type:'error',msg:String(err&&err.message||err)}));return;}
-  if(m.type==='say'){chain=chain.then(async()=>{try{await load(m.ep);const t0=Date.now();const r=await say(m.text,m.lang||'vi',m.voice||'F1',Math.max(.7,Math.min(2,m.speed||1.05)),m.steps||5);post({type:'audio',id:m.id,pcm:r.pcm,sr:r.sr,ms:Date.now()-t0},[r.pcm.buffer]);}catch(err){post({type:'error',id:m.id,msg:String(err&&err.message||err)});}});}
+  if(m.type==='say'){(m.lo?Q.lo:Q.hi).push(m);pump();}
 };
+/* real replies go before background work (filler sounds), so Altas never waits behind them */
+const Q={hi:[],lo:[],busy:false};
+async function pump(){if(Q.busy)return;Q.busy=true;
+  /* the model runs without giving new messages a chance to arrive, so let them in before picking the next job */
+  while(await new Promise(r=>setTimeout(r,0)),Q.hi.length||Q.lo.length){const m=Q.hi.length?Q.hi.shift():Q.lo.shift();
+    try{await load(m.ep);const t0=Date.now();const r=await say(m.text,m.lang||'vi',m.voice||'F1',Math.max(.7,Math.min(2,m.speed||1.05)),m.steps||5);post({type:'audio',id:m.id,pcm:r.pcm,sr:r.sr,ms:Date.now()-t0},[r.pcm.buffer]);}catch(err){post({type:'error',id:m.id,msg:String(err&&err.message||err)});}}
+  Q.busy=false;}
