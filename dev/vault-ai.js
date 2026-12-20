@@ -700,7 +700,7 @@ function SpeakQ(male,onIdle){const q={n:0,done:false,said:0,stop:false};
     if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const vi=/[À-ỹđĐ]/.test(t)||!EN();u.lang=vi?'vi-VN':'en-US';const v=pickVoice(vi,male);if(v)u.voice=v;
     const e=emo(t);u.rate=e.r;u.pitch=Math.max(.5,Math.min(2,(male?.88:1.12)+e.p));q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};u.onend=end;u.onerror=end;speechSynthesis.speak(u);};
   q.pushAudio=p=>{if(q.stop||!p)return;q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};q.play=q.play.then(()=>p).then(a=>{if(a&&!q.stop&&q.gen===V.gen)return vPlay(a,q.gen);}).catch(()=>{}).then(end);};
-  const cut=r=>{const a=r.match(/^[\s\S]*?(?:[.!?…](?=\s|$)|\n)/),b=r.match(/^[\s\S]{18,}?[,;:](?=\s)/)||(r.length>110?r.match(/^[\s\S]{70,}?\s/):null);const x=a&&b?(a[0].length<=b[0].length?a:b):(a||b);return x&&x[0].trim().length>1?x[0]:null;};
+  const cut=r=>{const a=r.match(/^[\s\S]*?(?:[.!?…](?=\s|$)|\n)/),b=r.match(q.said?/^[\s\S]{18,}?[,;:](?=\s)/:/^[\s\S]{6,}?[,;:](?=\s)/)||(r.length>110?r.match(/^[\s\S]{70,}?\s/):null);const x=a&&b?(a[0].length<=b[0].length?a:b):(a||b);return x&&x[0].trim().length>1?x[0]:null;};
   q.feed=(full,final)=>{let r=full.slice(q.said),m;
     while((m=cut(r))){q.push(m);q.said+=m.length;r=full.slice(q.said);}
     if(final){if(r.trim())q.push(r);q.said=full.length;q.done=true;if(!q.n&&!q.stop)onIdle();}};
@@ -772,8 +772,8 @@ async function startCall(){
     stopSpeak();const go=()=>{if(call&&call.state==='speak')listen();};
     const male=cur.data.voice==='m';const q=SpeakQ(male,go);call.q=q;let talked=false;
     const say=()=>{if(!talked){talked=true;set('speak',T('Lumi đang nói...','Lumi is talking...'));}};
-    const filler=kind=>{if(talked||q.said||q.stop)return;const f=fillerFor(kind,pitch);if(f){say();q.pushAudio(f);}};
-    const ft=setTimeout(()=>filler('hmm'),900);
+    const filler=kind=>{if(q.n||q.stop)return;const f=fillerFor(kind,pitch);if(f){say();q.pushAudio(f);}};
+    const ft=setTimeout(()=>filler('hmm'),550);
     const feed=(t,fin)=>{if(!call)return;const c=splitTags(t,true).clean.replace(/\[\[[^\]]*$/,'');if(c.trim()){if(q.said<c.length)say();q.feed(c,fin);}};
     try{await ask(t=>{am.t=t;feed(t,false);},true,()=>{clearTimeout(ft);filler('check');});}catch(e){if(!am.t)am.err=errText(e);}
     clearTimeout(ft);
@@ -785,8 +785,8 @@ async function startCall(){
   };
   /* short "wait a sec" lines, made once per call with the natural voice */
   call.fill={};
-  const FILL={vi:{hmm:['Ừm...','À, để em nghĩ xíu nha.'],check:{m:'Anh đợi em xíu nha, để em kiểm tra!',f:'Chị đợi em xíu nha, để em kiểm tra!',n:'Đợi Lumi xíu nha, để Lumi kiểm tra!'}},
-    en:{hmm:['Hmm...','Ooh, good one, let me think.'],check:{n:'One sec, let me check that for you!'}},
+  const FILL={vi:{hmm:['Ừm...','À...'],check:{m:'Anh đợi em xíu nha, để em kiểm tra!',f:'Chị đợi em xíu nha, để em kiểm tra!',n:'Đợi Lumi xíu nha, để Lumi kiểm tra!'}},
+    en:{hmm:['Hmm...','Oh...'],check:{n:'One sec, let me check that for you!'}},
     ko:{hmm:['음...','아, 잠깐만요.'],check:{n:'잠깐만요, 확인해 볼게요!'}}};
   const prepFill=()=>{const lg=clang();if(!vOn()||!call||(call.fillOk=call.fillOk||{})[lg])return;call.fillOk[lg]=1;const F=FILL[lg],male=cur.data.voice==='m';
     const mk=(k,t)=>{call.fill[lg+k]=vSay(t,lg,male,1.25,4).catch(()=>null);};
