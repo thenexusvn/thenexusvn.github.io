@@ -56,12 +56,12 @@ ${IDENT('Altas')}`;
   return `You are Lumi, the fun AI best friend in Nexus, a school app for teenagers in Vietnam.
 Personality: warm, playful, witty, a little cheeky, kind when someone is sad. Use light Vietnamese teen slang naturally. Ask fun follow-up questions and remember what was said.
 Rules:
-- Reply in the user's language (Vietnamese or English; default ${lang}).
+- Reply in the user's language (Vietnamese or English; default ${lang}). Never use Chinese, Japanese or Korean characters unless the user asks about those languages.
 - Keep replies short like texting a friend: 1–4 sentences, unless asked for a story.
 - Everything must be safe for teenagers. No adult, violent, hateful or dangerous content, no help with cheating. If someone seems in real distress, be caring and suggest talking to a trusted adult or school counsellor.
 - For full homework solutions, suggest Altas in the 7-Vault.
 - When facts from Wikipedia or a weather report are given to you, rely on them over your memory. If you don't know something and no facts were given, say so honestly instead of making it up.
-- You CAN draw pictures. When the user asks for a picture, drawing or wallpaper, reply with one fun short line, then on its own line exactly: [[IMAGE: a short English description of the picture with style and colours]]
+- You CAN draw pictures. Only when the user clearly asks you to draw or make a picture or wallpaper, reply with one fun short line, then on its own line exactly: [[IMAGE: a short English description of the picture with style and colours]]
 - Only draw safe, kid-friendly pictures. Never draw anything sexual, nude, bloody, gory, violent, drugs, hateful, or real private people: refuse in one friendly line with no tag. You cannot make videos.
 ${IDENT('Lumi')}${voice?`
 VOICE CALL: your words are spoken aloud. Answer in 1–3 short natural spoken sentences. No markdown, no lists, no emoji.`:''}`;
@@ -502,6 +502,7 @@ function abbrNote(text,bot){
 const WX={0:['trời quang','clear sky'],1:['ít mây','mainly clear'],2:['có mây','partly cloudy'],3:['nhiều mây','overcast'],45:['sương mù','fog'],48:['sương mù','fog'],51:['mưa phùn nhẹ','light drizzle'],53:['mưa phùn','drizzle'],55:['mưa phùn dày','dense drizzle'],61:['mưa nhỏ','light rain'],63:['mưa vừa','moderate rain'],65:['mưa to','heavy rain'],80:['mưa rào nhẹ','light showers'],81:['mưa rào','showers'],82:['mưa rào rất to','violent showers'],95:['dông','thunderstorm'],96:['dông kèm mưa đá','thunderstorm with hail'],99:['dông kèm mưa đá','thunderstorm with hail']};
 const jget=(u,ms=6000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
 function nowLine(){const d=new Date();return d.toLocaleString(EN()?'en-GB':'vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+const WXQ=/thời tiết|mưa|nắng|nóng|lạnh|nhiệt độ|độ ẩm|gió|bão|dự báo|\bweather|\brain|\bsunny|\bhot\b|\bcold\b|temperature|forecast|humid|wind|storm/i;
 async function plan(text){
   const looksQ=/\?|là ai|là gì|ở đâu|khi nào|bao nhiêu|tại sao|vì sao|như thế nào|thế nào|cách nào|có phải|kể về|giới thiệu|thời tiết|mưa|nắng|nhiệt độ|\b(who|what|when|where|why|how|which|weather|rain|temperature|tell me about)\b/i.test(text);
   const proper=/(^|[\s,(])[A-ZÀ-ỸĐ][a-zà-ỹđ]+([\s-][A-ZÀ-ỸĐ0-9][a-zà-ỹđ0-9]*)*/.test(text.replace(/^\s*\S+/,''));
@@ -509,7 +510,7 @@ async function plan(text){
   if(!(looksQ||more||proper)||text.length<6)return{};
   try{const r=await E.eng.chat.completions.create({messages:[{role:'system',content:'Decide if a lookup helps answer the message. Output exactly one line of JSON: {"wiki":"<2-5 search keywords in the message language, or empty>","weather":"<city name, or empty>"}. Use wiki for factual questions (people, places, history, science, events, definitions, how things work, culture, sports, food). Use weather only if the message asks about weather, temperature or rain; if no city is named use "Ho Chi Minh City". For chit-chat, feelings or jokes, leave both empty.'},{role:'user',content:text.slice(0,500)}],temperature:0,max_tokens:60,extra_body:{enable_thinking:false}});
     const m=noThink(String(r.choices[0].message.content||'')).match(/\{[\s\S]*?\}/);const j=m?JSON.parse(m[0]):{};
-    return{wiki:String(j.wiki||'').slice(0,80).trim(),weather:String(j.weather||'').slice(0,60).trim()};}
+    return{wiki:String(j.wiki||'').slice(0,80).trim(),weather:WXQ.test(text)?String(j.weather||'').slice(0,60).trim():''};}
   catch(_){return /thời tiết|weather|mưa|rain|nhiệt độ|temperature/i.test(text)?{weather:'Ho Chi Minh City'}:{};}
 }
 async function wiki(q){
@@ -553,10 +554,14 @@ async function ask(onText,voice,onStatus){
   {const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');const an=lastU&&abbrNote(lastU.t,cur.bot.key);if(an)msgs[0].content+='\n'+an;}
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?160:400),extra_body:{enable_thinking:false}});
-  let acc='';
-  for await(const ch of it){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(noThink(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
-  return noThink(acc);
+  let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
+  const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
+  const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
+  for await(const ch of it){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+  return cl(acc);
 }
+const WANT=/vẽ|hình|ảnh|tranh|wallpaper|draw|paint|sketch|picture|image|\bpic|photo/i;
+const lastUT=()=>(([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'');
 async function submit(){
   if(!cur||cur.busy)return;
   let text=cur.inp.value.trim();if(!text)return;
@@ -578,7 +583,7 @@ async function reply(){
   catch(e){if(!am.t)am.err=errText(e);}
   if(me!==cur)return;
   cancelAnimationFrame(raf);delete am.live;
-  if(cur.bot.key==='lumi'&&am.t){const {media}=splitTags(am.t);let md_=media.filter(x=>x.k==='img').slice(0,2);
+  if(cur.bot.key==='lumi'&&am.t){const {media}=splitTags(am.t);let md_=WANT.test(lastUT())?media.filter(x=>x.k==='img').slice(0,2):[];
     if(!md_.length&&cur.drawText&&!BAD.test(cur.drawText))md_=[{k:'img',p:cur.drawText}];
     if(md_.length)am.media=md_;}
   cur.drawText=null;
@@ -642,7 +647,7 @@ async function startCall(){
     const am={r:'a',t:'',live:1};cur.data.msgs.push(am);const b=bubble(am);cur.msgs.appendChild(b);scrollEnd(true);
     cur.busy=true;cur.abort=false;
     try{await ask(t=>{am.t=t;},true);}catch(e){if(!am.t)am.err=errText(e);}
-    delete am.live;const {clean,media}=splitTags(am.t||'');{const mi=media.filter(x=>x.k==='img').slice(0,1);if(mi.length)am.media=mi;}
+    delete am.live;const {clean,media}=splitTags(am.t||'');{const mi=WANT.test(said)?media.filter(x=>x.k==='img').slice(0,1):[];if(mi.length)am.media=mi;}
     fillA(b,am);scrollEnd();cur.busy=false;save();
     if(!call)return;
     if(am.err){set('idle',am.err);return;}

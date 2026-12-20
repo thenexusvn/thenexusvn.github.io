@@ -1144,3 +1144,4 @@ Python helper scripts used during development:
 - `ask()` in vault-ai.js: looked-up facts are now appended to `msgs[0].content` (WebLLM allows only one system message, first). Before, Lumi failed with SystemMessageOrderError whenever Wikipedia/weather found something.
 - Altas card: removed the old "send homework photos" text (photo attach was removed); now "Hiểu từ viết tắt".
 - k4: facts prompt says 'theo Wikipedia' only for wiki facts, 'theo dự báo thời tiết' for weather.
+- k5: `ask()` strips Chinese/Japanese/Korean characters from replies unless the user's message is about those languages (`cl()`); Lumi prompt forbids them. `plan()` keeps a weather lookup only if the message matches `WXQ`. `[[IMAGE]]` tags start a drawing only if the user's message matches `WANT` (draw/vẽ/hình/ảnh…); drawing rule in the prompt says "only when clearly asked".
