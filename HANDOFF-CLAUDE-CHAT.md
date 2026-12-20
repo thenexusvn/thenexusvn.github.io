@@ -1215,3 +1215,8 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
   - Time note only when the question is about time/date (or in calls). Lookup note shortened, mentions only the matching source.
   - `loopy()`/`unloop()` stop "Đáp án: 8" repeat loops; repetition_penalty 1.05 in chat; temperature 0.7 chat / 0.2 study.
 - 10 ms pause per streamed chunk (WebLLM worker streaming is pull-based) so the GPU gets breaks.
+
+## Vault AI p8 — no more copy-paste replies (2026-12-20)
+- Owner saw the 2B brain answer every message with "..., vậy mà vậy? 😄" (it copied its own earlier replies) and "Ch". Reproduced on device in call mode.
+- Call prompt shortened (one VOICE CALL paragraph, "never repeat earlier replies"; addressing comes from the hidden note).
+- `history()`: small brains (min/mid) see at most 10 messages in chat, 8 in calls; the start moves in half-window steps so the KV cache is still reused most turns.

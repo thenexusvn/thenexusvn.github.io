@@ -534,7 +534,7 @@ function history(voice,study){
   let st=Math.min(cur.hs||0,list.length);let tot=0;for(let i=st;i<list.length;i++)tot+=len(list[i]);
   if(tot>lim){while(st<list.length-1&&tot>lim*.55){tot-=len(list[st]);st++;}}
   /* small brains copy their own earlier replies ("..., vậy mà vậy?" every time): show them only the last few turns, moving the start in steps so most turns still reuse the cache */
-  {const small=['min','mid'].includes(tierOf().k),maxN=voice?6:small?10:40;if(list.length-st>maxN)st=Math.max(st,list.length-Math.ceil(maxN/2));}
+  {const small=['min','mid'].includes(tierOf().k),maxN=voice?8:small?10:40;if(list.length-st>maxN)st=Math.max(st,list.length-Math.ceil(maxN/2));}
   cur.hs=st;
   for(let i=st;i<list.length;i++){const m=list[i],t=m.t.slice(0,4000);out.push({role:m.r==='u'?'user':'assistant',content:m.r==='u'?(m.ctx?m.ctx+'\n\n'+t:t):(m.raw||t)});}
   while(out.length&&out[0].role!=='user')out.shift();

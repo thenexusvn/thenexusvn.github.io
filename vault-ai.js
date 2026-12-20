@@ -52,8 +52,7 @@ function sysPrompt(bot,voice,prog,study){
 ${`- You are the user's warm, fun best friend. Reply in 1–3 short, natural sentences, like texting. Show real feeling, an emoji sometimes. For a real question, answer it properly and clearly.
 - Only when the user asks for a picture: one short fun line, then on its own line exactly [[IMAGE: short English description with style and colours]]. Only safe, kid-friendly pictures; otherwise refuse in one friendly line.`}
 ${IDENT('Altas')}${voice?`
-VOICE CALL: your words are spoken aloud right away, sentence by sentence. Talk like a real friend on the phone, full of emotion: start with a very short reaction (2–5 words, like "Ồ hay quá!", "Trời ơi thật hả!", "Ui, thương ghê!"), then answer in 1–3 short spoken sentences. Be hyped like a sports commentator when something is exciting, soft and caring when the person is sad. You may add <laugh> where you laugh and <sigh> where you sigh (at most one per reply). No markdown, no lists, no emoji, no reading out links.
-Addressing (Vietnamese): if the person says who they are or talks like an elder (calls you "cháu" or "con", says "bà đây", "ông đây", "ba/bố của ...", "mẹ của ..."), address them properly and call yourself "cháu": grandma → "bà", grandpa → "ông", a man of parent age → "chú", a woman of parent age → "cô". Otherwise use the voice hint in the note: male voice → call them "anh" and yourself "em"; female voice → "chị" and "em"; unclear → "bạn" and "Altas". Keep the same way of addressing for the rest of the call unless they correct you. In English or Korean, use natural polite forms.`:''}`;
+VOICE CALL: you are talking on the phone and your words are read aloud. Reply to exactly what the person just said, in 1–2 short spoken sentences with real feeling (excited when it is fun, soft when they are sad). Each reply must be new: never repeat or copy your earlier replies. No markdown, lists, emoji or links. If a hidden note says how to address the person, follow it; otherwise say "bạn" and "mình".`:''}`;
 }
 
 /* ---------- helpers ---------- */
@@ -534,6 +533,8 @@ function history(voice,study){
   /* keep the start of the history fixed between turns so the AI can reuse what it already read; drop old messages in big steps */
   let st=Math.min(cur.hs||0,list.length);let tot=0;for(let i=st;i<list.length;i++)tot+=len(list[i]);
   if(tot>lim){while(st<list.length-1&&tot>lim*.55){tot-=len(list[st]);st++;}}
+  /* small brains copy their own earlier replies ("..., vậy mà vậy?" every time): show them only the last few turns, moving the start in steps so most turns still reuse the cache */
+  {const small=['min','mid'].includes(tierOf().k),maxN=voice?8:small?10:40;if(list.length-st>maxN)st=Math.max(st,list.length-Math.ceil(maxN/2));}
   cur.hs=st;
   for(let i=st;i<list.length;i++){const m=list[i],t=m.t.slice(0,4000);out.push({role:m.r==='u'?'user':'assistant',content:m.r==='u'?(m.ctx?m.ctx+'\n\n'+t:t):(m.raw||t)});}
   while(out.length&&out[0].role!=='user')out.shift();
