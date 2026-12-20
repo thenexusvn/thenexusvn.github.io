@@ -145,7 +145,7 @@ const speakable=t=>splitTags(t).clean.replace(/\$\$?([^$]+)\$\$?/g,'$1').replace
 
 /* ---------- styles ---------- */
 const css=`
-#vaiRoot{--st1:#7ad7ff;--st2:#4d7cff;--fn1:#ff8fd8;--fn2:#9b6bff}
+#vaiRoot,.vai-voice{--st1:#7ad7ff;--st2:#4d7cff;--fn1:#ff8fd8;--fn2:#9b6bff}
 .vai-home{max-width:1040px;margin:0 auto;padding:6px 0 30px}
 .vai-home .lede{max-width:640px}
 .vai-picks{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
