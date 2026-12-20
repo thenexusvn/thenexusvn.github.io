@@ -1,6 +1,6 @@
 """Run before every publish: gives index.html (and dev/) a new build id and writes version.json,
 so open pages show the full-screen "There's an update" card. It also adds the note to whatsnew.json,
-which the home page shows under "What's new today" until the day ends (Vietnam time).
+which the home page shows under "What's new" for exactly 24 hours after the release.
 Usage: python3 tools/bump.py ["Vietnamese note"] ["English note"] [--chi-tiet "vi detail" "en detail"] [--anh whatsnew/pic.jpg] [--khong-moi]
 --khong-moi: do not add this release to What's new (for small internal fixes)."""
 import re,sys,time,json,os,datetime
@@ -16,13 +16,12 @@ for p in ['index.html','dev/index.html']:
     s=open(f).read();s=re.sub(r'<meta name="nexus-build" content="[^"]*">','<meta name="nexus-build" content="%s">'%b,s);open(f,'w').write(s)
 open(os.path.join(root,'version.json'),'w').write(json.dumps({'build':b,'note':note,'note_en':note_en},ensure_ascii=False)+'\n')
 if note and not skip:
-    vn=datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=7)
+    now=int(time.time()*1000)
     f=os.path.join(root,'whatsnew.json')
     try:items=json.load(open(f))
     except Exception:items=[]
-    keep=(vn-datetime.timedelta(days=2)).strftime('%Y-%m-%d')
-    items=[x for x in items if x.get('d','')>=keep]
-    it={'d':vn.strftime('%Y-%m-%d'),'tm':vn.strftime('%H:%M'),'vi':note,'en':note_en or note}
+    items=[x for x in items if now-x.get('at',0)<2*864e5]
+    it={'at':now,'vi':note,'en':note_en or note}
     if desc[0]:it['dvi'],it['den']=desc
     if img:it['img']='/'+img.lstrip('/')
     items.append(it)

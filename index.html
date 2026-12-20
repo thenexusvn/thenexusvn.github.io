@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261220072359">
+<meta name="nexus-build" content="20261220072918">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -802,7 +802,7 @@ const D={
 "Đổi màu xe. Nếu cảnh sát không thấy bạn, xoá truy nã":"Repaint the car. If the police can't see you, your wanted level is cleared","Độ động cơ":"Engine tune","Đội":"Team","Đội Sáng":"Light team","Đội Tối":"Dark team","Đội Tối thiếu 2 người nha":"The Dark team is 2 short","Đỡ":"Block","Đỡ 75% sát thương tới khi hết giáp":"Absorbs 75% of damage until it runs out","Đỡ đúng lúc! Đối thủ mất thăng bằng":"Perfect block! Your opponent is off balance",
 "Đứng gần cửa két 12 giây · bảo vệ đang tới":"Stay by the vault for 12 seconds · guards incoming","điểm vàng":"yellow marker","đầy đủ mọi kênh":"every channel","Ảnh bìa Block Royale":"Block Royale cover","Ảnh bìa Hoop Clash":"Hoop Clash cover","Ảnh bìa Neon Drift":"Neon Drift cover","Ảnh bìa Solaria":"Solaria cover","Ảnh bìa Pixel Tanks":"Pixel Tanks cover",
 "Ẩu đả đường phố":"Street brawl","Ẩu đả: hạ đối thủ":"Brawl: opponent","← 3 điểm":"← 3 points","←/→ hoặc A/D: lái":"←/→ or A/D: steer","↑/W: tăng tốc":"↑/W: accelerate","Chơi đơn":"Single player","Thể thao":"Sports","Cộng đồng":"Community","Ngôn ngữ":"Language",
-"Đang online":"Online now","Trận đang mở":"Open games","Chưa có trận nào":"No games yet","Tạo trận đầu tiên và rủ bạn bè vào đội.":"Create the first game and invite your friends.","Vault đang trống":"The Vault is empty","Tải bài điểm cao đầu tiên lên cho cả trường.":"Upload the first top-scoring paper for the whole school.","Nghe nhiều nhất trên SonicDeck:":"Most played on SonicDeck:","Có gì mới hôm nay":"What's new today","Hôm nay chưa có cập nhật mới.":"No updates yet today.",
+"Đang online":"Online now","Trận đang mở":"Open games","Chưa có trận nào":"No games yet","Tạo trận đầu tiên và rủ bạn bè vào đội.":"Create the first game and invite your friends.","Vault đang trống":"The Vault is empty","Tải bài điểm cao đầu tiên lên cho cả trường.":"Upload the first top-scoring paper for the whole school.","Nghe nhiều nhất trên SonicDeck:":"Most played on SonicDeck:","Có gì mới":"What's new","Mỗi cập nhật hiện 24 giờ":"Each update shows for 24 hours","Chưa có cập nhật mới trong 24 giờ qua.":"No updates in the last 24 hours.",
 "Gửi bài đạt từ 8.0 trở lên, dạng ảnh hoặc PDF, tối đa 700 KB.":"Submit papers scored 8.0 or higher as an image or PDF, up to 700 KB.","Tải bài lên The 7-Vault":"Upload to The 7-Vault","Tên bài":"Title","Môn":"Subject","Khối":"Grade","Kỳ thi":"Exam","Năm học":"School year","Điểm":"Score","Thang điểm":"Out of","File (ảnh hoặc PDF, tối đa 700 KB)":"File (image or PDF, up to 700 KB)","Đăng bài":"Post paper","Đang tải lên...":"Uploading...",
 "Che tên, số báo danh trước khi tải lên. Bài sẽ hiện ngay cho mọi người.":"Cover your name and candidate number before uploading. The paper shows up for everyone right away.","Tải về":"Download","Xoá bài của tôi":"Delete my paper","Xem":"View","Đang tải...":"Loading...","Không tìm thấy file.":"File not found.","Không mở được file. Thử lại sau.":"Could not open the file. Try again later.","Đã xoá bài":"Paper deleted",
 "Vault đang trống. Hãy là người đầu tiên tải bài lên.":"The Vault is empty. Be the first to upload a paper.","Nhập tên bài.":"Enter a title.","Chọn file ảnh hoặc PDF.":"Choose an image or PDF file.","Chỉ nhận ảnh hoặc PDF.":"Only images or PDFs.","File lớn hơn 700 KB. Hãy chụp ảnh nhẹ hơn hoặc nén PDF.":"The file is over 700 KB. Use a smaller photo or compress the PDF.","Điểm không hợp lệ.":"Invalid score.","Bộ nhớ trình duyệt đã đầy.":"Browser storage is full.","Bộ nhớ trình duyệt đã đầy":"Browser storage is full","Không tải lên được. Thử lại.":"Upload failed. Try again.","Đã đăng bài lên Vault":"Posted to the Vault",
@@ -938,8 +938,8 @@ return{t,setLang,get lang(){return lang;},D};
       </div>
     </div>
 
-    <div class="section-title"><h2>Có gì mới hôm nay</h2><span class="muted small" id="wnDate"></span></div>
-    <div class="wn" id="wnList"><div class="card wn-empty muted">Hôm nay chưa có cập nhật mới.</div></div>
+    <div class="section-title"><h2>Có gì mới</h2><span class="muted small">Mỗi cập nhật hiện 24 giờ</span></div>
+    <div class="wn" id="wnList"><div class="card wn-empty muted">Chưa có cập nhật mới trong 24 giờ qua.</div></div>
 
     <div class="card sharecard">
       <span class="sic"><svg class="i"><use href="#i-share"/></svg></span>
@@ -1831,17 +1831,15 @@ function renderHome(){const docs=ND.state.docs,ms=ND.state.matches;
 ND.on('online',renderHome);
 /* ===== HOME: what's new (only today's updates, Vietnam time) ===== */
 (function(){const WL=(v,e)=>(window.NexusI18n&&window.NexusI18n.lang==='en')?e:v;let items=[];
-  const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'});
-  function draw(){const box=$('#wnList');if(!box)return;const d=today(),list=items.filter(x=>x.d===d).sort((a,b)=>(b.tm||'').localeCompare(a.tm||''));
-    const dt=$('#wnDate');if(dt){const[y,m,dd]=d.split('-');dt.textContent=WL(dd+'/'+m+'/'+y,new Date(+y,m-1,+dd).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}));}
-    box.innerHTML='';if(!list.length){const e=document.createElement('div');e.className='card wn-empty muted';e.textContent=WL('Hôm nay chưa có cập nhật mới.','No updates yet today.');box.appendChild(e);return;}
+    function draw(){const box=$('#wnList');if(!box)return;const now=Date.now(),list=items.filter(x=>x.at&&now-x.at<864e5&&x.at<=now+6e4).sort((a,b)=>b.at-a.at);
+    box.innerHTML='';if(!list.length){const e=document.createElement('div');e.className='card wn-empty muted';e.textContent=WL('Chưa có cập nhật mới trong 24 giờ qua.','No updates in the last 24 hours.');box.appendChild(e);return;}
     for(const x of list){const c=document.createElement('div');c.className='card wn-it';const t=document.createElement('div');t.className='wn-tx';
-      const tm=document.createElement('span');tm.className='wn-tm num';tm.textContent=x.tm||'';const h=document.createElement('h3');h.textContent=WL(x.vi,x.en||x.vi);t.append(tm,h);
+      const tm=document.createElement('span');tm.className='wn-tm num';const dd=new Date(x.at),hm=dd.toLocaleTimeString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'}),dm=dd.toLocaleDateString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit'});tm.textContent=hm+' · '+dm;const h=document.createElement('h3');h.textContent=WL(x.vi,x.en||x.vi);t.append(tm,h);
       const dv=WL(x.dvi,x.den||x.dvi);if(dv){const p=document.createElement('p');p.className='muted small';p.textContent=dv;t.appendChild(p);}
       c.appendChild(t);if(x.img){const im=document.createElement('img');im.src=x.img;im.alt='';im.loading='lazy';im.addEventListener('click',()=>window.open(x.img,'_blank'));c.appendChild(im);}
       box.appendChild(c);}}
   async function load(){try{const r=await fetch('/whatsnew.json?t='+Date.now(),{cache:'no-store'});if(r.ok)items=await r.json();}catch(e){}draw();}
-  load();setInterval(load,10*60*1000);window.addEventListener('nexus-lang',draw);})();
+  load();setInterval(load,5*60*1000);setInterval(draw,60*1000);window.addEventListener('nexus-lang',draw);})();
 /* user box in the sidebar */
 function renderUser(){const u=me(),box=$('#userbox');box.innerHTML='';const row=document.createElement('div');row.className='row';
   if(u&&!u.anon){const b=document.createElement('b');b.textContent=u.name||'Bạn';{const m=/av=(a\d+)/.exec(u.photo||'');if(m&&window.nexusAvatarHTML){const t=document.createElement('span');t.innerHTML=window.nexusAvatarHTML(m[1]);b.prepend(t.firstChild);}}if(ND.admin){const k=document.createElement('span');k.className='admin-badge';k.textContent='♛ ADMIN';b.appendChild(k);}const out=document.createElement('a');out.href='#sign-in';out.textContent='Tài khoản';row.append(b,out);}
