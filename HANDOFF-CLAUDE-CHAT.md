@@ -1183,3 +1183,8 @@ Python helper scripts used during development:
 - Barge-in: while Altas speaks (`set('speak')`), `startBarge()` runs a second SpeechRecognition. It ignores Altas's own voice coming back through the speakers by comparing words with `call.spoken` (filler lines + reply so far): leading own words are dropped, and it needs ≥2 new words with ≤60 % overlap. Then it stops speech/generation and calls `listen(seed)` with the new words.
 - End of turn: 3 s of silence (4.5 s after a trailing connector like "thì/mà/ừm"); tap the circle to answer at once.
 - No lookups for questions about the assistant itself ("bạn tên gì", "what's your name"...); `qw` needs a capital letter mid-sentence. Facts note now says use them only if they directly answer, never mention them otherwise. Prompt: "Answer exactly what was asked".
+
+## 7-Vault: many chats (n3)
+- ☰ button (`data-a=side`) in the chat header opens a left drawer (`.vai-side`, `drawSide()`, `toggleSide()`, scrim closes it) listing chats newest first with title (first visible user message) and age (`ago()`); click opens it, 🗑 (shown on hover, always on touch) deletes (`chatDel`), ＋ Mới starts a new chat. The header ＋ Mới also starts a new chat instead of clearing.
+- Storage: index `nexus-ai-chats` = [{id,t,at}] (max 40), each chat in `nexus-ai-chat-<id>`, current in `nexus-ai-chat-cur`. `chatList()` migrates the old single chat `nexus-ai-lumi` once. `save()` now also keeps `hide`, `ctx`, `raw`, `hz`, `clang` so hidden call warm-ups stay hidden after reload and the exact history replays. `chatTouch()` adds a chat to the list only once it has a visible message. New chats copy programme/voice/language from the current chat.
+- `open(cid, side)` replaces `open(id)`; `cur.cid`, `cur.side`.

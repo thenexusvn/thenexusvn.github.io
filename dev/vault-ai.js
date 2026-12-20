@@ -199,6 +199,19 @@ const css=`
 .vai-orb.study{--g1:var(--st1);background:conic-gradient(from 200deg,var(--st1),var(--st2),#9ff3e0,var(--st1))}
 .vai-orb.fun{--g1:var(--fn1);background:conic-gradient(from 20deg,var(--fn1),var(--fn2),#ffd36e,var(--fn1))}
 .vai-orb.sm{width:34px;height:34px}
+.vai-chat{position:relative}
+.vai-burger{border:1px solid var(--line);background:var(--card);color:var(--fg);width:36px;height:34px;border-radius:10px;font-size:17px;cursor:pointer;line-height:1}
+.vai-side{position:absolute;z-index:30;top:0;bottom:0;left:0;width:min(300px,86%);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);transform:translateX(-110%);opacity:0;pointer-events:none;transition:transform .22s ease,opacity .22s ease;display:flex;flex-direction:column;overflow:hidden}
+.vai-chat.side-open .vai-side{transform:none;opacity:1;pointer-events:auto}
+.vai-scrim{position:absolute;inset:0;z-index:29;background:rgba(0,0,0,.35);display:none;border-radius:14px}.vai-chat.side-open .vai-scrim{display:block}
+.vai-side-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+.vai-side-new{border:0;border-radius:9px;padding:6px 10px;font:600 13px var(--body);cursor:pointer;background:var(--lime,#c6f432);color:#111}
+.vai-side-l{overflow:auto;padding:6px;display:grid;gap:2px;align-content:start}
+.vai-side-i{display:flex;align-items:center;border-radius:10px}.vai-side-i:hover,.vai-side-i.on{background:var(--raise)}
+.vai-side-i .go{flex:1;min-width:0;display:grid;gap:2px;text-align:left;background:none;border:0;color:var(--fg);padding:9px 10px;cursor:pointer;font:500 13.5px var(--body)}
+.vai-side-i .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vai-side-i .a{font-size:11.5px;color:var(--mfg)}
+.vai-side-i .del{background:none;border:0;cursor:pointer;padding:8px 10px;opacity:0;font-size:14px}.vai-side-i:hover .del,.vai-side-i .del:focus{opacity:.8}
+@media (pointer:coarse){.vai-side-i .del{opacity:.7}}
 .vai-chat{display:flex;flex-direction:column;height:calc(100dvh - 120px);min-height:460px;max-width:980px;margin:0 auto}
 .vai-top{display:flex;align-items:center;gap:10px;padding:0 0 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .vai-top .who{display:grid;line-height:1.2;margin-right:auto}.vai-top .who b{font:600 17px var(--display)}.vai-top .who small{color:var(--mfg);font-size:12px}
@@ -287,18 +300,24 @@ function home(){
         <span class="btn btn-lime">Bắt đầu</span>
       </button>
     </div></div>`));
-  root.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',()=>{location.hash='vault';open(b.dataset.bot);}));
+  root.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',()=>{location.hash='vault';open();}));
 }
 
 /* ---------- chat ---------- */
 let cur=null; // {id,bot,data,els,busy,abort}
-function open(id){
-  stopAll();
-  id='lumi';const bot=BOTS[id];const data=store.get(id)||{msgs:[],prog:'MYP'};
+function open(cid,side){
+  const prev=cur&&cur.data;stopAll();
+  const list=chatList();if(cid===undefined||cid==='lumi'||cid==='atlas')cid=store.get('chat-cur')||(list[0]&&list[0].id);if(cid&&!list.find(x=>x.id===cid)&&!store.get('chat-'+cid))cid=null;
+  if(cid===undefined||cid===null||cid==='')cid=null;
+  const fresh=!cid;if(fresh)cid=newChatId();store.set('chat-cur',cid);
+  const id='chat-'+cid;const bot=BOTS.lumi;const base=prev||store.get('chat-'+(list[0]&&list[0].id))||{};
+  const data=(!fresh&&store.get(id))||{msgs:[],prog:base.prog||'MYP',voice:base.voice,clang:base.clang};
   const study=bot.hue==='study';
   root.innerHTML='';
   const el=h(`<div class="vai-chat ${bot.hue}">
+    <aside class="vai-side" data-r="side"></aside><div class="vai-scrim" data-a="scrim"></div>
     <div class="vai-top">
+      <button class="vai-burger" type="button" data-a="side" title="Các cuộc trò chuyện" aria-label="Các cuộc trò chuyện">☰</button>
       <button class="btn btn-ghost btn-sm" type="button" data-a="back"><span>‹</span> Quay lại</button>
       <span class="vai-orb sm ${bot.hue}"></span>
       <div class="who"><b>${bot.name}</b><small data-r="model">Gia sư IB · Bạn thân</small></div>
@@ -319,10 +338,12 @@ function open(id){
   </div>`);
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
-  cur={id,bot,data,el,msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
+  cur={id,cid,bot,data,el,side:!!side,msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
   if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')setTimeout(()=>{if(V.state==='off')vStart();},1500);
   el.querySelector('[data-a=back]').onclick=home;
-  el.querySelector('[data-a=new]').onclick=()=>{if(cur.busy)cur.abort=true;cur.data.msgs=[];save();renderAll();toast(T('Đã xoá cuộc trò chuyện','Chat cleared'));};
+  el.querySelector('[data-a=new]').onclick=()=>open(null,false);
+  el.querySelector('[data-a=side]').onclick=()=>toggleSide();el.querySelector('[data-a=scrim]').onclick=()=>toggleSide(false);
+  if(cur.side){el.classList.add('side-open');drawSide();}
   if(q('prog'))q('prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur.data.prog=b.dataset.p;q('prog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();});
   el.querySelector('[data-a=call]').onclick=startCall;
   if(!study){const db=el.querySelector('[data-a=draw]');db.onclick=()=>{cur.draw=!cur.draw;db.setAttribute('aria-pressed',String(cur.draw));cur.inp.placeholder=cur.draw?T('Tả bức ảnh bạn muốn Altas vẽ...','Describe the picture you want Altas to draw...'):T('Nhắn cho Altas...','Message Altas...');cur.inp.focus();};}
@@ -334,7 +355,26 @@ function open(id){
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>cur&&cur.inp.focus(),50);
 }
 function grow(){const t=cur.inp;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px';}
-function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);}
+function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,clang:cur.data.clang,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,hide:m.hide?1:undefined,ctx:m.ctx,raw:m.raw,hz:m.hz,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);chatTouch(cur.cid,d);}
+/* ---------- many chats ---------- */
+function chatList(){let l=store.get('chats');if(Array.isArray(l))return l;l=[];const old=store.get('lumi');
+  if(old&&old.msgs&&old.msgs.length){const id='c'+Date.now().toString(36);store.set('chat-'+id,old);l.push({id,t:chatTitle(old),at:Date.now()});}
+  store.set('chats',l);return l;}
+function chatTitle(d){const u=(d.msgs||[]).find(m=>m.r==='u'&&!m.hide&&m.t);return u?u.t.replace(/\s+/g,' ').slice(0,48):T('Cuộc trò chuyện mới','New chat');}
+function chatTouch(id,d){if(!id)return;const l=chatList();let e=l.find(x=>x.id===id);const real=(d.msgs||[]).some(m=>!m.hide);
+  if(!e){if(!real)return;e={id};l.unshift(e);}e.t=chatTitle(d);e.at=Date.now();l.sort((a,b)=>b.at-a.at);store.set('chats',l.slice(0,40));
+  l.slice(40).forEach(x=>{try{localStorage.removeItem('nexus-ai-chat-'+x.id);}catch(_){}});if(cur&&cur.side)drawSide();}
+function newChatId(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function chatDel(id){const l=chatList().filter(x=>x.id!==id);store.set('chats',l);try{localStorage.removeItem('nexus-ai-chat-'+id);}catch(_){}
+  if(cur&&cur.cid===id){const keep=cur.side;open(l[0]?l[0].id:null,keep);}else drawSide();toast(T('Đã xoá cuộc trò chuyện','Chat deleted'));}
+function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return T('vừa xong','just now');if(m<60)return m+T(' phút',' min');const h=Math.round(m/60);if(h<24)return h+T(' giờ',' h');const d=Math.round(h/24);return d+T(' ngày',' d');}
+function drawSide(){if(!cur)return;const box=cur.el.querySelector('[data-r=side]');if(!box)return;const l=chatList();
+  box.innerHTML=`<div class="vai-side-h"><b>${T('Các cuộc trò chuyện','Chats')}</b><button type="button" class="vai-side-new" data-a="snew">＋ ${T('Mới','New')}</button></div>
+  <div class="vai-side-l">${l.length?l.map(x=>`<div class="vai-side-i${x.id===cur.cid?' on':''}" data-id="${esc(x.id)}"><button type="button" class="go"><span class="t">${esc(x.t)}</span><span class="a">${ago(x.at)}</span></button><button type="button" class="del" data-del="${esc(x.id)}" title="${T('Xoá','Delete')}" aria-label="${T('Xoá','Delete')}">🗑</button></div>`).join(''):`<p class="muted small" style="padding:8px">${T('Chưa có cuộc trò chuyện nào.','No chats yet.')}</p>`}</div>`;
+  box.querySelector('[data-a=snew]').onclick=()=>open(null,false);
+  box.querySelectorAll('.vai-side-i').forEach(it=>{it.querySelector('.go').onclick=()=>{if(it.dataset.id!==cur.cid)open(it.dataset.id,false);else toggleSide(false);};
+    it.querySelector('.del').onclick=e=>{e.stopPropagation();chatDel(it.dataset.id);};});}
+function toggleSide(on){if(!cur)return;cur.side=on===undefined?!cur.side:on;cur.el.classList.toggle('side-open',cur.side);if(cur.side)drawSide();}
 function scrollEnd(force){const m=cur.msgs;if(force||m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight;}
 function renderAll(){
   const m=cur.msgs;m.innerHTML='';
@@ -825,7 +865,7 @@ function stopAll(){endCall();stopSpeak();if(cur){cur.abort=true;cur=null;}}
 /* ---------- boot ---------- */
 function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(g=>{if(!g.ok)return;isCached(tierOf()).then(c=>{if(c&&E.state==='off')startEngine().catch(()=>{});});});}
 
-window.addEventListener('nexus-lang',()=>{if(cur){const id=cur.id;open(id);}else home();});
+window.addEventListener('nexus-lang',()=>{if(cur){open(cur.cid,cur.side);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
 window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
 home();

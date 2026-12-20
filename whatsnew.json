@@ -98,5 +98,10 @@
   "at": 1797770010246,
   "vi": "Altas: chen ngang được khi đang nói, chờ bạn ngừng 3 giây, trả lời đúng câu hỏi",
   "en": "Altas: interrupt it while it talks, waits for 3 s of silence, answers only what you ask"
+ },
+ {
+  "at": 1797770200101,
+  "vi": "Altas có nhiều cuộc trò chuyện: bấm ☰ để mở, ＋ để thêm, 🗑 để xoá",
+  "en": "Altas keeps many chats: tap ☰ to open, ＋ to add, 🗑 to delete"
  }
 ]
