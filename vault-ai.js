@@ -1,5 +1,5 @@
 /* The 7-Vault AI: two assistants, Altas (IB study tutor) and Lumi (fun friend: images, video, voice calls).
-   AI runs on the owner's own small server (ai-server/ on Vercel, Gemini key kept there). Its address is window.NEXUS_AI_URL (firebase-config.js).
+   AI runs on the owner's own small server (ai-server/ on Vercel, key kept there). Its address is window.NEXUS_AI_URL (firebase-config.js).
    Each request carries the visitor's Firebase ID token (every visitor has one, anonymous if not signed in).
    Entry: window.NexusVaultAI. Mounts into #vaiRoot inside the vault view. Chats are kept in localStorage 'nexus-ai-<bot>'. */
 (function(){
@@ -27,7 +27,7 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Đang tải AI...":"Loading AI...","Chưa tải được AI. Kiểm tra mạng rồi thử lại.":"Couldn't load the AI. Check your connection and try again.",
 "Đang vẽ ảnh...":"Drawing the image...","Đang làm video, chờ khoảng 1 phút...":"Making the video, about 1 minute...","Ảnh đã hết hạn":"The image has expired","Video đã hết hạn":"The video has expired",
 "Không tạo được. Thử lại.":"Couldn't make it. Try again.","Hết lượt miễn phí tháng này của tài khoản Puter.":"This Puter account's free allowance for the month is used up.","Nội dung này không được phép. Thử mô tả khác nhé.":"That content isn't allowed. Try a different description.",
-"AI có thể sai. Kiểm tra lại các bước quan trọng.":"AI can make mistakes. Double-check important steps.",
+"AI có thể sai. Kiểm tra lại các bước quan trọng.":"AI can make mistakes. Double-check important steps.","AI có thể sai. Đừng gửi thông tin cá nhân như địa chỉ, số điện thoại, mật khẩu.":"AI can make mistakes. Don't share personal info like your address, phone number or passwords.",
 "Trình duyệt này chưa hỗ trợ nghe giọng nói. Dùng Chrome hoặc Safari nhé.":"This browser can't listen to speech yet. Try Chrome or Safari.","Cần cho phép micro để gọi.":"Allow the microphone to call.",
 "Chương trình":"Programme","Khác":"Other","Đã xoá cuộc trò chuyện":"Chat cleared",
 "Giải thích 4 tiêu chí A–D môn Science MYP":"Explain the 4 MYP Science criteria A–D","Giải bài trong ảnh từng bước":"Solve the problem in my photo step by step","Chấm thử đoạn essay theo rubric":"Mark my essay paragraph against the rubric","Lên dàn ý IA Math AA":"Outline a Math AA IA",
@@ -222,7 +222,7 @@ function open(id){
     <div class="vai-top">
       <button class="btn btn-ghost btn-sm" type="button" data-a="back"><span>‹</span> Quay lại</button>
       <span class="vai-orb sm ${bot.hue}"></span>
-      <div class="who"><b>${bot.name}</b><small data-r="model">${study?'Gia sư IB · MYP · DP':'Bạn thân vui tính'}${cur0model()}</small></div>
+      <div class="who"><b>${bot.name}</b><small data-r="model">${study?'Gia sư IB · MYP · DP':'Bạn thân vui tính'}</small></div>
       ${study?`<div class="vai-seg" role="group" aria-label="Chương trình" data-r="prog">${['MYP','DP','IGCSE','Khác'].map(p=>`<button type="button" data-p="${p}" aria-pressed="${data.prog===p}">${p}</button>`).join('')}</div>`:`<button class="vai-call" type="button" data-a="call"><span>📞</span> Gọi Lumi</button>`}
       <button class="btn btn-ghost btn-sm" type="button" data-a="new" title="Cuộc trò chuyện mới"><span>＋</span> Mới</button>
     </div>
@@ -236,7 +236,7 @@ function open(id){
       </div>
       <input type="file" accept="image/*" data-r="file" hidden>
     </div>
-    <div class="vai-note">AI có thể sai. Kiểm tra lại các bước quan trọng.</div>
+    <div class="vai-note">AI có thể sai. Đừng gửi thông tin cá nhân như địa chỉ, số điện thoại, mật khẩu.</div>
   </div>`);
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
@@ -255,7 +255,6 @@ function open(id){
   renderAll();
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>cur&&cur.inp.focus(),50);
 }
-function cur0model(){const m=store.get('model');return m?' · '+esc(m):'';}
 function grow(){const t=cur.inp;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px';}
 function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);}
 function attach(f){if(!/^image\//.test(f.type))return;const r=new FileReader();r.onload=()=>{shrink(r.result,1600).then(u=>{cur.img=u;cur.att.hidden=false;cur.att.innerHTML='';const im=new Image();im.src=u;const x=h(`<button class="vai-ib" type="button" title="Bỏ ảnh" aria-label="Bỏ ảnh">✕</button>`);x.onclick=()=>{cur.img=null;cur.att.hidden=true;cur.att.innerHTML='';};cur.att.append(im,x);});};r.readAsDataURL(f);}
@@ -322,7 +321,6 @@ function payload(voice){
 async function ask(onText,voice){
   const ctl=new AbortController();cur.ctl=ctl;
   const r=await api('/api/chat',payload(voice),ctl.signal);
-  const mdl=r.headers.get('X-Model');if(mdl&&cur){store.set('model',mdl);const el=cur.el.querySelector('[data-r=model]');if(el)el.textContent=(cur.bot.hue==='study'?T('Gia sư IB','IB tutor'):T('Bạn thân','Best friend'))+' · '+mdl;}
   const rd=r.body.getReader(),dec=new TextDecoder();let acc='';
   try{for(;;){if(cur&&cur.abort){ctl.abort();break;}const{value,done}=await rd.read();if(done)break;acc+=dec.decode(value,{stream:true});
     if(acc.startsWith('\u0000blocked'))throw apiErr(200,{error:'blocked'});onText(acc);}}

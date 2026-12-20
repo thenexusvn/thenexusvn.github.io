@@ -1,6 +1,6 @@
 // POST /api/chat  {bot:'altas'|'lumi', voice, prog, lang, messages:[{r:'u'|'a', t, img?:dataURL}]}
 // Answers as a plain-text stream. Header X-Model names the model used.
-import { KEY, cors, json, userOf, allow, pickModels, gfetch, pretty } from './_lib.js';
+import { KEY, cors, json, userOf, allow, pickModels, gfetch } from './_lib.js';
 import { altas, lumi } from './_prompts.js';
 
 export function OPTIONS(req) { return new Response(null, { status: 204, headers: cors(req) }); }
@@ -73,5 +73,5 @@ export async function POST(req) {
       ctl.close();
     },
   });
-  return new Response(stream, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Model': pretty(model), ...cors(req) } });
+  return new Response(stream, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...cors(req) } });
 }
