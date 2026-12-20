@@ -149,6 +149,15 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .stats div{display:grid;gap:2px}
 .stats span{color:var(--mfg);font-size:12.5px}
 .stats strong{font:600 26px var(--display)}
+.wn{display:grid;gap:12px}
+.wn-it{display:flex;gap:16px;padding:16px 18px;align-items:flex-start}
+.wn-it .wn-tx{flex:1;min-width:0;display:grid;gap:4px}
+.wn-it .wn-tm{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--lime)}
+.wn-it h3{font-size:16px;margin:0}
+.wn-it p{margin:0}
+.wn-it img{width:180px;max-width:38%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;cursor:zoom-in;flex:none}
+.wn-empty{padding:16px 18px}
+@media(max-width:600px){.wn-it{flex-direction:column}.wn-it img{width:100%;max-width:none}}
 .zones{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .zone{padding:20px;display:grid;gap:10px;align-content:start;transition:border-color .15s,background .15s}
 .zone:hover{border-color:rgba(255,255,255,.18);background:var(--raise)}
@@ -793,7 +802,7 @@ const D={
 "Đổi màu xe. Nếu cảnh sát không thấy bạn, xoá truy nã":"Repaint the car. If the police can't see you, your wanted level is cleared","Độ động cơ":"Engine tune","Đội":"Team","Đội Sáng":"Light team","Đội Tối":"Dark team","Đội Tối thiếu 2 người nha":"The Dark team is 2 short","Đỡ":"Block","Đỡ 75% sát thương tới khi hết giáp":"Absorbs 75% of damage until it runs out","Đỡ đúng lúc! Đối thủ mất thăng bằng":"Perfect block! Your opponent is off balance",
 "Đứng gần cửa két 12 giây · bảo vệ đang tới":"Stay by the vault for 12 seconds · guards incoming","điểm vàng":"yellow marker","đầy đủ mọi kênh":"every channel","Ảnh bìa Block Royale":"Block Royale cover","Ảnh bìa Hoop Clash":"Hoop Clash cover","Ảnh bìa Neon Drift":"Neon Drift cover","Ảnh bìa Solaria":"Solaria cover","Ảnh bìa Pixel Tanks":"Pixel Tanks cover",
 "Ẩu đả đường phố":"Street brawl","Ẩu đả: hạ đối thủ":"Brawl: opponent","← 3 điểm":"← 3 points","←/→ hoặc A/D: lái":"←/→ or A/D: steer","↑/W: tăng tốc":"↑/W: accelerate","Chơi đơn":"Single player","Thể thao":"Sports","Cộng đồng":"Community","Ngôn ngữ":"Language",
-"Đang online":"Online now","Trận đang mở":"Open games","Chưa có trận nào":"No games yet","Tạo trận đầu tiên và rủ bạn bè vào đội.":"Create the first game and invite your friends.","Vault đang trống":"The Vault is empty","Tải bài điểm cao đầu tiên lên cho cả trường.":"Upload the first top-scoring paper for the whole school.","Nghe nhiều nhất trên SonicDeck:":"Most played on SonicDeck:",
+"Đang online":"Online now","Trận đang mở":"Open games","Chưa có trận nào":"No games yet","Tạo trận đầu tiên và rủ bạn bè vào đội.":"Create the first game and invite your friends.","Vault đang trống":"The Vault is empty","Tải bài điểm cao đầu tiên lên cho cả trường.":"Upload the first top-scoring paper for the whole school.","Nghe nhiều nhất trên SonicDeck:":"Most played on SonicDeck:","Có gì mới hôm nay":"What's new today","Hôm nay chưa có cập nhật mới.":"No updates yet today.",
 "Gửi bài đạt từ 8.0 trở lên, dạng ảnh hoặc PDF, tối đa 700 KB.":"Submit papers scored 8.0 or higher as an image or PDF, up to 700 KB.","Tải bài lên The 7-Vault":"Upload to The 7-Vault","Tên bài":"Title","Môn":"Subject","Khối":"Grade","Kỳ thi":"Exam","Năm học":"School year","Điểm":"Score","Thang điểm":"Out of","File (ảnh hoặc PDF, tối đa 700 KB)":"File (image or PDF, up to 700 KB)","Đăng bài":"Post paper","Đang tải lên...":"Uploading...",
 "Che tên, số báo danh trước khi tải lên. Bài sẽ hiện ngay cho mọi người.":"Cover your name and candidate number before uploading. The paper shows up for everyone right away.","Tải về":"Download","Xoá bài của tôi":"Delete my paper","Xem":"View","Đang tải...":"Loading...","Không tìm thấy file.":"File not found.","Không mở được file. Thử lại sau.":"Could not open the file. Try again later.","Đã xoá bài":"Paper deleted",
 "Vault đang trống. Hãy là người đầu tiên tải bài lên.":"The Vault is empty. Be the first to upload a paper.","Nhập tên bài.":"Enter a title.","Chọn file ảnh hoặc PDF.":"Choose an image or PDF file.","Chỉ nhận ảnh hoặc PDF.":"Only images or PDFs.","File lớn hơn 700 KB. Hãy chụp ảnh nhẹ hơn hoặc nén PDF.":"The file is over 700 KB. Use a smaller photo or compress the PDF.","Điểm không hợp lệ.":"Invalid score.","Bộ nhớ trình duyệt đã đầy.":"Browser storage is full.","Bộ nhớ trình duyệt đã đầy":"Browser storage is full","Không tải lên được. Thử lại.":"Upload failed. Try again.","Đã đăng bài lên Vault":"Posted to the Vault",
@@ -929,23 +938,8 @@ return{t,setLang,get lang(){return lang;},D};
       </div>
     </div>
 
-    <div class="section-title"><h2>Khu vực</h2></div>
-    <div class="zones">
-      <a class="card zone" href="#vault"><span class="ic"><svg class="i"><use href="#i-vault"/></svg></span><h3>The 7-Vault</h3><p>Bài thi điểm cao từ các kỳ trước, lọc theo môn và khối.</p><span class="chip chip-pro">Miễn phí</span></a>
-      <a class="card zone" href="#courtdraft"><span class="ic"><svg class="i"><use href="#i-trophy"/></svg></span><h3>CourtDraft</h3><p>Tạo trận, chia đội và rủ nhau ra sân bóng rổ.</p><span class="chip chip-lime">Miễn phí hoàn toàn</span></a>
-      <a class="card zone" href="#arena"><span class="ic"><svg class="i"><use href="#i-game"/></svg></span><h3>TheArena</h3><p>Game trình duyệt chơi online nhiều người với cả trường.</p><span class="chip chip-pro">Chơi miễn phí</span></a>
-      <a class="card zone" href="#sonicdeck"><span class="ic"><svg class="i"><use href="#i-head"/></svg></span><h3>SonicDeck</h3><p>Cải lương, bolero, nhạc Việt và 100 hit quốc tế phát ngay trong app. Học sinh đăng được nhạc tự làm.</p><span class="chip chip-pro">Miễn phí: đăng tới 100 bài</span></a>
-      <a class="card zone" href="#commshub"><span class="ic"><svg class="i"><use href="#i-chat"/></svg></span><h3>CommsHub</h3><p>Kênh chat theo chủ đề cho lớp, CLB và đội.</p><span class="chip chip-lime">Miễn phí hoàn toàn</span></a>
-      <a class="card zone" href="#loopy"><span class="ic"><svg class="i"><use href="#i-reel"/></svg></span><h3>Loopy</h3><p>Shorts và video dài của bạn bè cùng trường, có bộ lọc, bình luận, theo dõi.</p><span class="chip chip-lime">Mới · Miễn phí</span></a>
-      <a class="card zone pro" href="#pro"><span class="ic"><svg class="i"><use href="#i-spark"/></svg></span><h3>Nexus Infinity</h3><div class="price num">500.000đ<small> · 1 lần</small></div><p>Gói tổng của cả 3 game: Rim Rush, Last Zone và Solaria. Mọi khu vực khác miễn phí.</p></a>
-    </div>
-
-    <div class="section-title"><h2>Đang diễn ra</h2></div>
-    <div class="live" id="liveCards">
-      <a class="card livec" href="#courtdraft" id="liveMatch"><span class="k">COURTDRAFT</span><h3>Chưa có trận nào</h3><p class="muted small">Tạo trận đầu tiên và rủ bạn bè vào đội.</p><span class="foot"><span class="dot"></span><span>Tạo trận mới</span></span></a>
-      <a class="card livec" href="#vault" id="liveDoc"><span class="k">THE 7-VAULT</span><h3>Vault đang trống</h3><p class="muted small">Tải bài điểm cao đầu tiên lên cho cả trường.</p><span class="foot"><span class="dot"></span><span>Tải bài lên</span></span></a>
-      <a class="card livec" href="#arena"><span class="k">THEARENA</span><h3>Rim Rush</h3><p class="muted small">Bóng rổ 3D · Chơi đơn hoặc online</p><span class="foot"><span class="dot"></span><span>Vào chơi ngay, không cần chờ phòng</span></span></a>
-    </div>
+    <div class="section-title"><h2>Có gì mới hôm nay</h2><span class="muted small" id="wnDate"></span></div>
+    <div class="wn" id="wnList"><div class="card wn-empty muted">Hôm nay chưa có cập nhật mới.</div></div>
 
     <div class="card sharecard">
       <span class="sic"><svg class="i"><use href="#i-share"/></svg></span>
@@ -959,7 +953,17 @@ return{t,setLang,get lang(){return lang;},D};
       <div class="sharelink"><button class="btn btn-lime btn-sm" type="button" data-pwa-open><svg class="i"><use href="#i-dl"/></svg>Cài Nexus</button></div>
     </div>
 
-    <a class="card hotbar" href="#sonicdeck" id="hotbar" hidden><span class="disc"><svg class="i"><use href="#i-play"/></svg></span><span><span class="muted">Nghe nhiều nhất trên SonicDeck:</span> <b id="hotTitle"></b> <span class="muted" id="hotMeta"></span></span></a>
+
+    <div class="section-title"><h2>Khu vực</h2></div>
+    <div class="zones">
+      <a class="card zone" href="#vault"><span class="ic"><svg class="i"><use href="#i-vault"/></svg></span><h3>The 7-Vault</h3><p>Bài thi điểm cao từ các kỳ trước, lọc theo môn và khối.</p><span class="chip chip-pro">Miễn phí</span></a>
+      <a class="card zone" href="#courtdraft"><span class="ic"><svg class="i"><use href="#i-trophy"/></svg></span><h3>CourtDraft</h3><p>Tạo trận, chia đội và rủ nhau ra sân bóng rổ.</p><span class="chip chip-lime">Miễn phí hoàn toàn</span></a>
+      <a class="card zone" href="#arena"><span class="ic"><svg class="i"><use href="#i-game"/></svg></span><h3>TheArena</h3><p>Game trình duyệt chơi online nhiều người với cả trường.</p><span class="chip chip-pro">Chơi miễn phí</span></a>
+      <a class="card zone" href="#sonicdeck"><span class="ic"><svg class="i"><use href="#i-head"/></svg></span><h3>SonicDeck</h3><p>Cải lương, bolero, nhạc Việt và 100 hit quốc tế phát ngay trong app. Học sinh đăng được nhạc tự làm.</p><span class="chip chip-pro">Miễn phí: đăng tới 100 bài</span></a>
+      <a class="card zone" href="#commshub"><span class="ic"><svg class="i"><use href="#i-chat"/></svg></span><h3>CommsHub</h3><p>Kênh chat theo chủ đề cho lớp, CLB và đội.</p><span class="chip chip-lime">Miễn phí hoàn toàn</span></a>
+      <a class="card zone" href="#loopy"><span class="ic"><svg class="i"><use href="#i-reel"/></svg></span><h3>Loopy</h3><p>Shorts và video dài của bạn bè cùng trường, có bộ lọc, bình luận, theo dõi.</p><span class="chip chip-lime">Mới · Miễn phí</span></a>
+      <a class="card zone pro" href="#pro"><span class="ic"><svg class="i"><use href="#i-spark"/></svg></span><h3>Nexus Infinity</h3><div class="price num">500.000đ<small> · 1 lần</small></div><p>Gói tổng của cả 3 game: Rim Rush, Last Zone và Solaria. Mọi khu vực khác miễn phí.</p></a>
+    </div>
   </div></section>
 
   <!-- VAULT -->
@@ -1823,15 +1827,21 @@ renderVault();
 function renderHome(){const docs=ND.state.docs,ms=ND.state.matches;
   $('#statOnline').textContent=ND.state.online==null?'–':fmt(ND.state.online);$('#statDocs').textContent=fmt(docs.length);
   const open=ms.filter(m=>(m.A||[]).length+(m.B||[]).length<m.n*2);$('#statMatches').textContent=fmt(open.length);
-  const lm=$('#liveMatch'),m=open[0]||ms[0];
-  if(m){const left=m.n*2-(m.A||[]).length-(m.B||[]).length;lm.innerHTML=`<span class="k">COURTDRAFT</span><h3></h3><p class="muted small"></p><span class="foot"><span class="dot on"></span><span></span></span>`;
-    lm.querySelector('h3').textContent=m.name;lm.querySelector('p').textContent=`${m.time} · ${m.court}`;lm.querySelector('.foot span:last-child').textContent=left?`Còn ${left} chỗ trống`:'Đã đủ người';}
-  const ld=$('#liveDoc'),d=docs.slice().sort((a,b)=>(b.views||0)-(a.views||0))[0];
-  if(d){ld.innerHTML=`<span class="k">THE 7-VAULT</span><h3></h3><p class="muted small"></p><span class="foot"><span class="dot on"></span><span class="num"></span></span>`;
-    ld.querySelector('h3').textContent=d.t;ld.querySelector('p').textContent=`${d.s} · ${d.g}`;ld.querySelector('.foot span:last-child').textContent=`${fmt(d.views||0)} lượt xem`;}
-  const P=ND.state.plays||{};let best=null,bv=0;for(const k in P){const inf=window.NexusSongInfo&&window.NexusSongInfo(k);if(inf&&P[k]>bv){bv=P[k];best=inf;}}
-  $('#hotbar').hidden=!best;if(best){$('#hotTitle').textContent=best.t;$('#hotMeta').textContent=`· ${best.a} · ${fmt(bv)} lượt nghe`;}}
-ND.on('online',renderHome);ND.on('plays',renderHome);
+}
+ND.on('online',renderHome);
+/* ===== HOME: what's new (only today's updates, Vietnam time) ===== */
+(function(){const WL=(v,e)=>(window.NexusI18n&&window.NexusI18n.lang==='en')?e:v;let items=[];
+  const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'});
+  function draw(){const box=$('#wnList');if(!box)return;const d=today(),list=items.filter(x=>x.d===d).sort((a,b)=>(b.tm||'').localeCompare(a.tm||''));
+    const dt=$('#wnDate');if(dt){const[y,m,dd]=d.split('-');dt.textContent=WL(dd+'/'+m+'/'+y,new Date(+y,m-1,+dd).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}));}
+    box.innerHTML='';if(!list.length){const e=document.createElement('div');e.className='card wn-empty muted';e.textContent=WL('Hôm nay chưa có cập nhật mới.','No updates yet today.');box.appendChild(e);return;}
+    for(const x of list){const c=document.createElement('div');c.className='card wn-it';const t=document.createElement('div');t.className='wn-tx';
+      const tm=document.createElement('span');tm.className='wn-tm num';tm.textContent=x.tm||'';const h=document.createElement('h3');h.textContent=WL(x.vi,x.en||x.vi);t.append(tm,h);
+      const dv=WL(x.dvi,x.den||x.dvi);if(dv){const p=document.createElement('p');p.className='muted small';p.textContent=dv;t.appendChild(p);}
+      c.appendChild(t);if(x.img){const im=document.createElement('img');im.src=x.img;im.alt='';im.loading='lazy';im.addEventListener('click',()=>window.open(x.img,'_blank'));c.appendChild(im);}
+      box.appendChild(c);}}
+  async function load(){try{const r=await fetch('/whatsnew.json?t='+Date.now(),{cache:'no-store'});if(r.ok)items=await r.json();}catch(e){}draw();}
+  load();setInterval(load,10*60*1000);window.addEventListener('nexus-lang',draw);})();
 /* user box in the sidebar */
 function renderUser(){const u=me(),box=$('#userbox');box.innerHTML='';const row=document.createElement('div');row.className='row';
   if(u&&!u.anon){const b=document.createElement('b');b.textContent=u.name||'Bạn';{const m=/av=(a\d+)/.exec(u.photo||'');if(m&&window.nexusAvatarHTML){const t=document.createElement('span');t.innerHTML=window.nexusAvatarHTML(m[1]);b.prepend(t.firstChild);}}if(ND.admin){const k=document.createElement('span');k.className='admin-badge';k.textContent='♛ ADMIN';b.appendChild(k);}const out=document.createElement('a');out.href='#sign-in';out.textContent='Tài khoản';row.append(b,out);}
