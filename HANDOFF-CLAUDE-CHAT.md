@@ -1132,3 +1132,7 @@ Python helper scripts used during development:
 - Setup card (`setupCard`) shows the tier choice and a progress bar; "🧠" chip in the composer reopens it. No WebGPU → message to use recent Chrome/Edge/Safari.
 - Photo attach removed (text-only model). Voice: browser speech recognition + device speechSynthesis voices.
 - Tested on /dev/ (Mac, Apple GPU): 0.8B loads in ~10 s, answers in Vietnamese but got the quadratic wrong; 4B got it right with clean steps in ~30 s.
+
+## 20 Dec 2026: Lumi draws pictures on-device
+- New module worker `vault-img-worker.js`: Transformers.js 4.3.2 (jsdelivr) with `onnx-community/Janus-Pro-1B-ONNX` (MIT code, DeepSeek model licence; about 2.5 GB, 384×384 pictures, about 12–15 s each on an Apple GPU) and an image safety check `onnx-community/nsfw_image_detection-ONNX` (Falconsai, Apache 2.0, blocks above 0.35). SD-Turbo was skipped: non-commercial licence.
+- `vault-ai.js`: `IMG` state, `imgStart`, `imgGen`, `englishPrompt` (Qwen rewrites Vietnamese ideas into an English prompt), `BAD` word filter (vi+en) on the idea and the prompt. Lumi's prompt makes it write `[[IMAGE: …]]`; the 🎨 Vẽ button (`cur.draw`) forces a picture, falling back to the user's own words. `mediaBox` asks once before the 2.4 GB download (`nexus-ai-img-on` remembers it), shows progress, stores the picture as a JPEG data URL in the chat.
