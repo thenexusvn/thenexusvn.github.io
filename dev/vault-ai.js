@@ -771,7 +771,7 @@ const V={w:null,state:'off',pct:0,ep:'',err:'',id:0,wait:{},ac:null,src:new Set(
 function vEvt(){window.dispatchEvent(new Event('vai-voice'));}
 function vStart(){
   clearTimeout(V.idleT);if(V.w)return;V.state='loading';V.pct=0;V.net=false;vEvt();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
-  V.w=new Worker(new URL('vault-tts-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
+  V.w=new Worker(new URL('vault-tts-worker.js?v=2',SCRIPT_SRC||location.href),{type:'module'});
   V.w.onmessage=e=>{const m=e.data||{};
     if(m.type==='progress'){V.pct=m.pct;V.net=!!m.net;vEvt();}
     else if(m.type==='ready'){V.state='ready';V.ep=m.ep;store.set('voice-hq',1);vEvt();}
@@ -782,7 +782,7 @@ function vStart(){
 const vOn=()=>V.state==='ready';
 /* give the memory back a while after a call ends */
 function vFree(){if(call||!V.w)return;try{V.w.terminate();}catch(_){}V.w=null;V.state='off';for(const k in V.wait){try{V.wait[k].no(new Error('freed'));}catch(_){}delete V.wait[k];}vEvt();}
-function vSay(text,lang,male,speed,steps){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5});});}
+function vSay(text,lang,male,speed,steps,lo){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5,lo:!!lo});});}
 function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
 function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();
   try{V.ac=V.ac||new (window.AudioContext||window.webkitAudioContext)();if(V.ac.state==='suspended')V.ac.resume();
@@ -910,7 +910,7 @@ async function startCall(){
     en:{hmm:['Hmm...','Oh...'],check:{n:'One sec, let me check that for you!'}},
     ko:{hmm:['음...','아, 잠깐만요.'],check:{n:'잠깐만요, 확인해 볼게요!'}}};
   const prepFill=()=>{const lg=clang();if(!vOn()||!call||(call.fillOk=call.fillOk||{})[lg])return;call.fillOk[lg]=1;const F=FILL[lg],male=cur.data.voice==='m';
-    const mk=(k,t)=>{call.fill[lg+k]=vSay(t,lg,male,1.25,4).catch(()=>null);};
+    const mk=(k,t)=>{call.fill[lg+k]=vSay(t,lg,male,1.25,4,true).catch(()=>null);};
     F.hmm.forEach((t,i)=>mk('hmm'+i,t));for(const g in F.check)mk('check'+g,F.check[g]);};
   const fillerFor=(kind,hz)=>{if(!vOn())return null;const lg=clang();if(kind==='hmm')return call.fill[lg+'hmm'+(Math.random()<.5?0:1)]||null;
     const g=hz?(hz<165?'m':'f'):'n';return call.fill[lg+'check'+g]||call.fill[lg+'checkn']||null;};
