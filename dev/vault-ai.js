@@ -664,10 +664,13 @@ async function lookup(text,onStatus){
   return out;
 }
 
+/* small brains sometimes get stuck repeating one line ("Đáp án: 8" forever): spot it, stop, keep one copy */
+function loopy(t){const L=t.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length<4)return false;const a=L[L.length-2];return a.length>2&&L[L.length-3]===a&&L[L.length-4]===a;}
+function unloop(t){const L=t.split('\n');const keep=[];let last='';for(const x of L){const y=x.trim();if(y){if(y===last)break;last=y;}keep.push(x);}return keep.join('\n').replace(/\s+$/,'');}
 async function ask(onText,voice,onStatus){
   const eng=await startEngine();if(!eng)throw new Error('nogpu');
-  const study=false;
   const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
+  const study=!voice&&!!lastU&&TUT.test(lastU.t);
   if(lastU&&lastU.ctx===undefined){const notes=[];
     if(voice){const t=lastU.t.toLowerCase(),d=cur.data;let role=null;
       if(/(bà|bà nội|bà ngoại) (đây|nè|nói|hỏi)|cháu ơi.*\bbà\b|\bbà\b.*cháu ơi/.test(t))role=['bà','cháu'];
@@ -691,12 +694,12 @@ async function ask(onText,voice,onStatus){
   const tut=!voice&&!!lastU&&TUT.test(lastU.t);
   const msgs=history(voice,tut);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
-  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0:0.15,presence_penalty:tut?0:0.1,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0.05:0.15,presence_penalty:tut?0:0.1,repetition_penalty:1.08,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
   /* the brain keeps the graphics chip 100% busy; a tiny pause per word lets the screen breathe */
-    for await(const ch of it){if(!voice&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,10));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+    for await(const ch of it){if(!voice&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,10));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;if(loopy(acc)){acc=unloop(acc);try{eng.interruptGenerate();}catch(_){}onText(cl(acc));break;}onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
   if(live&&live.r==='a')live.raw=acc;
   return cl(acc);
 }
