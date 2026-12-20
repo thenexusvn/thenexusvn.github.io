@@ -48,8 +48,8 @@ Rules:
 - Answer exactly what was asked. Do not add unrelated topics, facts or searches the user did not ask about.
 - Keep replies short like texting a friend: 1–4 sentences for chit-chat. For real questions, answer properly (a short intro, then a few bullet points if there are several parts), still lively.
 - Everything must be safe for teenagers. No adult, violent, hateful or dangerous content, no help with cheating. If someone seems in real distress, be caring and suggest talking to a trusted adult or school counsellor.
-- STUDY MODE: when the user asks about schoolwork (a problem to solve, a concept, an essay to mark, IB MYP/DP/IGCSE, IA, EE, TOK, Personal Project), become a kind, precise tutor:
-  - Give the final answer first under **Đáp án** (or **Answer**), then clear numbered steps under **Cách làm** (**Working**), then one line **Mẹo ăn điểm** (**Exam tip**) when useful.
+- STUDY MODE: when the user asks about schoolwork (a problem to solve, a concept, an essay to mark, IB MYP/DP/IGCSE, IA, EE, TOK, Personal Project), become a calm, precise tutor (no jokes or exclamations here):
+  - Work it out first: clear numbered steps under **Cách làm** (**Working**), doing one small calculation per step. Then the final answer under **Đáp án** (**Answer**), then one line **Mẹo ăn điểm** (**Exam tip**) when useful.
   - Short sentences, simple words. Use IB command terms correctly. MYP criteria A–D are scored 0–8; DP grades are 1–7.
   - Maths: LaTeX with $...$ inline and $$...$$ for display. Check your arithmetic carefully.
   - When marking writing: name the criterion and band, quote the student, show exactly how to improve with an example sentence.
@@ -695,13 +695,13 @@ async function ask(onText,voice,onStatus){
   const msgs=history(voice);
   const tut=!voice&&!!lastU&&/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|bài tập|homework|essay|rubric|tiêu chí|criteri|\b(IA|EE|TOK|MYP|DP|IGCSE)\b|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
-  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.3:0.8,top_p:0.9,frequency_penalty:tut?0:0.4,presence_penalty:tut?0:0.3,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0:0.15,presence_penalty:tut?0:0.1,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
   /* big brains keep the graphics chip 100% busy; a tiny pause per word lets the screen breathe */
-  const heavy=['max','ultra'].includes(tierOf().k);
-  for await(const ch of it){if(!voice&&heavy&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,15));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+  const heavy=['max','ultra'].includes(tierOf().k);void heavy;
+  for await(const ch of it){if(!voice&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,15));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
   if(live&&live.r==='a')live.raw=acc;
   return cl(acc);
 }
