@@ -617,7 +617,7 @@ function termOf(text){const t=String(text).trim();
   let m=t.match(/^(?:cho (?:mình|mk|tui|tôi|em) hỏi |hỏi xíu |ê |ủa )?(.{2,40}?)\s+(?:là gì|là ai|là sao|là cái gì|nghĩa là gì|có nghĩa là gì|viết tắt (?:của|là) gì)\s*(?:vậy|thế|z|v|ạ|ah|hả|ha)?\s*[?!.]*$/i)||t.match(/^(?:what(?:'s| is| are| does)|who(?:'s| is))\s+(.{2,40}?)(?:\s+mean| stand for)?\s*\??$/i);
   if(!m)return '';const x=m[1].replace(/^(the|a|an)\s+/i,'').trim();
   /* questions about the people in the chat ("bạn tên gì", "what is your name") are not things to look up */
-  if(!/["“”']/.test(t)&&/(^|[\s,])(bạn|bn|em|mày|cậu|mình|mk|tui|tôi|tao|anh|chị|altas|you|your|my|me|i|xin chào|chào|hello|hi)(?=$|[\s,])/i.test(x))return '';
+  if(!/["“”']/.test(t)&&(/(^|\s)tên$/i.test(x)||/(^|[\s,])(bạn|bn|em|mày|cậu|mình|mk|tui|tôi|tao|anh|chị|cô|chú|bác|ông|bà|cháu|con|ơi|altas|you|your|my|me|i|xin chào|chào|hello|hi)(?=$|[\s,])/i.test(x)))return '';
   return x;}
 const STOP=new Set(('ở tại hôm nay cách làm cho đội ơi ê ủa à ạ nhé nha nè đi vậy thế z v hả hử chứ ha hen nhỉ ko k không có là gì ai đâu nào sao bao nhiêu khi mấy thế nào như ntn kể cho mình mk tui tôi tao em anh chị bạn b mày nghe với vs về biết bt muốn hỏi xíu chút được dc đc cái con những các một của và với thì mà là the a an is are was were what who where when why how which do does did tell me about please can you know of in on for to').split(' '));
 function keywords(text){const w=String(text).replace(/[?!.,;:()"'“”…]/g,' ').split(/\s+/).filter(x=>x&&!STOP.has(x.toLowerCase())&&!Object.prototype.hasOwnProperty.call(ABBR,x.toLowerCase()));return w.slice(0,7).join(' ').slice(0,80);}
@@ -846,11 +846,15 @@ async function startCall(){
   call={ov,SR,rec:null,muted:false,state:'idle',misses:0,offV:()=>window.removeEventListener('vai-voice',onV)};
   const words=t=>String(t).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
   const stopBarge=()=>{const b=call&&call.barge;if(!b)return;call.barge=null;b.off=true;try{b.r.abort();}catch(_){}};
-  const startBarge=()=>{if(!SR||!call||call.muted||call.barge)return;const b={off:false};call.barge=b;
+  const startBarge=()=>{if(!SR||!call||call.muted||call.barge)return;const b={off:false,t0:performance.now()};call.barge=b;
     const go=()=>{if(b.off||!call||call.state!=='speak')return;const r=new SR();b.r=r;r.lang={vi:'vi-VN',en:'en-US',ko:'ko-KR'}[clang()];r.interimResults=true;r.continuous=true;
-      r.onresult=e=>{if(b.off)return;const t=e.results[e.results.length-1][0].transcript;let w=words(t);
-        const said=new Set(words(call.spoken||''));let i=0;while(i<w.length&&said.has(w[i]))i++;w=w.slice(i); // drop Altas's own words heard back
-        if(w.length<2||w.filter(x=>said.has(x)).length/w.length>0.6)return;
+      r.onresult=e=>{if(b.off)return;if(performance.now()-b.t0<1500)return; // the first moment of Altas talking is mostly its own echo
+        const last=e.results[e.results.length-1],t=last[0].transcript;const flat=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+        let w=words(t).map(flat);const said=new Set(words(call.spoken||'').map(flat));let i=0;while(i<w.length&&said.has(w[i]))i++;w=w.slice(i); // drop Altas's own words heard back (accents ignored: the mic often mishears them)
+        const fresh=w.filter(x=>!said.has(x));
+        /* only a real interruption: 3+ new words that are not Altas's own (on speakers the mic hears Altas, which used to cut it off mid-sentence) */
+        if(fresh.length<3||fresh.length/w.length<0.65)return;if(!last.isFinal&&fresh.length<5)return;
+        w=words(t).slice(words(t).length-w.length);
         stopBarge();if(call.q)call.q.stop=true;if(cur&&cur.busy)cur.abort=true;stopSpeak();listen(w.join(' '));};
       r.onerror=()=>{};r.onend=()=>{if(!b.off&&call&&call.state==='speak')setTimeout(go,150);};
       try{r.start();}catch(_){}};
