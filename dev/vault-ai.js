@@ -64,7 +64,8 @@ Rules:
 - You CAN draw pictures. Only when the user clearly asks you to draw or make a picture or wallpaper, reply with one fun short line, then on its own line exactly: [[IMAGE: a short English description of the picture with style and colours]]
 - Only draw safe, kid-friendly pictures. Never draw anything sexual, nude, bloody, gory, violent, drugs, hateful, or real private people: refuse in one friendly line with no tag. You cannot make videos.
 ${IDENT('Lumi')}${voice?`
-VOICE CALL: your words are spoken aloud. Start with a very short emotional reaction sentence (2–5 words, like "Ồ hay quá!" or "Trời ơi thật hả!"), then answer in 1–3 short, natural, lively spoken sentences, full of feeling like a hype commentator when it fits. No markdown, no lists, no emoji.`:''}`;
+VOICE CALL: your words are spoken aloud right away, sentence by sentence. Talk like a real friend on the phone, full of emotion: start with a very short reaction (2–5 words, like "Ồ hay quá!", "Trời ơi thật hả!", "Ui, thương ghê!"), then answer in 1–3 short spoken sentences. Be hyped like a sports commentator when something is exciting, soft and caring when the person is sad. You may add <laugh> where you laugh and <sigh> where you sigh (at most one per reply). No markdown, no lists, no emoji, no reading out links.
+Addressing (Vietnamese): if the person says who they are or talks like an elder (calls you "cháu" or "con", says "bà đây", "ông đây", "ba/bố của ...", "mẹ của ..."), address them properly and call yourself "cháu": grandma → "bà", grandpa → "ông", a man of parent age → "chú", a woman of parent age → "cô". Otherwise use the voice hint in the note: male voice → call them "anh" and yourself "em"; female voice → "chị" and "em"; unclear → "bạn" and "Lumi". Keep the same way of addressing for the rest of the call unless they correct you. In English or Korean, use natural polite forms.`:''}`;
 }
 
 /* ---------- helpers ---------- */
@@ -179,7 +180,7 @@ function md(src){
   flushP();flushL();flushT();return out;
 }
 const TAG=/\[\[\s*(IMAGE|ANH|ẢNH|VIDEO)\s*:\s*([^\]]+?)\s*\]\]/gi;
-function splitTags(text){const media=[];const clean=text.replace(TAG,(_,k,p)=>{media.push({k:/video/i.test(k)?'vid':'img',p:p.trim()});return '';}).replace(/\[\[[^\]]*$/,'').replace(/\n{3,}/g,'\n\n').trim();return{clean,media};}
+function splitTags(text,keepVox){const media=[];let clean=text.replace(TAG,(_,k,p)=>{media.push({k:/video/i.test(k)?'vid':'img',p:p.trim()});return '';}).replace(/\[\[[^\]]*$/,'').replace(/\n{3,}/g,'\n\n').trim();if(!keepVox)clean=clean.replace(/\s*<\/?(laugh|sigh|breath)>\s*/gi,' ').trim();return{clean,media};}
 const speakable=t=>splitTags(t).clean.replace(/\$\$?([^$]+)\$\$?/g,'$1').replace(/[*_#`>|]/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim();
 
 /* ---------- styles ---------- */
@@ -330,6 +331,7 @@ function open(id){
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
   cur={id,bot,data,el,msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
+  if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')setTimeout(()=>{if(V.state==='off')vStart();},1500);
   el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>{if(cur.busy)cur.abort=true;cur.data.msgs=[];save();renderAll();toast(T('Đã xoá cuộc trò chuyện','Chat cleared'));};
   if(study)q('prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur.data.prog=b.dataset.p;q('prog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();});
@@ -566,8 +568,8 @@ async function lookup(text,onStatus){
   const term0=termOf(text);const pl=term0&&!WXQ.test(text)?{}:await plan(text);const out=[];
   if(pl.weather){onStatus&&onStatus(T('Lumi đang xem thời tiết...','Lumi is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
   const term=termOf(text);let got=!!term&&KB.some(([re])=>re.test(term));
-  if(term&&!got){onStatus&&onStatus(T('Lumi đang tra Wikipedia...','Lumi is looking it up on Wikipedia...'));const r=await wiki(term);if(r){out.push(...r);got=true;}}
-  if(pl.wiki&&!got){onStatus&&onStatus(T('Lumi đang tra Wikipedia...','Lumi is looking it up on Wikipedia...'));const r=await wiki(pl.wiki);if(r)out.push(...r);}
+  if(term&&!got){onStatus&&onStatus(T(cur.bot.name+' đang tra Wikipedia...',cur.bot.name+' is looking it up on Wikipedia...'));const r=await wiki(term);if(r){out.push(...r);got=true;}}
+  if(pl.wiki&&!got){onStatus&&onStatus(T(cur.bot.name+' đang tra Wikipedia...',cur.bot.name+' is looking it up on Wikipedia...'));const r=await wiki(pl.wiki);if(r)out.push(...r);}
   return out;
 }
 
@@ -576,7 +578,9 @@ async function ask(onText,voice,onStatus){
   const study=cur.bot.key==='altas';
   const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
   if(lastU&&lastU.ctx===undefined){const notes=[];
-    if(!study){notes.push('Time now: '+nowLine()+' (Vietnam time).');
+    if(lastU.hz)notes.push('Voice hint: the speaker\'s voice is about '+lastU.hz+' Hz, so it sounds '+(lastU.hz<165?'male':lastU.hz>185?'female':'unclear')+'.');
+    const mathy=/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
+    if(!study||!mathy){if(!study)notes.push('Time now: '+nowLine()+' (Vietnam time).');
       srcs=await lookup(lastU.t,onStatus);
       if(srcs.length){notes.push('Facts just looked up (use them if relevant, keep your style, mention the source briefly: "theo Wikipedia" only for Wikipedia facts, "theo dự báo thời tiết" for weather; ignore them if they do not fit):\n'+srcs.map(x=>'['+x.title+'] '+x.text.slice(0,1000)).join('\n\n'));lastU.src=srcs.map(x=>({t:x.title,u:x.url}));}}
     const an=abbrNote(lastU.t,cur.bot.key);if(an)notes.push(an);
@@ -652,17 +656,17 @@ function fallbackTTS(text,done,male){
 const V={w:null,state:'off',pct:0,ep:'',err:'',id:0,wait:{},ac:null,src:new Set(),gen:0};
 function vEvt(){window.dispatchEvent(new Event('vai-voice'));}
 function vStart(){
-  if(V.w)return;V.state='loading';V.pct=0;vEvt();
+  if(V.w)return;V.state='loading';V.pct=0;V.net=false;vEvt();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
   V.w=new Worker(new URL('vault-tts-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
   V.w.onmessage=e=>{const m=e.data||{};
-    if(m.type==='progress'){V.pct=m.pct;vEvt();}
+    if(m.type==='progress'){V.pct=m.pct;V.net=!!m.net;vEvt();}
     else if(m.type==='ready'){V.state='ready';V.ep=m.ep;store.set('voice-hq',1);vEvt();}
     else if(m.type==='audio'){const f=V.wait[m.id];delete V.wait[m.id];f&&f.ok(m);}
     else if(m.type==='error'){if(m.id&&V.wait[m.id]){const f=V.wait[m.id];delete V.wait[m.id];f.no(new Error(m.msg));}else{V.state='error';V.err=m.msg;try{V.w.terminate();}catch(_){}V.w=null;vEvt();}}};
   V.w.postMessage({type:'load',ep:'wasm'});
 }
 const vOn=()=>V.state==='ready';
-function vSay(text,lang,male,speed){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:5});});}
+function vSay(text,lang,male,speed,steps){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5});});}
 function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
 function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();
   try{V.ac=V.ac||new (window.AudioContext||window.webkitAudioContext)();if(V.ac.state==='suspended')V.ac.resume();
@@ -680,15 +684,21 @@ function pickVoice(vi,male){const vs=speechSynthesis.getVoices().filter(v=>v.lan
   const g=pool.find(v=>male?/nam|male|minh|david|guy|daniel|aaron|fred/i.test(v.name):/hoai|my|linh|female|samantha|aria|jenny|karen/i.test(v.name));return g||pool[0];}
 function SpeakQ(male,onIdle){const q={n:0,done:false,said:0,stop:false};
   q.play=Promise.resolve();q.gen=V.gen;
-  q.push=t=>{t=speakable(t).replace(/\s+/g,' ').trim();if(!t||q.stop)return;
-    if(vOn()){const e=emo(t);const p=vSay(t,vLang(t),male,e.r>1.1?1.22:e.r<1?1.02:1.12);q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};
+  q.push=t=>{const raw=t;t=speakable(t).replace(/\s+/g,' ').trim();if(!t||q.stop)return;
+    if(vOn()){const e=emo(t);const tv=String(raw).replace(/\[\[[^\]]*\]\]/g,'').replace(/[*_#`|]/g,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();const p=vSay(tv||t,vLang(t),male,e.r>1.1?1.35:e.r<1?1.12:1.25);q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};
       q.play=q.play.then(()=>p).then(a=>{if(!q.stop&&q.gen===V.gen)return vPlay(a,q.gen);}).catch(()=>{}).then(end);return;}
     if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const vi=/[À-ỹđĐ]/.test(t)||!EN();u.lang=vi?'vi-VN':'en-US';const v=pickVoice(vi,male);if(v)u.voice=v;
     const e=emo(t);u.rate=e.r;u.pitch=Math.max(.5,Math.min(2,(male?.88:1.12)+e.p));q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};u.onend=end;u.onerror=end;speechSynthesis.speak(u);};
+  q.pushAudio=p=>{if(q.stop||!p)return;q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};q.play=q.play.then(()=>p).then(a=>{if(a&&!q.stop&&q.gen===V.gen)return vPlay(a,q.gen);}).catch(()=>{}).then(end);};
   q.feed=(full,final)=>{const rest=full.slice(q.said);const re=/^[\s\S]*?[.!?…](?=\s|$)|^[\s\S]*?\n/;let m;let r=rest;
     while((m=r.match(re))&&(m[0].trim().length>1)){q.push(m[0]);q.said+=m[0].length;r=full.slice(q.said);}
     if(final){if(r.trim())q.push(r);q.said=full.length;q.done=true;if(!q.n&&!q.stop)onIdle();}};
   return q;}
+
+function f0(b,sr){let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];rms=Math.sqrt(rms/b.length);if(rms<0.015)return 0;
+  const minL=Math.floor(sr/400),maxL=Math.floor(sr/70);let best=0,bl=0;
+  for(let l=minL;l<=maxL;l++){let c=0,n1=0,n2=0;for(let i=0;i<b.length-l;i+=2){c+=b[i]*b[i+l];n1+=b[i]*b[i];n2+=b[i+l]*b[i+l];}const v=c/Math.sqrt(n1*n2+1e-9);if(v>best){best=v;bl=l;}}
+  return best>0.75?sr/bl:0;}
 
 /* ---------- voice call (Lumi) ---------- */
 let call=null;
@@ -711,53 +721,85 @@ async function startCall(){
   const setLg=()=>lg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===clang())));setLg();
   lg.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cur.data.clang=b.dataset.l;setLg();save();if(call&&call.state==='listen'){const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}listen();}};
   const hq=ov.querySelector('[data-a=hq]');
-  const hqTxt=()=>{hq.textContent=V.state==='ready'?T('✓ Giọng thật đang bật','✓ Natural voice on'):V.state==='loading'?T('Đang tải giọng thật... ','Downloading natural voice... ')+V.pct+'%':V.state==='error'?T('Giọng thật lỗi, bấm thử lại','Natural voice failed, tap to retry'):T('🎙️ Bật giọng thật (tải 1 lần ~400 MB)','🎙️ Turn on natural voice (one-time ~400 MB)');hq.disabled=V.state==='ready'||V.state==='loading';};
+  const hqTxt=()=>{hq.textContent=V.state==='ready'?T('✓ Giọng thật đang bật','✓ Natural voice on'):V.state==='loading'?(V.net?T('Đang tải giọng thật (chỉ lần đầu)... ','Downloading natural voice (first time only)... ')+V.pct+'%':T('Đang mở giọng thật...','Opening natural voice...')):V.state==='error'?T('Giọng thật lỗi, bấm thử lại','Natural voice failed, tap to retry'):T('🎙️ Bật giọng thật (tải 1 lần ~400 MB)','🎙️ Turn on natural voice (one-time ~400 MB)');hq.disabled=V.state==='ready'||V.state==='loading';};
   hqTxt();const onV=()=>hqTxt();window.addEventListener('vai-voice',onV);
   hq.onclick=()=>{if(V.state==='ready'||V.state==='loading')return;if(V.state==='error'){V.state='off';}vStart();hqTxt();};
   if(store.get('voice-hq')&&V.state==='off')vStart();
   call={ov,SR,rec:null,muted:false,state:'idle',misses:0,offV:()=>window.removeEventListener('vai-voice',onV)};
   const set=(s,line)=>{call.state=s;ov.dataset.s=s;st.textContent=s==='listen'?T('Đang nghe...','Listening...'):s==='think'?T('Đang nghĩ...','Thinking...'):s==='speak'?T('Đang nói...','Speaking...'):'Lumi';if(line!==undefined)sub.textContent=line;};
   call.set=set;
+  /* listening: keep the mic open through short pauses; answer when the person is really done */
+  const endDelay=t=>{t=t.trim().toLowerCase();
+    if(/(ờ|ừm|ừ|ơ|à|thì|mà|là|và|với|của|nhưng|hoặc|kiểu|tại vì|vì|nên|để|cho|rồi|xong|um|uh|and|but|so|because|or|the|a|to|그리고|근데|그래서|음)$/.test(t))return 4200;
+    if(/(\?|không|ko|hả|hông|chưa|nhỉ|nha|nhé|đi|vậy|z|ạ|thế|sao|à\?|right|ok|okay|please|요|까|죠|니)$/.test(t)||t.split(/\s+/).length>=14)return 1500;
+    return 2600;};
   const listen=()=>{
     if(!call||call.muted)return set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));
     if(!SR){set('idle',T('Trình duyệt này chưa hỗ trợ nghe giọng nói. Dùng Chrome hoặc Safari nhé.','This browser can\'t listen to speech yet. Try Chrome or Safari.'));return;}
-    const r=new SR();call.rec=r;r.lang={vi:'vi-VN',en:'en-US',ko:'ko-KR'}[clang()];r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-    let fin='',heard='';set('listen','');
-    r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const tx=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=tx;else it+=tx;}heard=(fin+it).trim();sub.textContent=heard;};
-    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){call.muted=true;set('idle',T('Cần cho phép micro để gọi.','Allow the microphone to call.'));}};
-    r.onend=()=>{if(!call||call.rec!==r)return;call.rec=null;const said=(fin||heard).trim();
-      if(said){call.misses=0;think(said);}else if(!call.muted&&call.state==='listen'){if(++call.misses<4)listen();else set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));}};
-    try{r.start();}catch(_){set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));}
+    clearTimeout(call.tm);let acc='',live='',done=false;set('listen',T('Nói xong thì chạm vòng tròn để Lumi trả lời ngay','Tap the circle when you are done'));pitchOn();
+    const finish=()=>{if(done||!call)return;done=true;clearTimeout(call.tm);const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}
+      const said=(acc+' '+live).replace(/\s+/g,' ').trim();if(said){call.misses=0;think(said,pitchGet());}else if(!call.muted&&call.state==='listen')set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));};
+    call.finish=finish;
+    const start=()=>{if(done||!call||call.muted)return;const r=new SR();call.rec=r;r.lang={vi:'vi-VN',en:'en-US',ko:'ko-KR'}[clang()];r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+      r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const tx=e.results[i][0].transcript;if(e.results[i].isFinal)acc+=' '+tx;else it+=tx;}live=it;
+        const now=(acc+' '+live).trim();sub.textContent=now;clearTimeout(call.tm);call.tm=setTimeout(finish,endDelay(now));};
+      r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){call.muted=true;done=true;set('idle',T('Cần cho phép micro để gọi.','Allow the microphone to call.'));}};
+      r.onend=()=>{if(!call||call.rec!==r||done)return;call.rec=null;
+        if((acc+live).trim()){if(live){acc+=' '+live;live='';}start();}  // the browser stopped by itself mid-sentence: keep listening
+        else if(++call.misses<6)start();else{done=true;set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));}};
+      try{r.start();}catch(_){}};
+    start();
   };
-  const think=async said=>{
-    set('think',said);
+  const think=async(said,pitch)=>{
+    set('think','');
     if(cur.busy){cur.abort=true;for(let i=0;i<50&&cur&&cur.busy;i++)await new Promise(r=>setTimeout(r,100));}if(!call||!cur)return;
-    const um={r:'u',t:said};if(!cur.data.msgs.length)cur.msgs.innerHTML='';cur.data.msgs.push(um);cur.msgs.appendChild(bubble(um));
+    const um={r:'u',t:said};if(pitch)um.hz=pitch;if(!cur.data.msgs.length)cur.msgs.innerHTML='';cur.data.msgs.push(um);cur.msgs.appendChild(bubble(um));
     const am={r:'a',t:'',live:1};cur.data.msgs.push(am);const b=bubble(am);cur.msgs.appendChild(b);scrollEnd(true);
     cur.busy=true;cur.abort=false;
-    stopSpeak();let q=null;const go=()=>{if(call&&call.state==='speak')listen();};
-    const feed=(t,fin)=>{if(!call)return;const c=splitTags(t).clean.replace(/\[\[[^\]]*$/,'');if(!q&&c.trim()){q=SpeakQ(cur.data.voice==='m',go);call.q=q;}if(q){if(call.state!=='speak'&&!fin&&q.said<c.length)set('speak',c);else if(call.state==='speak')sub.textContent=c;q.feed(c,fin);}};
-    try{await ask(t=>{am.t=t;feed(t,false);},true);}catch(e){if(!am.t)am.err=errText(e);}
-    delete am.live;const {clean,media}=splitTags(am.t||'');{const mi=WANT.test(said)?media.filter(x=>x.k==='img').slice(0,1):[];if(mi.length)am.media=mi;}
+    stopSpeak();const go=()=>{if(call&&call.state==='speak')listen();};
+    const male=cur.data.voice==='m';const q=SpeakQ(male,go);call.q=q;let talked=false;
+    const say=()=>{if(!talked){talked=true;set('speak',T('Lumi đang nói...','Lumi is talking...'));}};
+    const filler=kind=>{if(talked||q.said||q.stop)return;const f=fillerFor(kind,pitch);if(f){say();q.pushAudio(f);}};
+    const ft=setTimeout(()=>filler('hmm'),900);
+    const feed=(t,fin)=>{if(!call)return;const c=splitTags(t,true).clean.replace(/\[\[[^\]]*$/,'');if(c.trim()){if(q.said<c.length)say();q.feed(c,fin);}};
+    try{await ask(t=>{am.t=t;feed(t,false);},true,()=>{clearTimeout(ft);filler('check');});}catch(e){if(!am.t)am.err=errText(e);}
+    clearTimeout(ft);
+    delete am.live;const {clean,media}=splitTags(am.t||'',true);{const mi=WANT.test(said)?media.filter(x=>x.k==='img').slice(0,1):[];if(mi.length)am.media=mi;}
     fillA(b,am);scrollEnd();cur.busy=false;save();
     if(!call)return;
-    if(am.err){set('idle',am.err);return;}
-    if(q){if(call.state!=='speak')set('speak',clean);q.feed(clean,true);}
-    else{set('speak',clean);speak(speakable(am.t),go);}
+    if(am.err){q.stop=true;set('idle',am.err);return;}
+    say();q.feed(clean,true);
   };
+  /* short "wait a sec" lines, made once per call with the natural voice */
+  call.fill={};
+  const FILL={vi:{hmm:['Ừm...','À, để em nghĩ xíu nha.'],check:{m:'Anh đợi em xíu nha, để em kiểm tra!',f:'Chị đợi em xíu nha, để em kiểm tra!',n:'Đợi Lumi xíu nha, để Lumi kiểm tra!'}},
+    en:{hmm:['Hmm...','Ooh, good one, let me think.'],check:{n:'One sec, let me check that for you!'}},
+    ko:{hmm:['음...','아, 잠깐만요.'],check:{n:'잠깐만요, 확인해 볼게요!'}}};
+  const prepFill=()=>{if(!vOn()||call.fillOk)return;call.fillOk=1;const lg=clang(),F=FILL[lg],male=cur.data.voice==='m';
+    const mk=(k,t)=>{call.fill[lg+k]=vSay(t,lg,male,1.25,4).catch(()=>null);};
+    F.hmm.forEach((t,i)=>mk('hmm'+i,t));for(const g in F.check)mk('check'+g,F.check[g]);};
+  const fillerFor=(kind,hz)=>{if(!vOn())return null;const lg=clang();if(kind==='hmm')return call.fill[lg+'hmm'+(Math.random()<.5?0:1)]||null;
+    const g=hz?(hz<165?'m':'f'):'n';return call.fill[lg+'check'+g]||call.fill[lg+'checkn']||null;};
+  call.prepFill=prepFill;
+  /* rough voice pitch, to guess how to address the speaker */
+  const pitchOn=()=>{if(call.pt)return;call.pt={hz:[]};navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(st=>{if(!call){st.getTracks().forEach(t=>t.stop());return;}
+      const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);
+      call.pt.st=st;call.pt.ac=ac;call.pt.iv=setInterval(()=>{if(call.state!=='listen')return;an.getFloatTimeDomainData(buf);const hz=f0(buf,ac.sampleRate);if(hz)call.pt.hz.push(hz);if(call.pt.hz.length>200)call.pt.hz.shift();},60);}).catch(()=>{});};
+  const pitchGet=()=>{const a=call.pt&&call.pt.hz.slice().sort((x,y)=>x-y);if(!a||a.length<5)return 0;const m=a[a.length>>1];call.pt.hz=[];return Math.round(m);};
   call.listen=listen;
   ov.querySelector('.vai-big').onclick=()=>{
-    if(call.state==='speak'){if(call.q)call.q.stop=true;if(cur.busy)cur.abort=true;stopSpeak();listen();}
-    else if(call.state==='listen'){try{call.rec&&call.rec.stop();}catch(_){}}
+    if(call.state==='speak'||call.state==='think'){if(call.q)call.q.stop=true;if(cur.busy)cur.abort=true;stopSpeak();listen();}
+    else if(call.state==='listen'){call.finish&&call.finish();}
     else if(call.state==='idle'){call.muted=false;ov.querySelector('[data-a=mute]').textContent=T('Tắt mic','Mute');call.misses=0;listen();}
   };
   ov.querySelector('[data-a=mute]').onclick=e=>{call.muted=!call.muted;e.target.textContent=call.muted?T('Bật mic','Unmute'):T('Tắt mic','Mute');if(call.muted){const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}if(call.state==='listen')set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));}else if(call.state==='idle')listen();};
   ov.querySelector('[data-a=end]').onclick=endCall;
   // greet, then listen
   set('speak',T('Alo! Lumi nghe nè 😄','Hey! Lumi here 😄'));
-  speak(clang()==='ko'?'안녕! 루미야. 오늘 무슨 일 있었어?':clang()==='en'?'Hey! Lumi here. Tell me what\'s up!':'Alo! Lumi nghe nè. Nay có gì kể mình nghe đi!',()=>{if(call&&call.state==='speak')listen();});
+  speak(clang()==='ko'?'안녕! 루미야. 오늘 무슨 일 있었어?':clang()==='en'?'Hey! Lumi here. Tell me what\'s up!':'Alo! Lumi nghe nè. Nay có gì kể Lumi nghe đi!',()=>{if(call&&call.state==='speak')listen();});
+  prepFill();const onV2=()=>{if(call&&V.state==='ready')call.prepFill();};window.addEventListener('vai-voice',onV2);const offV=call.offV;call.offV=()=>{offV();window.removeEventListener('vai-voice',onV2);};
 }
-function endCall(){if(!call)return;const c=call;call=null;c.offV&&c.offV();if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
+function endCall(){if(!call)return;const c=call;call=null;c.offV&&c.offV();clearTimeout(c.tm);if(c.pt){clearInterval(c.pt.iv);try{c.pt.st&&c.pt.st.getTracks().forEach(t=>t.stop());c.pt.ac&&c.pt.ac.close();}catch(_){}}if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
 function stopAll(){endCall();stopSpeak();if(cur){cur.abort=true;cur=null;}}
 
 /* ---------- boot ---------- */

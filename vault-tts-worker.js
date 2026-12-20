@@ -8,9 +8,11 @@ const CACHE='nexus-voice-v1';
 let ort=null,S=null,cfg=null,IX=null,styles={},loading=null,ep='wasm';
 const post=(m,t)=>self.postMessage(m,t||[]);
 
+let fromNet=false;
 async function getBuf(path,onBytes){
   const url=BASE+path;let c=null;
   try{c=await caches.open(CACHE);const hit=await c.match(url);if(hit){const b=await hit.arrayBuffer();onBytes(b.byteLength,true);return b;}}catch(_){}
+  fromNet=true;
   const r=await fetch(url);if(!r.ok)throw new Error('download '+r.status);
   const rd=r.body.getReader();const parts=[];let n=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onBytes(value.length,false);}
@@ -30,15 +32,17 @@ async function load(want){
     ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
     ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
     const total=FILES.reduce((a,f)=>a+f[1],0);let got=0,last=0;
-    const tick=(n)=>{got+=n;const p=Math.min(99,Math.round(got/total*100));if(p!==last){last=p;post({type:'progress',pct:p});}};
-    cfg=await getJSON('onnx/tts.json');IX=await getJSON('onnx/unicode_indexer.json');
-    const bufs=[];for(const [f] of FILES)bufs.push(await getBuf(f,(n)=>tick(n)));
-    const tryEP=async list=>{const o={executionProviders:list,graphOptimizationLevel:'all'};
-      return Promise.all(bufs.map(b=>ort.InferenceSession.create(new Uint8Array(b),o)));};
+    const tick=(n,cached)=>{got+=n;const p=Math.min(99,Math.round(got/total*100));if(p!==last){last=p;post({type:'progress',pct:p,net:fromNet});}};
+    const t0=Date.now();
+    try{const c=await caches.open(CACHE);const ks=await c.keys();fromNet=ks.length<FILES.length+2;post({type:'progress',pct:0,net:fromNet});}catch(_){}
+    [cfg,IX]=await Promise.all([getJSON('onnx/tts.json'),getJSON('onnx/unicode_indexer.json')]);
+    const tryEP=async list=>{const o={executionProviders:list,graphOptimizationLevel:'basic'};
+      return Promise.all(FILES.map(async([f])=>ort.InferenceSession.create(new Uint8Array(await getBuf(f,tick)),o)));};
+    const done=()=>post({type:'timing',ms:Date.now()-t0,net:fromNet});
     let ss=null;
     if(want==='webgpu'&&self.navigator&&navigator.gpu){try{ss=await tryEP(['webgpu']);ep='webgpu';}catch(e){ss=null;}}
     if(!ss){ss=await tryEP(['wasm']);ep='wasm';}
-    S={dp:ss[0],te:ss[1],ve:ss[2],vo:ss[3]};
+    S={dp:ss[0],te:ss[1],ve:ss[2],vo:ss[3]};done();
     post({type:'ready',ep});
   })();
   try{await loading;}catch(e){loading=null;throw e;}
