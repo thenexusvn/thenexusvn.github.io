@@ -33,7 +33,7 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Chương trình":"Programme","Khác":"Other","Đã xoá cuộc trò chuyện":"Chat cleared",
 "Giải thích 4 tiêu chí A–D môn Science MYP":"Explain the 4 MYP Science criteria A–D","Giải bài trong ảnh từng bước":"Solve the problem in my photo step by step","Chấm thử đoạn essay theo rubric":"Mark my essay paragraph against the rubric","Lên dàn ý IA Math AA":"Outline a Math AA IA",
 "Vẽ con mèo phi hành gia trên sao Hỏa":"Draw an astronaut cat on Mars","Làm video cá voi bay qua thành phố":"Make a video of a whale flying over a city","Kể chuyện cười đi":"Tell me a joke","Hôm nay chán quá, nói chuyện với mình đi":"I'm bored today, talk to me",
-"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing...","Giải phương trình 2x² − 5x + 2 = 0":"Solve 2x² − 5x + 2 = 0","Bộ não AI":"AI brain","Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Chats, tells jokes and listens to you every day. Press call to talk with a real voice.","Giọng nam, giọng nữ":"Male or female voice","Vui tính":"Funny","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend to chat and talk with every day.","Đố mình một câu đi":"Give me a riddle","Gợi ý cuối tuần làm gì vui":"Ideas for a fun weekend","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vui tính.":"2 AI assistants: Altas the IB tutor and Lumi, your fun friend."
+"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing...","Vẽ":"Draw","Vẽ ảnh":"Draw pictures","Tám chuyện, vẽ ảnh theo ý bạn, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng.":"Chats, draws pictures for you and listens every day. Press call to talk out loud.","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vẽ ảnh.":"2 AI assistants: Altas the IB tutor and Lumi, a friend who draws pictures.","Giải phương trình 2x² − 5x + 2 = 0":"Solve 2x² − 5x + 2 = 0","Bộ não AI":"AI brain","Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Chats, tells jokes and listens to you every day. Press call to talk with a real voice.","Giọng nam, giọng nữ":"Male or female voice","Vui tính":"Funny","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tám chuyện và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend to chat and talk with every day.","Đố mình một câu đi":"Give me a riddle","Gợi ý cuối tuần làm gì vui":"Ideas for a fun weekend","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân vui tính.":"2 AI assistants: Altas the IB tutor and Lumi, your fun friend."
 });
 
 /* ---------- the two assistants ---------- */
@@ -60,7 +60,8 @@ Rules:
 - Keep replies short like texting a friend: 1–4 sentences, unless asked for a story.
 - Everything must be safe for teenagers. No adult, violent, hateful or dangerous content, no help with cheating. If someone seems in real distress, be caring and suggest talking to a trusted adult or school counsellor.
 - For full homework solutions, suggest Altas in the 7-Vault.
-- You can't make pictures or videos; say so playfully if asked.
+- You CAN draw pictures. When the user asks for a picture, drawing or wallpaper, reply with one fun short line, then on its own line exactly: [[IMAGE: a short English description of the picture with style and colours]]
+- Only draw safe, kid-friendly pictures. Never draw anything sexual, nude, bloody, gory, violent, drugs, hateful, or real private people: refuse in one friendly line with no tag. You cannot make videos.
 ${IDENT('Lumi')}${voice?`
 VOICE CALL: your words are spoken aloud. Answer in 1–3 short natural spoken sentences. No markdown, no lists, no emoji.`:''}`;
 }
@@ -113,6 +114,31 @@ function errText(e){const c=String(e&&(e.message||e.code)||e||'');
   if(/memory|OOM|allocate|device lost|DXGI|out of/i.test(c))return T('Máy không đủ bộ nhớ cho bộ não này. Chọn bản nhẹ hơn nhé.','Not enough memory for this brain. Pick a lighter one.');
   if(/fetch|network|Failed to load/i.test(c))return T('Tải AI bị lỗi mạng. Kiểm tra mạng rồi thử lại.','A network error stopped the download. Check your connection and try again.');
   return T('Không trả lời được. Thử lại nhé.','Couldn\'t answer. Try again.')+(c?' ('+c.slice(0,60)+')':'');}
+
+/* ---------- on-device drawing (Lumi) ---------- */
+const IMG={w:null,state:'off',pct:0,mb:0,err:null,jobs:new Map(),seq:0};
+const BAD=/\b(nude|naked|nsfw|sex|sexy|porn|hentai|erotic|lingerie|bikini|underwear|gore|gory|blood|bloody|corpse|dead body|kill|murder|suicide|self[- ]?harm|drug|cocaine|weed|nazi|swastika)\b|khỏa thân|khoả thân|lõa thể|khiêu dâm|sex|đồ lót|máu me|xác chết|giết|tự tử|tự sát|ma túy|ma tuý|cần sa|đẫm máu/i;
+function imgEvt(){window.dispatchEvent(new Event('vai-img'));}
+function imgStart(){
+  if(IMG.w)return;
+  store.set('img-on',1);IMG.state='loading';IMG.pct=0;IMG.err=null;imgEvt();
+  IMG.w=new Worker(new URL('vault-img-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
+  IMG.w.onmessage=e=>{const m=e.data||{};
+    if(m.type==='progress'){IMG.pct=m.pct;IMG.mb=m.mb;imgEvt();}
+    else if(m.type==='ready'){IMG.state='ready';IMG.pct=100;imgEvt();}
+    else if(m.type==='step'){const j=IMG.jobs.get(m.id);if(j)j.step(m.pct);}
+    else if(m.type==='image'){const j=IMG.jobs.get(m.id);if(j){IMG.jobs.delete(m.id);j.ok(m.blob);}IMG.state='ready';}
+    else if(m.type==='blocked'){const j=IMG.jobs.get(m.id);if(j){IMG.jobs.delete(m.id);j.no(new Error('blocked'));}}
+    else if(m.type==='error'){if(m.id!=null){const j=IMG.jobs.get(m.id);if(j){IMG.jobs.delete(m.id);j.no(new Error(m.msg));}}
+      if(IMG.state!=='ready'){IMG.state='error';IMG.err=m.msg;try{IMG.w.terminate();}catch(_){}IMG.w=null;for(const j of IMG.jobs.values())j.no(new Error(m.msg));IMG.jobs.clear();imgEvt();}}};
+  IMG.w.onerror=ev=>{IMG.state='error';IMG.err=String(ev&&ev.message||'worker');IMG.w=null;for(const j of IMG.jobs.values())j.no(new Error(IMG.err));IMG.jobs.clear();imgEvt();};
+  IMG.w.postMessage({type:'load'});
+}
+function imgGen(prompt,step){
+  imgStart();const id=++IMG.seq;
+  return new Promise((ok,no)=>{IMG.jobs.set(id,{ok,no,step});IMG.w.postMessage({type:'gen',id,prompt});});
+}
+function toJpeg(blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88));};im.onerror=()=>{URL.revokeObjectURL(u);ok(null);};im.src=u;});}
 
 /* ---------- markdown + math ---------- */
 let katexP=null;
@@ -256,8 +282,8 @@ function home(){
       </button>
       <button type="button" class="card vai-pick fun" data-bot="lumi">
         <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb fun"></span><div><span class="tag">Bạn thân vui tính</span><h2>Lumi</h2></div></div>
-        <p>Tám chuyện, kể chuyện cười, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.</p>
-        <div class="vai-feat"><span>Tám chuyện</span><span>Gọi bằng giọng nói</span><span>Giọng nam, giọng nữ</span><span>Vui tính</span></div>
+        <p>Tám chuyện, vẽ ảnh theo ý bạn, nghe bạn tâm sự mỗi ngày. Bấm gọi để nói chuyện bằng giọng.</p>
+        <div class="vai-feat"><span>Tám chuyện</span><span>Vẽ ảnh</span><span>Gọi bằng giọng nói</span><span>Vui tính</span></div>
         <span class="btn btn-lime">Bắt đầu tám</span>
       </button>
     </div></div>`));
@@ -285,6 +311,7 @@ function open(id){
       <textarea rows="1" data-r="in" placeholder="${study?'Hỏi Altas bất cứ bài nào...':'Nhắn cho Lumi...'}"></textarea>
       <div class="bar">
         <button class="vai-brain" type="button" data-a="brain" title="Bộ não AI"></button>
+        ${study?'':`<button class="vai-mode" type="button" data-a="draw" aria-pressed="false"><span>🎨</span> Vẽ</button>`}
         <button class="vai-send" type="button" data-a="send" aria-label="Gửi" title="Gửi">↑</button>
       </div>
     </div>
@@ -298,6 +325,7 @@ function open(id){
   if(study)q('prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur.data.prog=b.dataset.p;q('prog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();});
   else{el.querySelector('[data-a=call]').onclick=startCall;
 }
+  if(!study){const db=el.querySelector('[data-a=draw]');db.onclick=()=>{cur.draw=!cur.draw;db.setAttribute('aria-pressed',String(cur.draw));cur.inp.placeholder=cur.draw?T('Tả bức ảnh bạn muốn Lumi vẽ...','Describe the picture you want Lumi to draw...'):T('Nhắn cho Lumi...','Message Lumi...');cur.inp.focus();};}
   el.querySelector('[data-a=brain]').onclick=()=>{if(cur.busy)return;cur.setup=true;renderAll();};
   cur.inp.addEventListener('input',grow);
   cur.inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();submit();}});
@@ -341,9 +369,9 @@ window.addEventListener('vai-engine',()=>{if(!cur)return;{const bb=cur.el.queryS
 });
 function empty(){
   const study=cur.bot.hue==='study';
-  const sugs=study?['Giải thích 4 tiêu chí A–D môn Science MYP','Giải phương trình 2x² − 5x + 2 = 0','Chấm thử đoạn essay theo rubric','Lên dàn ý IA Math AA']:['Kể chuyện cười đi','Hôm nay chán quá, nói chuyện với mình đi','Đố mình một câu đi','Gợi ý cuối tuần làm gì vui'];
+  const sugs=study?['Giải thích 4 tiêu chí A–D môn Science MYP','Giải phương trình 2x² − 5x + 2 = 0','Chấm thử đoạn essay theo rubric','Lên dàn ý IA Math AA']:['Vẽ con mèo phi hành gia trên sao Hỏa','Kể chuyện cười đi','Hôm nay chán quá, nói chuyện với mình đi','Đố mình một câu đi','Gợi ý cuối tuần làm gì vui'];
   const e=h(`<div class="vai-empty"><span class="vai-orb ${cur.bot.hue}"></span><h3>${study?T('Hôm nay học gì nào?','What are we studying today?'):T('Hế lô! Nay có gì vui không?','Heyy! What\'s up today?')}</h3>
-    <p>${study?T('Hỏi bài, hoặc dán bài viết để Altas chấm.','Ask a question, or paste your writing for Altas to mark.'):T('Nhắn gì cũng được, hoặc bấm Gọi Lumi để nói chuyện bằng giọng.','Say anything, or press Call Lumi to talk out loud.')}</p>
+    <p>${study?T('Hỏi bài, hoặc dán bài viết để Altas chấm.','Ask a question, or paste your writing for Altas to mark.'):T('Nhắn gì cũng được, bấm 🎨 Vẽ để Lumi vẽ ảnh, hoặc Gọi Lumi để nói chuyện.','Say anything, press 🎨 Draw for a picture, or Call Lumi to talk.')}</p>
     <div class="vai-sugs">${sugs.map(s=>`<button type="button">${esc(s)}</button>`).join('')}</div></div>`);
   e.querySelectorAll('.vai-sugs button').forEach((b,i)=>b.onclick=()=>{cur.inp.value=b.textContent;submit();});
   return e;
@@ -373,12 +401,25 @@ function mediaBox(m){
     if(m.src){const el=m.k==='vid'?Object.assign(document.createElement('video'),{src:m.src,controls:true,playsInline:true,loop:true,preload:'metadata'}):Object.assign(new Image(),{src:m.src,alt:m.p,loading:'lazy'});
       el.onerror=()=>{m.src=null;m.err=m.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired');save();show();};
       const row=h(`<div class="row"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" download><span>⤓</span> Tải về</a><button class="btn btn-ghost btn-sm" type="button"><span>↻</span> Tạo lại</button></div>`);
-      row.querySelector('a').href=m.src;row.querySelector('button').onclick=()=>gen();box.append(el,row);
+      row.querySelector('a').href=m.src;row.querySelector('a').setAttribute('download','lumi.jpg');row.querySelector('button').onclick=()=>gen();box.append(el,row);
       if(m.k==='vid')el.addEventListener('loadeddata',()=>el.play().catch(()=>{}),{once:true});
       return;}
     if(m.err){const p=h(`<div class="ph err ${m.k==='vid'?'v':''}"><div>${esc(m.err)}<br><br><button class="btn btn-ghost btn-sm" type="button"><span>↻</span> Tạo lại</button></div></div>`);p.querySelector('button').onclick=()=>gen();box.appendChild(p);return;}
-    box.appendChild(h(`<div class="ph ${m.k==='vid'?'v':''}"><div>${m.k==='vid'?T('Đang làm video, chờ khoảng 1 phút...','Making the video, about 1 minute...'):T('Đang vẽ ảnh...','Drawing the image...')}</div></div>`));};
-  const gen=()=>{m.src=null;m.err=T('Lumi chưa vẽ được ảnh, video.','Lumi can\'t make images or videos yet.');save();show();};
+    box.appendChild(h(`<div class="ph ${m.k==='vid'?'v':''}"><div>${IMG.state==='loading'?T('Đang tải bộ vẽ ảnh... ','Downloading the drawing brain... ')+IMG.pct+'%':T('Lumi đang vẽ... ','Lumi is drawing... ')+(m.pct||0)+'%'}</div></div>`));};
+  const gen=async(force)=>{
+    m.src=null;m.err=null;
+    if(m.k!=='img'){m.err=T('Lumi chưa làm video được.','Lumi can\'t make videos yet.');save();show();return;}
+    if(BAD.test(m.p)){m.err=T('Lumi không vẽ nội dung này được. Thử ý khác nhé!','Lumi can\'t draw that. Try another idea!');save();show();return;}
+    if(!store.get('img-on')&&!force&&IMG.state!=='ready'&&IMG.state!=='loading'){ask_();return;}
+    const g=await gpuInfo();if(!g.ok){m.err=T('Máy hoặc trình duyệt này chưa vẽ ảnh được.','This device or browser can\'t draw pictures yet.');show();return;}
+    show();
+    try{const blob=await imgGen(m.p,pct=>{m.pct=pct;const t=box.querySelector('.ph div');if(t)t.textContent=T('Lumi đang vẽ... ','Lumi is drawing... ')+pct+'%';});
+      m.src=await toJpeg(blob);if(!m.src)m.err=T('Không vẽ được. Thử lại nhé.','Couldn\'t draw it. Try again.');}
+    catch(e){const c=String(e&&e.message||e);m.err=c==='blocked'?T('Ảnh vẽ ra không phù hợp nên Lumi đã ẩn đi. Thử ý khác nhé!','The picture wasn\'t suitable, so Lumi hid it. Try another idea!'):/memory|OOM|allocate|lost/i.test(c)?T('Máy không đủ bộ nhớ để vẽ. Đổi bộ não chat sang bản nhẹ hơn rồi thử lại.','Not enough memory to draw. Switch the chat brain to a lighter one and try again.'):T('Không vẽ được. Thử lại nhé.','Couldn\'t draw it. Try again.')+' ('+c.slice(0,50)+')';}
+    m.pct=0;save();show();scrollEnd();};
+  const ask_=()=>{box.innerHTML='';const c=h(`<div class="ph err"><div>${T('Lumi cần tải bộ vẽ ảnh khoảng 2,4 GB (chỉ 1 lần). Mỗi ảnh mất từ 30 giây đến vài phút, máy càng mạnh càng nhanh.','Lumi needs to download a drawing brain of about 2.4 GB (only once). Each picture takes 30 seconds to a few minutes; faster on stronger devices.')}<br><br><button class="btn btn-lime btn-sm" type="button">${T('Tải bộ vẽ ảnh','Download the drawing brain')}</button></div></div>`);c.querySelector('button').onclick=()=>gen(true);box.appendChild(c);};
+  const onImg=()=>{const t=box.querySelector('.ph div');if(t&&!m.src&&!m.err&&!m.pct&&IMG.state==='loading')t.textContent=T('Đang tải bộ vẽ ảnh... ','Downloading the drawing brain... ')+IMG.pct+'%';};
+  window.addEventListener('vai-img',onImg);
   show();
   if(!m.src&&!m.err&&!m.started){m.started=1;gen();}
   return box;
@@ -405,6 +446,7 @@ async function submit(){
   if(!cur||cur.busy)return;
   let text=cur.inp.value.trim();if(!text)return;
   if(E.state!=='ready'){if(E.state!=='loading'){cur.setup=false;renderAll();}toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
+  if(cur.draw){cur.drawText=text;text=T('Vẽ giúp mình: ','Draw this for me: ')+text;cur.draw=false;const db=cur.el.querySelector('[data-a=draw]');if(db)db.setAttribute('aria-pressed','false');cur.inp.placeholder=T('Nhắn cho Lumi...','Message Lumi...');}
   const um={r:'u',t:text};
   cur.inp.value='';grow();
   if(!cur.data.msgs.length)cur.msgs.innerHTML='';
@@ -421,6 +463,10 @@ async function reply(){
   catch(e){if(!am.t)am.err=errText(e);}
   if(me!==cur)return;
   cancelAnimationFrame(raf);delete am.live;
+  if(cur.bot.key==='lumi'&&am.t){const {media}=splitTags(am.t);let md_=media.filter(x=>x.k==='img').slice(0,2);
+    if(!md_.length&&cur.drawText&&!BAD.test(cur.drawText))md_=[{k:'img',p:cur.drawText}];
+    if(md_.length)am.media=md_;}
+  cur.drawText=null;
   if(!am.t&&!am.err)am.err=T('Không tạo được. Thử lại.','Couldn\'t make it. Try again.');
   fillA(b,am);scrollEnd();
   cur.busy=false;cur.abort=false;cur.send.textContent='↑';cur.send.title=T('Gửi','Send');save();
@@ -481,7 +527,7 @@ async function startCall(){
     const am={r:'a',t:'',live:1};cur.data.msgs.push(am);const b=bubble(am);cur.msgs.appendChild(b);scrollEnd(true);
     cur.busy=true;cur.abort=false;
     try{await ask(t=>{am.t=t;},true);}catch(e){if(!am.t)am.err=errText(e);}
-    delete am.live;const {clean}=splitTags(am.t||'');
+    delete am.live;const {clean,media}=splitTags(am.t||'');{const mi=media.filter(x=>x.k==='img').slice(0,1);if(mi.length)am.media=mi;}
     fillA(b,am);scrollEnd();cur.busy=false;save();
     if(!call)return;
     if(am.err){set('idle',am.err);return;}
@@ -508,7 +554,7 @@ function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(
 
 window.addEventListener('nexus-lang',()=>{if(cur){const id=cur.id;open(id);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},E,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},E,IMG,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();
