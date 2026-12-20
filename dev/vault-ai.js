@@ -534,6 +534,7 @@ async function plan(text){
   const proper=/(^|[\s,(])[A-ZÀ-ỸĐ][a-zà-ỹđ]+([\s-][A-ZÀ-ỸĐ0-9][a-zà-ỹđ0-9]*)*/.test(text.replace(/^\s*\S+/,''));
   const more=/kể|nói về|biết gì về|giải thích|nghĩa là|là sao|mấy|năm nào|bao giờ|có bao|công thức|cách làm|món|ăn gì|đi đâu|nổi tiếng|lịch sử|bài hát|phim|ca sĩ|cầu thủ|đội|quốc gia|thủ đô|dân số|\b(explain|meaning|define|recipe|history|famous|movie|song|singer|player|team|country|capital|population)\b/i.test(text);
   if(!(looksQ||more||proper)||text.length<6)return{};
+  if(/chuyện cười|truyện cười|chuyện vui|đùa|joke|riddle|câu đố|đố vui|kể chuyện|bịa|story/i.test(text)&&!WXQ.test(text))return{};
   const wx=WXQ.test(text)?(cityOf(text)||'Ho Chi Minh City'):'';
   const kw=wx&&!/là ai|là gì|kể về|giới thiệu|lịch sử|who|what is|tell me about/i.test(text)?'':keywords(text);
   return{wiki:kw,weather:wx};
@@ -584,12 +585,12 @@ async function ask(onText,voice,onStatus){
   else if(lastU&&lastU.src)srcs=lastU.src.map(x=>({title:x.t,url:x.u}));
   const msgs=history(voice);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
-  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?180:600),extra_body:{enable_thinking:false}});
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,frequency_penalty:study?0:0.4,presence_penalty:study?0:0.3,max_tokens:study?1500:(voice?180:600),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
   for await(const ch of it){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
-  if(live&&live.r==='a')live.raw=noThink(acc);
+  if(live&&live.r==='a')live.raw=acc;
   return cl(acc);
 }
 const WANT=/vẽ|hình|ảnh|tranh|wallpaper|draw|paint|sketch|picture|image|\bpic|photo/i;
