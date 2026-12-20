@@ -1146,3 +1146,9 @@ Python helper scripts used during development:
 - k4: facts prompt says 'theo Wikipedia' only for wiki facts, 'theo dự báo thời tiết' for weather.
 - k5: `ask()` strips Chinese/Japanese/Korean characters from replies unless the user's message is about those languages (`cl()`); Lumi prompt forbids them. `plan()` keeps a weather lookup only if the message matches `WXQ`. `[[IMAGE]]` tags start a drawing only if the user's message matches `WANT` (draw/vẽ/hình/ảnh…); drawing rule in the prompt says "only when clearly asked".
 - k6: built-in knowledge `KB` (ISHCMC, IB, MYP, DP, PYP, TOK, EE, CAS, Nexus apps) + `kbNote()` appended to the system prompt for both bots in `ask()`. `termOf()` pulls the term out of "X là gì / what is X"; `lookup()` searches Wikipedia for that exact term first (skipped when KB covers it), then falls back to the planner's keywords. Before, the planner turned "ishcmc là gì" into "Ho Chi Minh City".
+
+## 7-Vault: smoother, livelier Lumi (k8)
+- Chat: `reply()` has a typewriter (`tick`, `full`/`vis`/`streaming`) that reveals streamed text smoothly; `fillA` adds a blinking `.vai-cur` cursor while live; bubbles fade in (`vaiIn`).
+- Lumi prompt: reacts with feeling first, commentator-style hype when exciting, gentle when sad; real questions get full answers (max_tokens 600 chat, 180 voice). Voice prompt starts with a 2–5 word emotional reaction.
+- Voice: `SpeakQ(male,onIdle)` speaks sentence by sentence while the answer is still generating (`feed(text,final)`), each sentence with `emo()` rate/pitch; `pickVoice()` prefers natural/neural device voices by gender. `fallbackTTS` (Listen button, greeting) uses it too. Tapping during speech aborts generation (`cur.abort`) and listens.
+- `lookup()` skips the planner call when `termOf()` found a "X là gì" term (faster). KB: IB programme names glossed in Vietnamese.
