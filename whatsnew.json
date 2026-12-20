@@ -22,5 +22,13 @@
   "en": "CommsHub now has 2 public channels",
   "dvi": "Chỉ còn kênh cộng đồng và kênh games, dễ tìm người nói chuyện hơn.",
   "den": "Just community and games, so it's easier to find people to talk to."
+ },
+ {
+  "d": "2026-12-20",
+  "tm": "14:23",
+  "vi": "Trang chủ có mục Có gì mới hôm nay",
+  "en": "Home page has a What's new today section",
+  "dvi": "Mỗi lần Nexus cập nhật sẽ ghi ở đây, qua ngày thì tự ẩn. Bỏ mục Đang diễn ra và Nghe nhiều nhất, Khu vực dời xuống cuối.",
+  "den": "Each Nexus update is listed here and disappears when the day ends. Live now and Most played are gone, Areas moved to the bottom."
  }
 ]

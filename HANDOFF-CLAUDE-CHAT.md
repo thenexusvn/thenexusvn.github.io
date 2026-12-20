@@ -1099,3 +1099,9 @@ Python helper scripts used during development:
 ## 20 Dec 2026: CommsHub public channels cut to 2
 - `const CH` in index.html now has 2 channels: `chung` shown as `cộng-đồng` / "community" (dictionary entry), and `game` shown as `games`. Each entry has a display name `n`; ids stay the same so old Firestore messages in `channels/chung` and `channels/game` stay.
 - Removed: hỏi-bài, bóng-rổ, âm-nhạc (their old messages stay in Firestore, just not shown).
+
+## Home page: What's new today (20 Dec 2026)
+- Owner: drop "Live now" and "Most played on SonicDeck", keep the invite card, move Areas to the bottom, add a "What's new" list of today's updates that disappears after the day.
+- Home order now: hero, `#wnList` ("Có gì mới hôm nay"/"What's new today"), invite card, install card, Areas. `renderHome` only fills the stats now.
+- Data: `whatsnew.json` (list of `{d:'YYYY-MM-DD' Vietnam date, tm:'HH:MM', vi, en, dvi?, den?, img?}`). The page shows only entries whose `d` is today in Asia/Ho_Chi_Minh, newest first, reloads every 10 min, redraws on `nexus-lang`. Image click opens it full size.
+- `tools/bump.py` now appends the release note to `whatsnew.json` automatically (drops entries older than 2 days). Extra flags: `--chi-tiet "vi" "en"` (one-line detail), `--anh whatsnew/pic.jpg` (put pictures in `whatsnew/`), `--khong-moi` (skip What's new for tiny internal fixes). Write notes short and in plain words: they are shown to players.
