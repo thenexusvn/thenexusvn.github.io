@@ -1143,3 +1143,4 @@ Python helper scripts used during development:
 ## 7-Vault: lookup fix (k3)
 - `ask()` in vault-ai.js: looked-up facts are now appended to `msgs[0].content` (WebLLM allows only one system message, first). Before, Lumi failed with SystemMessageOrderError whenever Wikipedia/weather found something.
 - Altas card: removed the old "send homework photos" text (photo attach was removed); now "Hiểu từ viết tắt".
+- k4: facts prompt says 'theo Wikipedia' only for wiki facts, 'theo dự báo thời tiết' for weather.

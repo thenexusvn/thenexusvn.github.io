@@ -549,7 +549,7 @@ async function ask(onText,voice,onStatus){
   if(!study){const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');
     msgs[0].content+=`\nRight now it is ${nowLine()} (Vietnam time).`;
     if(lastU){srcs=await lookup(lastU.t,onStatus);
-      if(srcs.length)msgs[0].content+=('\n\nFacts just looked up for the latest message (use them if relevant, keep your fun style, mention the source briefly like "theo Wikipedia"; if they do not fit, ignore them):\n'+srcs.map(x=>'['+x.title+'] '+x.text).join('\n\n'));}}
+      if(srcs.length)msgs[0].content+=('\n\nFacts just looked up for the latest message (use them if relevant, keep your fun style, mention the source briefly: "theo Wikipedia" only for Wikipedia facts, "theo dự báo thời tiết" for weather; if they do not fit, ignore them):\n'+srcs.map(x=>'['+x.title+'] '+x.text).join('\n\n'));}}
   {const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');const an=lastU&&abbrNote(lastU.t,cur.bot.key);if(an)msgs[0].content+='\n'+an;}
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?160:400),extra_body:{enable_thinking:false}});
