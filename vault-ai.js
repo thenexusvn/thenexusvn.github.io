@@ -90,6 +90,13 @@ const modelId=t=>t.id+(E.gpu&&E.gpu.f16?'-q4f16_1-MLC':'-q4f32_1-MLC');
 async function webllm(){if(!E.wl)E.wl=import(WEBLLM).catch(e=>{E.wl=null;throw e;});return E.wl;}
 async function isCached(t){try{const wl=await webllm();return await wl.hasModelInCache(modelId(t));}catch(_){return false;}}
 function engineEvt(){window.dispatchEvent(new Event('vai-engine'));}
+/* once: if the big brain runs slowly on this computer (it then makes the whole computer lag), offer the lighter one */
+async function slowTip(){if(store.get('slowtip')||!cur||!E.eng||!['max','ultra'].includes(tierOf().k))return;
+  let s='';try{s=await E.eng.runtimeStatsText();}catch(_){return;}const d=parseFloat((s.match(/decoding:\s*([\d.]+)/)||[])[1]);if(!(d<15)||!cur)return;
+  store.set('slowtip',1);const mid=TIERS.find(t=>t.k==='mid');const have=await isCached(mid).catch(()=>false);if(!cur)return;
+  const tip=h(`<div class="vai-tip">${T('Bộ não Mạnh hơi nặng với máy này nên có thể làm máy bị đơ. Chuyển sang bản Vừa cho mượt và nhanh gấp đôi nhé?','The Strong brain is heavy for this computer and can make it freeze. Switch to Balanced for a smooth chat about twice as fast?')}${have?'':T(' (tải thêm 1,1 GB một lần)',' (one-time 1.1 GB download)')}<div><button type="button" data-k="mid">${T('Chuyển sang Vừa','Switch to Balanced')}</button><button type="button" data-k="no">${T('Giữ bản Mạnh','Keep Strong')}</button></div></div>`);
+  tip.onclick=e=>{const b=e.target.closest('button');if(!b)return;tip.remove();if(b.dataset.k!=='mid'||!cur)return;store.set('tier','mid');startEngine(tierOf()).then(()=>{if(cur)renderAll();}).catch(()=>{});renderAll();};
+  cur.msgs.appendChild(tip);scrollEnd(true);}
 async function startEngine(t){
   t=t||tierOf();
   const g=await gpuInfo();
@@ -278,6 +285,7 @@ const css=`
 .vai-brain{border:1px solid var(--line);background:none;color:var(--mfg);font:500 12.5px var(--body);padding:6px 11px;border-radius:99px;cursor:pointer}.vai-brain:hover{color:var(--fg);background:var(--hover)}
 .vai-src{font-size:12px;color:var(--mfg);padding:3px 7px;border-radius:7px;text-decoration:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vai-src:hover{background:var(--hover);color:var(--fg)}
 .vai-m .tools{flex-wrap:wrap}
+.vai-tip{margin:8px auto;max-width:440px;padding:10px 12px;border-radius:14px;background:rgba(255,200,80,.1);border:1px solid rgba(255,200,80,.35);font-size:13px;line-height:1.45}.vai-tip div{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.vai-tip button{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;cursor:pointer}.vai-tip button[data-k=mid]{background:#e8775f;border-color:#e8775f;color:#fff}
 .vai-note{font-size:11.5px;color:var(--dim);text-align:center;padding:6px 0 0}
 .vai-call{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:99px;padding:8px 14px;font:600 13px var(--body);cursor:pointer;color:#16061a;background:linear-gradient(135deg,var(--fn1),var(--fn2))}
 .vai-voice{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 35%,#24123a,#08090c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:30px;text-align:center}
@@ -348,7 +356,7 @@ function open(cid,side){
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
   cur={id,cid,bot,data,el,side:!!side,files:[],msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
-  if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')setTimeout(()=>{if(V.state==='off')vStart();},1500);
+  if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')vLater();
   el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>open(null,false);
   {const fi=q('file');el.querySelector('[data-a=plus]').onclick=()=>fi.click();fi.onchange=()=>{addFiles([...fi.files]);fi.value='';};
@@ -684,11 +692,13 @@ async function ask(onText,voice,onStatus){
   const msgs=history(voice);
   const tut=!voice&&!!lastU&&/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|bài tập|homework|essay|rubric|tiêu chí|criteri|\b(IA|EE|TOK|MYP|DP|IGCSE)\b|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
-  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.3:0.8,top_p:0.9,frequency_penalty:tut?0:0.4,presence_penalty:tut?0:0.3,max_tokens:voice?(ask.maxT||130):(tut?1500:600),extra_body:{enable_thinking:false}});
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.3:0.8,top_p:0.9,frequency_penalty:tut?0:0.4,presence_penalty:tut?0:0.3,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
-  for await(const ch of it){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+  /* big brains keep the graphics chip 100% busy; a tiny pause per word lets the screen breathe */
+  const heavy=['max','ultra'].includes(tierOf().k);
+  for await(const ch of it){if(!voice&&heavy&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,15));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
   if(live&&live.r==='a')live.raw=acc;
   return cl(acc);
 }
@@ -728,6 +738,7 @@ async function reply(){
   if(!am.t&&!am.err)am.err=T('Không tạo được. Thử lại.','Couldn\'t make it. Try again.');
   fillA(b,am);scrollEnd();
   cur.busy=false;cur.abort=false;cur.send.textContent='↑';cur.send.title=T('Gửi','Send');save();
+  slowTip();
   return am;
 }
 
@@ -765,6 +776,8 @@ function vStart(){
   V.w.postMessage({type:'load',ep:'wasm'});
 }
 const vOn=()=>V.state==='ready';
+/* open the natural voice only when the AI brain is loaded and quiet, so both never load at once (that froze slower PCs) */
+function vLater(){clearTimeout(vLater.t);let calm=0;const tick=()=>{if(V.state!=='off')return;const quiet=E.state==='ready'&&!(cur&&cur.busy);calm=quiet?calm+1:0;if(calm>=3)return vStart();vLater.t=setTimeout(tick,1000);};vLater.t=setTimeout(tick,1000);}
 function vSay(text,lang,male,speed,steps){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5});});}
 function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
 function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();

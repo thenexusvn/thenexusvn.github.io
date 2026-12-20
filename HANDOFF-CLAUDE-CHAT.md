@@ -1194,3 +1194,10 @@ Python helper scripts used during development:
 - `addFiles`/`drawFiles`/`readDoc`/`unzipText`/`thumbOf` in vault-ai.js. PDF via pdfjs-dist 4.10.38 (12 pages/6000 chars), .docx via built-in unzip, text/code read directly.
 - Pictures: new `vault-see-worker.js` (Transformers.js 4.3.2 + Florence-2-base-ft, MIT): MORE_DETAILED_CAPTION + OCR, posts `seen`. WebGPU fp16/q4, WASM q8. `seeStart`/`seeImage`. One-time ~300 MB download, all on device.
 - File contents go to the model as hidden notes (`um.att`, 3200 chars cap); bubble shows thumbnails/chips (`um.files`). Can send files without text.
+
+## Vault AI n7 — no more freezing (2026-12-20)
+- Owner's Mac (Apple GPU, 16 GB) runs the 4B brain at ~12 tok/s and froze while the natural voice (ONNX, 4 threads) loaded at the same time.
+- `vLater()`: natural voice preload now waits until the brain is ready and idle for 3 s (was 1.5 s after opening).
+- `ask()`: 15 ms pause per streamed chunk on max/ultra tiers (WebLLM worker streaming is pull-based, so the GPU gets breaks). Chit-chat max_tokens 600 → 450.
+- `slowTip()`: once (`nexus-ai-slowtip`), if decoding < 15 tok/s on Strong/Ultra, a tip offers switching to Balanced (2B).
+- Note: WebLLM ignores `prefill_chunk_size` in chatOpts (it comes from the compiled model metadata).
