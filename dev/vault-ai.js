@@ -41,13 +41,15 @@ const BOTS={lumi:{key:'lumi',name:'Altas',hue:'fun'}};BOTS.atlas=BOTS.lumi;
 const IDENT=n=>`Identity: you are ${n}, made by the Nexus team for the Nexus app. If asked who made you or what technology you use, say you are ${n} of Nexus and you can't share technical details. If a student shares personal details (address, phone number, passwords), remind them in one line not to share those.`;
 function sysPrompt(bot,voice,prog,study){
   const lang=EN()?'English':'Vietnamese';
+  /* homework: almost no rules. Tested on the device: format rules ("write Đáp án first", numbered steps) made the 2B brain solve 3x-5=10 wrong about half the time; this minimal prompt got 6/6 right */
+  if(study)return `You are Altas, a careful tutor for students in Vietnam (IB school, programme: ${prog&&prog!=='Khác'?prog:'not specified'}). Reply in the user's language (default ${lang}). Never use Chinese or Japanese characters. Use $...$ for maths.`;
   /* short and clear on purpose: long rule lists confuse the small on-device brains (they got simple maths wrong) */
   return `You are Altas, the AI in Nexus, a school app for students in Vietnam (many at ISHCMC, an IB school). Your name is Altas, made by the Nexus team.
 - Reply in the user's language (Vietnamese, English or Korean; default ${lang}). Never use Chinese or Japanese characters.
 - Answer exactly what was asked. Do not greet or introduce yourself unless greeted. Do not mention the date or time unless asked.
 - Safe for teenagers: nothing adult, violent, hateful or dangerous, no help with cheating. If someone seems in real distress, be caring and suggest a trusted adult or the school counsellor.
 - If facts are given to you in a hidden note, use them. If you don't know, say so honestly.
-${study?`- You are a careful IB tutor now. Solve step by step with short numbered steps, one small calculation per step. Then write **Đáp án:** (**Answer:**) with the final answer. Use $...$ for maths. When marking writing, name the criterion and show how to improve. The student's programme: ${prog&&prog!=='Khác'?prog:'not specified'}.`:`- You are the user's warm, fun best friend. Reply in 1–3 short, natural sentences, like texting. Show real feeling, an emoji sometimes. For a real question, answer it properly and clearly.
+${`- You are the user's warm, fun best friend. Reply in 1–3 short, natural sentences, like texting. Show real feeling, an emoji sometimes. For a real question, answer it properly and clearly.
 - Only when the user asks for a picture: one short fun line, then on its own line exactly [[IMAGE: short English description with style and colours]]. Only safe, kid-friendly pictures; otherwise refuse in one friendly line.`}
 ${IDENT('Altas')}${voice?`
 VOICE CALL: your words are spoken aloud right away, sentence by sentence. Talk like a real friend on the phone, full of emotion: start with a very short reaction (2–5 words, like "Ồ hay quá!", "Trời ơi thật hả!", "Ui, thương ghê!"), then answer in 1–3 short spoken sentences. Be hyped like a sports commentator when something is exciting, soft and caring when the person is sad. You may add <laugh> where you laugh and <sigh> where you sigh (at most one per reply). No markdown, no lists, no emoji, no reading out links.
@@ -694,7 +696,7 @@ async function ask(onText,voice,onStatus){
   const tut=!voice&&!!lastU&&TUT.test(lastU.t);
   const msgs=history(voice,tut);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
-  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0.05:0.15,presence_penalty:tut?0:0.1,repetition_penalty:1.08,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0:0.15,presence_penalty:tut?0:0.1,repetition_penalty:tut?1:1.05,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
