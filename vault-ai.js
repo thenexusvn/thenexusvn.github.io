@@ -78,7 +78,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('nexus-ai-'+k)||'
 /* ---------- on-device engine (shared by both assistants) ---------- */
 const TIERS=[
   {k:'ultra',id:'Qwen3.5-9B',gb:'5 GB',vi:'Siêu mạnh',en:'Ultra',dvi:'Giỏi nhất. Chỉ cho máy rất mạnh: Mac 16 GB RAM trở lên hoặc PC có card đồ hoạ 8 GB.',den:'Best. Only for very strong computers: a Mac with 16 GB+ RAM or a PC with an 8 GB graphics card.'},
-  {k:'max',id:'Qwen3.5-4B',gb:'2,4 GB',vi:'Mạnh',en:'Strong',dvi:'Thông minh nhất. Cho máy tính có card đồ hoạ khá.',den:'Smartest. For computers with a decent graphics chip.'},
+  {k:'max',id:'Qwen3.5-4B',gb:'2,4 GB',vi:'Mạnh',en:'Strong',dvi:'Rất giỏi. Cho máy tính có card đồ hoạ khá.',den:'Very smart. For computers with a decent graphics chip.'},
   {k:'mid',id:'Qwen3.5-2B',gb:'1,1 GB',vi:'Vừa',en:'Balanced',dvi:'Cân bằng. Hợp đa số laptop và điện thoại mạnh.',den:'Balanced. Fits most laptops and strong phones.'},
   {k:'min',id:'Qwen3.5-0.8B',gb:'0,45 GB',vi:'Nhẹ',en:'Light',dvi:'Nhẹ nhất, nhanh, nhưng kém thông minh hơn.',den:'Lightest and fastest, but less smart.'}];
 const E={eng:null,p:null,model:null,state:'off',pct:0,text:'',err:null,gpu:null,wl:null};
