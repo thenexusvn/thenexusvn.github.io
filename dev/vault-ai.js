@@ -443,13 +443,70 @@ function history(voice){
   return[{role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog)},...out];
 }
 const noThink=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/^\s+/,'');
+/* ---------- chat abbreviations & slang (VN, EN and other languages) ---------- */
+const ABBR={
+// Vietnamese texting
+k:'không (hoặc "nghìn" sau con số)',ko:'không',kh:'không',hok:'không',hông:'không',hong:'không',khum:'không',hem:'không',hk:'không',kg:'không',kp:'không phải',
+dc:'được',đc:'được',dk:'được',đk:'được (hoặc điều kiện)',đx:'được',
+j:'gì',ji:'gì',z:'vậy',v:'vậy',dzậy:'vậy',zậy:'vậy',r:'rồi',rùi:'rồi',ròi:'rồi',s:'sao',
+ns:'nói',nc:'nói chuyện',nt:'nhắn tin',ntin:'nhắn tin',tn:'tin nhắn',mn:'mọi người',mng:'mọi người',mk:'mình',mik:'mình',mh:'mình',
+b:'bạn',bn:'bạn (hoặc bao nhiêu)',bnh:'bao nhiêu',bh:'bây giờ',bjo:'bây giờ',bi:'bây giờ',
+ae:'anh em',a:'anh',e:'em',c:'chị',cj:'chị',ck:'chồng (người yêu nam)',vk:'vợ (người yêu nữ)',ny:'người yêu',ngta:'người ta',
+cx:'cũng',cg:'cũng',vs:'với',vl:'(từ cảm thán mạnh, như "quá trời")',vcl:'(cảm thán mạnh, thô)',
+ntn:'như thế nào',tnao:'thế nào',sml:'(rất mệt / bị hành, tiếng lóng)',
+bt:'bình thường (hoặc biết)',bik:'biết',bít:'biết',hc:'học',hs:'học sinh',gv:'giáo viên',gvcn:'giáo viên chủ nhiệm',ktra:'kiểm tra',kt:'kiểm tra',bt2:'bài tập',btvn:'bài tập về nhà',
+trc:'trước',ng:'người',nhìu:'nhiều',iu:'yêu',thw:'thương',thg:'thằng',đt:'điện thoại',đth:'điện thoại',
+hnay:'hôm nay',hqua:'hôm qua',hum:'hôm',mai:'ngày mai',tks:'cảm ơn',thks:'cảm ơn',tk:'cảm ơn (hoặc tài khoản)',
+kb:'kết bạn',ib:'inbox, nhắn riêng (trong trường học có thể là chương trình IB)',cmt:'bình luận',rep:'trả lời',onl:'online',off:'offline',
+gato:'ghen ăn tức ở',ad:'admin, người quản lý',gg:'Google (hoặc "good game", thua rồi)',ok:'đồng ý',oke:'đồng ý',okela:'đồng ý',
+đhs:'không hiểu sao (thô)',klq:'không liên quan',kcj:'không có gì',kcgi:'không có gì',kq:'kết quả',lm:'làm',ms:'mới',m:'mày/mình (thân mật)',t:'tao/tôi (thân mật)',
+qt:'quan tâm',qtam:'quan tâm',bthg:'bình thường',hix:'buồn',huhu:'khóc',hihi:'cười',hehe:'cười',kk:'cười',kkk:'cười',haha:'cười',
+// English texting
+idk:"I don't know",idc:"I don't care",btw:'by the way',tbh:'to be honest',imo:'in my opinion',imho:'in my humble opinion',lol:'laughing out loud',lmao:'laughing a lot',rofl:'laughing a lot',
+brb:'be right back',omg:'oh my god',ngl:'not gonna lie',fr:'for real',frfr:'for real',rn:'right now',smh:'shaking my head (disappointed)',ty:'thank you',tysm:'thank you so much',thx:'thanks',np:'no problem',
+gtg:'got to go',g2g:'got to go',irl:'in real life',fyi:'for your information',asap:'as soon as possible',dm:'direct message',pm:'private message',ily:'I love you',wyd:'what are you doing',hbu:'how about you',wbu:'what about you',
+tmr:'tomorrow',tmrw:'tomorrow',bc:'because',cuz:'because',bcs:'because',ikr:'I know, right',nvm:'never mind',ppl:'people',pls:'please',plz:'please',sus:'suspicious',goat:'greatest of all time',bff:'best friend forever',
+afk:'away from keyboard',ez:'easy',gl:'good luck',hf:'have fun',wp:'well played',jk:'just kidding',ttyl:'talk to you later',nm:'not much',sry:'sorry',srsly:'seriously',u:'you',ur:'your / you are',r_en:'are',y:'why',k_en:'okay',
+w:'with',wo:'without',b4:'before',gr8:'great',l8r:'later',msg:'message',bday:'birthday',hw:'homework',ia:'Internal Assessment (IB)',ee:'Extended Essay (IB)',tok:'Theory of Knowledge (IB)',cas:'Creativity, Activity, Service (IB)',
+myp:'IB Middle Years Programme',dp:'IB Diploma Programme',sl:'Standard Level (IB)',hl:'Higher Level (IB)',pp:'Personal Project (IB)',
+fomo:'fear of missing out',yolo:'you only live once',iykyk:'if you know you know',pov:'point of view',tl:'too long',tldr:"too long; didn't read",ofc:'of course',atm:'at the moment',
+// other languages
+ㅋㅋ:'cười (tiếng Hàn)',ㅋㅋㅋ:'cười (tiếng Hàn)',ㅎㅎ:'cười nhẹ (tiếng Hàn)',ㅠㅠ:'khóc, buồn (tiếng Hàn)',ㅜㅜ:'khóc, buồn (tiếng Hàn)',
+'555':'cười (tiếng Thái)','5555':'cười (tiếng Thái)','666':'giỏi quá, đỉnh (tiếng Trung)','233':'cười (tiếng Trung)','520':'anh yêu em (tiếng Trung)','88':'tạm biệt (tiếng Trung)',
+www:'cười (tiếng Nhật)',kusa:'buồn cười (tiếng Nhật)',
+mdr:'cười (tiếng Pháp)',ptdr:'cười to (tiếng Pháp)',stp:"làm ơn (tiếng Pháp: s'il te plaît)",slt:'chào (tiếng Pháp)',jsp:'không biết (tiếng Pháp)',cv:'khoẻ không (tiếng Pháp)',
+jaja:'cười (tiếng Tây Ban Nha)',jajaja:'cười (tiếng Tây Ban Nha)',xq:'tại sao / vì (tiếng Tây Ban Nha)',tqm:'thương bạn lắm (tiếng Tây Ban Nha)',
+kkkk:'cười (tiếng Bồ Đào Nha)',vc:'bạn (tiếng Bồ Đào Nha)',
+wkwk:'cười (tiếng Indonesia)',wkwkwk:'cười (tiếng Indonesia)',gpp:'không sao (tiếng Indonesia)',
+lg:'chào thân ái (tiếng Đức)',vllt:'có lẽ (tiếng Đức)'
+};
+function abbrNote(text,bot){
+  const seen=new Set(),out=[];
+  for(const raw of String(text).split(/[\s,.!?;:()"'“”…/\\]+/)){
+    let w=raw.toLowerCase();if(!w||seen.has(w))continue;
+    if(/_en$/.test(w))continue;
+    let m=Object.prototype.hasOwnProperty.call(ABBR,w)?ABBR[w]:null;
+    if(w.length===1){const vn=/[À-ỹđĐ]/.test(text);
+      if('abcemstvzjkr'.includes(w))m=vn?m:(w==='r'?ABBR.r_en:w==='k'?ABBR.k_en:null);
+      else if('uyw'.includes(w))m=vn?null:m;}
+    if(!m&&/^(k{3,}|h{1,2}a(ha)+|he(he)+|hi(hi)+|5{3,}|w{3,})$/.test(w))m='cười';
+    if(!m)continue;
+    if(bot==='altas'&&/^(ib|myp|dp|sl|hl|ia|ee|tok|cas|pp)$/.test(w))continue;
+    seen.add(w);out.push(raw+' = '+m);
+    if(out.length>=14)break;
+  }
+  return out.length?'Abbreviations or slang in the latest message, for your understanding (do not explain them unless asked): '+out.join('; ')+'.':'';
+}
+
 /* ---------- Lumi lookups: Wikipedia + weather (only short keywords leave the device) ---------- */
 const WX={0:['trời quang','clear sky'],1:['ít mây','mainly clear'],2:['có mây','partly cloudy'],3:['nhiều mây','overcast'],45:['sương mù','fog'],48:['sương mù','fog'],51:['mưa phùn nhẹ','light drizzle'],53:['mưa phùn','drizzle'],55:['mưa phùn dày','dense drizzle'],61:['mưa nhỏ','light rain'],63:['mưa vừa','moderate rain'],65:['mưa to','heavy rain'],80:['mưa rào nhẹ','light showers'],81:['mưa rào','showers'],82:['mưa rào rất to','violent showers'],95:['dông','thunderstorm'],96:['dông kèm mưa đá','thunderstorm with hail'],99:['dông kèm mưa đá','thunderstorm with hail']};
 const jget=(u,ms=6000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
 function nowLine(){const d=new Date();return d.toLocaleString(EN()?'en-GB':'vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});}
 async function plan(text){
   const looksQ=/\?|là ai|là gì|ở đâu|khi nào|bao nhiêu|tại sao|vì sao|như thế nào|thế nào|cách nào|có phải|kể về|giới thiệu|thời tiết|mưa|nắng|nhiệt độ|\b(who|what|when|where|why|how|which|weather|rain|temperature|tell me about)\b/i.test(text);
-  if(!looksQ||text.length<4)return{};
+  const proper=/(^|[\s,(])[A-ZÀ-ỸĐ][a-zà-ỹđ]+([\s-][A-ZÀ-ỸĐ0-9][a-zà-ỹđ0-9]*)*/.test(text.replace(/^\s*\S+/,''));
+  const more=/kể|nói về|biết gì về|giải thích|nghĩa là|là sao|mấy|năm nào|bao giờ|có bao|công thức|cách làm|món|ăn gì|đi đâu|nổi tiếng|lịch sử|bài hát|phim|ca sĩ|cầu thủ|đội|quốc gia|thủ đô|dân số|\b(explain|meaning|define|recipe|history|famous|movie|song|singer|player|team|country|capital|population)\b/i.test(text);
+  if(!(looksQ||more||proper)||text.length<6)return{};
   try{const r=await E.eng.chat.completions.create({messages:[{role:'system',content:'Decide if a lookup helps answer the message. Output exactly one line of JSON: {"wiki":"<2-5 search keywords in the message language, or empty>","weather":"<city name, or empty>"}. Use wiki for factual questions (people, places, history, science, events, definitions, how things work, culture, sports, food). Use weather only if the message asks about weather, temperature or rain; if no city is named use "Ho Chi Minh City". For chit-chat, feelings or jokes, leave both empty.'},{role:'user',content:text.slice(0,500)}],temperature:0,max_tokens:60,extra_body:{enable_thinking:false}});
     const m=noThink(String(r.choices[0].message.content||'')).match(/\{[\s\S]*?\}/);const j=m?JSON.parse(m[0]):{};
     return{wiki:String(j.wiki||'').slice(0,80).trim(),weather:String(j.weather||'').slice(0,60).trim()};}
@@ -493,6 +550,7 @@ async function ask(onText,voice,onStatus){
     msgs[0].content+=`\nRight now it is ${nowLine()} (Vietnam time).`;
     if(lastU){srcs=await lookup(lastU.t,onStatus);
       if(srcs.length)msgs.splice(1,0,{role:'system',content:'Facts just looked up for the latest message (use them if relevant, keep your fun style, mention the source briefly like "theo Wikipedia"; if they do not fit, ignore them):\n'+srcs.map(x=>'['+x.title+'] '+x.text).join('\n\n')});}}
+  {const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');const an=lastU&&abbrNote(lastU.t,cur.bot.key);if(an)msgs[0].content+='\n'+an;}
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?160:400),extra_body:{enable_thinking:false}});
   let acc='';
