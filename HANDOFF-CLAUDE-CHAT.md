@@ -1079,3 +1079,8 @@ Python helper scripts used during development:
 - Seen times: Realtime Database `lz/m/seen_<roomId>/<uid>` = server time (`mstMark` when the chat is open and visible, `mstWatch` listens). No rules change needed (same open tree as calls). Old app versions do not write seen.
 - English via the dictionary: Sending… / Sent / Seen / Couldn’t send / Retry.
 - Test: `python3 tools/test_msgstatus.py .` (fakefb.js now has pending/reject modes, orderBy, metadata and a small fake Realtime Database).
+
+## 20 Dec 2026 — Online dot stuck for days ("nagger")
+- Owner saw one account "Online now" for 3–4 days. Cause: a presence row `lz/q/on_<uid>_<tab>` could be orphaned if the connection dropped after `set` but before `onDisconnect().remove()` registered (rules forbid registering it first). Also an always-visible open tab counted as online forever.
+- index.html (`RTP`): rows now carry `a` = server time, refreshed every 60 s by `rtpPut`. `rtpCount()` (reader, rerun every 30 s, uses `.info/serverTimeOffset` in `RTP.so`) only counts rows with `a` newer than 3 min (`RTP_STALE`) and removes the user's own stale rows. Rows without `a` (old clients / orphans) are ignored.
+- Idle: no pointer/key/touch/wheel/scroll for 15 min (`RTP_IDLE`) and no playing video/audio (`rtpMedia`) sets `RTP.idle` → row removed until activity. Firestore fallback heartbeat also skips while idle.
