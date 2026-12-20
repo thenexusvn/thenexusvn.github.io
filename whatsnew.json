@@ -33,5 +33,10 @@
   "en": "What's new: each update shows for exactly 24 hours",
   "dvi": "Cập nhật đăng lúc mấy giờ thì đúng giờ đó hôm sau mới mất.",
   "den": "An update posted at a given time disappears at that same time the next day."
+ },
+ {
+  "at": 1797752955054,
+  "vi": "The 7-Vault có 2 trợ lý AI: Atlas gia sư IB và Lumi bạn thân tạo ảnh, video, gọi nói chuyện",
+  "en": "The 7-Vault now has 2 AI assistants: Atlas the IB tutor and Lumi, a fun friend who makes images, videos and takes voice calls"
  }
 ]
