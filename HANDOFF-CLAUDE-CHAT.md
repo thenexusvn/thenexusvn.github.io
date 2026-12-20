@@ -1177,3 +1177,9 @@ Python helper scripts used during development:
 - One system prompt: friend personality + a STUDY MODE block (Đáp án / Cách làm / Mẹo ăn điểm, IB criteria, LaTeX, rubric marking, programme). Programme picker (MYP/DP/IGCSE/Khác) shown in the chat header.
 - `ask()`: `tut` (maths/homework/IB words, not in calls) → temperature 0.3, max 1500 tokens, no repetition penalties; otherwise 0.8 / 600.
 - Every user-visible "Lumi" in vault-ai.js is now "Altas" (Korean 알타스). Home page shows one card; index.html card text updated.
+
+## 7-Vault: barge-in and tidier answers (n2)
+- Fix: after the merge (n1) the 📞 call button was missing (the header showed the programme picker instead). Both are shown now and `startCall` is always bound.
+- Barge-in: while Altas speaks (`set('speak')`), `startBarge()` runs a second SpeechRecognition. It ignores Altas's own voice coming back through the speakers by comparing words with `call.spoken` (filler lines + reply so far): leading own words are dropped, and it needs ≥2 new words with ≤60 % overlap. Then it stops speech/generation and calls `listen(seed)` with the new words.
+- End of turn: 3 s of silence (4.5 s after a trailing connector like "thì/mà/ừm"); tap the circle to answer at once.
+- No lookups for questions about the assistant itself ("bạn tên gì", "what's your name"...); `qw` needs a capital letter mid-sentence. Facts note now says use them only if they directly answer, never mention them otherwise. Prompt: "Answer exactly what was asked".
