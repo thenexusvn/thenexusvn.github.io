@@ -1095,3 +1095,7 @@ Python helper scripts used during development:
 - `index.html` + `dev/index.html`: redrew the SVG symbols `i-trophy` (now a basketball) and `i-game` (now a proper gamepad with grips). Both are used only by the CourtDraft / TheArena nav, home cards and section eyebrows.
 - Follow-up: `i-trophy` is now a filled 3D basketball (own gradient `gBall` + clip `cBall`, explicit fill/stroke so it ignores the stroke-only icon CSS). `i-vault` is now an open book.
 - Owner asked for no colour: `i-trophy` ball now uses `currentColor` (fill at .22 opacity, seams and outline in currentColor) plus the white-to-black `gBall` shading overlay, so it looks 3D in whatever colour the icon is drawn.
+
+## 20 Dec 2026: CommsHub public channels cut to 2
+- `const CH` in index.html now has 2 channels: `chung` shown as `cộng-đồng` / "community" (dictionary entry), and `game` shown as `games`. Each entry has a display name `n`; ids stay the same so old Firestore messages in `channels/chung` and `channels/game` stay.
+- Removed: hỏi-bài, bóng-rổ, âm-nhạc (their old messages stay in Firestore, just not shown).
