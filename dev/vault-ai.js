@@ -825,7 +825,7 @@ function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(
 
 window.addEventListener('nexus-lang',()=>{if(cur){const id=cur.id;open(id);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();
