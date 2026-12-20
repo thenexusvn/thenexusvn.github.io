@@ -502,6 +502,22 @@ function abbrNote(text,bot){
 const WX={0:['trời quang','clear sky'],1:['ít mây','mainly clear'],2:['có mây','partly cloudy'],3:['nhiều mây','overcast'],45:['sương mù','fog'],48:['sương mù','fog'],51:['mưa phùn nhẹ','light drizzle'],53:['mưa phùn','drizzle'],55:['mưa phùn dày','dense drizzle'],61:['mưa nhỏ','light rain'],63:['mưa vừa','moderate rain'],65:['mưa to','heavy rain'],80:['mưa rào nhẹ','light showers'],81:['mưa rào','showers'],82:['mưa rào rất to','violent showers'],95:['dông','thunderstorm'],96:['dông kèm mưa đá','thunderstorm with hail'],99:['dông kèm mưa đá','thunderstorm with hail']};
 const jget=(u,ms=6000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
 function nowLine(){const d=new Date();return d.toLocaleString(EN()?'en-GB':'vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+/* ---------- built-in knowledge (school + Nexus) ---------- */
+const KB=[
+ [/ishcmc|international school (of )?ho chi minh|trường quốc tế (tp\.? ?)?(hcm|hồ chí minh)/i,'ISHCMC = International School Ho Chi Minh City (Trường Quốc tế Thành phố Hồ Chí Minh). Founded in 1993, it was the first international school in Ho Chi Minh City. Campus in Thảo Điền, Thủ Đức City (formerly District 2). Owned and run by Cognita (Cognita Asia). It is an IB World School teaching all three IB programmes: PYP (primary), MYP (middle years) and DP (diploma). Many Nexus users study there. Sister school: ISHCMC American Academy (also Cognita).'],
+ [/\bib\b|baccalaureate|tú tài quốc tế/i,'IB = International Baccalaureate, a non-profit founded in 1968 in Geneva, Switzerland. Programmes: PYP (ages 3–12), MYP (ages 11–16), DP (ages 16–19) and CP (Career-related Programme). The IB learner profile has 10 attributes: inquirers, knowledgeable, thinkers, communicators, principled, open-minded, caring, risk-takers, balanced, reflective. ATL = Approaches to Learning skills (thinking, communication, social, self-management, research).'],
+ [/\bmyp\b|middle years/i,'MYP = IB Middle Years Programme, 5 years for ages 11–16 (MYP 1–5). 8 subject groups. Each subject is assessed on criteria A–D, each 0–8; the total converts to a final grade 1–7. Key concepts, related concepts and global contexts frame units. MYP 5 ends with the Personal Project and optional eAssessment. Service as Action is the service part.'],
+ [/\bdp\b|diploma programme|\bibdp\b/i,'DP = IB Diploma Programme, 2 years for ages 16–19. Students take 6 subjects (usually 3 at Higher Level HL and 3 at Standard Level SL), each graded 1–7, plus the core: TOK (Theory of Knowledge), EE (Extended Essay, max 4,000 words) and CAS (Creativity, Activity, Service). TOK and EE together give up to 3 bonus points, so the maximum is 45 points; 24 is the minimum to pass. IA = internal assessment, marked by teachers and moderated by the IB. Final exams are in May (or November).'],
+ [/\bpyp\b|primary years/i,'PYP = IB Primary Years Programme for ages 3–12. Learning is organised by 6 transdisciplinary themes, and the final year has the PYP Exhibition.'],
+ [/\btok\b|theory of knowledge/i,'TOK = Theory of Knowledge, a DP core course about how we know what we know. Assessed by the TOK exhibition (internal) and a 1,600-word essay on a prescribed title (external).'],
+ [/\bee\b|extended essay/i,'EE = Extended Essay, an independent research paper in the IB DP, up to 4,000 words, with a supervisor and reflection sessions (RPPF).'],
+ [/\bcas\b/i,'CAS = Creativity, Activity, Service: a DP core requirement of experiences over about 18 months, including a CAS project, recorded with reflections.'],
+ [/\bnexus\b|the 7-?vault|courtdraft|thearena|sonicdeck|commshub|loopy|nexus city|last zone|rim rush|solaria|nexus legends/i,'Nexus is a free school super-app for students in Vietnam (website thenexusvn.github.io, can be installed like an app). Areas: The 7-Vault (two AI helpers: Altas the IB tutor and Lumi the fun friend who chats and draws), CourtDraft (create basketball games, split teams, invite friends), TheArena (online browser games with the whole school, including Nexus City open world, Last Zone battle royale and Nexus Legends 5v5), SonicDeck (music: cải lương, bolero, Vietnamese songs and international hits), CommsHub (topic chat channels for classes, clubs and teams), Loopy (shorts and long videos from schoolmates). One account for everything; only in-game items are paid (game shop, Nexus Infinity bundle).'],
+];
+function kbNote(text){const out=[];for(const [re,t] of KB)if(re.test(text)&&!out.includes(t))out.push(t);return out.length?'Reliable built-in knowledge for this question (trust it over your memory):\n'+out.slice(0,4).join('\n'):'';}
+function termOf(text){const t=String(text).trim();
+  let m=t.match(/^(?:cho (?:mình|mk|tui|tôi|em) hỏi |hỏi xíu |ê |ủa )?(.{2,40}?)\s+(?:là gì|là ai|là sao|là cái gì|nghĩa là gì|có nghĩa là gì|viết tắt (?:của|là) gì)\s*(?:vậy|thế|z|v|ạ|ah|hả|ha)?\s*[?!.]*$/i)||t.match(/^(?:what(?:'s| is| are| does)|who(?:'s| is))\s+(.{2,40}?)(?:\s+mean| stand for)?\s*\??$/i);
+  return m?m[1].replace(/^(the|a|an)\s+/i,'').trim():'';}
 const WXQ=/thời tiết|mưa|nắng|nóng|lạnh|nhiệt độ|độ ẩm|gió|bão|dự báo|\bweather|\brain|\bsunny|\bhot\b|\bcold\b|temperature|forecast|humid|wind|storm/i;
 async function plan(text){
   const looksQ=/\?|là ai|là gì|ở đâu|khi nào|bao nhiêu|tại sao|vì sao|như thế nào|thế nào|cách nào|có phải|kể về|giới thiệu|thời tiết|mưa|nắng|nhiệt độ|\b(who|what|when|where|why|how|which|weather|rain|temperature|tell me about)\b/i.test(text);
@@ -539,7 +555,9 @@ async function lookup(text,onStatus){
   if(store.get('lookup')===0||!navigator.onLine)return[];
   const pl=await plan(text);const out=[];
   if(pl.weather){onStatus&&onStatus(T('Lumi đang xem thời tiết...','Lumi is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
-  if(pl.wiki){onStatus&&onStatus(T('Lumi đang tra Wikipedia...','Lumi is looking it up on Wikipedia...'));const r=await wiki(pl.wiki);if(r)out.push(...r);}
+  const term=termOf(text);let got=!!term&&KB.some(([re])=>re.test(term));
+  if(term&&!got){onStatus&&onStatus(T('Lumi đang tra Wikipedia...','Lumi is looking it up on Wikipedia...'));const r=await wiki(term);if(r){out.push(...r);got=true;}}
+  if(pl.wiki&&!got){onStatus&&onStatus(T('Lumi đang tra Wikipedia...','Lumi is looking it up on Wikipedia...'));const r=await wiki(pl.wiki);if(r)out.push(...r);}
   return out;
 }
 
@@ -551,7 +569,7 @@ async function ask(onText,voice,onStatus){
     msgs[0].content+=`\nRight now it is ${nowLine()} (Vietnam time).`;
     if(lastU){srcs=await lookup(lastU.t,onStatus);
       if(srcs.length)msgs[0].content+=('\n\nFacts just looked up for the latest message (use them if relevant, keep your fun style, mention the source briefly: "theo Wikipedia" only for Wikipedia facts, "theo dự báo thời tiết" for weather; if they do not fit, ignore them):\n'+srcs.map(x=>'['+x.title+'] '+x.text).join('\n\n'));}}
-  {const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');const an=lastU&&abbrNote(lastU.t,cur.bot.key);if(an)msgs[0].content+='\n'+an;}
+  {const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');const an=lastU&&abbrNote(lastU.t,cur.bot.key);if(an)msgs[0].content+='\n'+an;const kn=lastU&&kbNote(lastU.t);if(kn)msgs[0].content+='\n\n'+kn;}
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?160:400),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
@@ -674,7 +692,7 @@ function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(
 
 window.addEventListener('nexus-lang',()=>{if(cur){const id=cur.id;open(id);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();
