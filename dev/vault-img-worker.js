@@ -13,7 +13,7 @@ function progress(p) {
   if (p.status === 'progress' && p.file) {
     files.set(p.file, { loaded: p.loaded || 0, total: p.total || 0 });
     let l = 0, t = 0; for (const f of files.values()) { l += f.loaded; t += f.total; }
-    self.postMessage({ type: 'progress', pct: t ? Math.min(99, Math.round(l / t * 100)) : 0, mb: Math.round(l / 1e6) });
+    self.postMessage({ type: 'progress', pct: Math.min(99, Math.round(l / Math.max(t, 2.5e9) * 100)), mb: Math.round(l / 1e6) });
   }
 }
 

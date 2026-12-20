@@ -122,7 +122,7 @@ function imgEvt(){window.dispatchEvent(new Event('vai-img'));}
 function imgStart(){
   if(IMG.w)return;
   store.set('img-on',1);IMG.state='loading';IMG.pct=0;IMG.err=null;imgEvt();
-  IMG.w=new Worker(new URL('vault-img-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
+  IMG.w=new Worker(new URL('vault-img-worker.js?v=2',SCRIPT_SRC||location.href),{type:'module'});
   IMG.w.onmessage=e=>{const m=e.data||{};
     if(m.type==='progress'){IMG.pct=m.pct;IMG.mb=m.mb;imgEvt();}
     else if(m.type==='ready'){IMG.state='ready';IMG.pct=100;imgEvt();}
@@ -138,6 +138,10 @@ function imgGen(prompt,step){
   imgStart();const id=++IMG.seq;
   return new Promise((ok,no)=>{IMG.jobs.set(id,{ok,no,step});IMG.w.postMessage({type:'gen',id,prompt});});
 }
+async function englishPrompt(p){
+  if(!/[À-ỹđĐ]/.test(p)||E.state!=='ready')return p;
+  try{const r=await E.eng.chat.completions.create({messages:[{role:'system',content:'Rewrite the user\'s picture idea as one short English image prompt (subject, style, colours, lighting). Output only the prompt, nothing else.'},{role:'user',content:p}],temperature:0.2,max_tokens:120,extra_body:{enable_thinking:false}});
+    const t=noThink(String(r.choices[0].message.content||'')).replace(/^["'\s]+|["'\s]+$/g,'').split('\n')[0];return t&&t.length>5?t:p;}catch(_){return p;}}
 function toJpeg(blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88));};im.onerror=()=>{URL.revokeObjectURL(u);ok(null);};im.src=u;});}
 
 /* ---------- markdown + math ---------- */
@@ -413,7 +417,7 @@ function mediaBox(m){
     if(!store.get('img-on')&&!force&&IMG.state!=='ready'&&IMG.state!=='loading'){ask_();return;}
     const g=await gpuInfo();if(!g.ok){m.err=T('Máy hoặc trình duyệt này chưa vẽ ảnh được.','This device or browser can\'t draw pictures yet.');show();return;}
     show();
-    try{const blob=await imgGen(m.p,pct=>{m.pct=pct;const t=box.querySelector('.ph div');if(t)t.textContent=T('Lumi đang vẽ... ','Lumi is drawing... ')+pct+'%';});
+    try{const en=await englishPrompt(m.p);if(BAD.test(en))throw new Error('blocked');const blob=await imgGen(en,pct=>{m.pct=pct;const t=box.querySelector('.ph div');if(t)t.textContent=T('Lumi đang vẽ... ','Lumi is drawing... ')+pct+'%';});
       m.src=await toJpeg(blob);if(!m.src)m.err=T('Không vẽ được. Thử lại nhé.','Couldn\'t draw it. Try again.');}
     catch(e){const c=String(e&&e.message||e);m.err=c==='blocked'?T('Ảnh vẽ ra không phù hợp nên Lumi đã ẩn đi. Thử ý khác nhé!','The picture wasn\'t suitable, so Lumi hid it. Try another idea!'):/memory|OOM|allocate|lost/i.test(c)?T('Máy không đủ bộ nhớ để vẽ. Đổi bộ não chat sang bản nhẹ hơn rồi thử lại.','Not enough memory to draw. Switch the chat brain to a lighter one and try again.'):T('Không vẽ được. Thử lại nhé.','Couldn\'t draw it. Try again.')+' ('+c.slice(0,50)+')';}
     m.pct=0;save();show();scrollEnd();};
