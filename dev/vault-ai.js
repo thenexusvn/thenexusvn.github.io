@@ -534,10 +534,11 @@ function cityOf(text){const m=String(text).match(/(?:ở|tại|in|at|for)\s+([A-
 const WXQ=/thời tiết|mưa|nắng|nóng|lạnh|nhiệt độ|độ ẩm|gió|bão|dự báo|\bweather|\brain|\bsunny|\bhot\b|\bcold\b|temperature|forecast|humid|wind|storm/i;
 async function plan(text){
   const looksQ=/\?|là ai|là gì|ở đâu|khi nào|bao nhiêu|tại sao|vì sao|như thế nào|thế nào|cách nào|có phải|kể về|giới thiệu|thời tiết|mưa|nắng|nhiệt độ|\b(who|what|when|where|why|how|which|weather|rain|temperature|tell me about)\b/i.test(text);
-  const proper=/(^|[\s,(])[A-ZÀ-ỸĐ][a-zà-ỹđ]+([\s-][A-ZÀ-ỸĐ0-9][a-zà-ỹđ0-9]*)*/.test(text.replace(/^\s*\S+/,''));
-  const more=/kể|nói về|biết gì về|giải thích|nghĩa là|là sao|mấy|năm nào|bao giờ|có bao|công thức|cách làm|món|ăn gì|đi đâu|nổi tiếng|lịch sử|bài hát|phim|ca sĩ|cầu thủ|đội|quốc gia|thủ đô|dân số|\b(explain|meaning|define|recipe|history|famous|movie|song|singer|player|team|country|capital|population)\b/i.test(text);
-  if(!(looksQ||more||proper)||text.length<6)return{};
-  if(/chuyện cười|truyện cười|chuyện vui|đùa|joke|riddle|câu đố|đố vui|kể chuyện|bịa|story/i.test(text)&&!WXQ.test(text))return{};
+  const proper=/(^|[\s,(])\p{Lu}\p{Ll}+/u.test(text.replace(/^\s*\S+/,''));
+  const more=/kể về|nói về|biết gì về|giải thích|nghĩa là|năm nào|có bao nhiêu|công thức|cách làm|nổi tiếng|lịch sử|bài hát|bộ phim|ca sĩ|cầu thủ|quốc gia|thủ đô|dân số|\b(explain|meaning|define|recipe|history|famous|movie|song|singer|player|team|country|capital|population)\b/i.test(text);
+  const qw=/(^|\s)(nào|gì|ai|đâu|bao nhiêu)(?=[\s?!.,]|$)/i.test(text)&&/\p{Lu}/u.test(text);
+  if(!(looksQ||more||proper||qw)||text.length<6)return{};
+  if(/chuyện cười|truyện cười|chuyện.{0,8}vui|vui ghê|vui quá|buồn|mệt|chán|đùa|joke|riddle|câu đố|đố vui|kể chuyện|bịa|story/i.test(text)&&!WXQ.test(text))return{};
   const wx=WXQ.test(text)?(cityOf(text)||'Ho Chi Minh City'):'';
   const kw=wx&&!/là ai|là gì|kể về|giới thiệu|lịch sử|who|what is|tell me about/i.test(text)?'':keywords(text);
   return{wiki:kw,weather:wx};
