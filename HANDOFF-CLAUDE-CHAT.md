@@ -1201,3 +1201,7 @@ Python helper scripts used during development:
 - `ask()`: 15 ms pause per streamed chunk on max/ultra tiers (WebLLM worker streaming is pull-based, so the GPU gets breaks). Chit-chat max_tokens 600 → 450.
 - `slowTip()`: once (`nexus-ai-slowtip`), if decoding < 15 tok/s on Strong/Ultra, a tip offers switching to Balanced (2B).
 - Note: WebLLM ignores `prefill_chunk_size` in chatOpts (it comes from the compiled model metadata).
+
+## Vault AI n8 — call tweaks (2026-12-20)
+- Call end of turn: `endDelay` 3000 → 2000 ms (3500 after connector words).
+- `termOf()` no longer returns a term for questions about the people in the chat ("bạn tên gì", "what is your name"): pronoun check, skipped when the text has quotes. This stopped the "đợi em xíu, để em kiểm tra" filler + Wikipedia lookup on simple questions.

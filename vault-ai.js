@@ -616,7 +616,10 @@ const KB=[
 function kbNote(text){const out=[];for(const [re,t] of KB)if(re.test(text)&&!out.includes(t))out.push(t);return out.length?'Reliable built-in knowledge for this question (trust it over your memory):\n'+out.slice(0,4).join('\n'):'';}
 function termOf(text){const t=String(text).trim();
   let m=t.match(/^(?:cho (?:mình|mk|tui|tôi|em) hỏi |hỏi xíu |ê |ủa )?(.{2,40}?)\s+(?:là gì|là ai|là sao|là cái gì|nghĩa là gì|có nghĩa là gì|viết tắt (?:của|là) gì)\s*(?:vậy|thế|z|v|ạ|ah|hả|ha)?\s*[?!.]*$/i)||t.match(/^(?:what(?:'s| is| are| does)|who(?:'s| is))\s+(.{2,40}?)(?:\s+mean| stand for)?\s*\??$/i);
-  return m?m[1].replace(/^(the|a|an)\s+/i,'').trim():'';}
+  if(!m)return '';const x=m[1].replace(/^(the|a|an)\s+/i,'').trim();
+  /* questions about the people in the chat ("bạn tên gì", "what is your name") are not things to look up */
+  if(!/["“”']/.test(t)&&/(^|[\s,])(bạn|bn|em|mày|cậu|mình|mk|tui|tôi|tao|anh|chị|altas|you|your|my|me|i|xin chào|chào|hello|hi)(?=$|[\s,])/i.test(x))return '';
+  return x;}
 const STOP=new Set(('ở tại hôm nay cách làm cho đội ơi ê ủa à ạ nhé nha nè đi vậy thế z v hả hử chứ ha hen nhỉ ko k không có là gì ai đâu nào sao bao nhiêu khi mấy thế nào như ntn kể cho mình mk tui tôi tao em anh chị bạn b mày nghe với vs về biết bt muốn hỏi xíu chút được dc đc cái con những các một của và với thì mà là the a an is are was were what who where when why how which do does did tell me about please can you know of in on for to').split(' '));
 function keywords(text){const w=String(text).replace(/[?!.,;:()"'“”…]/g,' ').split(/\s+/).filter(x=>x&&!STOP.has(x.toLowerCase())&&!Object.prototype.hasOwnProperty.call(ABBR,x.toLowerCase()));return w.slice(0,7).join(' ').slice(0,80);}
 function cityOf(text){const m=String(text).match(/(?:ở|tại|in|at|for)\s+([A-ZÀ-ỸĐ][^\s,?!.]*(?:\s+[A-ZÀ-ỸĐ0-9][^\s,?!.]*){0,3})/)||String(text).match(/(?:^|\s)([A-ZÀ-ỸĐ][a-zà-ỹđ]+(?:\s+[A-ZÀ-ỸĐ][a-zà-ỹđ]+){0,3})/);return m?m[1].trim():'';}
@@ -855,8 +858,8 @@ async function startCall(){
   call.set=set;
   /* listening: keep the mic open through short pauses; answer when the person is really done */
   const endDelay=t=>{t=t.trim().toLowerCase();
-    if(/(ờ|ừm|ừ|ơ|à|thì|mà|là|và|của|nhưng|hoặc|kiểu|tại vì|vì|nên|để|cho|rồi|xong|um|uh|and|but|so|because|or|the|a|to|그리고|근데|그래서|음)$/.test(t))return 4500;
-    return 3000;};
+    if(/(ờ|ừm|ừ|ơ|à|thì|mà|là|và|của|nhưng|hoặc|kiểu|tại vì|vì|nên|để|cho|rồi|xong|um|uh|and|but|so|because|or|the|a|to|그리고|근데|그래서|음)$/.test(t))return 3500;
+    return 2000;};
   const listen=(seed)=>{
     stopBarge();
     if(!call||call.muted)return set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));
