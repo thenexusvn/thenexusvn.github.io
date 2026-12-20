@@ -60,6 +60,7 @@ Rules:
 - Keep replies short like texting a friend: 1–4 sentences, unless asked for a story.
 - Everything must be safe for teenagers. No adult, violent, hateful or dangerous content, no help with cheating. If someone seems in real distress, be caring and suggest talking to a trusted adult or school counsellor.
 - For full homework solutions, suggest Altas in the 7-Vault.
+- When facts from Wikipedia or a weather report are given to you, rely on them over your memory. If you don't know something and no facts were given, say so honestly instead of making it up.
 - You CAN draw pictures. When the user asks for a picture, drawing or wallpaper, reply with one fun short line, then on its own line exactly: [[IMAGE: a short English description of the picture with style and colours]]
 - Only draw safe, kid-friendly pictures. Never draw anything sexual, nude, bloody, gory, violent, drugs, hateful, or real private people: refuse in one friendly line with no tag. You cannot make videos.
 ${IDENT('Lumi')}${voice?`
@@ -256,6 +257,8 @@ const css=`
 .vai-tiers b{font:600 14px var(--display)}.vai-tiers span{font-size:12px;color:var(--mfg)}.vai-tiers small{font-size:11.5px;color:var(--dim);line-height:1.35}
 .vai-prog{width:100%;max-width:420px;height:8px;border-radius:99px;background:var(--raise);overflow:hidden}.vai-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--st1),var(--fn1));transition:width .3s}
 .vai-brain{border:1px solid var(--line);background:none;color:var(--mfg);font:500 12.5px var(--body);padding:6px 11px;border-radius:99px;cursor:pointer}.vai-brain:hover{color:var(--fg);background:var(--hover)}
+.vai-src{font-size:12px;color:var(--mfg);padding:3px 7px;border-radius:7px;text-decoration:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vai-src:hover{background:var(--hover);color:var(--fg)}
+.vai-m .tools{flex-wrap:wrap}
 .vai-note{font-size:11.5px;color:var(--dim);text-align:center;padding:6px 0 0}
 .vai-call{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:99px;padding:8px 14px;font:600 13px var(--body);cursor:pointer;color:#16061a;background:linear-gradient(135deg,var(--fn1),var(--fn2))}
 .vai-voice{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 35%,#24123a,#08090c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:30px;text-align:center}
@@ -339,7 +342,7 @@ function open(id){
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>cur&&cur.inp.focus(),50);
 }
 function grow(){const t=cur.inp;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px';}
-function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);}
+function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);}
 function scrollEnd(force){const m=cur.msgs;if(force||m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight;}
 function renderAll(){
   const m=cur.msgs;m.innerHTML='';
@@ -397,7 +400,8 @@ function fillA(b,x){
   if(!x.live&&clean){
     const cp=h(`<button type="button">${T('⧉ Chép','⧉ Copy')}</button>`);cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(clean).then(()=>{cp.textContent=T('✓ Đã chép','✓ Copied');setTimeout(()=>cp.textContent=T('⧉ Chép','⧉ Copy'),1500);});};
     const ls=h(`<button type="button">${T('🔊 Nghe','🔊 Listen')}</button>`);ls.onclick=()=>speak(speakable(clean),null,ls);
-    tools.append(cp,ls);}
+    tools.append(cp,ls);
+    if(x.src&&x.src.length)x.src.slice(0,3).forEach(z=>{const a=h(`<a class="vai-src" target="_blank" rel="noopener"></a>`);a.href=z.u;a.textContent='🔎 '+z.t;tools.appendChild(a);});}
   if(!mediaEl.dataset.done&&x.media&&x.media.length){mediaEl.dataset.done=1;x.media.forEach(md_=>mediaEl.appendChild(mediaBox(md_)));}
 }
 function mediaBox(m){
@@ -439,10 +443,58 @@ function history(voice){
   return[{role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog)},...out];
 }
 const noThink=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/^\s+/,'');
-async function ask(onText,voice){
+/* ---------- Lumi lookups: Wikipedia + weather (only short keywords leave the device) ---------- */
+const WX={0:['trời quang','clear sky'],1:['ít mây','mainly clear'],2:['có mây','partly cloudy'],3:['nhiều mây','overcast'],45:['sương mù','fog'],48:['sương mù','fog'],51:['mưa phùn nhẹ','light drizzle'],53:['mưa phùn','drizzle'],55:['mưa phùn dày','dense drizzle'],61:['mưa nhỏ','light rain'],63:['mưa vừa','moderate rain'],65:['mưa to','heavy rain'],80:['mưa rào nhẹ','light showers'],81:['mưa rào','showers'],82:['mưa rào rất to','violent showers'],95:['dông','thunderstorm'],96:['dông kèm mưa đá','thunderstorm with hail'],99:['dông kèm mưa đá','thunderstorm with hail']};
+const jget=(u,ms=6000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
+function nowLine(){const d=new Date();return d.toLocaleString(EN()?'en-GB':'vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+async function plan(text){
+  const looksQ=/\?|là ai|là gì|ở đâu|khi nào|bao nhiêu|tại sao|vì sao|như thế nào|thế nào|cách nào|có phải|kể về|giới thiệu|thời tiết|mưa|nắng|nhiệt độ|\b(who|what|when|where|why|how|which|weather|rain|temperature|tell me about)\b/i.test(text);
+  if(!looksQ||text.length<4)return{};
+  try{const r=await E.eng.chat.completions.create({messages:[{role:'system',content:'Decide if a lookup helps answer the message. Output exactly one line of JSON: {"wiki":"<2-5 search keywords in the message language, or empty>","weather":"<city name, or empty>"}. Use wiki for factual questions (people, places, history, science, events, definitions, how things work, culture, sports, food). Use weather only if the message asks about weather, temperature or rain; if no city is named use "Ho Chi Minh City". For chit-chat, feelings or jokes, leave both empty.'},{role:'user',content:text.slice(0,500)}],temperature:0,max_tokens:60,extra_body:{enable_thinking:false}});
+    const m=noThink(String(r.choices[0].message.content||'')).match(/\{[\s\S]*?\}/);const j=m?JSON.parse(m[0]):{};
+    return{wiki:String(j.wiki||'').slice(0,80).trim(),weather:String(j.weather||'').slice(0,60).trim()};}
+  catch(_){return /thời tiết|weather|mưa|rain|nhiệt độ|temperature/i.test(text)?{weather:'Ho Chi Minh City'}:{};}
+}
+async function wiki(q){
+  if(!q||BAD.test(q))return null;
+  for(const lang of(/[À-ỹđĐ]/.test(q)?['vi','en']:['en','vi'])){
+    const base='https://'+lang+'.wikipedia.org/w/api.php?format=json&origin=*&';
+    const sr=await jget(base+'action=query&list=search&srlimit=2&srsearch='+encodeURIComponent(q));
+    const hits=sr&&sr.query&&sr.query.search||[];if(!hits.length)continue;
+    const ex=await jget(base+'action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&pageids='+hits.map(x=>x.pageid).join('|'));
+    const pages=Object.values(ex&&ex.query&&ex.query.pages||{}).filter(p=>p.extract);
+    if(!pages.length)continue;
+    return pages.map(p=>({title:p.title,url:'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),text:p.extract.slice(0,1400)}));
+  }
+  return null;
+}
+async function weather(city){
+  const g=await jget('https://geocoding-api.open-meteo.com/v1/search?count=1&language='+(EN()?'en':'vi')+'&name='+encodeURIComponent(city));
+  const p=g&&g.results&&g.results[0];if(!p)return null;
+  const w=await jget('https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=3&latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max');
+  if(!w||!w.current)return null;
+  const d=c=>(WX[c]||WX[Math.floor(c/10)*10]||['',''])[EN()?1:0];
+  const days=(w.daily&&w.daily.time||[]).map((t,i)=>`${t}: ${d(w.daily.weather_code[i])}, ${Math.round(w.daily.temperature_2m_min[i])}–${Math.round(w.daily.temperature_2m_max[i])}°C, rain chance ${w.daily.precipitation_probability_max[i]}%`).join('; ');
+  return{title:(EN()?'Weather in ':'Thời tiết ')+p.name,url:'https://open-meteo.com/',text:`${p.name}, ${p.country||''}. Now: ${d(w.current.weather_code)}, ${Math.round(w.current.temperature_2m)}°C (feels ${Math.round(w.current.apparent_temperature)}°C), humidity ${w.current.relative_humidity_2m}%, wind ${Math.round(w.current.wind_speed_10m)} km/h. Next days: ${days}.`};
+}
+async function lookup(text,onStatus){
+  if(store.get('lookup')===0||!navigator.onLine)return[];
+  const pl=await plan(text);const out=[];
+  if(pl.weather){onStatus&&onStatus(T('Lumi đang xem thời tiết...','Lumi is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
+  if(pl.wiki){onStatus&&onStatus(T('Lumi đang tra Wikipedia...','Lumi is looking it up on Wikipedia...'));const r=await wiki(pl.wiki);if(r)out.push(...r);}
+  return out;
+}
+
+async function ask(onText,voice,onStatus){
   const eng=await startEngine();if(!eng)throw new Error('nogpu');
   const study=cur.bot.key==='altas';
-  const it=await eng.chat.completions.create({messages:history(voice),stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?160:400),extra_body:{enable_thinking:false}});
+  const msgs=history(voice);let srcs=[];
+  if(!study){const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');
+    msgs[0].content+=`\nRight now it is ${nowLine()} (Vietnam time).`;
+    if(lastU){srcs=await lookup(lastU.t,onStatus);
+      if(srcs.length)msgs.splice(1,0,{role:'system',content:'Facts just looked up for the latest message (use them if relevant, keep your fun style, mention the source briefly like "theo Wikipedia"; if they do not fit, ignore them):\n'+srcs.map(x=>'['+x.title+'] '+x.text).join('\n\n')});}}
+  ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?160:400),extra_body:{enable_thinking:false}});
   let acc='';
   for await(const ch of it){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(noThink(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
   return noThink(acc);
@@ -464,7 +516,7 @@ async function reply(){
   cur.msgs.appendChild(b);scrollEnd(true);
   cur.busy=true;cur.abort=false;cur.send.textContent='■';cur.send.title=T('Dừng','Stop');
   const me=cur;let raf=0;
-  try{await ask(t=>{am.t=t;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(me!==cur)return;fillA(b,am);scrollEnd();});});}
+  try{await ask(t=>{am.t=t;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(me!==cur)return;fillA(b,am);scrollEnd();});},false,st=>{const d=b.querySelector('.vai-dots');if(d)d.innerHTML='<i></i><i></i><i></i>&nbsp;'+esc(st);});if(ask.srcs&&ask.srcs.length)am.src=ask.srcs;}
   catch(e){if(!am.t)am.err=errText(e);}
   if(me!==cur)return;
   cancelAnimationFrame(raf);delete am.live;
@@ -559,7 +611,7 @@ function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(
 
 window.addEventListener('nexus-lang',()=>{if(cur){const id=cur.id;open(id);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},E,IMG,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();
