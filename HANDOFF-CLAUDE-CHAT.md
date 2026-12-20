@@ -1205,3 +1205,13 @@ Python helper scripts used during development:
 ## Vault AI n8 — call tweaks (2026-12-20)
 - Call end of turn: `endDelay` 3000 → 2000 ms (3500 after connector words).
 - `termOf()` no longer returns a term for questions about the people in the chat ("bạn tên gì", "what is your name"): pronoun check, skipped when the text has quotes. This stopped the "đợi em xíu, để em kiểm tra" filler + Wikipedia lookup on simple questions.
+
+## Vault AI p6 — root cause of freezes and "dumb" answers (2026-12-20)
+Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page smooth.
+- Freeze cause: the natural voice (Supertonic, ~1 GB in memory once opened) auto-loaded in text chat after the first answer. Now it opens only in calls (`startCall` → `vStart`) and is freed 90 s after a call ends (`vFree`, `V.idleT`). `vLater` removed.
+- Dumb answers cause: long system prompt + format rules ("Đáp án first", numbered steps) + unrelated history made the 2B brain solve 3x-5=10 wrong ~50%. Minimal prompt: 6/6 right.
+  - `sysPrompt(bot,voice,prog,study)`: study = one-line tutor prompt; chat = short friend prompt.
+  - `TUT` regex (top-level). Study questions: `history(voice,true)` sends only this question (+ previous one if it was homework too), no Wikipedia/time notes for maths.
+  - Time note only when the question is about time/date (or in calls). Lookup note shortened, mentions only the matching source.
+  - `loopy()`/`unloop()` stop "Đáp án: 8" repeat loops; repetition_penalty 1.05 in chat; temperature 0.7 chat / 0.2 study.
+- 10 ms pause per streamed chunk (WebLLM worker streaming is pull-based) so the GPU gets breaks.

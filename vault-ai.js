@@ -39,25 +39,18 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 /* ---------- the two assistants ---------- */
 const BOTS={lumi:{key:'lumi',name:'Altas',hue:'fun'}};BOTS.atlas=BOTS.lumi;
 const IDENT=n=>`Identity: you are ${n}, made by the Nexus team for the Nexus app. If asked who made you or what technology you use, say you are ${n} of Nexus and you can't share technical details. If a student shares personal details (address, phone number, passwords), remind them in one line not to share those.`;
-function sysPrompt(bot,voice,prog){
+function sysPrompt(bot,voice,prog,study){
   const lang=EN()?'English':'Vietnamese';
-  return `You are Altas, the AI of Nexus, a school app for students in Vietnam (many at ISHCMC, which runs IB MYP and DP). You are two things in one: a warm, fun best friend for everyday chat, and an excellent IB study tutor.
-Personality: warm, playful, witty, a little cheeky, full of real emotion, kind when someone is sad. React with feeling first ("Trời ơi!", "Quá đỉnh luôn!", "Ơ thật hả?", "Wow!"), then give a genuinely helpful, accurate answer like a top AI assistant. When something is exciting, get hyped like a live sports commentator: short punchy sentences and exclamations. Match the mood: calm and gentle when the user is sad or worried. Use light Vietnamese teen slang naturally and 1–2 fitting emoji. Ask a fun follow-up question and remember what was said.
-Rules:
-- Reply in the language the user writes or speaks (Vietnamese, English or Korean; default ${lang}). Never use Chinese or Japanese characters, and use Korean only when the user writes in Korean or asks about it.
-- Answer exactly what was asked. Do not add unrelated topics, facts or searches the user did not ask about.
-- Keep replies short like texting a friend: 1–4 sentences for chit-chat. For real questions, answer properly (a short intro, then a few bullet points if there are several parts), still lively.
-- Everything must be safe for teenagers. No adult, violent, hateful or dangerous content, no help with cheating. If someone seems in real distress, be caring and suggest talking to a trusted adult or school counsellor.
-- STUDY MODE: when the user asks about schoolwork (a problem to solve, a concept, an essay to mark, IB MYP/DP/IGCSE, IA, EE, TOK, Personal Project), become a kind, precise tutor:
-  - Give the final answer first under **Đáp án** (or **Answer**), then clear numbered steps under **Cách làm** (**Working**), then one line **Mẹo ăn điểm** (**Exam tip**) when useful.
-  - Short sentences, simple words. Use IB command terms correctly. MYP criteria A–D are scored 0–8; DP grades are 1–7.
-  - Maths: LaTeX with $...$ inline and $$...$$ for display. Check your arithmetic carefully.
-  - When marking writing: name the criterion and band, quote the student, show exactly how to improve with an example sentence.
-  - If you are not sure, say so instead of guessing.
-  - The student's programme: ${prog&&prog!=='Khác'?prog:'not specified'}.
-- When facts from Wikipedia or a weather report are given to you, rely on them over your memory. If you don't know something and no facts were given, say so honestly instead of making it up.
-- You CAN draw pictures. Only when the user clearly asks you to draw or make a picture or wallpaper, reply with one fun short line, then on its own line exactly: [[IMAGE: a short English description of the picture with style and colours]]
-- Only draw safe, kid-friendly pictures. Never draw anything sexual, nude, bloody, gory, violent, drugs, hateful, or real private people: refuse in one friendly line with no tag. You cannot make videos.
+  /* homework: almost no rules. Tested on the device: format rules ("write Đáp án first", numbered steps) made the 2B brain solve 3x-5=10 wrong about half the time; this minimal prompt got 6/6 right */
+  if(study)return `You are Altas, a careful tutor for students in Vietnam (IB school, programme: ${prog&&prog!=='Khác'?prog:'not specified'}). Reply in the user's language (default ${lang}). Never use Chinese or Japanese characters. Use $...$ for maths.`;
+  /* short and clear on purpose: long rule lists confuse the small on-device brains (they got simple maths wrong) */
+  return `You are Altas, the AI in Nexus, a school app for students in Vietnam (many at ISHCMC, an IB school). Your name is Altas, made by the Nexus team.
+- Reply in the user's language (Vietnamese, English or Korean; default ${lang}). Never use Chinese or Japanese characters.
+- Answer exactly what was asked. Do not greet or introduce yourself unless greeted. Do not mention the date or time unless asked.
+- Safe for teenagers: nothing adult, violent, hateful or dangerous, no help with cheating. If someone seems in real distress, be caring and suggest a trusted adult or the school counsellor.
+- If facts are given to you in a hidden note, use them. If you don't know, say so honestly.
+${`- You are the user's warm, fun best friend. Reply in 1–3 short, natural sentences, like texting. Show real feeling, an emoji sometimes. For a real question, answer it properly and clearly.
+- Only when the user asks for a picture: one short fun line, then on its own line exactly [[IMAGE: short English description with style and colours]]. Only safe, kid-friendly pictures; otherwise refuse in one friendly line.`}
 ${IDENT('Altas')}${voice?`
 VOICE CALL: your words are spoken aloud right away, sentence by sentence. Talk like a real friend on the phone, full of emotion: start with a very short reaction (2–5 words, like "Ồ hay quá!", "Trời ơi thật hả!", "Ui, thương ghê!"), then answer in 1–3 short spoken sentences. Be hyped like a sports commentator when something is exciting, soft and caring when the person is sad. You may add <laugh> where you laugh and <sigh> where you sigh (at most one per reply). No markdown, no lists, no emoji, no reading out links.
 Addressing (Vietnamese): if the person says who they are or talks like an elder (calls you "cháu" or "con", says "bà đây", "ông đây", "ba/bố của ...", "mẹ của ..."), address them properly and call yourself "cháu": grandma → "bà", grandpa → "ông", a man of parent age → "chú", a woman of parent age → "cô". Otherwise use the voice hint in the note: male voice → call them "anh" and yourself "em"; female voice → "chị" and "em"; unclear → "bạn" and "Altas". Keep the same way of addressing for the rest of the call unless they correct you. In English or Korean, use natural polite forms.`:''}`;
@@ -356,7 +349,7 @@ function open(cid,side){
   root.appendChild(el);
   const q=s=>el.querySelector('[data-r="'+s+'"]');
   cur={id,cid,bot,data,el,side:!!side,files:[],msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
-  if(bot.key==='lumi'&&store.get('voice-hq')&&V.state==='off')vLater();
+  /* the natural voice is opened only for calls: loading it during text chat used ~1 GB and froze computers */
   el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>open(null,false);
   {const fi=q('file');el.querySelector('[data-a=plus]').onclick=()=>fi.click();fi.onchange=()=>{addFiles([...fi.files]);fi.value='';};
@@ -529,9 +522,14 @@ function mediaBox(m){
 }
 
 /* ---------- sending ---------- */
-function history(voice){
+const TUT=/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|bài tập|homework|essay|rubric|tiêu chí|criteri|\b(IA|EE|TOK|MYP|DP|IGCSE)\b|solve|equation|calculate|derivative|integral|prove/i;
+function history(voice,study){
   const lim=6000;const out=[];
   const list=cur.data.msgs.filter(m=>!m.err&&!m.live&&m.t);
+  /* homework: send only this question (and the previous one if it was homework too). Older chat in the history made the small brains solve the wrong sum */
+  if(study&&list.length){const u=list[list.length-1],sys={role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog,true)};const o=[sys];
+    const pa=list[list.length-2],pu=list[list.length-3];if(pa&&pu&&pa.r==='a'&&pu.r==='u'&&TUT.test(pu.t))o.push({role:'user',content:pu.t.slice(0,2000)},{role:'assistant',content:pa.t.slice(0,2000)});
+    o.push({role:'user',content:(u.ctx?u.ctx+'\n\n':'')+u.t.slice(0,4000)});return o;}
   const len=m=>Math.min(4000,m.t.length)+(m.ctx?m.ctx.length:0);
   /* keep the start of the history fixed between turns so the AI can reuse what it already read; drop old messages in big steps */
   let st=Math.min(cur.hs||0,list.length);let tot=0;for(let i=st;i<list.length;i++)tot+=len(list[i]);
@@ -539,7 +537,7 @@ function history(voice){
   cur.hs=st;
   for(let i=st;i<list.length;i++){const m=list[i],t=m.t.slice(0,4000);out.push({role:m.r==='u'?'user':'assistant',content:m.r==='u'?(m.ctx?m.ctx+'\n\n'+t:t):(m.raw||t)});}
   while(out.length&&out[0].role!=='user')out.shift();
-  return[{role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog)},...out];
+  return[{role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog,study)},...out];
 }
 const noThink=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/^\s+/,'');
 /* ---------- chat abbreviations & slang (VN, EN and other languages) ---------- */
@@ -668,10 +666,13 @@ async function lookup(text,onStatus){
   return out;
 }
 
+/* small brains sometimes get stuck repeating one line ("Đáp án: 8" forever): spot it, stop, keep one copy */
+function loopy(t){const L=t.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length<4)return false;const a=L[L.length-2];return a.length>2&&L[L.length-3]===a&&L[L.length-4]===a;}
+function unloop(t){const L=t.split('\n');const keep=[];let last='';for(const x of L){const y=x.trim();if(y){if(y===last)break;last=y;}keep.push(x);}return keep.join('\n').replace(/\s+$/,'');}
 async function ask(onText,voice,onStatus){
   const eng=await startEngine();if(!eng)throw new Error('nogpu');
-  const study=false;
   const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
+  const study=!voice&&!!lastU&&TUT.test(lastU.t);
   if(lastU&&lastU.ctx===undefined){const notes=[];
     if(voice){const t=lastU.t.toLowerCase(),d=cur.data;let role=null;
       if(/(bà|bà nội|bà ngoại) (đây|nè|nói|hỏi)|cháu ơi.*\bbà\b|\bbà\b.*cháu ơi/.test(t))role=['bà','cháu'];
@@ -684,24 +685,23 @@ async function ask(onText,voice,onStatus){
       if(a&&!(cur.data.clang&&cur.data.clang!=='vi'))notes.push('Addressing for this call: call the speaker "'+a[0]+'" and call yourself "'+a[1]+'" (never mix in other pronouns).');}
     if(lastU.hz)notes.push('Voice hint: the speaker\'s voice is about '+lastU.hz+' Hz, so it sounds '+(lastU.hz<165?'male':lastU.hz>185?'female':'unclear')+'.');
     const mathy=/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
-    if(!study||!mathy){if(!study)notes.push('Time now: '+nowLine()+' (Vietnam time).');
+    if(!study||!mathy){if(!study&&(voice||/giờ|mấy h|ngày|hôm nay|ngày mai|hôm qua|thứ mấy|tháng|năm nay|tuần|sáng|chiều|tối|time|date|today|tomorrow|yesterday|week|month|year|morning|evening|tonight|오늘|시간/i.test(lastU.t)))notes.push('Time now: '+nowLine()+' (Vietnam time).');
       srcs=await lookup(lastU.t,onStatus);
-      if(srcs.length){notes.push('Facts just looked up automatically. Use them ONLY if they directly answer the question; then mention the source briefly ("theo Wikipedia" for Wikipedia, "theo dự báo thời tiết" for weather). If they are not about exactly what was asked, ignore them completely and never mention them or that you searched:\n'+srcs.map(x=>'['+x.title+'] '+x.text.slice(0,1000)).join('\n\n'));lastU.src=srcs.map(x=>({t:x.title,u:x.url}));}}
+      if(srcs.length){{const wx=srcs.some(x=>/open-meteo/.test(x.url||''));notes.push('Facts looked up for this question. Use them only if they answer it'+(wx?' (you may say "theo dự báo thời tiết")':' (you may say "theo Wikipedia")')+'; otherwise ignore them and do not mention them:\n'+srcs.map(x=>'['+x.title+'] '+x.text.slice(0,700)).join('\n\n'));}lastU.src=srcs.map(x=>({t:x.title,u:x.url}));}}
     if(lastU.att)notes.push('The user attached files. Their content, read automatically on the device (pictures are described by an image reader, so trust the description and the text found in them; you cannot see the picture yourself):\n'+lastU.att);
     const an=abbrNote(lastU.t,cur.bot.key);if(an)notes.push(an);
     const kn=kbNote(lastU.t);if(kn)notes.push(kn);
     lastU.ctx=notes.length?'[Hidden note for you, not written by the user. '+notes.join('\n')+']':'';}
   else if(lastU&&lastU.src)srcs=lastU.src.map(x=>({title:x.t,url:x.u}));
-  const msgs=history(voice);
-  const tut=!voice&&!!lastU&&/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|bài tập|homework|essay|rubric|tiêu chí|criteri|\b(IA|EE|TOK|MYP|DP|IGCSE)\b|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
+  const tut=!voice&&!!lastU&&TUT.test(lastU.t);
+  const msgs=history(voice,tut);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
-  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.3:0.8,top_p:0.9,frequency_penalty:tut?0:0.4,presence_penalty:tut?0:0.3,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0:0.15,presence_penalty:tut?0:0.1,repetition_penalty:tut?1:1.05,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
-  /* big brains keep the graphics chip 100% busy; a tiny pause per word lets the screen breathe */
-  const heavy=['max','ultra'].includes(tierOf().k);
-  for await(const ch of it){if(!voice&&heavy&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,15));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+  /* the brain keeps the graphics chip 100% busy; a tiny pause per word lets the screen breathe */
+    for await(const ch of it){if(!voice&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,10));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;if(loopy(acc)){acc=unloop(acc);try{eng.interruptGenerate();}catch(_){}onText(cl(acc));break;}onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
   if(live&&live.r==='a')live.raw=acc;
   return cl(acc);
 }
@@ -769,7 +769,7 @@ function fallbackTTS(text,done,male){
 const V={w:null,state:'off',pct:0,ep:'',err:'',id:0,wait:{},ac:null,src:new Set(),gen:0};
 function vEvt(){window.dispatchEvent(new Event('vai-voice'));}
 function vStart(){
-  if(V.w)return;V.state='loading';V.pct=0;V.net=false;vEvt();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
+  clearTimeout(V.idleT);if(V.w)return;V.state='loading';V.pct=0;V.net=false;vEvt();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
   V.w=new Worker(new URL('vault-tts-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
   V.w.onmessage=e=>{const m=e.data||{};
     if(m.type==='progress'){V.pct=m.pct;V.net=!!m.net;vEvt();}
@@ -779,8 +779,8 @@ function vStart(){
   V.w.postMessage({type:'load',ep:'wasm'});
 }
 const vOn=()=>V.state==='ready';
-/* open the natural voice only when the AI brain is loaded and quiet, so both never load at once (that froze slower PCs) */
-function vLater(){clearTimeout(vLater.t);let calm=0;const tick=()=>{if(V.state!=='off')return;const quiet=E.state==='ready'&&!(cur&&cur.busy);calm=quiet?calm+1:0;if(calm>=3)return vStart();vLater.t=setTimeout(tick,1000);};vLater.t=setTimeout(tick,1000);}
+/* give the memory back a while after a call ends */
+function vFree(){if(call||!V.w)return;try{V.w.terminate();}catch(_){}V.w=null;V.state='off';for(const k in V.wait){try{V.wait[k].no(new Error('freed'));}catch(_){}delete V.wait[k];}vEvt();}
 function vSay(text,lang,male,speed,steps){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5});});}
 function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
 function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();
@@ -933,7 +933,7 @@ async function startCall(){
     call.warming=ask(t=>{am.t=t;},true).catch(()=>{am.err='x';}).then(()=>{ask.maxT=0;delete am.live;if(!am.t)am.err='x';if(cur){cur.busy=false;save();}if(call)call.warming=null;});}
   prepFill();const onV2=()=>{if(call&&V.state==='ready')call.prepFill();};window.addEventListener('vai-voice',onV2);const offV=call.offV;call.offV=()=>{offV();window.removeEventListener('vai-voice',onV2);};
 }
-function endCall(){if(!call)return;const c=call;if(c.barge){c.barge.off=true;try{c.barge.r.abort();}catch(_){}}call=null;c.offV&&c.offV();clearTimeout(c.tm);if(c.pt){clearInterval(c.pt.iv);try{c.pt.st&&c.pt.st.getTracks().forEach(t=>t.stop());c.pt.ac&&c.pt.ac.close();}catch(_){}}if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
+function endCall(){if(!call)return;const c=call;clearTimeout(V.idleT);V.idleT=setTimeout(vFree,90000);if(c.barge){c.barge.off=true;try{c.barge.r.abort();}catch(_){}}call=null;c.offV&&c.offV();clearTimeout(c.tm);if(c.pt){clearInterval(c.pt.iv);try{c.pt.st&&c.pt.st.getTracks().forEach(t=>t.stop());c.pt.ac&&c.pt.ac.close();}catch(_){}}if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
 function stopAll(){endCall();stopSpeak();if(cur){cur.abort=true;cur=null;}}
 
 /* ---------- boot ---------- */
@@ -941,7 +941,7 @@ function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(
 
 window.addEventListener('nexus-lang',()=>{if(cur){open(cur.cid,cur.side);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:v=>history(v),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();

@@ -687,7 +687,7 @@ async function ask(onText,voice,onStatus){
     const mathy=/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|solve|equation|calculate|derivative|integral|prove/i.test(lastU.t);
     if(!study||!mathy){if(!study&&(voice||/giờ|mấy h|ngày|hôm nay|ngày mai|hôm qua|thứ mấy|tháng|năm nay|tuần|sáng|chiều|tối|time|date|today|tomorrow|yesterday|week|month|year|morning|evening|tonight|오늘|시간/i.test(lastU.t)))notes.push('Time now: '+nowLine()+' (Vietnam time).');
       srcs=await lookup(lastU.t,onStatus);
-      if(srcs.length){notes.push('Facts just looked up automatically. Use them ONLY if they directly answer the question; then mention the source briefly ("theo Wikipedia" for Wikipedia, "theo dự báo thời tiết" for weather). If they are not about exactly what was asked, ignore them completely and never mention them or that you searched:\n'+srcs.map(x=>'['+x.title+'] '+x.text.slice(0,1000)).join('\n\n'));lastU.src=srcs.map(x=>({t:x.title,u:x.url}));}}
+      if(srcs.length){{const wx=srcs.some(x=>/open-meteo/.test(x.url||''));notes.push('Facts looked up for this question. Use them only if they answer it'+(wx?' (you may say "theo dự báo thời tiết")':' (you may say "theo Wikipedia")')+'; otherwise ignore them and do not mention them:\n'+srcs.map(x=>'['+x.title+'] '+x.text.slice(0,700)).join('\n\n'));}lastU.src=srcs.map(x=>({t:x.title,u:x.url}));}}
     if(lastU.att)notes.push('The user attached files. Their content, read automatically on the device (pictures are described by an image reader, so trust the description and the text found in them; you cannot see the picture yourself):\n'+lastU.att);
     const an=abbrNote(lastU.t,cur.bot.key);if(an)notes.push(an);
     const kn=kbNote(lastU.t);if(kn)notes.push(kn);
