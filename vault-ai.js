@@ -75,7 +75,7 @@ Only one tag per reply unless the user asks for several. Never show the tag synt
 
 You are now on a VOICE CALL. Your words are spoken aloud: answer in 1–3 short natural spoken sentences, no markdown, no lists, no emoji, no links. Sound like a real friend talking. Only use an [[IMAGE: ...]] or [[VIDEO: ...]] tag if the user clearly asks for one, and then say you are making it.`:''}`}
 };
-const FALLBACK={opus:['claude-opus-4-8','claude-opus-4-7','claude-sonnet-5','claude-sonnet-4-6'],sonnet:['claude-sonnet-5','claude-sonnet-4-6','claude-opus-4-8']};
+const FALLBACK={opus:['claude-opus-5-5','claude-opus-5','claude-opus-4-8','claude-opus-4-7','claude-sonnet-5','claude-sonnet-4-6'],sonnet:['claude-sonnet-5-5','claude-sonnet-5','claude-sonnet-4-6']};
 
 /* ---------- helpers ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -175,7 +175,7 @@ const css=`
 .vai-m.u{justify-content:flex-end}
 .vai-m .b{max-width:min(720px,88%);padding:11px 15px;border-radius:16px;line-height:1.6;font-size:14.5px;overflow-wrap:anywhere}
 .vai-m.u .b{background:var(--raise);border:1px solid var(--line);border-bottom-right-radius:5px;white-space:pre-wrap}
-.vai-m.a .b{background:transparent;padding-left:2px;padding-top:4px}
+.vai-m.a>div{flex:1}.vai-m.a .b{background:transparent;padding-left:2px;padding-top:4px}
 .vai-m.a .b p{margin:0 0 .65em}.vai-m.a .b p:last-child{margin-bottom:0}
 .vai-m.a .b ul,.vai-m.a .b ol{margin:.2em 0 .7em;padding-left:1.4em}.vai-m.a .b li{margin:.2em 0}
 .vai-m.a .b h4{font:600 15.5px var(--display);margin:.9em 0 .35em}.vai-m.a .b h4:first-child{margin-top:0}
@@ -232,7 +232,7 @@ function home(){
   stopAll();
   root.innerHTML='';
   root.appendChild(h(`<div class="vai-home">
-    <div class="head"><span class="eyebrow">✦ Trợ lý AI</span><div class="head-row"><div style="display:grid;gap:8px"><h1>The 7-Vault</h1><p class="lede">Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tạo ảnh, video và gọi nói chuyện mỗi ngày.</p></div></div></div>
+    <div class="head"><span class="eyebrow"><span>✦</span> Trợ lý AI</span><div class="head-row"><div style="display:grid;gap:8px"><h1>The 7-Vault</h1><p class="lede">Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tạo ảnh, video và gọi nói chuyện mỗi ngày.</p></div></div></div>
     <div class="vai-picks">
       <button type="button" class="card vai-pick study" data-bot="atlas">
         <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb study"></span><div><span class="tag">Gia sư IB · MYP · DP</span><h2>Atlas</h2></div></div>
@@ -260,11 +260,11 @@ function open(id){
   root.innerHTML='';
   const el=h(`<div class="vai-chat ${bot.hue}">
     <div class="vai-top">
-      <button class="btn btn-ghost btn-sm" type="button" data-a="back">‹ Quay lại</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-a="back"><span>‹</span> Quay lại</button>
       <span class="vai-orb sm ${bot.hue}"></span>
       <div class="who"><b>${bot.name}</b><small data-r="model">${study?'Gia sư IB · MYP · DP':'Bạn thân vui tính'}</small></div>
-      ${study?`<div class="vai-seg" role="group" aria-label="Chương trình" data-r="prog">${['MYP','DP','IGCSE','Khác'].map(p=>`<button type="button" data-p="${p}" aria-pressed="${data.prog===p}">${p}</button>`).join('')}</div>`:`<button class="vai-call" type="button" data-a="call">📞 Gọi Lumi</button>`}
-      <button class="btn btn-ghost btn-sm" type="button" data-a="new" title="Cuộc trò chuyện mới">＋ Mới</button>
+      ${study?`<div class="vai-seg" role="group" aria-label="Chương trình" data-r="prog">${['MYP','DP','IGCSE','Khác'].map(p=>`<button type="button" data-p="${p}" aria-pressed="${data.prog===p}">${p}</button>`).join('')}</div>`:`<button class="vai-call" type="button" data-a="call"><span>📞</span> Gọi Lumi</button>`}
+      <button class="btn btn-ghost btn-sm" type="button" data-a="new" title="Cuộc trò chuyện mới"><span>＋</span> Mới</button>
     </div>
     <div class="vai-msgs" data-r="msgs"></div>
     <div class="vai-comp" data-r="comp">
@@ -272,7 +272,7 @@ function open(id){
       <textarea rows="1" data-r="in" placeholder="${study?'Hỏi Atlas bất cứ bài nào...':'Nhắn cho Lumi...'}"></textarea>
       <div class="bar">
         <button class="vai-ib" type="button" data-a="attach" title="Đính kèm ảnh" aria-label="Đính kèm ảnh">📎</button>
-        ${study?'':`<button class="vai-mode" type="button" data-m="img" aria-pressed="false">🎨 Tạo ảnh</button><button class="vai-mode" type="button" data-m="vid" aria-pressed="false">🎬 Tạo video</button>`}
+        ${study?'':`<button class="vai-mode" type="button" data-m="img" aria-pressed="false"><span>🎨</span> Tạo ảnh</button><button class="vai-mode" type="button" data-m="vid" aria-pressed="false"><span>🎬</span> Tạo video</button>`}
         <button class="vai-send" type="button" data-a="send" aria-label="Gửi" title="Gửi">↑</button>
       </div>
       <input type="file" accept="image/*" data-r="file" hidden>
@@ -299,7 +299,7 @@ function open(id){
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>cur&&cur.inp.focus(),50);
 }
 function grow(){const t=cur.inp;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px';}
-function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,media:m.media}))};store.set(cur.id,d);}
+function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);}
 function attach(f){if(!/^image\//.test(f.type))return;const r=new FileReader();r.onload=()=>{shrink(r.result,1600).then(u=>{cur.img=u;cur.att.hidden=false;cur.att.innerHTML='';const im=new Image();im.src=u;const x=h(`<button class="vai-ib" type="button" title="Bỏ ảnh" aria-label="Bỏ ảnh">✕</button>`);x.onclick=()=>{cur.img=null;cur.att.hidden=true;cur.att.innerHTML='';};cur.att.append(im,x);});};r.readAsDataURL(f);}
 function shrink(url,max){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));if(s===1&&url.length<1.5e6)return ok(url);const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.86));};im.onerror=()=>ok(url);im.src=url;});}
 
@@ -347,8 +347,8 @@ function fillA(b,x){
   if(!x.live)mathIn(body);
   tools.innerHTML='';
   if(!x.live&&clean){
-    const cp=h(`<button type="button">⧉ Chép</button>`);cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(clean).then(()=>{cp.textContent=T('✓ Đã chép','✓ Copied');setTimeout(()=>cp.textContent=T('⧉ Chép','⧉ Copy'),1500);});};
-    const ls=h(`<button type="button">🔊 Nghe</button>`);ls.onclick=()=>speak(speakable(clean),null,ls);
+    const cp=h(`<button type="button">${T('⧉ Chép','⧉ Copy')}</button>`);cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(clean).then(()=>{cp.textContent=T('✓ Đã chép','✓ Copied');setTimeout(()=>cp.textContent=T('⧉ Chép','⧉ Copy'),1500);});};
+    const ls=h(`<button type="button">${T('🔊 Nghe','🔊 Listen')}</button>`);ls.onclick=()=>speak(speakable(clean),null,ls);
     tools.append(cp,ls);}
   if(!mediaEl.dataset.done&&x.media&&x.media.length){mediaEl.dataset.done=1;x.media.forEach(md_=>mediaEl.appendChild(mediaBox(md_)));}
 }
@@ -357,11 +357,11 @@ function mediaBox(m){
   const show=()=>{box.innerHTML='';
     if(m.src){const el=m.k==='vid'?Object.assign(document.createElement('video'),{src:m.src,controls:true,playsInline:true,loop:true,preload:'metadata'}):Object.assign(new Image(),{src:m.src,alt:m.p,loading:'lazy'});
       el.onerror=()=>{m.src=null;m.err=m.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired');save();show();};
-      const row=h(`<div class="row"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" download>⤓ Tải về</a><button class="btn btn-ghost btn-sm" type="button">↻ Tạo lại</button></div>`);
+      const row=h(`<div class="row"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" download><span>⤓</span> Tải về</a><button class="btn btn-ghost btn-sm" type="button"><span>↻</span> Tạo lại</button></div>`);
       row.querySelector('a').href=m.src;row.querySelector('button').onclick=()=>gen();box.append(el,row);
       if(m.k==='vid')el.addEventListener('loadeddata',()=>el.play().catch(()=>{}),{once:true});
       return;}
-    if(m.err){const p=h(`<div class="ph err ${m.k==='vid'?'v':''}"><div>${esc(m.err)}<br><br><button class="btn btn-ghost btn-sm" type="button">↻ Tạo lại</button></div></div>`);p.querySelector('button').onclick=()=>gen();box.appendChild(p);return;}
+    if(m.err){const p=h(`<div class="ph err ${m.k==='vid'?'v':''}"><div>${esc(m.err)}<br><br><button class="btn btn-ghost btn-sm" type="button"><span>↻</span> Tạo lại</button></div></div>`);p.querySelector('button').onclick=()=>gen();box.appendChild(p);return;}
     box.appendChild(h(`<div class="ph ${m.k==='vid'?'v':''}"><div>${m.k==='vid'?T('Đang làm video, chờ khoảng 1 phút...','Making the video, about 1 minute...'):T('Đang vẽ ảnh...','Drawing the image...')}</div></div>`));};
   const gen=async()=>{m.src=null;m.err=null;show();
     try{const p=await puter();let out;
