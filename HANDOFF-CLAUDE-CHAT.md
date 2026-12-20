@@ -1161,3 +1161,4 @@ Python helper scripts used during development:
 - Lumi prompt: replies in Vietnamese, English or Korean.
 - Tested headless with a fake LLM and the real voice model: Korean speech in → reply → natural voice played sentence by sentence → listening again. Whisper read the Vietnamese sample back word for word.
 - m1: measured on the owner's PC (4B brain: prefill ~125 tok/s, decode ~11 tok/s). KV reuse only works when the saved assistant text is the exact streamed output, including the empty `<think>\n\n</think>\n\n` block, so `m.raw` now stores the raw stream (220 ms to first token vs 4.5 s when stripped). Lumi gets frequency/presence penalty (stops repeating loops). `plan()` skips lookups for jokes/stories/riddles.
+- Follow-up (`?v=20261220jb2`): owner said blocks were too strong. `jbOdds`: block 15% + 4% per Defense level (max 43%); foul = (1-block)/3 + 8% (36% at level 0); whiff and hezi split the rest (24% each at level 0).
