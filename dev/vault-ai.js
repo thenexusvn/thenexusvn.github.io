@@ -389,6 +389,7 @@ function empty(){
   return e;
 }
 function bubble(x,i){
+  if(x.hide)return h('<div hidden></div>');
   if(x.r==='u'){const b=h(`<div class="vai-m u"><div class="b"></div></div>`);const inner=b.firstChild;
     if(x.imgUrl){const im=new Image();im.className='uimg';im.src=x.imgUrl;inner.appendChild(im);}else if(x.img)inner.appendChild(h(`<div class="muted small">🖼 ${T('Ảnh đính kèm','Attached photo')}</div>`));
     inner.appendChild(document.createTextNode(x.t));return b;}
@@ -589,7 +590,7 @@ async function ask(onText,voice,onStatus){
   else if(lastU&&lastU.src)srcs=lastU.src.map(x=>({title:x.t,url:x.u}));
   const msgs=history(voice);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
-  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,frequency_penalty:study?0:0.4,presence_penalty:study?0:0.3,max_tokens:study?1500:(voice?180:600),extra_body:{enable_thinking:false}});
+  const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,frequency_penalty:study?0:0.4,presence_penalty:study?0:0.3,max_tokens:study?1500:(voice?(ask.maxT||130):600),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
@@ -690,8 +691,9 @@ function SpeakQ(male,onIdle){const q={n:0,done:false,said:0,stop:false};
     if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const vi=/[À-ỹđĐ]/.test(t)||!EN();u.lang=vi?'vi-VN':'en-US';const v=pickVoice(vi,male);if(v)u.voice=v;
     const e=emo(t);u.rate=e.r;u.pitch=Math.max(.5,Math.min(2,(male?.88:1.12)+e.p));q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};u.onend=end;u.onerror=end;speechSynthesis.speak(u);};
   q.pushAudio=p=>{if(q.stop||!p)return;q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};q.play=q.play.then(()=>p).then(a=>{if(a&&!q.stop&&q.gen===V.gen)return vPlay(a,q.gen);}).catch(()=>{}).then(end);};
-  q.feed=(full,final)=>{const rest=full.slice(q.said);const re=/^[\s\S]*?[.!?…](?=\s|$)|^[\s\S]*?\n/;let m;let r=rest;
-    while((m=r.match(re))&&(m[0].trim().length>1)){q.push(m[0]);q.said+=m[0].length;r=full.slice(q.said);}
+  const cut=r=>{const a=r.match(/^[\s\S]*?(?:[.!?…](?=\s|$)|\n)/),b=r.match(/^[\s\S]{45,}?[,;:](?=\s)/);const x=a&&b?(a[0].length<=b[0].length?a:b):(a||b);return x&&x[0].trim().length>1?x[0]:null;};
+  q.feed=(full,final)=>{let r=full.slice(q.said),m;
+    while((m=cut(r))){q.push(m);q.said+=m.length;r=full.slice(q.said);}
     if(final){if(r.trim())q.push(r);q.said=full.length;q.done=true;if(!q.n&&!q.stop)onIdle();}};
   return q;}
 
@@ -719,7 +721,7 @@ async function startCall(){
   vc.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;cur.data.voice=b.dataset.v;setVoice();save();};
   const lg=ov.querySelector('[data-r=lg]');const clang=()=>cur.data.clang||(EN()?'en':'vi');
   const setLg=()=>lg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===clang())));setLg();
-  lg.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cur.data.clang=b.dataset.l;setLg();save();if(call&&call.state==='listen'){const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}listen();}};
+  lg.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cur.data.clang=b.dataset.l;setLg();save();call.prepFill&&call.prepFill();if(call&&call.state==='listen'){const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}listen();}};
   const hq=ov.querySelector('[data-a=hq]');
   const hqTxt=()=>{hq.textContent=V.state==='ready'?T('✓ Giọng thật đang bật','✓ Natural voice on'):V.state==='loading'?(V.net?T('Đang tải giọng thật (chỉ lần đầu)... ','Downloading natural voice (first time only)... ')+V.pct+'%':T('Đang mở giọng thật...','Opening natural voice...')):V.state==='error'?T('Giọng thật lỗi, bấm thử lại','Natural voice failed, tap to retry'):T('🎙️ Bật giọng thật (tải 1 lần ~400 MB)','🎙️ Turn on natural voice (one-time ~400 MB)');hq.disabled=V.state==='ready'||V.state==='loading';};
   hqTxt();const onV=()=>hqTxt();window.addEventListener('vai-voice',onV);
@@ -752,6 +754,7 @@ async function startCall(){
   };
   const think=async(said,pitch)=>{
     set('think','');
+    if(call.warming){try{await call.warming;}catch(_){}}
     if(cur.busy){cur.abort=true;for(let i=0;i<50&&cur&&cur.busy;i++)await new Promise(r=>setTimeout(r,100));}if(!call||!cur)return;
     const um={r:'u',t:said};if(pitch)um.hz=pitch;if(!cur.data.msgs.length)cur.msgs.innerHTML='';cur.data.msgs.push(um);cur.msgs.appendChild(bubble(um));
     const am={r:'a',t:'',live:1};cur.data.msgs.push(am);const b=bubble(am);cur.msgs.appendChild(b);scrollEnd(true);
@@ -775,7 +778,7 @@ async function startCall(){
   const FILL={vi:{hmm:['Ừm...','À, để em nghĩ xíu nha.'],check:{m:'Anh đợi em xíu nha, để em kiểm tra!',f:'Chị đợi em xíu nha, để em kiểm tra!',n:'Đợi Lumi xíu nha, để Lumi kiểm tra!'}},
     en:{hmm:['Hmm...','Ooh, good one, let me think.'],check:{n:'One sec, let me check that for you!'}},
     ko:{hmm:['음...','아, 잠깐만요.'],check:{n:'잠깐만요, 확인해 볼게요!'}}};
-  const prepFill=()=>{if(!vOn()||call.fillOk)return;call.fillOk=1;const lg=clang(),F=FILL[lg],male=cur.data.voice==='m';
+  const prepFill=()=>{const lg=clang();if(!vOn()||!call||(call.fillOk=call.fillOk||{})[lg])return;call.fillOk[lg]=1;const F=FILL[lg],male=cur.data.voice==='m';
     const mk=(k,t)=>{call.fill[lg+k]=vSay(t,lg,male,1.25,4).catch(()=>null);};
     F.hmm.forEach((t,i)=>mk('hmm'+i,t));for(const g in F.check)mk('check'+g,F.check[g]);};
   const fillerFor=(kind,hz)=>{if(!vOn())return null;const lg=clang();if(kind==='hmm')return call.fill[lg+'hmm'+(Math.random()<.5?0:1)]||null;
@@ -797,6 +800,11 @@ async function startCall(){
   // greet, then listen
   set('speak',T('Alo! Lumi nghe nè 😄','Hey! Lumi here 😄'));
   speak(clang()==='ko'?'안녕! 루미야. 오늘 무슨 일 있었어?':clang()==='en'?'Hey! Lumi here. Tell me what\'s up!':'Alo! Lumi nghe nè. Nay có gì kể Lumi nghe đi!',()=>{if(call&&call.state==='speak')listen();});
+  /* let the AI read the conversation now, while the greeting plays, so the first answer comes fast */
+  if(!cur.busy){const lgN={vi:'Vietnamese',en:'English',ko:'Korean'}[clang()];
+    const um={r:'u',t:'📞',hide:1,ctx:'[Hidden note: the user just started a voice call in '+lgN+'. Reply with exactly one short word to greet, like "Alo!" or "Hi!" and nothing else.]'};
+    const am={r:'a',t:'',live:1,hide:1};cur.data.msgs.push(um,am);cur.busy=true;cur.abort=false;ask.maxT=24;
+    call.warming=ask(t=>{am.t=t;},true).catch(()=>{am.err='x';}).then(()=>{ask.maxT=0;delete am.live;if(!am.t)am.err='x';if(cur){cur.busy=false;save();}if(call)call.warming=null;});}
   prepFill();const onV2=()=>{if(call&&V.state==='ready')call.prepFill();};window.addEventListener('vai-voice',onV2);const offV=call.offV;call.offV=()=>{offV();window.removeEventListener('vai-voice',onV2);};
 }
 function endCall(){if(!call)return;const c=call;call=null;c.offV&&c.offV();clearTimeout(c.tm);if(c.pt){clearInterval(c.pt.iv);try{c.pt.st&&c.pt.st.getTracks().forEach(t=>t.stop());c.pt.ac&&c.pt.ac.close();}catch(_){}}if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
