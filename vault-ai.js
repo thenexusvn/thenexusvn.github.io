@@ -15,9 +15,9 @@ const KATEX='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
 /* ---------- dictionary for the static UI (index.html i18n walks the DOM) ---------- */
 if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Trợ lý AI":"AI assistants","Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tạo ảnh, video và gọi nói chuyện mỗi ngày.":"Two AI assistants for students: an IB tutor who explains and gives answers, and a fun friend who makes images, videos and chats with you every day.",
-"Gia sư IB · MYP · DP":"IB tutor · MYP · DP","Giảng dễ hiểu, cho đáp án rõ ràng, chấm bài theo rubric IB. Chụp ảnh bài tập gửi lên là giải được.":"Clear explanations, straight answers, marking against IB rubrics. Snap a photo of your homework and it solves it.",
+"Gia sư IB · MYP · DP":"IB tutor · MYP · DP","Giảng dễ hiểu, cho đáp án rõ ràng, chấm bài theo rubric IB. Hỏi gì cũng giảng từng bước.":"Clear explanations, straight answers, marking against IB rubrics. Ask anything and it explains step by step.",
 "Bạn thân vui tính":"Your fun best friend","Tạo ảnh, tạo video, tám chuyện mỗi ngày. Bấm gọi để nói chuyện bằng giọng thật.":"Makes images and videos, chats every day. Press call to talk with a real voice.",
-"Giải bài từng bước":"Step-by-step solutions","Đáp án + cách làm":"Answers + working","Chấm theo rubric":"Rubric marking","Gửi ảnh bài tập":"Send homework photos",
+"Giải bài từng bước":"Step-by-step solutions","Đáp án + cách làm":"Answers + working","Chấm theo rubric":"Rubric marking","Hiểu từ viết tắt":"Understands abbreviations",
 "Tạo ảnh":"Make images","Tạo video":"Make videos","Gọi bằng giọng nói":"Voice calls","Tám chuyện":"Chat",
 "Bắt đầu học":"Start studying","Bắt đầu tám":"Start chatting","Quay lại":"Back","Cuộc trò chuyện mới":"New chat","Mới":"New",
 "Hỏi Altas bất cứ bài nào...":"Ask Altas about any problem...","Nhắn cho Lumi...":"Message Lumi...","Mô tả ảnh bạn muốn...":"Describe the image you want...","Mô tả video bạn muốn...":"Describe the video you want...",
@@ -284,8 +284,8 @@ function home(){
     <div class="vai-picks">
       <button type="button" class="card vai-pick study" data-bot="atlas">
         <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb study"></span><div><span class="tag">Gia sư IB · MYP · DP</span><h2>Altas</h2></div></div>
-        <p>Giảng dễ hiểu, cho đáp án rõ ràng, chấm bài theo rubric IB. Chụp ảnh bài tập gửi lên là giải được.</p>
-        <div class="vai-feat"><span>Giải bài từng bước</span><span>Đáp án + cách làm</span><span>Chấm theo rubric</span><span>Gửi ảnh bài tập</span></div>
+        <p>Giảng dễ hiểu, cho đáp án rõ ràng, chấm bài theo rubric IB. Hỏi gì cũng giảng từng bước.</p>
+        <div class="vai-feat"><span>Giải bài từng bước</span><span>Đáp án + cách làm</span><span>Chấm theo rubric</span><span>Hiểu từ viết tắt</span></div>
         <span class="btn btn-lime">Bắt đầu học</span>
       </button>
       <button type="button" class="card vai-pick fun" data-bot="lumi">
@@ -549,7 +549,7 @@ async function ask(onText,voice,onStatus){
   if(!study){const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');
     msgs[0].content+=`\nRight now it is ${nowLine()} (Vietnam time).`;
     if(lastU){srcs=await lookup(lastU.t,onStatus);
-      if(srcs.length)msgs.splice(1,0,{role:'system',content:'Facts just looked up for the latest message (use them if relevant, keep your fun style, mention the source briefly like "theo Wikipedia"; if they do not fit, ignore them):\n'+srcs.map(x=>'['+x.title+'] '+x.text).join('\n\n')});}}
+      if(srcs.length)msgs[0].content+=('\n\nFacts just looked up for the latest message (use them if relevant, keep your fun style, mention the source briefly like "theo Wikipedia"; if they do not fit, ignore them):\n'+srcs.map(x=>'['+x.title+'] '+x.text).join('\n\n'));}}
   {const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');const an=lastU&&abbrNote(lastU.t,cur.bot.key);if(an)msgs[0].content+='\n'+an;}
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:study?0.3:0.8,top_p:0.9,max_tokens:study?1500:(voice?160:400),extra_body:{enable_thinking:false}});

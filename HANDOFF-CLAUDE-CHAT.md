@@ -1139,3 +1139,7 @@ Python helper scripts used during development:
 - 20 Dec: added TIERS 'ultra' Qwen3.5-9B (5 GB, ~6.4 GB VRAM) as an opt-in fourth brain; defaults unchanged (tierDefault never picks it). Tier grid now 2×2.
 - 20 Dec: Lumi lookups. `plan()` (regex gate + one short Qwen call returning JSON {wiki, weather}), `wiki()` (vi/en Wikipedia search + intro extracts, CORS origin=*), `weather()` (Open-Meteo geocoding + forecast, no key), `lookup()`; facts go in as a second system message, sources shown as 🔎 links (msg.src). Lumi's prompt also gets the current date/time. Only keywords leave the device; owner approved. Turn off with localStorage nexus-ai-lookup=0. Logic tested with mocked fetch; live test cut short (owner's computer went offline).
 - 20 Dec: `ABBR` slang/abbreviation table (VN, EN, KR, TH, CN, JP, FR, ES, PT, ID, DE) + `abbrNote()` adds the meanings of abbreviations found in the latest message to the system prompt (single letters only when the language fits; IB terms skipped for Altas). Lumi's lookup gate `plan()` widened (more topic words, proper nouns).
+
+## 7-Vault: lookup fix (k3)
+- `ask()` in vault-ai.js: looked-up facts are now appended to `msgs[0].content` (WebLLM allows only one system message, first). Before, Lumi failed with SystemMessageOrderError whenever Wikipedia/weather found something.
+- Altas card: removed the old "send homework photos" text (photo attach was removed); now "Hiểu từ viết tắt".
