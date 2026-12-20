@@ -1,4 +1,4 @@
-/* The 7-Vault AI: two assistants, Atlas (IB study tutor) and Lumi (fun friend: images, video, voice calls).
+/* The 7-Vault AI: two assistants, Altas (IB study tutor) and Lumi (fun friend: images, video, voice calls).
    AI runs through Puter.js (user-pays: each student signs in to a free Puter account once; no API key in this code).
    Entry: window.NexusVaultAI. Mounts into #vaiRoot inside the vault view. Chats are kept in localStorage 'nexus-ai-<bot>'. */
 (function(){
@@ -18,7 +18,7 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Giải bài từng bước":"Step-by-step solutions","Đáp án + cách làm":"Answers + working","Chấm theo rubric":"Rubric marking","Gửi ảnh bài tập":"Send homework photos",
 "Tạo ảnh":"Make images","Tạo video":"Make videos","Gọi bằng giọng nói":"Voice calls","Tám chuyện":"Chat",
 "Bắt đầu học":"Start studying","Bắt đầu tám":"Start chatting","Quay lại":"Back","Cuộc trò chuyện mới":"New chat","Mới":"New",
-"Hỏi Atlas bất cứ bài nào...":"Ask Atlas about any problem...","Nhắn cho Lumi...":"Message Lumi...","Mô tả ảnh bạn muốn...":"Describe the image you want...","Mô tả video bạn muốn...":"Describe the video you want...",
+"Hỏi Altas bất cứ bài nào...":"Ask Altas about any problem...","Nhắn cho Lumi...":"Message Lumi...","Mô tả ảnh bạn muốn...":"Describe the image you want...","Mô tả video bạn muốn...":"Describe the video you want...",
 "Gửi":"Send","Dừng":"Stop","Đính kèm ảnh":"Attach a photo","Bỏ ảnh":"Remove photo","Chép":"Copy","Đã chép":"Copied","Nghe":"Listen","Tải về":"Download","Tạo lại":"Regenerate",
 "Gọi Lumi":"Call Lumi","Kết thúc":"End call","Đang nghe...":"Listening...","Đang nghĩ...":"Thinking...","Đang nói...":"Speaking...","Bấm vào vòng tròn để nói":"Tap the circle to talk","Bấm để ngắt lời":"Tap to interrupt",
 "Giọng nữ":"Female voice","Giọng nam":"Male voice","Tắt mic":"Mute","Bật mic":"Unmute",
@@ -31,14 +31,14 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 "Chương trình":"Programme","Khác":"Other","Đã xoá cuộc trò chuyện":"Chat cleared",
 "Giải thích 4 tiêu chí A–D môn Science MYP":"Explain the 4 MYP Science criteria A–D","Giải bài trong ảnh từng bước":"Solve the problem in my photo step by step","Chấm thử đoạn essay theo rubric":"Mark my essay paragraph against the rubric","Lên dàn ý IA Math AA":"Outline a Math AA IA",
 "Vẽ con mèo phi hành gia trên sao Hỏa":"Draw an astronaut cat on Mars","Làm video cá voi bay qua thành phố":"Make a video of a whale flying over a city","Kể chuyện cười đi":"Tell me a joke","Hôm nay chán quá, nói chuyện với mình đi":"I'm bored today, talk to me",
-"Atlas đang suy nghĩ...":"Atlas is thinking...","2 trợ lý AI: Atlas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Atlas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing..."
+"Altas đang suy nghĩ...":"Altas is thinking...","2 trợ lý AI: Altas gia sư IB, Lumi bạn thân tạo ảnh, video.":"2 AI assistants: Altas the IB tutor, Lumi the fun friend who makes images and videos.","Lumi đang gõ...":"Lumi is typing..."
 });
 
 /* ---------- the two assistants ---------- */
 const NOW=()=>new Date().toLocaleDateString('vi-VN',{day:'numeric',month:'numeric',year:'numeric'});
 const BOTS={
- atlas:{name:'Atlas',fam:'opus',hue:'study',
-  sys:()=>`You are Atlas, the study tutor inside Nexus, a school app used by students at international schools in Vietnam, especially ISHCMC (International School Ho Chi Minh City), which runs the IB programmes (PYP, MYP, DP). Today is ${NOW()}.
+ atlas:{name:'Altas',fam:'opus',hue:'study',
+  sys:()=>`You are Altas, the study tutor inside Nexus, a school app used by students at international schools in Vietnam, especially ISHCMC (International School Ho Chi Minh City), which runs the IB programmes (PYP, MYP, DP). Today is ${NOW()}.
 
 Who you are:
 - A world-class IB teacher and examiner across every subject group. You know MYP (years 1–5, eAssessment, subject-group criteria A–D scored 0–8, Global Contexts, Key and Related Concepts, ATL skills, the Personal Project and Community Project) and DP (all six groups at SL and HL, Paper 1/2/3 formats, Internal Assessments, the Extended Essay, TOK essay and exhibition, CAS, grade boundaries 1–7, the 45-point diploma). You also know IGCSE, AP, SAT and the Vietnamese national curriculum when asked.
@@ -65,7 +65,7 @@ Rules:
 - Reply in the language the user writes in (Vietnamese or English).
 - Keep replies short and lively, like texting a friend: usually 1–4 sentences. Longer only when the user asks for a story or explanation.
 - Everything must be safe for teenagers: no adult, violent, hateful or dangerous content, no help with cheating, self-harm, drugs or weapons. If someone seems in real distress, be caring and encourage them to talk to a trusted adult or a school counsellor.
-- For serious homework, you can help a bit, but suggest Atlas, the study tutor in the 7-Vault, for full solutions.
+- For serious homework, you can help a bit, but suggest Altas, the study tutor in the 7-Vault, for full solutions.
 
 You can make images and videos. When the user asks for a picture, drawing, wallpaper, meme picture or anything visual, write one fun short line and then put on its own line exactly:
 [[IMAGE: a detailed English prompt describing the image, style, lighting and composition]]
@@ -235,7 +235,7 @@ function home(){
     <div class="head"><span class="eyebrow"><span>✦</span> Trợ lý AI</span><div class="head-row"><div style="display:grid;gap:8px"><h1>The 7-Vault</h1><p class="lede">Hai trợ lý AI cho học sinh: một bạn gia sư IB giảng bài và cho đáp án, một bạn vui tính để tạo ảnh, video và gọi nói chuyện mỗi ngày.</p></div></div></div>
     <div class="vai-picks">
       <button type="button" class="card vai-pick study" data-bot="atlas">
-        <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb study"></span><div><span class="tag">Gia sư IB · MYP · DP</span><h2>Atlas</h2></div></div>
+        <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb study"></span><div><span class="tag">Gia sư IB · MYP · DP</span><h2>Altas</h2></div></div>
         <p>Giảng dễ hiểu, cho đáp án rõ ràng, chấm bài theo rubric IB. Chụp ảnh bài tập gửi lên là giải được.</p>
         <div class="vai-feat"><span>Giải bài từng bước</span><span>Đáp án + cách làm</span><span>Chấm theo rubric</span><span>Gửi ảnh bài tập</span></div>
         <span class="btn btn-lime">Bắt đầu học</span>
@@ -269,7 +269,7 @@ function open(id){
     <div class="vai-msgs" data-r="msgs"></div>
     <div class="vai-comp" data-r="comp">
       <div class="vai-att" data-r="att" hidden></div>
-      <textarea rows="1" data-r="in" placeholder="${study?'Hỏi Atlas bất cứ bài nào...':'Nhắn cho Lumi...'}"></textarea>
+      <textarea rows="1" data-r="in" placeholder="${study?'Hỏi Altas bất cứ bài nào...':'Nhắn cho Lumi...'}"></textarea>
       <div class="bar">
         <button class="vai-ib" type="button" data-a="attach" title="Đính kèm ảnh" aria-label="Đính kèm ảnh">📎</button>
         ${study?'':`<button class="vai-mode" type="button" data-m="img" aria-pressed="false"><span>🎨</span> Tạo ảnh</button><button class="vai-mode" type="button" data-m="vid" aria-pressed="false"><span>🎬</span> Tạo video</button>`}
@@ -328,7 +328,7 @@ function empty(){
   const study=cur.bot.hue==='study';
   const sugs=study?['Giải thích 4 tiêu chí A–D môn Science MYP','Giải bài trong ảnh từng bước','Chấm thử đoạn essay theo rubric','Lên dàn ý IA Math AA']:['Vẽ con mèo phi hành gia trên sao Hỏa','Làm video cá voi bay qua thành phố','Kể chuyện cười đi','Hôm nay chán quá, nói chuyện với mình đi'];
   const e=h(`<div class="vai-empty"><span class="vai-orb ${cur.bot.hue}"></span><h3>${study?T('Hôm nay học gì nào?','What are we studying today?'):T('Hế lô! Nay có gì vui không?','Heyy! What\'s up today?')}</h3>
-    <p>${study?T('Hỏi bài, gửi ảnh đề, hoặc dán bài viết để Atlas chấm.','Ask a question, send a photo of the task, or paste your writing for Atlas to mark.'):T('Nhắn gì cũng được, hoặc bảo Lumi vẽ ảnh, làm video.','Say anything, or ask Lumi to draw a picture or make a video.')}</p>
+    <p>${study?T('Hỏi bài, gửi ảnh đề, hoặc dán bài viết để Altas chấm.','Ask a question, send a photo of the task, or paste your writing for Altas to mark.'):T('Nhắn gì cũng được, hoặc bảo Lumi vẽ ảnh, làm video.','Say anything, or ask Lumi to draw a picture or make a video.')}</p>
     <div class="vai-sugs">${sugs.map(s=>`<button type="button">${esc(s)}</button>`).join('')}</div></div>`);
   e.querySelectorAll('.vai-sugs button').forEach((b,i)=>b.onclick=()=>{if(study&&i===1){cur.file.click();cur.inp.value=T('Giải giúp mình bài trong ảnh, từng bước nhé.','Please solve the problem in this photo step by step.');grow();return;}cur.inp.value=b.textContent;submit();});
   return e;
@@ -416,7 +416,7 @@ async function submit(){
 }
 async function reply(){
   const am={r:'a',t:'',live:1};cur.data.msgs.push(am);
-  const b=bubble(am);b.querySelector('.b').innerHTML=`<span class="vai-dots"><i></i><i></i><i></i>&nbsp;${cur.bot.hue==='study'?T('Atlas đang suy nghĩ...','Atlas is thinking...'):T('Lumi đang gõ...','Lumi is typing...')}</span>`;
+  const b=bubble(am);b.querySelector('.b').innerHTML=`<span class="vai-dots"><i></i><i></i><i></i>&nbsp;${cur.bot.hue==='study'?T('Altas đang suy nghĩ...','Altas is thinking...'):T('Lumi đang gõ...','Lumi is typing...')}</span>`;
   cur.msgs.appendChild(b);scrollEnd(true);
   cur.busy=true;cur.abort=false;cur.send.textContent='■';cur.send.title=T('Dừng','Stop');
   const me=cur;let raf=0;
