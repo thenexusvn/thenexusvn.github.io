@@ -128,5 +128,10 @@
   "at": 1797777261468,
   "vi": "Gọi Altas: không còn bị cụt giữa câu, trả lời nhanh hơn",
   "en": "Altas calls: no more cut-off sentences, faster replies"
+ },
+ {
+  "at": 1797814128847,
+  "vi": "Altas tự chạy chậm lại khi máy bắt đầu giật, để máy luôn mượt",
+  "en": "Altas slows itself down when the computer starts to stutter, so it stays smooth"
  }
 ]

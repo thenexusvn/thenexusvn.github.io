@@ -701,8 +701,13 @@ async function ask(onText,voice,onStatus){
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
   const cl=x=>{x=noThink(x);return keep?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
-  /* the brain keeps the graphics chip 100% busy; a tiny pause per word lets the screen breathe */
-    for await(const ch of it){if(!voice&&document.visibilityState==='visible')await new Promise(r=>setTimeout(r,10));const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;if(loopy(acc)){acc=unloop(acc);try{eng.interruptGenerate();}catch(_){}onText(cl(acc));break;}onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+    /* the brain keeps the graphics chip busy. Watch the screen: when frames start to stutter, rest longer between words (slower answer, smooth computer); when smooth, speed back up */
+  const fm={last:performance.now(),bad:0,on:true};const tickF=t=>{if(!fm.on)return;const g=t-fm.last;fm.last=t;if(g>45)fm.bad++;requestAnimationFrame(tickF);};requestAnimationFrame(tickF);
+  let rest=E.rest||8;const cap=voice?35:90;
+  try{
+  for await(const ch of it){if(document.visibilityState==='visible'){const late=performance.now()-fm.last;if(late>600)rest=4; /* page not being drawn (window hidden): nothing to keep smooth */
+      else if(fm.bad||late>45){rest=Math.min(cap,rest*1.6+6);fm.bad=0;}else rest=Math.max(4,rest*0.93);await new Promise(r=>setTimeout(r,rest));}const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;if(loopy(acc)){acc=unloop(acc);try{eng.interruptGenerate();}catch(_){}onText(cl(acc));break;}onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
+  }finally{fm.on=false;E.rest=rest;}
   if(live&&live.r==='a')live.raw=acc;
   return cl(acc);
 }
