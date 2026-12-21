@@ -1278,3 +1278,6 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 ## Altas Online r4 (21/12)
 - Verified end to end in the browser: replies come from Groq `qwen/qwen3.8-27b` (~1 s, engine stays off), `_dbg.CLOUD.last.model`.
 - `sysPrompt` now wraps `sysPrompt0`: when `cloudOn()`, it appends a richer tutor block (no greeting, answer first, explain, check) or a smarter/funnier friend block. On-device prompts unchanged.
+
+## Altas Online r5 (21/12)
+- `lookup()`: when `cloudOn()`, Wikipedia is skipped unless the question asks about recent things (mới nhất, hiện nay, tin tức, 2024+, latest, news...). Weather lookups stay. Every wiki lookup is capped at 3.5 s.

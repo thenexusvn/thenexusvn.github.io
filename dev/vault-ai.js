@@ -669,6 +669,9 @@ async function lookup(text,onStatus){
   if(store.get('lookup')===0||!navigator.onLine)return[];
   const term0=termOf(text);const pl=term0&&!WXQ.test(text)?{}:await plan(text);const out=[];
   if(pl.weather){onStatus&&onStatus(T('Altas đang xem thời tiết...','Altas is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
+  /* Altas Online already knows general facts (YouTube, countries, people...): only look up recent things, so answers come right away */
+  if(cloudOn()&&!/mới nhất|gần đây|hiện nay|hiện tại|bây giờ|năm nay|tin tức|vừa (mới|rồi)|20(2[4-9]|3\d)|\b(latest|recent|current|currently|now|news|this year)\b/i.test(text))return out;
+  const wiki0=wiki;const wiki=q=>Promise.race([wiki0(q),new Promise(r=>setTimeout(()=>r(null),3500))]);
   const term=termOf(text);let got=!!term&&KB.some(([re])=>re.test(term));
   if(term&&!got){onStatus&&onStatus(T(cur.bot.name+' đang tra Wikipedia...',cur.bot.name+' is looking it up on Wikipedia...'));const r=await wiki(term);if(r){out.push(...r);got=true;}}
   if(pl.wiki&&!got){onStatus&&onStatus(T(cur.bot.name+' đang tra Wikipedia...',cur.bot.name+' is looking it up on Wikipedia...'));const r=await wiki(pl.wiki);if(r)out.push(...r);}
