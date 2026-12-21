@@ -1235,3 +1235,6 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 
 ## Vault AI q5 — talk-over off by default (2026-12-21)
 - Calls still cut off mid-sentence on the owner's Mac (speakers): the mic hears Altas and the barge-in stops it. Voice barge-in is now off unless `nexus-ai-barge` is set via the new call button "🎧 Nói chen" (meant for headphones). Tapping the circle always interrupts.
+
+## Vault AI q6 (2026-12-21)
+- Removed the "🎧 Nói chen" button; voice barge-in is always off (`startBarge` returns unless `ask.barge`). Tap the circle to interrupt.

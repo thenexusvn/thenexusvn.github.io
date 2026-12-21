@@ -834,7 +834,7 @@ async function startCall(){
     <div class="sub" data-r="sub">Bấm vào vòng tròn để nói</div>
     <div class="row"><div class="vai-seg" data-r="vc"><button type="button" data-v="f">Giọng nữ</button><button type="button" data-v="m">Giọng nam</button></div><div class="vai-seg" data-r="lg"><button type="button" data-l="vi">Tiếng Việt</button><button type="button" data-l="en">English</button><button type="button" data-l="ko">한국어</button></div></div>
     <div class="row"><button class="btn btn-ghost btn-sm" type="button" data-a="hq"></button></div>
-    <div class="row"><button class="btn btn-ghost" type="button" data-a="mute">Tắt mic</button><button class="btn btn-ghost" type="button" data-a="barge"></button><button class="end" type="button" data-a="end">Kết thúc</button></div>
+    <div class="row"><button class="btn btn-ghost" type="button" data-a="mute">Tắt mic</button><button class="end" type="button" data-a="end">Kết thúc</button></div>
   </div>`);
   document.body.appendChild(ov);
   const st=ov.querySelector('[data-r=st]'),sub=ov.querySelector('[data-r=sub]'),vc=ov.querySelector('[data-r=vc]');
@@ -851,8 +851,8 @@ async function startCall(){
   call={ov,SR,rec:null,muted:false,state:'idle',misses:0,offV:()=>window.removeEventListener('vai-voice',onV)};
   const words=t=>String(t).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
   const stopBarge=()=>{const b=call&&call.barge;if(!b)return;call.barge=null;b.off=true;try{b.r.abort();}catch(_){}};
-  /* talking over Altas is off unless turned on: on speakers the mic hears Altas itself and cut it off mid-sentence. Tapping the circle always interrupts */
-  const startBarge=()=>{if(!SR||!call||call.muted||call.barge||!store.get('barge'))return;const b={off:false,t0:performance.now()};call.barge=b;
+  /* talking over Altas is always off (owner's choice): on speakers the mic hears Altas itself and cut it off mid-sentence. Tapping the circle always interrupts */
+  const startBarge=()=>{if(!SR||!call||call.muted||call.barge||!ask.barge)return; /* kept for later; off always */const b={off:false,t0:performance.now()};call.barge=b;
     const go=()=>{if(b.off||!call||call.state!=='speak')return;const r=new SR();b.r=r;r.lang={vi:'vi-VN',en:'en-US',ko:'ko-KR'}[clang()];r.interimResults=true;r.continuous=true;
       r.onresult=e=>{if(b.off)return;if(performance.now()-b.t0<1500)return; // the first moment of Altas talking is mostly its own echo
         const last=e.results[e.results.length-1],t=last[0].transcript;const flat=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
@@ -932,8 +932,6 @@ async function startCall(){
     else if(call.state==='listen'){call.finish&&call.finish();}
     else if(call.state==='idle'){call.muted=false;ov.querySelector('[data-a=mute]').textContent=T('Tắt mic','Mute');call.misses=0;listen();}
   };
-  {const bg=ov.querySelector('[data-a=barge]');const bt=()=>{bg.textContent=store.get('barge')?T('🎧 Nói chen: bật','🎧 Talk over: on'):T('🎧 Nói chen: tắt','🎧 Talk over: off');bg.title=T('Bật khi dùng tai nghe: nói lúc Altas đang nói là Altas dừng lại nghe','Turn on with headphones: speak while Altas talks and it stops to listen');};bt();
-   bg.onclick=()=>{store.set('barge',store.get('barge')?0:1);bt();if(!store.get('barge'))stopBarge();else if(call&&call.state==='speak')startBarge();};}
   ov.querySelector('[data-a=mute]').onclick=e=>{call.muted=!call.muted;e.target.textContent=call.muted?T('Bật mic','Unmute'):T('Tắt mic','Mute');if(call.muted){const r=call.rec;call.rec=null;try{r&&r.abort();}catch(_){}if(call.state==='listen')set('idle',T('Bấm vào vòng tròn để nói','Tap the circle to talk'));}else if(call.state==='idle')listen();};
   ov.querySelector('[data-a=end]').onclick=endCall;
   // greet, then listen
