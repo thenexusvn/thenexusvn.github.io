@@ -213,5 +213,10 @@
   "at": 1797852200185,
   "vi": "Altas Online: khi đông người thì chờ vài giây rồi hỏi lại, không chuyển về bộ não trên máy",
   "en": "Altas Online: when busy it waits a few seconds and retries instead of switching to the on-device brain"
+ },
+ {
+  "at": 1797856403035,
+  "vi": "Altas không còn trả lời cụt một chữ",
+  "en": "Altas no longer replies with a single cut-off word"
  }
 ]
