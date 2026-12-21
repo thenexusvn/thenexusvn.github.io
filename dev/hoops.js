@@ -1181,7 +1181,7 @@ function aiHandler(p,dt,D){p.hold+=dt;const rx=rimX(p.team),dr=rimD(p),st=p.st;c
    Outcomes (host decides): block, whiff, foul (whistle, referee, 2 free throws with a camera behind the shooter), or the handler's hezi drops you.
    Block chance starts a little lower than the other three and rises with the Defense upgrade. ---------- */
 function jbLvl(o){return o.H.lock?UMAX:((o.up&&o.up[3])|0);}
-function jbOdds(o){const b=.15+.04*Math.min(UMAX,jbLvl(o)),fl=(1-b)/3+.08,s=(1-b-fl)/2;return{blk:b,miss:s,foul:fl,hezi:s};}
+function jbOdds(o){const b=.15+.04*Math.min(UMAX,jbLvl(o)),fl=(1-b)/3-.06,s=(1-b-fl)/2;return{blk:b,miss:s,foul:fl,hezi:s};}
 function jbRoll(o){const w=jbOdds(o),r=Math.random();return r<w.blk?'blk':r<w.blk+w.miss?'miss':r<w.blk+w.miss+w.foul?'foul':'hezi';}
 function startJBlock(p){if(G.mode||!canAct(p)||has(p))return false;const h=B.own;if(!h||h.team===p.team||h.gone||d2(p,h)>4.8)return false;setAct(p,'jrun',{tgt:h});return true;}
 function jbArrive(o,h){if(G.host){const out=G.jbForce||jbRoll(o);if(out==='hezi'){jbHezi(o,h);return;}setAct(o,'jump',{jb:out,tgt:h});}
