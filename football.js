@@ -1,11 +1,11 @@
-/* Nexus Striker: original 3D football for Nexus (21 Dec 2026).
+/* Golazo (code name Nexus Striker): original 3D football for Nexus (21 Dec 2026).
    Made-up clubs and players only. Collect player cards, build an XI, play 11v11 matches,
    open packs, train cards, play the Winter Cup event.
    Needs THREE r128 as a global. Exposes window.NexusStriker.create(opt). Save key: nexus-striker-save. */
 (function(){
 'use strict';
 const T=window.THREE;
-const GAME='NEXUS STRIKER';
+const GAME='GOLAZO';
 const L=(vi,en)=>window.NexusI18n&&window.NexusI18n.lang==='en'?en:vi;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],hyp=Math.hypot;
 const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
@@ -130,7 +130,7 @@ function standSide(len,dist,rotY){const g=new T.Group();for(let i=0;i<7;i++){con
   const roof=new T.Mesh(new T.BoxGeometry(len,.5,22),standMat);roof.position.set(0,15,dist+9);g.add(roof);g.rotation.y=rotY;stands.add(g);}
 standSide(PL*2+30,PW+9,0);standSide(PL*2+30,PW+9,Math.PI);standSide(PW*2+12,PL+10,Math.PI/2);standSide(PW*2+12,PL+10,-Math.PI/2);
 /* LED boards */
-const adTex=canvasTex(1024,64,(c,w,h)=>{const ads=['NEXUS STRIKER','THENEXUSVN','NEXUS CITY','LAST ZONE','RIM RUSH','SONICDECK'];for(let i=0;i<6;i++){c.fillStyle=['#0c1a3a','#1a0c2e','#06281c'][i%3];c.fillRect(i*w/6,0,w/6,h);
+const adTex=canvasTex(1024,64,(c,w,h)=>{const ads=['GOLAZO','THENEXUSVN','NEXUS CITY','LAST ZONE','RIM RUSH','SONICDECK'];for(let i=0;i<6;i++){c.fillStyle=['#0c1a3a','#1a0c2e','#06281c'][i%3];c.fillRect(i*w/6,0,w/6,h);
   c.fillStyle=['#d4ff3a','#ffffff','#5cc8ff'][i%3];c.font='bold 30px Inter,Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(ads[i],i*w/6+w/12,h/2);}},[3,1]);
 const adMat=new T.MeshBasicMaterial({map:adTex});
 [[0,PW+3.5,PL*2+6,0],[0,-PW-3.5,PL*2+6,0],[PL+4,0,PW*2,Math.PI/2],[-PL-4,0,PW*2,Math.PI/2]].forEach(([x,z,l,r])=>{const m=new T.Mesh(new T.BoxGeometry(l,.9,.15),adMat);m.position.set(x,.45,z);m.rotation.y=r;scene.add(m);});
@@ -292,7 +292,7 @@ function show(html){scr.innerHTML=`<div class="wrap">${html}</div>`;scr.hidden=f
 let screen='home',sel=null;
 
 function home(){screen='home';const nx=CLUBS[save.lg%CLUBS.length];
-  show(`<h1>NEXUS <b>STRIKER</b></h1><p class="sub">${L('Bóng đá 3D 11 đấu 11. Sưu tầm thẻ cầu thủ, xếp đội hình, đá giải và mở gói.','3D 11-a-side football. Collect player cards, build your XI, play the league and open packs.')}</p>
+  show(`<h1>GOL<b>AZO</b></h1><p class="sub">${L('Bóng đá 3D 11 đấu 11. Sưu tầm thẻ cầu thủ, xếp đội hình, đá giải và mở gói.','3D 11-a-side football. Collect player cards, build your XI, play the league and open packs.')}</p>
   <div class="bar">${coinsTxt()}<span class="pill">${L('Sức mạnh đội','Team rating')} ${teamOvr()}</span><span class="pill">${L('Mùa','Season')} ${save.season} · ${save.st.w}${L('T','W')} ${save.st.d}${L('H','D')} ${save.st.l}${L('B','L')}</span></div>
   <div class="grid">
    <button class="tile big" data-a="league"><div class="t">⚽ ${L('Giải Nexus · Trận tiếp theo','Nexus League · Next match')}</div><div class="d">${L('Gặp','Versus')} ${esc(clubName(nx))} (${nx.ovr})</div></button>
@@ -305,7 +305,7 @@ function home(){screen='home';const nx=CLUBS[save.lg%CLUBS.length];
   </div>`);
   scr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();const a=b.dataset.a;
     if(a==='league')startMatch(CLUBS[save.lg%CLUBS.length],'league');else if(a==='squad')squad();else if(a==='packs')packs();else if(a==='train')train();else if(a==='event')eventScr();else if(a==='friendly')friendly();else if(a==='opts')opts();});
-  if(save.first){save.first=false;persist();modal(`<h2>${L('Chào mừng tới Nexus Striker!','Welcome to Nexus Striker!')}</h2><p class="sub">${L('Bạn có 17 cầu thủ khởi đầu và 3.000 xu. Thắng trận để kiếm xu, mở gói để có người giỏi hơn.','You start with 17 players and 3,000 coins. Win matches to earn coins, open packs for better players.')}</p><button class="btn" data-x>OK</button>`);}}
+  if(save.first){save.first=false;persist();modal(`<h2>${L('Chào mừng tới Golazo!','Welcome to Golazo!')}</h2><p class="sub">${L('Bạn có 17 cầu thủ khởi đầu và 3.000 xu. Thắng trận để kiếm xu, mở gói để có người giỏi hơn.','You start with 17 players and 3,000 coins. Win matches to earn coins, open packs for better players.')}</p><button class="btn" data-x>OK</button>`);}}
 function back(){return `<button class="btn g back" data-back>← ${L('Quay lại','Back')}</button>`;}
 function wireBack(){const b=scr.querySelector('[data-back]');if(b)b.onclick=home;}
 function modal(html,onClose){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box">${html}</div>`;root.appendChild(m);
