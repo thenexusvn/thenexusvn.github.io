@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261221042647">
+<meta name="nexus-build" content="20261221045148">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -238,6 +238,11 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .feature canvas,.game canvas{display:block;width:100%;height:auto}
 .feature .info{padding:32px;display:grid;gap:12px;align-content:center}
 .feature h2{font-size:34px}
+[data-view=arena] .wrap{max-width:1480px;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));align-items:stretch}
+[data-view=arena] .head{grid-column:1/-1}
+[data-view=arena] .feature{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+[data-view=arena] .feature .info{padding:22px 26px 26px;align-content:start;grid-template-rows:auto auto 1fr auto auto}
+[data-view=arena] .feature h2{font-size:30px}
 .games{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .game{overflow:hidden;display:grid}
 .game .body{padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}

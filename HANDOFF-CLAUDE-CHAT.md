@@ -1249,3 +1249,6 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 
 ## Football game renamed to Golazo (21 Dec 2026, `football.js?v=20261221fb2`)
 - Owner picked the name **Golazo**. Only shown text changed (`GAME`, menu title, ad boards, welcome popup, Arena card, cover art, aria labels). Code names `NexusStriker`, `NexusStrikerUI`, `[data-striker]`, `#ns` and save key `nexus-striker-save` kept so saves stay.
+
+## TheArena grid layout (21 Dec 2026)
+- The owner did not want one game per row. CSS only, scoped to `[data-view=arena]` in index.html (after `.feature h2{font-size:34px}`): `.wrap` widens to 1480px and becomes an auto-fill grid (min 460px per card, so 2 columns on laptops, 1 on phones); each `.feature` card stacks the cover image above the text, buttons line up at the bottom.

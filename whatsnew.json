@@ -148,5 +148,10 @@
   "at": 1797827207965,
   "vi": "Game bóng đá mới có tên chính thức: Golazo",
   "en": "The new football game has its name: Golazo"
+ },
+ {
+  "at": 1797828708914,
+  "vi": "TheArena xếp game thành lưới 2 cột, đỡ phải kéo xuống",
+  "en": "TheArena now shows games in a 2-column grid, less scrolling"
  }
 ]
