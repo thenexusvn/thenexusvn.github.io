@@ -1260,10 +1260,10 @@ function humanKey(k,down){const p=G&&G.me;if(!p||G.phase==='over')return;if(G.mo
 
 /* ---------- camera ---------- */
 let camMode=0,camYaw=0;const camT=new T.Vector3(),camP=new T.Vector3(0,10,20);
-function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$('.sz-help');if(hp)hp.style.opacity=(G.mode==='dunk'&&me&&me.act)||(UAU&&UAU.t<1.75)?'0':'';
+function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$('.sz-help');if(hp)hp.style.opacity=(G.mode==='dunk'&&me&&me.act)||(UAU&&UAU.t<1.75)||G.phase==='ft'?'0':'';
   const fx0=lerp(B.x,me?me.x:B.x,.35),fz0=lerp(B.z,me?me.z:B.z,.3);
   const fts=G.phase==='ft'&&!(REF&&REF.g.visible&&REF.t<1.6)?(G.FT?G.FT.p:G.ftP):null;
-  if(fts&&!fts.gone){/* free throw: behind the shooter's back, looking at the rim */const rx=rimX(fts.team),bx=fts.x-rx,bz=fts.z,bl=hyp(bx,bz)||1,ux=bx/bl,uz=bz/bl,kc=1-Math.exp(-dt*4);camP.lerp(new T.Vector3(fts.x+ux*3.5-uz*.5,2.5,fts.z+uz*3.5+ux*.5),kc);camT.lerp(new T.Vector3(rx,RIMY-.25,0),kc);}
+  if(fts&&!fts.gone){/* free throw: behind the shooter's back, looking at the rim */const rx=rimX(fts.team),bx=fts.x-rx,bz=fts.z,bl=hyp(bx,bz)||1,ux=bx/bl,uz=bz/bl,kc=1-Math.exp(-dt*4);camP.lerp(new T.Vector3(fts.x+ux*5.4-uz*.6,3.5,fts.z+uz*5.4+ux*.6),kc);camT.lerp(new T.Vector3(lerp(fts.x,rx,.45),1.75,fts.z*.5),kc);}
   else if(CCAM.on&&G.phase!=='live'&&G.phase!=='dead'){const kc=CCAM.snap?1:1-Math.exp(-dt*CCAM.k);CCAM.snap=false;camP.lerp(CCAM.p,kc);camT.lerp(CCAM.t,kc);}
   else if(G.phase==='intro'){const a=G.introT*.5;camP.lerp(new T.Vector3(Math.sin(a)*14,6+G.introT,Math.cos(a)*16),k);camT.lerp(new T.Vector3(0,1.5,0),k);}
   else if(G.mode==='dunk'&&me&&me.act&&(['dnk','hang','drop','land'].includes(me.act.k)||me.act.k==='drive'&&rimD(me)<7)){const rx=rimX(0),sg=Math.sign(rx),sd=1,z=clamp((1-TS)/.7,0,1),kc=1-Math.exp(-dt/Math.max(TS,.3)*2.6);camP.lerp(new T.Vector3(rx-sg*lerp(5.2,3.7,z),lerp(1.7,1.95,z),sd*lerp(6.4,4.7,z)),kc);camT.lerp(new T.Vector3(lerp(me.x,rx,.4+.15*z),lerp(1.75,2.45,z),me.z*.4),kc);}
