@@ -705,7 +705,7 @@ async function ask(onText,voice,onStatus){
   const fm={last:performance.now(),bad:0,on:true};const tickF=t=>{if(!fm.on)return;const g=t-fm.last;fm.last=t;if(g>45)fm.bad++;requestAnimationFrame(tickF);};requestAnimationFrame(tickF);
   let rest=E.rest||8;const cap=voice?35:90;
   try{
-  for await(const ch of it){if(document.visibilityState==='visible'){const late=performance.now()-fm.last;if(late>600)rest=4; /* page not being drawn (window hidden): nothing to keep smooth */
+  for await(const ch of it){if(!voice&&document.visibilityState==='visible'){const late=performance.now()-fm.last;if(late>600)rest=4; /* page not being drawn (window hidden): nothing to keep smooth */
       else if(fm.bad||late>45){rest=Math.min(cap,rest*1.6+6);fm.bad=0;}else rest=Math.max(4,rest*0.93);await new Promise(r=>setTimeout(r,rest));}const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content||'';if(d){acc+=d;if(loopy(acc)){acc=unloop(acc);try{eng.interruptGenerate();}catch(_){}onText(cl(acc));break;}onText(cl(acc));}if(cur&&cur.abort){try{eng.interruptGenerate();}catch(_){}}}
   }finally{fm.on=false;E.rest=rest;}
   if(live&&live.r==='a')live.raw=acc;
@@ -865,7 +865,7 @@ async function startCall(){
       r.onerror=()=>{};r.onend=()=>{if(!b.off&&call&&call.state==='speak')setTimeout(go,150);};
       try{r.start();}catch(_){}};
     go();};
-  const set=(s,line)=>{if(s!=='speak')stopBarge();else setTimeout(startBarge,0);call.state=s;ov.dataset.s=s;st.textContent=s==='listen'?T('Đang nghe...','Listening...'):s==='think'?T('Đang nghĩ...','Thinking...'):s==='speak'?T('Đang nói...','Speaking...'):'Altas';if(line!==undefined)sub.textContent=line;};
+  const set=(s,line)=>{if(s!=='speak')stopBarge();else{setTimeout(startBarge,0);if(call.state!=='speak')call.speakT=performance.now();}call.state=s;ov.dataset.s=s;st.textContent=s==='listen'?T('Đang nghe...','Listening...'):s==='think'?T('Đang nghĩ...','Thinking...'):s==='speak'?T('Đang nói...','Speaking...'):'Altas';if(line!==undefined)sub.textContent=line;};
   call.set=set;
   /* listening: keep the mic open through short pauses; answer when the person is really done */
   const endDelay=t=>{t=t.trim().toLowerCase();
@@ -902,7 +902,7 @@ async function startCall(){
     const filler=kind=>{if(q.n||q.stop)return;const f=fillerFor(kind,pitch);if(f){say();q.pushAudio(f);}};
     const ft=setTimeout(()=>filler('hmm'),550);
     const feed=(t,fin)=>{if(!call)return;const c=splitTags(t,true).clean.replace(/\[\[[^\]]*$/,'');if(c.trim()){if(q.said<c.length)say();q.feed(c,fin);}};
-    const ftxt=JSON.stringify(FILL[clang()]||{});call.spoken=ftxt;try{await ask(t=>{am.t=t;call.spoken=ftxt+' '+t;feed(t,false);},true,()=>{clearTimeout(ft);filler('check');});}catch(e){if(!am.t)am.err=errText(e);}
+    const ftxt=JSON.stringify(FILL[clang()]||{});call.spoken=ftxt;try{await ask(t=>{am.t=t;call.spoken=ftxt+' '+t;}  /* speak once the whole reply is written: big brains write slower than Altas talks, which made speech stop and start */,true,()=>{clearTimeout(ft);filler('check');});}catch(e){if(!am.t)am.err=errText(e);}
     clearTimeout(ft);
     delete am.live;const {clean,media}=splitTags(am.t||'',true);{const mi=WANT.test(said)?media.filter(x=>x.k==='img').slice(0,1):[];if(mi.length)am.media=mi;}
     fillA(b,am);scrollEnd();cur.busy=false;save();
@@ -928,7 +928,10 @@ async function startCall(){
   const pitchGet=()=>{const a=call.pt&&call.pt.hz.slice().sort((x,y)=>x-y);if(!a||a.length<5)return 0;const m=a[a.length>>1];call.pt.hz=[];return Math.round(m);};
   call.listen=listen;
   ov.querySelector('.vai-big').onclick=()=>{
-    if(call.state==='speak'||call.state==='think'){if(call.q)call.q.stop=true;if(cur.busy)cur.abort=true;stopSpeak();listen();}
+    /* a tap right after talking is the "I'm done" tap arriving late: it used to cancel the answer (replies cut to "Em"). Only a tap while Altas has been speaking for a moment interrupts */
+    if(call.state==='think')return;
+    if(call.state==='speak'&&performance.now()-(call.speakT||0)<1500)return;
+    if(call.state==='speak'){if(call.q)call.q.stop=true;if(cur.busy)cur.abort=true;stopSpeak();listen();}
     else if(call.state==='listen'){call.finish&&call.finish();}
     else if(call.state==='idle'){call.muted=false;ov.querySelector('[data-a=mute]').textContent=T('Tắt mic','Mute');call.misses=0;listen();}
   };
