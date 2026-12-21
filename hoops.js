@@ -962,7 +962,7 @@ function actStep(p,dt){const a=p.act;if(!a)return;if(a.remote){a.t=Math.min(a.du
   case'upd':{p.vx=p.vz=0;if(u<.38){p.y=0;if(!a.cue){a.cue=1;contestCue(p,.02);}}else{const v=(u-.38)/.62;p.x=lerp(a.sx,a.ex,ease(v));p.z=lerp(a.sz,a.ez,ease(v));p.y=(jumpH(p)+.2)*Math.sin(Math.PI*v);if(v>=.5&&!a.rel){a.rel=true;p.uad=true;release(p,'l');}}break;}
   case'spin':case'cross':case'btb':case'stepb':{const e=ease(u),de=e-a.done;a.done=e;p.x+=a.dx*de;p.z+=a.dz*de;p.vx=p.vz=0;
     if(a.k==='stepb')p.y=.18*Math.sin(Math.PI*u);if(u>=.45&&!a.ank){a.ank=true;if(G.host)ankleCheck(p,a.k);else netSend({k:'mv',m:a.k});}break;}
-  case'jump':p.y=jumpH(p)*Math.sin(Math.PI*u);if(a.jb&&u>=.4&&!a.hit){a.hit=1;jbHit(p,a.tgt,a.jb);}break;
+  case'jump':p.y=jumpH(p)*Math.sin(Math.PI*u);if(a.jb&&a.tgt&&!a.hit&&u<.4){const t=a.tgt,dx=t.x-p.x,dz=t.z-p.z,d=hyp(dx,dz);if(d>.7){const m=Math.min(d-.7,3.2*dt);p.x+=dx/d*m;p.z+=dz/d*m;}}if(a.jb&&u>=.4&&!a.hit){a.hit=1;jbHit(p,a.tgt,a.jb);}break;
   case'jrun':{const h=a.tgt;if(!h||B.own!==h||h.gone||G.phase!=='live'){p.act=null;return;}const dx=h.x-p.x,dz=h.z-p.z,d=hyp(dx,dz)||1;p.f=Math.atan2(dx,dz);
     if(d<1.05||a.t>1.2){p.vx*=.3;p.vz*=.3;p.act=null;jbArrive(p,h);return;}const sp=Math.max(6.4,spdOf(p)*1.25);p.vx=dx/d*sp;p.vz=dz/d*sp;break;}
   case'meteor':{p.vx=p.vz=0;p.y=u<.18?0:2.3*Math.sin(Math.PI*(u-.18)/.82);if(u>=.6&&!a.rel){a.rel=true;release(p,'m');}break;}
@@ -1186,11 +1186,12 @@ function jbLvl(o){return o.H.lock?UMAX:((o.up&&o.up[3])|0);}
 function jbOdds(o){const lv=Math.min(UMAX,jbLvl(o))/UMAX,b=.15+.2*lv,fl=.22-.07*lv,s=(1-b-fl)/2;return{blk:b,miss:s,foul:fl,hezi:s};}
 function jbRoll(o){const w=jbOdds(o),r=Math.random();return r<w.blk?'blk':r<w.blk+w.miss?'miss':r<w.blk+w.miss+w.foul?'foul':'hezi';}
 function startJBlock(p){if(G.mode||!canAct(p)||has(p))return false;const h=B.own;if(!h||h.team===p.team||h.gone||d2(p,h)>4.8)return false;setAct(p,'jrun',{tgt:h});return true;}
-function jbArrive(o,h){if(G.host){const out=G.jbForce||jbRoll(o);if(out==='hezi'){jbHezi(o,h);return;}setAct(o,'jump',{jb:out,tgt:h});}
+function jbArrive(o,h){if(d2(o,h)>1.6){setAct(o,'jump');if(o===G.me)note(L('Xa quá, không với tới','Too far to reach'));return;}if(G.host){const out=G.jbForce||jbRoll(o);if(out==='hezi'){jbHezi(o,h);return;}setAct(o,'jump',{jb:out,tgt:h});}
   else{setAct(o,'jump');netSend({k:'jb',w:h.sid});}}
 function jbNet(o,e){const h=G.ps.find(q=>q.sid===e.w);if(!h||B.own!==h||G.phase!=='live'||o.stun>0)return;const out=G.jbForce||jbRoll(o);if(out==='hezi')jbHezi(o,h);else jbHit(o,h,out);}
 function jbHezi(o,h){if(h.ctrl!=='net'&&canAct(h))startMove(h,'cross',0,0);stunP(o,1.9);h.box.ank++;fx('hezi',h);}
-function jbHit(o,h,out){if(B.own!==h||G.phase!=='live'||o.stun>0)return;
+function jbHit(o,h,out){if(B.own!==h||G.phase!=='live'||o.stun>0)return;const dd=d2(o,h);if((out==='foul'&&dd>1.05)||(out==='blk'&&dd>1.6))out='miss';
+  if(out==='foul'){const dx=o.x-h.x,dz=o.z-h.z,l=hyp(dx,dz)||1;o.x=h.x+dx/l*.62;o.z=h.z+dz/l*.62;noise(.12,.18,400,1);}
   if(out==='blk'){o.box.blk++;const rx=rimX(h.team);if(h.act&&(h.act.k==='gather'||h.act.k==='drive'))h.act=null;setOwner(null);h.cd.grab=.7;B.lt=o;B.reb=true;
     const bx=h.x-rx,bz=h.z,bl=hyp(bx,bz)||1;B.vx=bx/bl*rnd(3.5,6)+rnd(-1.5,1.5);B.vz=bz/bl*rnd(3.5,6)+rnd(-2,2);B.vy=rnd(1.5,3.2);B.y=Math.max(B.y,1.5);G.shot=24;fx('block',o);}
   else if(out==='foul')startFT(h,o);else fx('jbmiss',o);}
