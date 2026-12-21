@@ -1270,3 +1270,7 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 
 ## Vault AI r2 (2026-12-21)
 - Altas Online switched on: `CLOUD_URL` = https://altas.nexus-altas.workers.dev (owner renamed the workers.dev subdomain so it carries no personal name).
+
+## Altas Online r3 (21/12)
+- Worker (tools/altas-cloud/worker.js): Qwen 3.8 thinks by default; with hidden reasoning it ate the 160/700-token budget, gave empty replies, and the client silently fell back to the on-device brain. Now sends `reasoning_effort:'none'` for chat/calls, `'default'` (+3000 tokens) only when the client sends `think:true` (homework). Fallback gpt-oss gets `reasoning_effort low/medium, include_reasoning:false`. Errors include `detail`; responses carry `x-altas-model` (exposed via CORS). Sam must paste the new worker.js into Cloudflare and Deploy.
+- vault-ai.js: `cloudAsk` sends `think`, records `CLOUD.last` (status/model/detail, in `_dbg.CLOUD`); empty cloud reply counts as failure; `cloudFail` toasts on any error, not only 429.

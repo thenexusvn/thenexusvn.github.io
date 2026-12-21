@@ -15,7 +15,7 @@ let certs = null, certsAt = 0;
 const seen = new Map();
 
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
-const cors = o => ({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Vary': 'Origin' });
+const cors = o => ({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Expose-Headers': 'x-altas-model', 'Vary': 'Origin' });
 const out = (o, status, body) => new Response(JSON.stringify(body), { status, headers: { ...cors(o), 'content-type': 'application/json' } });
 
 async function verify(token) {
@@ -50,16 +50,24 @@ export default {
     if (n > PER_USER_HOUR) return out(allow, 429, { error: 'user-limit' });
     let q; try { q = await req.json(); } catch (_) { return out(allow, 400, { error: 'json' }); }
     const messages = (q.messages || []).slice(-40).map(m => ({ role: m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user', content: String(m.content || '').slice(0, 12000) }));
-    const base = { messages, stream: true, temperature: Math.min(1, Math.max(0, +q.temperature || 0.7)), top_p: 0.9, max_completion_tokens: Math.min(2000, Math.max(16, q.max_tokens | 0 || 600)) };
+    const base = { messages, stream: true, temperature: Math.min(1, Math.max(0, +q.temperature || 0.7)), top_p: 0.9, max_completion_tokens: Math.min(q.think ? 6000 : 2000, Math.max(16, (q.max_tokens | 0 || 600) + (q.think ? 3000 : 0))) };
     const ask = (model, extra) => fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST', headers: { authorization: 'Bearer ' + env.GROQ_KEY, 'content-type': 'application/json' },
       body: JSON.stringify({ ...base, model, ...extra })
     });
     const model = env.MODEL || 'qwen/qwen3.8-27b';
-    let r = await ask(model, { reasoning_format: 'hidden' });
+    // Chat and calls answer straight away (no hidden thinking, which used to eat the whole reply budget);
+    // homework (think) lets the model reason first, hidden, with extra room for it.
+    let used = model;
+    let r = await ask(model, { reasoning_effort: q.think ? 'default' : 'none', reasoning_format: 'hidden' });
+    if (r.status === 400) r = await ask(model, { reasoning_format: 'hidden' });
     if (r.status === 400) r = await ask(model, {});
-    if (!r.ok && r.status !== 429) r = await ask(env.FALLBACK || 'openai/gpt-oss-120b', {});
-    if (!r.ok) return out(allow, r.status === 429 ? 429 : 502, { error: r.status === 429 ? 'quota' : 'upstream', status: r.status });
-    return new Response(r.body, { headers: { ...cors(allow), 'content-type': 'text/event-stream', 'cache-control': 'no-store' } });
+    if (!r.ok && r.status !== 429) {
+      used = env.FALLBACK || 'openai/gpt-oss-120b';
+      r = await ask(used, { reasoning_effort: q.think ? 'medium' : 'low', include_reasoning: false });
+      if (r.status === 400) r = await ask(used, {});
+    }
+    if (!r.ok) return out(allow, r.status === 429 ? 429 : 502, { error: r.status === 429 ? 'quota' : 'upstream', status: r.status, detail: (await r.text()).slice(0, 300) });
+    return new Response(r.body, { headers: { ...cors(allow), 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-altas-model': used } });
   }
 };
