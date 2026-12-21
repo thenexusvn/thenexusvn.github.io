@@ -1261,3 +1261,9 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 ## Vault AI q7 — call replies cut to "Em" (2026-12-21)
 - Cause: the hint says "tap the circle when you are done"; a late tap (after the 2 s auto-finish) landed in 'think' and cancelled the answer (`cur.abort`). Now a tap in 'think' is ignored and a tap in 'speak' only interrupts after 1.5 s (`call.speakT` set in `set('speak')`).
 - Choppy speech: big brains write slower than Altas talks. In calls the reply is now spoken once fully written (fillers cover the wait); no GPU rest in calls.
+
+## Vault AI r1 — Altas Online (Groq free tier) prepared (2026-12-21)
+- Owner chose: free Groq API, fall back to on-device when it fails or runs out.
+- `tools/altas-cloud/worker.js`: Cloudflare Worker relay. Secret `GROQ_KEY` (owner sets it in Cloudflare, never in repo). Checks Origin (thenexusvn.github.io) + Firebase ID token (project nexus-4012e, RS256 via Google JWKs), ~60 requests/person/hour, model `qwen/qwen3.8-27b` (env MODEL), fallback `openai/gpt-oss-120b`, streams SSE back.
+- vault-ai.js: `CLOUD_URL = window.NEXUS_AI_URL` (empty = off). `cloudOn()` = URL set + signed in + not paused (`CLOUD.until` after 429/401/errors) + `nexus-ai-cloud` != 0. `aiReady()` replaces E.state checks. `cloudAsk()` parses SSE; `ask()` tries cloud first, then on-device (`startEngine` only on fallback). Brain button shows "☁️ Online". autoStart waits 3 s for sign-in and skips loading the on-device brain when online works. Call warm-up skipped online.
+- To switch on: set `window.NEXUS_AI_URL='https://<worker>.workers.dev'` (URL is not secret).

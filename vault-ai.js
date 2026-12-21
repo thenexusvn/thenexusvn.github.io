@@ -83,7 +83,7 @@ async function webllm(){if(!E.wl)E.wl=import(WEBLLM).catch(e=>{E.wl=null;throw e
 async function isCached(t){try{const wl=await webllm();return await wl.hasModelInCache(modelId(t));}catch(_){return false;}}
 function engineEvt(){window.dispatchEvent(new Event('vai-engine'));}
 /* once: if the big brain runs slowly on this computer (it then makes the whole computer lag), offer the lighter one */
-async function slowTip(){if(store.get('slowtip')||!cur||!E.eng||!['max','ultra'].includes(tierOf().k))return;
+async function slowTip(){if(CLOUD.used||store.get('slowtip')||!cur||!E.eng||!['max','ultra'].includes(tierOf().k))return;
   let s='';try{s=await E.eng.runtimeStatsText();}catch(_){return;}const d=parseFloat((s.match(/decoding:\s*([\d.]+)/)||[])[1]);if(!(d<6)||!cur)return; /* only for really slow computers: the Balanced brain is much weaker in conversation */
   store.set('slowtip',1);const mid=TIERS.find(t=>t.k==='mid');const have=await isCached(mid).catch(()=>false);if(!cur)return;
   const tip=h(`<div class="vai-tip">${T('Bộ não Mạnh hơi nặng với máy này nên có thể làm máy bị đơ. Chuyển sang bản Vừa cho mượt và nhanh gấp đôi nhé?','The Strong brain is heavy for this computer and can make it freeze. Switch to Balanced for a smooth chat about twice as fast?')}${have?'':T(' (tải thêm 1,1 GB một lần)',' (one-time 1.1 GB download)')}<div><button type="button" data-k="mid">${T('Chuyển sang Vừa','Switch to Balanced')}</button><button type="button" data-k="no">${T('Giữ bản Mạnh','Keep Strong')}</button></div></div>`);
@@ -430,8 +430,8 @@ function toggleSide(on){if(!cur)return;cur.side=on===undefined?!cur.side:on;cur.
 function scrollEnd(force){const m=cur.msgs;if(force||m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight;}
 function renderAll(){
   const m=cur.msgs;m.innerHTML='';
-  const b=cur.el.querySelector('[data-a=brain]');if(b){const t=tierOf();b.textContent='🧠 '+T(t.vi,t.en);}
-  if(E.state!=='ready'||cur.setup){m.appendChild(setupCard());scrollEnd(true);return;}
+  const b=cur.el.querySelector('[data-a=brain]');if(b){const t=tierOf();b.textContent=cloudOn()?'☁️ Online':'🧠 '+T(t.vi,t.en);}
+  if(!aiReady()||cur.setup){m.appendChild(setupCard());scrollEnd(true);return;}
   if(!cur.data.msgs.length)m.appendChild(empty());
   cur.data.msgs.forEach((x,i)=>m.appendChild(bubble(x,i)));
   scrollEnd(true);
@@ -453,7 +453,7 @@ function setupCard(){
   go.onclick=()=>{if(E.state==='ready'&&E.model===modelId(tierOf())){cur.setup=false;renderAll();return;}cur.setup=false;startEngine(tierOf()).then(()=>{if(cur){renderAll();cur.inp.focus();}}).catch(()=>{});renderAll();};
   return g;
 }
-window.addEventListener('vai-engine',()=>{if(!cur)return;{const bb=cur.el.querySelector('[data-a=brain]');if(bb){const t=tierOf();bb.textContent='🧠 '+T(t.vi,t.en);}}const g=cur.msgs.querySelector('.vai-setup');
+window.addEventListener('vai-engine',()=>{if(!cur)return;{const bb=cur.el.querySelector('[data-a=brain]');if(bb){const t=tierOf();bb.textContent=cloudOn()?'☁️ Online':'🧠 '+T(t.vi,t.en);}}const g=cur.msgs.querySelector('.vai-setup');
   if(E.state==='ready'&&g&&!cur.setup){renderAll();return;}
   if(g){const bar=g.querySelector('.vai-prog');if(bar){bar.hidden=E.state!=='loading';bar.firstChild.style.width=E.pct+'%';}
     const st=g.querySelector('[data-r=st]');if(st)st.textContent=E.state==='loading'?(E.text||'')+(E.pct?' · '+E.pct+'%':''):E.state==='error'?errText(E.err):st.textContent;
@@ -534,7 +534,7 @@ function history(voice,study){
   let st=Math.min(cur.hs||0,list.length);let tot=0;for(let i=st;i<list.length;i++)tot+=len(list[i]);
   if(tot>lim){while(st<list.length-1&&tot>lim*.55){tot-=len(list[st]);st++;}}
   /* small brains copy their own earlier replies ("..., vậy mà vậy?" every time): show them only the last few turns, moving the start in steps so most turns still reuse the cache */
-  {const small=['min','mid'].includes(tierOf().k),maxN=voice?8:small?10:40;if(list.length-st>maxN)st=Math.max(st,list.length-Math.ceil(maxN/2));}
+  {const small=['min','mid'].includes(tierOf().k)&&!CLOUD.used,maxN=voice?(CLOUD.used?16:8):small?10:40;if(list.length-st>maxN)st=Math.max(st,list.length-Math.ceil(maxN/2));}
   cur.hs=st;
   for(let i=st;i<list.length;i++){const m=list[i],t=m.t.slice(0,4000);out.push({role:m.r==='u'?'user':'assistant',content:m.r==='u'?(m.ctx?m.ctx+'\n\n'+t:t):(m.raw||t)});}
   while(out.length&&out[0].role!=='user')out.shift();
@@ -667,11 +667,30 @@ async function lookup(text,onStatus){
   return out;
 }
 
+/* ---------- Altas Online: a big open model on Groq's free tier, through our own small relay that hides the key ----------
+   Used when the relay is set up and the person is signed in. If it fails or the free daily quota runs out, Altas falls back to the brain on this device. */
+const CLOUD_URL=window.NEXUS_AI_URL||'';
+const CLOUD={until:0,used:false};
+const signedIn=()=>{try{return !!(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser);}catch(_){return false;}};
+const cloudOn=()=>!!CLOUD_URL&&store.get('cloud')!==0&&Date.now()>CLOUD.until&&signedIn();
+const aiReady=()=>E.state==='ready'||cloudOn();
+async function cloudAsk(msgs,opt,onDelta){
+  const tok=await firebase.auth().currentUser.getIdToken();const ctl=new AbortController();CLOUD.ctl=ctl;
+  const r=await fetch(CLOUD_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({messages:msgs,...opt}),signal:ctl.signal});
+  if(!r.ok){const e=new Error('cloud '+r.status);e.status=r.status;throw e;}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',got=false;
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')return got;
+      try{const j=JSON.parse(d);const c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){got=true;if(onDelta(c)===false){ctl.abort();return got;}}}catch(_){}}}
+  return got;}
+function cloudFail(e){const st=e&&e.status;CLOUD.until=Date.now()+(st===429?30:st===401||st===403?5:2)*60e3;
+  if(st===429)toast(T('Altas Online đã hết lượt miễn phí, tạm dùng AI trên máy nhé.','Altas Online used up its free quota, using the on-device AI for now.'));}
 /* small brains sometimes get stuck repeating one line ("Đáp án: 8" forever): spot it, stop, keep one copy */
 function loopy(t){const L=t.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length<4)return false;const a=L[L.length-2];return a.length>2&&L[L.length-3]===a&&L[L.length-4]===a;}
 function unloop(t){const L=t.split('\n');const keep=[];let last='';for(const x of L){const y=x.trim();if(y){if(y===last)break;last=y;}keep.push(x);}return keep.join('\n').replace(/\s+$/,'');}
 async function ask(onText,voice,onStatus){
-  const eng=await startEngine();if(!eng)throw new Error('nogpu');
+  const useCloud=cloudOn();CLOUD.used=useCloud;
+  if(!useCloud&&!(await startEngine()))throw new Error('nogpu');
   const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
   const study=!voice&&!!lastU&&TUT.test(lastU.t);
   if(lastU&&lastU.ctx===undefined){const notes=[];
@@ -697,6 +716,16 @@ async function ask(onText,voice,onStatus){
   const tut=!voice&&!!lastU&&TUT.test(lastU.t);
   const msgs=history(voice,tut);
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
+  const lu0=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
+  const keep0=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu0);
+  const cl0=x=>{x=noThink(x);return keep0?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
+  if(useCloud){let acc='';const live=cur.data.msgs[cur.data.msgs.length-1];
+    const cm=msgs.map(m=>({role:m.role,content:m.role==='assistant'?String(m.content).replace(/<think>[\s\S]*?<\/think>\s*/,''):m.content}));
+    try{await cloudAsk(cm,{temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;if(loopy(acc)){acc=unloop(acc);onText(cl0(acc));return false;}onText(cl0(acc));if(cur&&cur.abort)return false;});
+      if(live&&live.r==='a')live.raw=acc;if(acc.trim()||(cur&&cur.abort))return cl0(acc);}
+    catch(e){if(cur&&cur.abort)return cl0(acc);cloudFail(e);if(acc.trim())return cl0(acc);}
+    if(!(await startEngine()))throw new Error('nogpu');}
+  const eng=E.eng;
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0:0.15,presence_penalty:tut?0:0.1,repetition_penalty:tut?1:1.05,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu);
@@ -716,7 +745,7 @@ const lastUT=()=>(([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'');
 async function submit(){
   if(!cur||cur.busy)return;
   let text=cur.inp.value.trim();const files=cur.files.slice();if(!text&&!files.length)return;
-  if(E.state!=='ready'){if(E.state!=='loading'){cur.setup=false;renderAll();}toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
+  if(!aiReady()){if(E.state!=='loading'){cur.setup=false;renderAll();}toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
   if(cur.draw){cur.drawText=text;text=T('Vẽ giúp mình: ','Draw this for me: ')+text;cur.draw=false;const db=cur.el.querySelector('[data-a=draw]');if(db)db.setAttribute('aria-pressed','false');cur.inp.placeholder=T('Nhắn cho Altas...','Message Altas...');}
   const um={r:'u',t:text||T('Xem giúp mình cái này','Have a look at this')};
   if(files.length){um.files=files.map(f=>({n:f.name,k:f.kind,th:f.thumb||null}));cur.files=[];drawFiles();}
@@ -825,7 +854,7 @@ function f0(b,sr){let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];rms=Math.s
 /* ---------- voice call (Altas) ---------- */
 let call=null;
 async function startCall(){
-  if(E.state!=='ready'){cur.setup=false;renderAll();toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
+  if(!aiReady()){cur.setup=false;renderAll();toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
   cur.data.addr=null;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const ov=h(`<div class="vai-voice" data-s="idle">
@@ -941,7 +970,7 @@ async function startCall(){
   set('speak',T('Alo! Altas nghe nè 😄','Hey! Altas here 😄'));
   speak(clang()==='ko'?'안녕! 알타스야. 오늘 무슨 일 있었어?':clang()==='en'?'Hey! Altas here. Tell me what\'s up!':'Alo! Altas nghe nè. Nay có gì kể Altas nghe đi!',()=>{if(call&&call.state==='speak')listen();});
   /* let the AI read the conversation now, while the greeting plays, so the first answer comes fast */
-  if(!cur.busy){const lgN={vi:'Vietnamese',en:'English',ko:'Korean'}[clang()];
+  if(!cur.busy&&!cloudOn()){const lgN={vi:'Vietnamese',en:'English',ko:'Korean'}[clang()];
     const um={r:'u',t:'📞',hide:1,ctx:'[Hidden note: the user just started a voice call in '+lgN+'. Reply with exactly one short word to greet, like "Alo!" or "Hi!" and nothing else.]'};
     const am={r:'a',t:'',live:1,hide:1};cur.data.msgs.push(um,am);cur.busy=true;cur.abort=false;ask.maxT=24;
     call.warming=ask(t=>{am.t=t;},true).catch(()=>{am.err='x';}).then(()=>{ask.maxT=0;delete am.live;if(!am.t)am.err='x';if(cur){cur.busy=false;save();}if(call)call.warming=null;});}
@@ -951,7 +980,7 @@ function endCall(){if(!call)return;const c=call;clearTimeout(V.idleT);V.idleT=se
 function stopAll(){endCall();stopSpeak();if(cur){cur.abort=true;cur=null;}}
 
 /* ---------- boot ---------- */
-function autoStart(){if(!store.get('on')||E.state!=='off')return;gpuInfo().then(g=>{if(!g.ok)return;isCached(tierOf()).then(c=>{if(c&&E.state==='off')startEngine().catch(()=>{});});});}
+function autoStart(){if(CLOUD_URL&&!autoStart.waited){autoStart.waited=1;return setTimeout(autoStart,3000);}if(cloudOn()||!store.get('on')||E.state!=='off')return;gpuInfo().then(g=>{if(!g.ok)return;isCached(tierOf()).then(c=>{if(c&&E.state==='off')startEngine().catch(()=>{});});});}
 
 window.addEventListener('nexus-lang',()=>{if(cur){open(cur.cid,cur.side);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
