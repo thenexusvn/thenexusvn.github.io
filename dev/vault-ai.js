@@ -694,14 +694,22 @@ async function cloudAsk(msgs,opt,onDelta){
     while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')return got;
       try{const j=JSON.parse(d);const c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){got=true;if(onDelta(c)===false){ctl.abort();return got;}}}catch(_){}}}
   return got;}
-function cloudFail(e){const st=e&&e.status;CLOUD.until=Date.now()+(st===429?30:st===401||st===403?5:2)*60e3;
+/* how long to wait after a "too many" answer: a per-minute limit clears in seconds, a daily one does not */
+function cloudWait(e){const d=String(e&&e.detail||'');if(/user-limit/.test(d))return 3600e3-Date.now()%3600e3;
+  const m=d.match(/try again in\s*(?:(\d+)m)?\s*([\d.]+)s/i);const sec=m?(+(m[1]||0))*60+(+m[2]):0;
+  if(/per day|\(RPD\)|\(TPD\)/i.test(d))return Math.max(sec*1000,30*60e3);
+  if(sec)return Math.min(sec*1000+500,120e3);return /per minute|\(RPM\)|\(TPM\)/i.test(d)?20e3:30*60e3;}
+function cloudFail(e){const st=e&&e.status;const w=st===429?cloudWait(e):(st===401||st===403?5:st===204?0.2:1)*60e3;CLOUD.until=Date.now()+w;
+  try{console.warn('[Altas Online]',st,e&&e.detail);}catch(_){}
+  if(st===429&&w<=60e3)return;
   if(st===429)toast(T('Altas Online đã hết lượt miễn phí, tạm dùng AI trên máy nhé.','Altas Online used up its free quota, using the on-device AI for now.'));
-  else toast(T('Altas Online đang lỗi, tạm dùng AI trên máy nhé.','Altas Online hit an error, using the on-device AI for now.'));try{console.warn('[Altas Online]',st,e&&e.detail);}catch(_){}}
+  else toast(T('Altas Online đang lỗi, tạm dùng AI trên máy nhé.','Altas Online hit an error, using the on-device AI for now.'));}
 /* small brains sometimes get stuck repeating one line ("Đáp án: 8" forever): spot it, stop, keep one copy */
 function loopy(t){const L=t.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length<4)return false;const a=L[L.length-2];return a.length>2&&L[L.length-3]===a&&L[L.length-4]===a;}
 function unloop(t){const L=t.split('\n');const keep=[];let last='';for(const x of L){const y=x.trim();if(y){if(y===last)break;last=y;}keep.push(x);}return keep.join('\n').replace(/\s+$/,'');}
 async function ask(onText,voice,onStatus){
   const useCloud=cloudOn();CLOUD.used=useCloud;
+  {const b=cur&&cur.el&&cur.el.querySelector('[data-a=brain]');if(b&&useCloud)b.textContent='☁️ Online';}
   if(!useCloud&&!(await startEngine()))throw new Error('nogpu');
   const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
   const study=!voice&&!!lastU&&TUT.test(lastU.t);
@@ -735,7 +743,12 @@ async function ask(onText,voice,onStatus){
     const cm=msgs.map(m=>({role:m.role,content:m.role==='assistant'?String(m.content).replace(/<think>[\s\S]*?<\/think>\s*/,''):m.content}));
     try{await cloudAsk(cm,{think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;if(loopy(acc)){acc=unloop(acc);onText(cl0(acc));return false;}onText(cl0(acc));if(cur&&cur.abort)return false;});
       if(live&&live.r==='a')live.raw=acc;if(acc.trim()||(cur&&cur.abort))return cl0(acc);const e0=new Error('empty');e0.status=204;throw e0;}
-    catch(e){if(cur&&cur.abort)return cl0(acc);cloudFail(e);if(acc.trim())return cl0(acc);}
+    catch(e){if(cur&&cur.abort)return cl0(acc);cloudFail(e);if(acc.trim())return cl0(acc);
+      /* a per-minute limit: wait a few seconds and ask the big brain again, rather than loading the slow on-device one */
+      for(let k=0;k<3&&!acc.trim()&&CLOUD.until-Date.now()<=25e3&&signedIn();k++){onStatus&&onStatus(T('Altas đang nghĩ...','Altas is thinking...'));
+        await new Promise(r=>setTimeout(r,Math.max(800,CLOUD.until-Date.now())));if(cur&&cur.abort)return cl0(acc);CLOUD.until=0;
+        try{await cloudAsk(cm,{think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;onText(cl0(acc));if(cur&&cur.abort)return false;});if(acc.trim())return cl0(acc);}
+        catch(e2){if(cur&&cur.abort)return cl0(acc);cloudFail(e2);if(acc.trim())return cl0(acc);}}}
     if(!(await startEngine()))throw new Error('nogpu');}
   const eng=E.eng;
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0:0.15,presence_penalty:tut?0:0.1,repetition_penalty:tut?1:1.05,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
