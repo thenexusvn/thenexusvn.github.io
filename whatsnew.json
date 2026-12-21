@@ -133,5 +133,10 @@
   "at": 1797814128847,
   "vi": "Altas tự chạy chậm lại khi máy bắt đầu giật, để máy luôn mượt",
   "en": "Altas slows itself down when the computer starts to stutter, so it stays smooth"
+ },
+ {
+  "at": 1797819997420,
+  "vi": "Gọi Altas: không còn tự ngắt giữa câu; muốn nói chen thì chạm vòng tròn",
+  "en": "Altas calls: no more cutting off mid-sentence; tap the circle to interrupt"
  }
 ]

@@ -1232,3 +1232,6 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - Owner: Strong (4B) lags the Mac, Balanced (2B) is too dumb. Chose: keep Strong, slow down when the screen stutters.
 - `ask()`: rAF watcher during streaming (`fm`); a frame gap > 45 ms raises the per-chunk rest (×1.6+6, cap 90 ms chat / 35 ms call); smooth frames bring it back down (×0.93, min 4 ms). No frames for 600 ms (window hidden) → rest 4. Last value kept in `E.rest`. Works because WebLLM's worker streaming is pull-based (the GPU idles while we rest).
 - Not measured on a visible screen yet: the owner's Mac was not drawing the pane during the test.
+
+## Vault AI q5 — talk-over off by default (2026-12-21)
+- Calls still cut off mid-sentence on the owner's Mac (speakers): the mic hears Altas and the barge-in stops it. Voice barge-in is now off unless `nexus-ai-barge` is set via the new call button "🎧 Nói chen" (meant for headphones). Tapping the circle always interrupts.
