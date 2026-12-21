@@ -534,7 +534,7 @@ function history(voice,study){
   const lim=6000;const out=[];
   const list0=cur.data.msgs.filter(m=>!m.err&&!m.live&&m.t);
   /* leave out replies that were cut off ("Chào", "Em", "C"): the AI copies them and answers with one word again. Drop the question with them */
-  const cutA=m=>m.r==='a'&&!/[.!?…:)\]\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*$/u.test(m.t.trim())&&m.t.trim().split(/\s+/).length<=4;
+  const cutA=m=>m.r==='a'&&!/[.!?…:)\]\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*$/u.test(m.t.trim())&&m.t.trim().length<60;
   const list=[];for(let i=0;i<list0.length;i++){const m=list0[i];if(i<list0.length-1&&cutA(m)){if(list.length&&list[list.length-1].r==='u')list.pop();continue;}list.push(m);}
   /* homework: send only this question (and the previous one if it was homework too). Older chat in the history made the small brains solve the wrong sum */
   if(study&&list.length){const u=list[list.length-1],sys={role:'system',content:sysPrompt(cur.bot,voice,cur.data.prog,true)};const o=[sys];
