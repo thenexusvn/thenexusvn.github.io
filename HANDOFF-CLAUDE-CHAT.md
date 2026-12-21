@@ -1238,3 +1238,11 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 
 ## Vault AI q6 (2026-12-21)
 - Removed the "🎧 Nói chen" button; voice barge-in is always off (`startBarge` returns unless `ask.barge`). Tap the circle to interrupt.
+
+## Nexus Striker: new 3D football game (21 Dec 2026, `football.js?v=20261221fb1`)
+- Owner asked for a 1:1 copy of a commercial football app. Built an ORIGINAL game instead: made-up clubs (Nexus places), made-up player names, own card shape and UI. No real clubs, leagues, players or logos.
+- `football.js` → `window.NexusStriker.create({view,hudRoot,mobile,playerName,onSave})`. Launcher `window.NexusStrikerUI` in index.html (overlay `#ns`, button `[data-striker]`, cover art `data-art="striker"`). Save key `nexus-striker-save`.
+- Match: 11v11, 4-3-3 (`F433`), pitch 104x68 (`PL`,`PW`). Key functions: `startMatch`, `kickoff`, `restart` (throw/corner/goal kick), `passTo`, `shoot` (keeper save roll decided at the kick), `tryTackle`, `aiStep`, `aiOwner`, `aiGK`, `ballStep`, `rules` (posts, goals, out of play), `finish` (coins, league ladder, Winter Cup).
+- Meta: `CLUBS` (8-club league ladder), `WCUP` (3-match Winter Cup, prize = Winter card 86), `PACKS` (coins only, no real money), training `trainCost` (+1 all stats, max +5), `sellVal`, squad screen with position penalty `fitPen`, `autoXI`.
+- Controls: WASD, Shift sprint, J/Space pass or tackle, L through ball or slide, K hold shoot (switch when defending), Q switch, Esc pause. Mobile: joystick + 4 buttons.
+- `_dbg.sim(sec)` plays AI vs AI fast for balance checks (about 4–6 shots and 1–2 goals per 4-minute match).
