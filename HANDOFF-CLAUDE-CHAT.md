@@ -1274,3 +1274,7 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 ## Altas Online r3 (21/12)
 - Worker (tools/altas-cloud/worker.js): Qwen 3.8 thinks by default; with hidden reasoning it ate the 160/700-token budget, gave empty replies, and the client silently fell back to the on-device brain. Now sends `reasoning_effort:'none'` for chat/calls, `'default'` (+3000 tokens) only when the client sends `think:true` (homework). Fallback gpt-oss gets `reasoning_effort low/medium, include_reasoning:false`. Errors include `detail`; responses carry `x-altas-model` (exposed via CORS). Sam must paste the new worker.js into Cloudflare and Deploy.
 - vault-ai.js: `cloudAsk` sends `think`, records `CLOUD.last` (status/model/detail, in `_dbg.CLOUD`); empty cloud reply counts as failure; `cloudFail` toasts on any error, not only 429.
+
+## Altas Online r4 (21/12)
+- Verified end to end in the browser: replies come from Groq `qwen/qwen3.8-27b` (~1 s, engine stays off), `_dbg.CLOUD.last.model`.
+- `sysPrompt` now wraps `sysPrompt0`: when `cloudOn()`, it appends a richer tutor block (no greeting, answer first, explain, check) or a smarter/funnier friend block. On-device prompts unchanged.

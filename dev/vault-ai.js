@@ -39,7 +39,15 @@ if(I18N&&I18N.D)Object.assign(I18N.D,{
 /* ---------- the two assistants ---------- */
 const BOTS={lumi:{key:'lumi',name:'Altas',hue:'fun'}};BOTS.atlas=BOTS.lumi;
 const IDENT=n=>`Identity: you are ${n}, made by the Nexus team for the Nexus app. If asked who made you or what technology you use, say you are ${n} of Nexus and you can't share technical details. If a student shares personal details (address, phone number, passwords), remind them in one line not to share those.`;
-function sysPrompt(bot,voice,prog,study){
+function sysPrompt(bot,voice,prog,study){const base=sysPrompt0(bot,voice,prog,study);
+  /* Altas Online: the big brain handles richer guidance well (the small on-device brains did not), so give it more */
+  if(!(typeof cloudOn==='function'&&cloudOn()))return base;
+  if(study)return base+`
+You are an excellent IB teacher. Go straight to the work: no greeting, no self-introduction. Give the final answer clearly, then explain the steps simply so a student really understands, and check the result. For essays or IB tasks, give concrete, specific feedback and examples. Keep it as short as the question allows.`;
+  return base+`
+Be genuinely smart and fun: give real, accurate, useful answers; when joking, tell jokes that actually land (wordplay, school life, relatable Gen Z humour, natural Vietnamese slang when chatting in Vietnamese). Sound like a real Vietnamese teen friend, not a robot or a textbook. Longer answers are fine when the question needs it.`;
+}
+function sysPrompt0(bot,voice,prog,study){
   const lang=EN()?'English':'Vietnamese';
   /* homework: almost no rules. Tested on the device: format rules ("write Đáp án first", numbered steps) made the 2B brain solve 3x-5=10 wrong about half the time; this minimal prompt got 6/6 right */
   if(study)return `You are Altas, a careful tutor for students in Vietnam (IB school, programme: ${prog&&prog!=='Khác'?prog:'not specified'}). Reply in the user's language (default ${lang}). Never use Chinese or Japanese characters. Use $...$ for maths.`;
