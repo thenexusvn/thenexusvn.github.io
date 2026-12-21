@@ -958,7 +958,7 @@ async function startCall(){
   const think=async(said,pitch)=>{
     set('think','');
     if(call.warming){try{await call.warming;}catch(_){}}
-    if(cur.busy){cur.abort=true;for(let i=0;i<50&&cur&&cur.busy;i++)await new Promise(r=>setTimeout(r,100));}if(!call||!cur)return;
+    if(cur.busy){if(!CLOUD.used)cur.abort=true;for(let i=0;i<50&&cur&&cur.busy;i++)await new Promise(r=>setTimeout(r,100));}if(!call||!cur)return;
     const um={r:'u',t:said};if(pitch)um.hz=pitch;if(!cur.data.msgs.length)cur.msgs.innerHTML='';cur.data.msgs.push(um);cur.msgs.appendChild(bubble(um));
     const am={r:'a',t:'',live:1};cur.data.msgs.push(am);const b=bubble(am);cur.msgs.appendChild(b);scrollEnd(true);
     cur.busy=true;cur.abort=false;
@@ -973,6 +973,7 @@ async function startCall(){
     delete am.live;const {clean,media}=splitTags(am.t||'',true);{const mi=WANT.test(said)?media.filter(x=>x.k==='img').slice(0,1):[];if(mi.length)am.media=mi;}
     fillA(b,am);scrollEnd();cur.busy=false;save();
     if(!call)return;
+    if(q.stop)return; /* the person tapped to talk again while the answer was being written: keep the full text, just don't read it out */
     if(am.err){q.stop=true;set('idle',am.err);return;}
     say();q.feed(clean,true);
   };
@@ -997,7 +998,8 @@ async function startCall(){
     /* a tap right after talking is the "I'm done" tap arriving late: it used to cancel the answer (replies cut to "Em"). Only a tap while Altas has been speaking for a moment interrupts */
     if(call.state==='think')return;
     if(call.state==='speak'&&performance.now()-(call.speakT||0)<1500)return;
-    if(call.state==='speak'){if(call.q)call.q.stop=true;if(cur.busy)cur.abort=true;stopSpeak();listen();}
+    /* never cut the answer's text (that left "Em" or "Chào" in the chat): only stop the voice and listen again */
+    if(call.state==='speak'){if(call.q)call.q.stop=true;stopSpeak();listen();}
     else if(call.state==='listen'){call.finish&&call.finish();}
     else if(call.state==='idle'){call.muted=false;ov.querySelector('[data-a=mute]').textContent=T('Tắt mic','Mute');call.misses=0;listen();}
   };

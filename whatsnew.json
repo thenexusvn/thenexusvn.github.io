@@ -218,5 +218,10 @@
   "at": 1797856403035,
   "vi": "Altas không còn trả lời cụt một chữ",
   "en": "Altas no longer replies with a single cut-off word"
+ },
+ {
+  "at": 1797857418657,
+  "vi": "Cuộc gọi Altas: chạm vòng tròn không còn làm câu trả lời bị cụt",
+  "en": "Altas calls: tapping the circle no longer cuts the answer"
  }
 ]
