@@ -1281,3 +1281,6 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 
 ## Altas Online r5 (21/12)
 - `lookup()`: when `cloudOn()`, Wikipedia is skipped unless the question asks about recent things (mới nhất, hiện nay, tin tức, 2024+, latest, news...). Weather lookups stay. Every wiki lookup is capped at 3.5 s.
+
+## Altas calls r6 (21/12)
+- First ~0.5 s of each spoken reply was lost ("That's awesome" → "...esome"): the audio output (esp. Bluetooth) sleeps in silence. `vPlay` now awaits `AudioContext.resume()`, starts a near-silent 30 Hz keep-alive (`vKeep`, stopped in `vFree`), and adds a 0.35 s lead-in when the voice was idle >1.5 s.

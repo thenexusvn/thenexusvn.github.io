@@ -827,13 +827,20 @@ function vStart(){
 }
 const vOn=()=>V.state==='ready';
 /* give the memory back a while after a call ends */
-function vFree(){if(call||!V.w)return;try{V.w.terminate();}catch(_){}V.w=null;V.state='off';for(const k in V.wait){try{V.wait[k].no(new Error('freed'));}catch(_){}delete V.wait[k];}vEvt();}
+function vFree(){if(call)return;vKeep(false);if(!V.w)return;try{V.w.terminate();}catch(_){}V.w=null;V.state='off';for(const k in V.wait){try{V.wait[k].no(new Error('freed'));}catch(_){}delete V.wait[k];}vEvt();}
 function vSay(text,lang,male,speed,steps,lo){const id=++V.id;return new Promise((ok,no)=>{V.wait[id]={ok,no};V.w.postMessage({type:'say',id,text,lang,voice:male?'M1':'F1',speed,steps:steps||5,lo:!!lo});});}
 function vLang(t){if(/[\uac00-\ud7af\u1100-\u11ff]/.test(t))return 'ko';if(/[À-ỹđĐ]/.test(t))return 'vi';return /[a-z]/i.test(t)?'en':(EN()?'en':'vi');}
-function vPlay(a,gen){return new Promise(res=>{if(gen!==V.gen)return res();
-  try{V.ac=V.ac||new (window.AudioContext||window.webkitAudioContext)();if(V.ac.state==='suspended')V.ac.resume();
+/* speakers and headphones (Bluetooth most of all) go to sleep in silence and swallow the first half second of speech
+   ("That's awesome" came out as "...esome"): keep a near-silent tone going while the voice is in use, and give the
+   first sentence after a pause a short lead-in so the output is awake before the words start */
+function vKeep(on){try{if(on&&V.ac&&!V.keep){const o=V.ac.createOscillator(),g=V.ac.createGain();o.frequency.value=30;g.gain.value=0.0008;o.connect(g).connect(V.ac.destination);o.start();V.keep=o;}
+  if(!on&&V.keep){V.keep.stop();V.keep=null;}}catch(_){}}
+function vPlay(a,gen){return new Promise(async res=>{if(gen!==V.gen)return res();
+  try{V.ac=V.ac||new (window.AudioContext||window.webkitAudioContext)();if(V.ac.state!=='running'){try{await V.ac.resume();}catch(_){}}
+    if(gen!==V.gen)return res();
+    const idle=!V.keep||Date.now()-(V.lastEnd||0)>1500;vKeep(true);
     const buf=V.ac.createBuffer(1,a.pcm.length,a.sr);buf.copyToChannel(a.pcm,0);const s=V.ac.createBufferSource();s.buffer=buf;s.connect(V.ac.destination);
-    V.src.add(s);s.onended=()=>{V.src.delete(s);res();};s.start();}catch(_){res();}});}
+    V.src.add(s);s.onended=()=>{V.src.delete(s);V.lastEnd=Date.now();res();};s.start(V.ac.currentTime+(idle?0.35:0.03));}catch(_){res();}});}
 function vStop(){V.gen++;V.src.forEach(s=>{try{s.stop();}catch(_){}});V.src.clear();}
 
 /* ---------- expressive streaming speech ---------- */
