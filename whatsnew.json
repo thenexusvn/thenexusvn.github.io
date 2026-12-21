@@ -223,5 +223,10 @@
   "at": 1797857418657,
   "vi": "Cuộc gọi Altas: chạm vòng tròn không còn làm câu trả lời bị cụt",
   "en": "Altas calls: tapping the circle no longer cuts the answer"
+ },
+ {
+  "at": 1797858103735,
+  "vi": "Sửa lỗi Altas báo lỗi khi hỏi về địa điểm, tin tức",
+  "en": "Fixed Altas erroring on place and news questions"
  }
 ]
