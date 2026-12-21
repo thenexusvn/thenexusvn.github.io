@@ -168,5 +168,10 @@
   "at": 1797829371439,
   "vi": "Rim Rush: chỉnh lại tỉ lệ chặn bằng J",
   "en": "Rim Rush: J block odds retuned"
+ },
+ {
+  "at": 1797829525844,
+  "vi": "Rim Rush: máy cũng biết chạy lại chặn bóng bạn",
+  "en": "Rim Rush: bots now run in to block you too"
  }
 ]

@@ -1114,7 +1114,7 @@ function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kin
   case'block':SFX.slam();SFX.ooh();crowd.cheer(2);pop(L('CHẶN BÓNG!','BLOCKED!'),'#5aa0ff');note(nm);break;
   case'steal':SFX.steal();crowd.cheer(1.5);pop(L('CƯỚP BÓNG!','STOLEN!'),'#3dff7a');note(nm);break;
   case'hezi':SFX.ooh();crowd.cheer(3);SFX.cheer(true);pop(L('HEZI! NGÃ LĂN RA SÀN!','HEZI! ON THE FLOOR!'),'#ff5ad5');note(nm);try{cmFx('ankle',p);}catch(_){}break;
-  case'jbmiss':if(p&&G&&p===G.me)note(L('Nhảy lên nhưng không chặn được!','Jumped, but no block!'));break;
+  case'jbmiss':if(p&&G&&p===G.me)note(L('Nhảy lên nhưng không chặn được!','Jumped, but no block!'));else if(p&&G&&G.me&&p.team!==G.me.team)note(nm+L(' nhảy chặn hụt!',' jumped and missed!'));break;
   case'foul':SFX.foul();SFX.ooh();crowd.cheer(1);pop(L('PHẠM LỖI!','FOUL!'),'#ffef5a');note(nm+L(' được ném phạt 2 quả',' gets 2 free throws'));if(p&&G){G.ftP=p;refShow(rimX(p.team),p.x);}break;
   case'ft1':sbPlay('swish',.6,1);crowd.cheer(1.2);SFX.cheer();note('+1 '+nm);break;
   case'ankle':SFX.ooh();crowd.cheer(3);SFX.cheer(true);pop(L('BẺ CỔ CHÂN!','ANKLES BROKEN!'),'#ff5ad5');note(nm);break;
@@ -1139,6 +1139,8 @@ const SPOTS={1:[[7.2,0]],2:[[7,1.2],[5.4,-4.7]],3:[[7.2,0],[5.6,4.8],[5.6,-4.8]]
 function steer(p,tx,tz,fast){const dx=tx-p.x,dz=tz-p.z,d=hyp(dx,dz);if(d<.25){p.wx=p.wz=0;return d;}const s=spdOf(p)*(fast&&d>4?1.22:1)*Math.min(1,d/1.2);p.wx=dx/d*s;p.wz=dz/d*s;return d;}
 function aiTick(p,dt){p.wx=p.wz=0;p.guard=false;p.face=null;if(p.stun>0||!G||G.phase==='over'||G.phase==='ft')return;const D=diffOf(p);
   if(p.jumpAt&&G.time>=p.jumpAt){p.jumpAt=0;const s=B.own||(B.fl&&B.fl.p);if(s&&s.team!==p.team&&d2(p,s)<2.9)startJump(p);}
+  /* offline bots also use the J block run-in on a human ball handler (one bot at a time, every 4 s at most) */
+  if(!G.online&&!G.mode&&G.phase==='live'&&!p.act&&B.own&&B.own.team!==p.team&&hum(B.own)&&G.time>(G.jbAiT||0)&&d2(p,B.own)<3.2){const r=([.05,.09,.13,.18][G.diff]||.09)*(B.own.act&&B.own.act.k==='gather'?6:1);if(Math.random()<dt*r&&startJBlock(p))G.jbAiT=G.time+4;}
   if(p.act&&p.act.k!=='drive')return;if(G.phase!=='live'){const rx=rimX(p.team),sp=SPOTS[G.fmt][p.idx%SPOTS[G.fmt].length];steer(p,rx-Math.sign(rx)*sp[0]*1.3,sp[1]*.8);return;}
   if(has(p)){aiHandler(p,dt,D);return;}
   const rx=rimX(p.team),sg=Math.sign(rx);
