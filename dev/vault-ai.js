@@ -669,7 +669,7 @@ async function lookup(text,onStatus){
 
 /* ---------- Altas Online: a big open model on Groq's free tier, through our own small relay that hides the key ----------
    Used when the relay is set up and the person is signed in. If it fails or the free daily quota runs out, Altas falls back to the brain on this device. */
-const CLOUD_URL=window.NEXUS_AI_URL||'';
+const CLOUD_URL=window.NEXUS_AI_URL||'https://altas.nexus-altas.workers.dev'; /* our relay; the Groq key stays on Cloudflare, never here */
 const CLOUD={until:0,used:false};
 const signedIn=()=>{try{return !!(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser);}catch(_){return false;}};
 const cloudOn=()=>!!CLOUD_URL&&store.get('cloud')!==0&&Date.now()>CLOUD.until&&signedIn();
