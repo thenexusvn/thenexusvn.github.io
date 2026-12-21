@@ -1246,3 +1246,6 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - Meta: `CLUBS` (8-club league ladder), `WCUP` (3-match Winter Cup, prize = Winter card 86), `PACKS` (coins only, no real money), training `trainCost` (+1 all stats, max +5), `sellVal`, squad screen with position penalty `fitPen`, `autoXI`.
 - Controls: WASD, Shift sprint, J/Space pass or tackle, L through ball or slide, K hold shoot (switch when defending), Q switch, Esc pause. Mobile: joystick + 4 buttons.
 - `_dbg.sim(sec)` plays AI vs AI fast for balance checks (about 4–6 shots and 1–2 goals per 4-minute match).
+
+## Football game renamed to Golazo (21 Dec 2026, `football.js?v=20261221fb2`)
+- Owner picked the name **Golazo**. Only shown text changed (`GAME`, menu title, ad boards, welcome popup, Arena card, cover art, aria labels). Code names `NexusStriker`, `NexusStrikerUI`, `[data-striker]`, `#ns` and save key `nexus-striker-save` kept so saves stay.
