@@ -840,7 +840,7 @@ function vPlay(a,gen){return new Promise(async res=>{if(gen!==V.gen)return res()
     if(gen!==V.gen)return res();
     const idle=!V.keep||Date.now()-(V.lastEnd||0)>1500;vKeep(true);
     const buf=V.ac.createBuffer(1,a.pcm.length,a.sr);buf.copyToChannel(a.pcm,0);const s=V.ac.createBufferSource();s.buffer=buf;s.connect(V.ac.destination);
-    V.src.add(s);s.onended=()=>{V.src.delete(s);V.lastEnd=Date.now();res();};s.start(V.ac.currentTime+(idle?0.35:0.03));}catch(_){res();}});}
+    V.src.add(s);s.onended=()=>{V.src.delete(s);V.lastEnd=Date.now();res();};s.start(V.ac.currentTime+(idle?0.6:0.05));}catch(_){res();}});}
 function vStop(){V.gen++;V.src.forEach(s=>{try{s.stop();}catch(_){}});V.src.clear();}
 
 /* ---------- expressive streaming speech ---------- */
@@ -874,6 +874,8 @@ function f0(b,sr){let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];rms=Math.s
 let call=null;
 async function startCall(){
   if(!aiReady()){cur.setup=false;renderAll();toast(T('Bật AI trước nhé','Turn on the AI first'));return;}
+  /* open the speaker output now, on the tap, and keep it awake for the whole call, so the first words of a reply are never swallowed */
+  try{V.ac=V.ac||new (window.AudioContext||window.webkitAudioContext)();V.ac.resume&&V.ac.resume();vKeep(true);V.lastEnd=0;}catch(_){}
   cur.data.addr=null;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const ov=h(`<div class="vai-voice" data-s="idle">

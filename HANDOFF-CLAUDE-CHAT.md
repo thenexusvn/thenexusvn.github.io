@@ -1284,3 +1284,4 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 
 ## Altas calls r6 (21/12)
 - First ~0.5 s of each spoken reply was lost ("That's awesome" → "...esome"): the audio output (esp. Bluetooth) sleeps in silence. `vPlay` now awaits `AudioContext.resume()`, starts a near-silent 30 Hz keep-alive (`vKeep`, stopped in `vFree`), and adds a 0.35 s lead-in when the voice was idle >1.5 s.
+- r7: still clipped on Sam's Mac. Checked the TTS output itself: speech starts cleanly at 0.2 s, so synthesis is fine. Now `startCall` creates/resumes `V.ac` and starts `vKeep` on the tap, and the idle lead-in is 0.6 s.
