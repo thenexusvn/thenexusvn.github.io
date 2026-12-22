@@ -8,6 +8,7 @@
 //   MODEL     (text, optional) default "qwen/qwen3.8-27b"
 //   FALLBACK  (text, optional) default "openai/gpt-oss-120b", used if MODEL is refused
 //   FALLBACK2 (text, optional) default "openai/gpt-oss-20b", the third choice
+// Bindings: Workers AI, variable name AI (optional) → Gemma 4 26B as the fourth choice
 const PROJECT = 'nexus-4012e';
 const ORIGINS = ['https://thenexusvn.github.io'];
 const PER_USER_HOUR = 30; // requests per person per hour (approximate, per Worker instance)
@@ -93,6 +94,19 @@ export default {
       used = env.FALLBACK2 || 'openai/gpt-oss-20b';
       const r3 = await ask(used, { reasoning_effort: q.think ? 'medium' : 'low', include_reasoning: false });
       r = r3.status === 400 ? await ask(used, {}) : r3;
+    }
+    // fourth choice: Google's Gemma 4 26B on Cloudflare's own Workers AI (free daily allowance, separate from Groq).
+    // Needs the Workers AI binding named AI (Settings → Bindings); without it this step is skipped.
+    if (!r.ok && env.AI) {
+      try {
+        const gm = env.GEMMA || '@cf/google/gemma-4-26b-a4b-it';
+        const res = await env.AI.run(gm, { messages, max_tokens: base.max_completion_tokens, temperature: base.temperature });
+        const text = String((res && (res.response ?? (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content))) || '').trim();
+        if (text) {
+          const sse = 'data: ' + JSON.stringify({ choices: [{ delta: { content: text } }] }) + '\n\ndata: [DONE]\n\n';
+          return new Response(sse, { headers: { ...cors(allow), 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-altas-model': gm } });
+        }
+      } catch (_) {}
     }
     if (!r.ok) return out(allow, r.status === 429 ? 429 : 502, { error: r.status === 429 ? 'quota' : 'upstream', status: r.status, detail: (await r.text()).slice(0, 300) });
     return new Response(r.body, { headers: { ...cors(allow), 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-altas-model': used } });

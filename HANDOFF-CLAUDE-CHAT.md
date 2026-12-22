@@ -1299,3 +1299,4 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - s5: Sam wanted one Vietnamese voice with a Vietnamese accent, not an English voice. Foreign runs from `vParts` are now rewritten for speech only with `viSayWord` (dictionary `VI_EN`: coffee→cóp phi, the→đờ…; acronyms → Vietnamese letter names `VI_LET`; V60 → vi sáu mươi; else rough sound-alike `viRule`) and read by the Vietnamese voice. Chat text keeps the real spelling.
 - Worker: third fallback `openai/gpt-oss-20b` (env FALLBACK2) for normal answers and for web search (after gpt-oss-120b). Free plan is ~100 requests/200K tokens per day per model now, so 3 models ≈ 300/day. PER_USER_HOUR stays 150 (Sam's call).
 - Worker: PER_USER_HOUR 30.
+- Worker: 4th fallback Gemma 4 26B on Workers AI (`env.AI.run('@cf/google/gemma-4-26b-a4b-it')`, non-streaming → one SSE chunk), only if the binding AI exists. Free 10,000 neurons/day.
