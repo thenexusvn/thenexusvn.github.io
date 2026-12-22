@@ -1,80 +1,5 @@
 [
  {
-  "at": 1797759117629,
-  "vi": "The 7-Vault: Altas và Lumi giờ chạy ngay trên máy bạn, miễn phí, tin nhắn không gửi đi đâu",
-  "en": "The 7-Vault: Altas and Lumi now run right on your device, free, and your messages stay private"
- },
- {
-  "at": 1797761018870,
-  "vi": "Lumi biết vẽ ảnh rồi: bấm 🎨 Vẽ hoặc nhờ Lumi vẽ, chạy ngay trên máy bạn",
-  "en": "Lumi can draw now: press 🎨 Draw or just ask, it runs right on your device"
- },
- {
-  "at": 1797761309327,
-  "vi": "Altas và Lumi có thêm bộ não Siêu mạnh cho máy mạnh",
-  "en": "Altas and Lumi get an Ultra brain for strong computers"
- },
- {
-  "at": 1797761935975,
-  "vi": "Lumi thông minh hơn: tự tra Wikipedia và xem thời tiết khi bạn hỏi",
-  "en": "Lumi got smarter: it looks things up on Wikipedia and checks the weather when you ask"
- },
- {
-  "at": 1797762093828,
-  "vi": "Lumi và Altas hiểu từ viết tắt tiếng Việt, tiếng Anh và nhiều nước; Lumi tra cứu nhiều hơn",
-  "en": "Lumi and Altas understand Vietnamese, English and other texting abbreviations; Lumi looks things up more often"
- },
- {
-  "at": 1797762720837,
-  "vi": "Lumi và Altas biết về ISHCMC, IB và Nexus",
-  "en": "Lumi and Altas know about ISHCMC, IB and Nexus"
- },
- {
-  "at": 1797764180182,
-  "vi": "Lumi chat mượt hơn, gọi thoại nói nhanh và có cảm xúc",
-  "en": "Smoother Lumi chat, faster and more expressive voice calls"
- },
- {
-  "at": 1797765851088,
-  "vi": "Lumi và Altas hết đơ máy, Lumi có giọng thật nói tiếng Việt, Anh, Hàn",
-  "en": "Lumi and Altas no longer freeze; Lumi gets a natural voice in Vietnamese, English and Korean"
- },
- {
-  "at": 1797766279032,
-  "vi": "Rim Rush: chặn bóng bằng J khó hơn, dễ phạm lỗi hơn",
-  "en": "Rim Rush: J block is harder, fouls are more common"
- },
- {
-  "at": 1797768662514,
-  "vi": "Gọi Lumi tự nhiên hơn: chờ bạn nói xong, đáp liền, xưng hô đúng, giọng thật không phải tải lại",
-  "en": "More natural Lumi calls: waits for you, answers right away, addresses you properly, natural voice no longer re-downloads"
- },
- {
-  "at": 1797769522580,
-  "vi": "Gộp 2 trợ lý thành 1: Altas vừa là gia sư IB vừa là bạn thân",
-  "en": "Two assistants merged into one: Altas is now your IB tutor and best friend"
- },
- {
-  "at": 1797770010246,
-  "vi": "Altas: chen ngang được khi đang nói, chờ bạn ngừng 3 giây, trả lời đúng câu hỏi",
-  "en": "Altas: interrupt it while it talks, waits for 3 s of silence, answers only what you ask"
- },
- {
-  "at": 1797770200101,
-  "vi": "Altas có nhiều cuộc trò chuyện: bấm ☰ để mở, ＋ để thêm, 🗑 để xoá",
-  "en": "Altas keeps many chats: tap ☰ to open, ＋ to add, 🗑 to delete"
- },
- {
-  "at": 1797771055121,
-  "vi": "Altas xem được ảnh và file: bấm ＋, kéo thả hoặc dán vào khung chat",
-  "en": "Altas can read pictures and files: press ＋, drag or paste into the chat"
- },
- {
-  "at": 1797772886561,
-  "vi": "Altas mượt hơn, không làm đơ máy nữa; máy chậm sẽ được gợi ý bản nhẹ",
-  "en": "Altas is smoother and no longer freezes the computer; slow computers get a lighter-brain tip"
- },
- {
   "at": 1797775766694,
   "vi": "Altas thông minh hơn (giải toán đúng), không còn làm đơ máy khi nhắn tin",
   "en": "Altas is smarter (solves maths correctly) and no longer freezes the computer while chatting"
@@ -238,5 +163,10 @@
   "at": 1797929927938,
   "vi": "Rim Rush: thi ném 3 điểm online 1v1, vào vòng tròn hồng ở sảnh online",
   "en": "Rim Rush: online 3-point duel for two players, step into the pink ring in the online lobby"
+ },
+ {
+  "at": 1797948219316,
+  "vi": "Rim Rush có nhạc nền Giáng sinh ở trang chủ, bấm nút 🎵 để tắt hoặc bật",
+  "en": "Rim Rush has Christmas music on its home screen, press 🎵 to turn it on or off"
  }
 ]

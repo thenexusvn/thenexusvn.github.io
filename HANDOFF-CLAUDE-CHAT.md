@@ -1353,3 +1353,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `firestore.rules` and `database.rules.json` match what is live. Any later change must be pasted in the Firebase console by the owner.
 - Shop prices are also listed in `priceOf()` in `firestore.rules`: when `ITEMS`/`TIERS` in index.html change, update it (and `tools/pay-worker.js`), or new orders are refused.
 - Realtime Database: `lz/inv/call_*` and `lz/m/call_*` are only for the two people in the call; `lz/m/seen_*/{uid}` is written only by that user.
+
+## Rim Rush: Christmas menu music (22 Dec 2026, `?v=20261222mus2`)
+- `music/rimrush-giang-sinh.mp3` (124 s loop, 94 bpm boom-bap in F), rendered by `tools/music/rimrush_xmas.py` (numpy, scipy, ffmpeg). Own verse, hooks from Jingle Bells and Deck the Halls (both public domain), all sounds synthesised. Change the mix in `LV`, the order in `SECT`.
+- hoops.js: `MUS`, `musWant` (menu screens only: no match, sound on, tab visible), `musPlay`, `musTick` (fades, called from `bzTick`), `musStop` (game closed or tab hidden). Volume .42. Button 🎵 in the top bar, action `mus`, saved as `SAVE.mus` (0 = off).
+- When the Christmas theme ends (`NexusXmas.on` false, after 6 Jan) the menu plays the Nexus Original `buzzer-beater.mp3` instead.
+- Do not fetch a new `?v=` address before the publish is live: the browser then keeps the old file under it.
