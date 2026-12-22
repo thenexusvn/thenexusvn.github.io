@@ -121,7 +121,8 @@ const MISS=[
  {k:'ast',goal:4,gem:30,n:['Kiến tạo 4 lần','Get 4 assists']}];
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null');}catch(_){}s=s&&typeof s==='object'?s:{};
   s.dia=Math.max(0,s.dia|0);s.up=s.up||{};if(!HMAP[s.hero])s.hero='curry';s.diff=clamp(s.diff??1,0,3);s.fmt=[1,2,3,5].includes(s.fmt)?s.fmt:3;
-  s.st=Object.assign({g:0,w:0,pts:0,mvp:0,hi:0},s.st||{});s.day=s.day||{};s.vol=s.vol??1;return s;}
+  s.st=Object.assign({g:0,w:0,pts:0,mvp:0,hi:0},s.st||{});s.day=s.day||{};s.vol=s.vol??1;
+  if(!s.r3v){s.r3v=1;if((s.best3|0)>20)s.best3=0;}return s;}   // 3-point records over 20 are from before the harder contest: cleared once per device
 function dailyFix(s){const d=today();if(s.day.d!==d){const pool=MISS.slice().sort(()=>Math.random()-.5).slice(0,3);s.day={d,gift:false,ms:pool.map(m=>({k:m.k,p:0,c:false}))};}return s.day;}
 
 /* ---------- sound (synthesised, no files) ---------- */
@@ -1823,17 +1824,20 @@ function contestTick(dt){if(G.duel){duelTick(dt);return;}const C=G.C,me=G.me;
   if(C.st==='score'){C.wait-=dt;if(C.wait>0)return;if(C.n>=5){contestEnd();return;}dReset();}}
 /* ---------- REAL LEADERBOARD (18 Dec 2026): contest high scores of real Nexus accounts, Firestore rrlb/{uid} {name,dk,k3,at}. Guests must sign in to post. ---------- */
 const LB={top:{},err:{},busy:0};
+// 3-point scores over 20 posted before R3CUT came from the easier contest. They count as R3OLD (the owner's latest round; theirs was the only such row on 22 Dec 2026).
+const R3CUT=Date.UTC(2026,11,22,15,0),R3OLD=15,lbOld=d=>(d.k3|0)>20&&!!(d.at&&d.at.toMillis&&d.at.toMillis()<R3CUT),lbVal=(d,f)=>f==='k3'&&lbOld(d)?R3OLD:d[f]|0;
 const lbF=k=>k==='3pt'?'k3':'dk',lbBest=k=>SAVE[k==='3pt'?'best3':'bestDk']|0;
 function lbDb(){const ND=window.NexusData,fb=window.firebase;if(!fb||!fb.firestore||!ND||ND.mode!=='cloud')return null;try{return fb.firestore();}catch(_){return null;}}
 function lbMember(){const u=window.NexusData&&window.NexusData.user;return !!(lbDb()&&u&&u.uid&&!u.anon&&!u.local);}
 async function lbLoad(k){const db=lbDb();if(!db)throw new Error('off');const f=lbF(k),s=await db.collection('rrlb').orderBy(f,'desc').limit(20).get();
-  LB.top[k]=s.docs.map(d=>({uid:d.id,n:String(d.data().name||'?'),t:d.data()[f]|0})).filter(r=>r.t>0);
-  if(lbMember()){try{const u=window.NexusData.user,me=await db.collection('rrlb').doc(u.uid).get(),bk=k==='3pt'?'best3':'bestDk';LB.mine=LB.mine||{};LB.mine[k]=me.exists?(me.data()[f]|0):0;
+  LB.top[k]=s.docs.map(d=>({uid:d.id,n:String(d.data().name||'?'),t:lbVal(d.data(),f)})).filter(r=>r.t>0).sort((a,b)=>b.t-a.t);
+  if(lbMember()){try{const u=window.NexusData.user,me=await db.collection('rrlb').doc(u.uid).get(),bk=k==='3pt'?'best3':'bestDk';LB.mine=LB.mine||{};LB.mine[k]=me.exists?lbVal(me.data(),f):0;
+    if(me.exists&&lbOld(me.data()))me.ref.set({k3:R3OLD,at:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>console.warn(e));
     if(LB.mine[k]>(SAVE[bk]|0)){SAVE[bk]=LB.mine[k];saveNow();}}catch(_){}}
   return LB.top[k];}
 async function lbSubmit(k){const db=lbDb(),u=window.NexusData.user;if(!db||!lbMember())throw new Error('signin');const f=lbF(k),best=lbBest(k);if(best<=0)throw new Error('zero');
   const ref=db.collection('rrlb').doc(u.uid),name=String(u.name||L('Người chơi','Player')).slice(0,24);
-  await db.runTransaction(async tx=>{const s=await tx.get(ref),d={name,at:firebase.firestore.FieldValue.serverTimestamp()};d[f]=Math.max(s.exists?(s.data()[f]|0):0,best);tx.set(ref,d,{merge:true});});}
+  await db.runTransaction(async tx=>{const s=await tx.get(ref),d={name,at:firebase.firestore.FieldValue.serverTimestamp()};if(s.exists&&lbOld(s.data()))d.k3=R3OLD;d[f]=Math.max(s.exists?lbVal(s.data(),f):0,best);tx.set(ref,d,{merge:true});});}
 function lbHTML(k){const rows=LB.top[k],u=window.NexusData&&window.NexusData.user,uid=u&&u.uid,best=lbBest(k),mine=rows&&(rows.find(r=>r.uid===uid)||(LB.mine&&LB.mine[k]?{t:LB.mine[k]}:null));
   let list;if(!lbDb())list=`<div style="opacity:.8">${L('Bảng xếp hạng cần mạng và chỉ có khi chơi trên web Nexus.','The leaderboard needs a connection and works only on the Nexus site.')}</div>`;
   else if(LB.err[k])list=`<div style="opacity:.8">${L('Chưa tải được bảng xếp hạng. Thử lại sau nhé.','Could not load the leaderboard. Try again later.')}</div>`;
@@ -1856,7 +1860,8 @@ async function lbAct(a,k){const ND=window.NexusData;
   if(a==='lbgoogle'){try{await ND.signInGoogle();}catch(e){console.warn(e);note(L('Chưa đăng nhập được. Thử lại nhé.','Sign-in did not finish. Try again.'));return;}
     for(let i=0;i<40&&!lbMember();i++)await new Promise(r=>setTimeout(r,100));if(!lbMember())return;if(lbBest(k)>0){LB.top[k]=null;lbPaint(k);a='lbsend';}else{lbRefresh(k);return;}}
   if(a==='lbsend'){if(LB.busy)return;LB.busy=1;lbPaint(k);try{await lbSubmit(k);note(L('Đã đưa điểm lên bảng xếp hạng!','Score posted to the leaderboard!'));SFX.coin();}catch(e){console.warn(e);note(L('Chưa gửi được điểm. Thử lại sau nhé.','Could not post the score. Try again later.'));}LB.busy=0;lbRefresh(k);}}
-const lbOff=window.NexusData&&window.NexusData.on?window.NexusData.on('user',()=>{const el=$('.sz-lb');if(el)setTimeout(()=>lbRefresh(el.dataset.k),300);}):null;
+const lbSync=()=>{if(lbMember())lbLoad('3pt').catch(()=>{});};lbSync();   // bring the account's record to this device before the first round
+const lbOff=window.NexusData&&window.NexusData.on?window.NexusData.on('user',()=>{lbSync();const el=$('.sz-lb');if(el)setTimeout(()=>lbRefresh(el.dataset.k),300);}):null;
 function contestEnd(){if(G.done)return;G.done=true;popT=.01;noteT=.01;rackClear();const C=G.C,mine=G.score[0];
   const bk=C.k==='3pt'?'best3':'bestDk',rec=mine>(SAVE[bk]|0);if(rec)SAVE[bk]=mine;
   const gems=20+(rec?60:0)+(C.k==='3pt'?mine*2:Math.round(mine/10));SAVE.dia+=gems;saveNow();

@@ -1,10 +1,5 @@
 [
  {
-  "at": 1797775766694,
-  "vi": "Altas thông minh hơn (giải toán đúng), không còn làm đơ máy khi nhắn tin",
-  "en": "Altas is smarter (solves maths correctly) and no longer freezes the computer while chatting"
- },
- {
   "at": 1797776578040,
   "vi": "Altas không còn lặp lại một câu trả lời, gọi điện tự nhiên hơn",
   "en": "Altas no longer repeats the same reply; calls feel more natural"
@@ -168,5 +163,10 @@
   "at": 1797948219316,
   "vi": "Rim Rush có nhạc nền Giáng sinh ở trang chủ, bấm nút 🎵 để tắt hoặc bật",
   "en": "Rim Rush has Christmas music on its home screen, press 🎵 to turn it on or off"
+ },
+ {
+  "at": 1797948763692,
+  "vi": "Rim Rush: xoá các kỷ lục ném 3 cũ trên 20 điểm, vì có từ trước khi phần thi khó hơn",
+  "en": "Rim Rush: old 3-point records above 20 are cleared, they came from before the contest got harder"
  }
 ]

@@ -1359,3 +1359,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - hoops.js: `MUS`, `musWant` (menu screens only: no match, sound on, tab visible), `musPlay`, `musTick` (fades, called from `bzTick`), `musStop` (game closed or tab hidden). Volume .42. Button 🎵 in the top bar, action `mus`, saved as `SAVE.mus` (0 = off).
 - When the Christmas theme ends (`NexusXmas.on` false, after 6 Jan) the menu plays the Nexus Original `buzzer-beater.mp3` instead.
 - Do not fetch a new `?v=` address before the publish is live: the browser then keeps the old file under it.
+
+## Rim Rush: old 3-point records above 20 cleared (22 Dec 2026, `?v=20261222rec1`)
+- Owner: scores above 20 come from before the harder contest (16 Dec), remove them and keep the latest round. On 22 Dec only the owner's row (25) was above 20; their latest round was 15. The game does not store past rounds.
+- `loadSave`: once per device (`SAVE.r3v`), `best3` > 20 becomes 0; the account's record then comes back from the leaderboard (`lbSync` on game start and sign-in).
+- Leaderboard: `lbOld` = `k3` > 20 posted before `R3CUT` (22 Dec 2026 15:00 UTC). Everyone sees it as `R3OLD` (15), and the row itself is rewritten when its owner opens Rim Rush signed in (`lbLoad`, `lbSubmit`). New scores above 20 count as normal.
