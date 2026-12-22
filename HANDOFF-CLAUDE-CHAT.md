@@ -1372,3 +1372,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `cwTick` sets the murmur (`bed`): louder in the last 30 s of a close game, hush on big shots (`CRD.hush`), low after a three or dunk by the visitors (`CRD.low`), near silence on our free throws, boos during theirs, walk-out roar or boos. Everything drops while the commentator talks.
 - Commentator: 50 new lines in `sfx/cm/gen2.mp3` (`CMI.gen2`), same Chatterbox voice cloned from gen.mp3. `cmClip('gen',key)` treats gen and gen2 as one pool. New keys: `foul`, `ftset`, `ftin`, `ftno`, `hush`.
 - `_dbg` gained `fx, CRD, cwFx, cwPlay, cwTick, CWI`.
+
+## Rim Rush: new touch buttons for phone and iPad (22 Dec 2026, `?v=20261222tb1`)
+- Owner: touch buttons like a mobile MOBA (one big button in the corner, the rest in arcs), every computer key included, not too big and not too small.
+- hoops.js block `TOUCH BUTTONS`: `TIC` (own drawn SVG icons), `TB_DEF()` / `TB_DK()` (match keys / 18 contest dunks: key, label, icon, colour, ring), `tbSet(mode)` builds them (called from `setControls`), `tbLay` sizes and places them (scale `--s`, rings `RR`/`SZ`, hud classes `mob` and `pt` = narrow portrait), `tbTick` runs from `hudStep` (dims buttons that do nothing right now, Shoot turns into Block and Pass into Call without the ball, skill cooldown, used dunks get a tick).
+- Sprint is a tap on/off switch next to the joystick. New touch buttons: pause (`data-a="pause"`) and camera (`cam`). Fingers are tracked by pointer capture, so a held shot survives the thumb sliding off.
+- The online lobby now shows the joystick on touch screens (before, phones could not walk to a ring). Touch controls hide behind the pause menu. The pause menu can hide the button names.
+- iPad is detected even when it reports itself as a Mac.
+- Smallest move button is 42 px on small phones, plus a 4 px invisible edge (36 px plus a larger hit area for pause/camera). Checked at 844x340, 667x320, 390x740, 360x600, 1180x780 and 820x1100: no overlaps.
