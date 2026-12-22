@@ -10,7 +10,7 @@
 //   FALLBACK2 (text, optional) default "openai/gpt-oss-20b", the third choice
 const PROJECT = 'nexus-4012e';
 const ORIGINS = ['https://thenexusvn.github.io'];
-const PER_USER_HOUR = 150; // requests per person per hour (approximate, per Worker instance)
+const PER_USER_HOUR = 30; // requests per person per hour (approximate, per Worker instance)
 
 let certs = null, certsAt = 0;
 const seen = new Map();
