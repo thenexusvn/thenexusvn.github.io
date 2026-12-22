@@ -1348,3 +1348,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - The 7-Vault viewer takes the file type from the file itself and only opens photos and PDF.
 - Admin orders show the real price from `ITEMS` and warn when an order says something else. `tools/pay-worker.js` uses its own price table (`priceOf`): change it together with `ITEMS`/`TIERS`.
 - CommsHub: private chats must be of type `dm` with two members; the call screen shows the caller's profile name.
+
+## Firebase rules (published by the owner 22 Dec 2026)
+- `firestore.rules` and `database.rules.json` match what is live. Any later change must be pasted in the Firebase console by the owner.
+- Shop prices are also listed in `priceOf()` in `firestore.rules`: when `ITEMS`/`TIERS` in index.html change, update it (and `tools/pay-worker.js`), or new orders are refused.
+- Realtime Database: `lz/inv/call_*` and `lz/m/call_*` are only for the two people in the call; `lz/m/seen_*/{uid}` is written only by that user.

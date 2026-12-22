@@ -33,7 +33,9 @@ service cloud.firestore {
     }
     match /docFiles/{id} {
       allow read: if true;
-      allow create: if poster() && request.resource.data.uid == request.auth.uid && request.resource.data.data.size() < 1000000;
+      allow create: if poster() && request.resource.data.uid == request.auth.uid && request.resource.data.data.size() < 1000000
+        // chỉ ảnh hoặc PDF thật, không nhận file có thể chạy mã
+        && request.resource.data.data.matches('(?i)data:(image/(png|jpe?g|webp|gif|bmp|avif|hei[cf])|application/pdf);base64,[A-Za-z0-9+/=]*');
       allow delete: if (member() && resource.data.uid == request.auth.uid) || isAdmin();
     }
 
@@ -90,18 +92,24 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid in resource.data.users;
     }
     // tin nhắn riêng (dm) và nhóm chat: chỉ thành viên đọc và nhắn được
+    // phòng riêng có id dm_<uid1>_<uid2>: chỉ đúng hai người đó được dùng
+    function isDm(rid) { return rid.matches('dm_.*'); }
+    function mine(rid) { return !isDm(rid) || request.auth.uid in rid.split('_'); }
+    function goodDm(rid) { return request.resource.data.type == 'dm' && request.resource.data.members.size() == 2
+      && request.resource.data.members[0] < request.resource.data.members[1]
+      && rid == 'dm_' + request.resource.data.members[0] + '_' + request.resource.data.members[1]; }
+    function goodRoom() { return request.resource.data.keys().hasOnly(['type', 'name', 'members', 'owner', 'names', 'createdAt', 'lastAt', 'last', 'lastBy'])
+      && request.resource.data.owner == request.auth.uid
+      && request.auth.uid in request.resource.data.members
+      && str(request.resource.data.name, 40); }
     match /rooms/{rid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
-      allow create: if chatter()
-        && request.resource.data.keys().hasOnly(['type', 'name', 'members', 'owner', 'names', 'createdAt', 'lastAt', 'last', 'lastBy'])
-        && request.resource.data.owner == request.auth.uid
-        && request.auth.uid in request.resource.data.members
-        && request.resource.data.members.size() >= 2 && request.resource.data.members.size() <= 50
-        && str(request.resource.data.name, 40)
-        && (request.resource.data.type == 'group'
-          || (request.resource.data.type == 'dm' && request.resource.data.members.size() == 2
-              && rid == 'dm_' + request.resource.data.members[0] + '_' + request.resource.data.members[1]));
-      allow update: if signedIn() && request.auth.uid in resource.data.members && (
+      allow create: if chatter() && goodRoom()
+        && (goodDm(rid) || (!isDm(rid) && request.resource.data.type == 'group'
+          && request.resource.data.members.size() >= 2 && request.resource.data.members.size() <= 50));
+      // phòng riêng bị người khác chiếm chỗ: một trong hai người thật được lấy lại
+      allow update: if chatter() && isDm(rid) && mine(rid) && resource.data.type != 'dm' && goodRoom() && goodDm(rid);
+      allow update: if signedIn() && request.auth.uid in resource.data.members && (!isDm(rid) || resource.data.type == 'dm') && (
           // tin nhắn mới nhất
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'lastBy', 'lastAt'])
             && str(request.resource.data.last, 80) && request.resource.data.lastBy == request.auth.uid)
@@ -116,8 +124,8 @@ service cloud.firestore {
       allow delete: if (signedIn() && request.auth.uid in resource.data.members
           && (resource.data.type == 'dm' || resource.data.owner == request.auth.uid)) || isAdmin();
       match /messages/{mid} {
-        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(rid)).data.members;
-        allow create: if chatter()
+        allow read: if signedIn() && mine(rid) && request.auth.uid in get(/databases/$(database)/documents/rooms/$(rid)).data.members;
+        allow create: if chatter() && mine(rid)
           && request.auth.uid in get(/databases/$(database)/documents/rooms/$(rid)).data.members
           && request.resource.data.keys().hasOnly(['text', 'uid', 'name', 'createdAt'])
           && request.resource.data.uid == request.auth.uid
@@ -194,7 +202,12 @@ service cloud.firestore {
       allow create, update: if member() && (
         (request.auth.uid == uid && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['name', 'bio', 'following', 'videos'])
           && (!('bio' in request.resource.data) || str(request.resource.data.bio, 150)))
-        || (request.auth.uid != uid && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['followers'])));
+        || (request.auth.uid != uid && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['followers'])
+          // chỉ +1 hoặc -1, và phải đi kèm việc theo dõi hoặc bỏ theo dõi thật
+          && ((request.resource.data.followers == (resource == null ? 0 : resource.data.get('followers', 0)) + 1
+              && existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid)) && !exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid)))
+            || (request.resource.data.followers == (resource == null ? 0 : resource.data.get('followers', 0)) - 1
+              && !existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid)) && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid))))));
     }
 
     // Rim Rush: bảng xếp hạng thật của Thi úp rổ (dk, tối đa 250) và Thi ném 3 điểm (k3, tối đa 30). Chỉ tài khoản thật (không phải khách) đưa điểm của chính mình lên.
@@ -226,9 +239,13 @@ service cloud.firestore {
     }
 
     // Đơn mua: người mua tạo, admin xem và xử lý
+    function priceOf(item) { return {'all': 500000, 'rr_pack': 259000, 'lz_pack': 259000, 'sol_pack': 300000,
+      'rr_d200': 19000, 'rr_d500': 35000, 'rr_d900': 55000, 'rr_d1000': 70000, 'rr_d2000': 109000,
+      'lz_d200': 19000, 'lz_d500': 35000, 'lz_d900': 55000, 'lz_d1000': 70000, 'lz_d2000': 109000,
+      'sol_c200': 19000, 'sol_c500': 35000, 'sol_c900': 55000, 'sol_c1000': 70000, 'sol_c2000': 109000}.get(item, -1); }
     match /orders/{id} {
       allow read: if isAdmin() || isBot() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if member() && request.resource.data.uid == request.auth.uid
+      allow create: if member() && id.matches('[A-Za-z0-9]{20}') && request.resource.data.uid == request.auth.uid
         && request.resource.data.st == 'new'
         && request.resource.data.keys().hasOnly(['uid','name','item','price','st','at','method','code','full','email','place','when'])
         && str(request.resource.data.get('method', ''), 8) && str(request.resource.data.get('code', ''), 12)
@@ -236,7 +253,7 @@ service cloud.firestore {
         && str(request.resource.data.get('place', ''), 200) && str(request.resource.data.get('when', ''), 80)
         && request.resource.data.item is string && request.resource.data.item.size() <= 16
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && request.resource.data.price is int;
+        && request.resource.data.price == priceOf(request.resource.data.item); // đúng bảng giá, không tự sửa giá được
       allow update, delete: if isAdmin() || isBot();
     }
 
@@ -284,7 +301,10 @@ service cloud.firestore {
     // lượt nghe SonicDeck
     match /stats/tracks {
       allow read: if true;
-      allow write: if signedIn();
+      allow create: if signedIn() && request.resource.data.size() <= 1;
+      // mỗi lần chỉ đổi một bài, không xoá được số của bài khác
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().size() <= 1
+        && request.resource.data.diff(resource.data).removedKeys().size() == 0;
     }
 
     // Mã mời bạn bè (Solaria, Rim Rush): mỗi tài khoản có đúng một mã; mỗi mã chỉ một người khác dùng được; mỗi tài khoản chỉ nhập một mã.
