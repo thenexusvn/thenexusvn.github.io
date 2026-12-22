@@ -78,7 +78,10 @@ export default {
     const askGemma = async () => {
       if (!env.AI) return { err: 'no-ai-binding' };
       try {
-        const res = await env.AI.run(GEMMA, { messages, max_tokens: base.max_completion_tokens, temperature: base.temperature });
+        // Gemma 4 thinks first by default (10+ s even for "hi"): ask it to answer straight away, unless it is homework
+        const g0 = { messages, max_tokens: base.max_completion_tokens, temperature: base.temperature };
+        let res;
+        try { res = await env.AI.run(GEMMA, { ...g0, chat_template_kwargs: { enable_thinking: !!q.think } }); } catch (_) { res = await env.AI.run(GEMMA, g0); }
         const text = String((res && (res.response ?? (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content))) || '').trim();
         return text ? { text } : { err: 'empty' };
       } catch (e) { return { err: String(e && e.message || e).slice(0, 200) }; }
