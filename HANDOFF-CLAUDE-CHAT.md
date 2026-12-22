@@ -1323,3 +1323,9 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - Players: `faceMat` (face drawn on the head texture, front of a sphere is u=.25), `shirtMat` (printed kit with side stripes, collar, number front and back; front of a cylinder is u=0), ears, MeshStandardMaterial on desktop (`HQ`).
 - Smoother run: body bob, lean with speed, sprint arm swing, idle breathing.
 - Grass blade strokes, standard material pitch on desktop, 4 corner floodlight towers.
+
+## Golazo stadiums and walk-out (22 Dec 2026, `football.js?v=20261222fb5`)
+- Owner asked for real player and club names: not done (public site, needs licences). Instead a player rename (Training screen) and a club name (Match settings), both saved only on the device (`save.club`, card `n`).
+- 8 original stadiums `STADIUMS` (arena, sun, dome, lantern, harbour, cloud, steel, snow) built by `buildStadium(i)` into the `stadium` group: sky, sun/hemi light, 1–3 crowd tiers, roof type (strip, none, dome, tile, cantilever, truss), crowd colours, mowing (`pitchTexFor`: stripes, checker, circles, diag, stand shadow band on day grounds), LED colours, extras (lanterns, cranes and sea, hills, snowfall `snowFx`). Clubs have a home ground (`st`), league away games use it, Winter Cup uses the ice palace, settings pick your home ground (`save.stad`).
+- Tunnel under the far main stand. Pre-match `startIntro`/`introStep`/`endIntro`: lines in the tunnel, walk out, captains shake hands (`p.shake`), any button or "Kick off" skips. Off switch `save.intro`.
+- Shirt back shows the surname over the number (`shirtMat(kit,num,nm)`).

@@ -1,26 +1,5 @@
 [
  {
-  "vi": "Biểu tượng mới cho các khu vực",
-  "en": "New icons for the areas",
-  "dvi": "CourtDraft có quả bóng rổ 3D, The 7-Vault có quyển sách, TheArena có tay cầm game.",
-  "den": "CourtDraft has a 3D basketball, The 7-Vault a book, TheArena a gamepad.",
-  "at": 1797750540000
- },
- {
-  "vi": "CommsHub gọn lại còn 2 kênh chung",
-  "en": "CommsHub now has 2 public channels",
-  "dvi": "Chỉ còn kênh cộng đồng và kênh games, dễ tìm người nói chuyện hơn.",
-  "den": "Just community and games, so it's easier to find people to talk to.",
-  "at": 1797750900000
- },
- {
-  "vi": "Trang chủ có mục Có gì mới hôm nay",
-  "en": "Home page has a What's new today section",
-  "dvi": "Mỗi lần Nexus cập nhật sẽ ghi ở đây, qua ngày thì tự ẩn. Bỏ mục Đang diễn ra và Nghe nhiều nhất, Khu vực dời xuống cuối.",
-  "den": "Each Nexus update is listed here and disappears when the day ends. Live now and Most played are gone, Areas moved to the bottom.",
-  "at": 1797751380000
- },
- {
   "at": 1797751758967,
   "vi": "Mục Có gì mới: mỗi cập nhật hiện đúng 24 giờ",
   "en": "What's new: each update shows for exactly 24 hours",
@@ -256,5 +235,10 @@
   "at": 1797922488390,
   "vi": "Golazo đẹp hơn: camera kiểu truyền hình, cầu thủ có mặt và áo in số, chạy mượt hơn, tháp đèn sân vận động",
   "en": "Golazo looks better: TV-style camera, players with faces and printed kits, smoother running, stadium light towers"
+ },
+ {
+  "at": 1797924203230,
+  "vi": "Golazo: 8 sân vận động mới, cảnh ra sân từ đường hầm và bắt tay trước trận, tên in sau lưng áo",
+  "en": "Golazo: 8 new stadiums, a tunnel walk-out and handshake before kick-off, names on the back of shirts"
  }
 ]
