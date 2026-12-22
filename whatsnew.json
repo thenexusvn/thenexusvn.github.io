@@ -243,5 +243,10 @@
   "at": 1797910497172,
   "vi": "Giọng tiếng Việt của Altas đọc đúng tên quán, tên đường nước ngoài, giờ và giá",
   "en": "Altas's Vietnamese voice reads foreign names, times and prices correctly"
+ },
+ {
+  "at": 1797910824301,
+  "vi": "Giọng tiếng Việt của Altas đọc tên nước ngoài theo kiểu người Việt, không đổi giọng",
+  "en": "Altas's Vietnamese voice says foreign names the Vietnamese way, without switching voices"
  }
 ]

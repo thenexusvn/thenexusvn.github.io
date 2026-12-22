@@ -863,6 +863,30 @@ function vPlay(a,gen){return new Promise(async res=>{if(gen!==V.gen)return res()
     V.src.add(s);s.onended=()=>{V.src.delete(s);V.lastEnd=Date.now();res();};s.start(V.ac.currentTime+(idle?0.6:0.05));}catch(_){res();}});}
 function vStop(){V.gen++;V.src.forEach(s=>{try{s.stop();}catch(_){}});V.src.clear();}
 
+/* say foreign words the way a Vietnamese speaker would, with the Vietnamese voice: "coffee" → "cóp phi" (speech only; the chat keeps the real spelling) */
+const VI_EN={the:'đờ',and:'en',of:'ộp',coffee:'cóp phi',cafe:'ca phê','café':'ca phê',tea:'ti',milk:'miu',house:'hao',home:'hôm',lounge:'lao',bar:'ba',pub:'pắp',bistro:'bít trô',restaurant:'ré tô rang',kitchen:'kít chần',bakery:'bây cơ ri',street:'xờ trít',road:'râu',park:'pác',garden:'ga đần',hotel:'hô ten',center:'xen tơ',centre:'xen tơ',mall:'mon',plaza:'pla da',tower:'tao ơ',city:'xi ti',shop:'sóp',store:'xờ to',market:'ma kết',apartment:'a pát mần',apartments:'a pát mần',specialty:'xờ pe sồ ti',special:'xờ pe sồ',roastery:'râu xờ tơ ri',roasters:'râu xờ tơ',running:'ran ninh',bean:'bin',beans:'bin',brew:'bru',espresso:'ét xờ pre xô',latte:'la tê',cappuccino:'ca pu chi nô',matcha:'mát cha',landmark:'len mác',vincom:'vin com',christmas:'crít xờ mát',trump:'trăm',donald:'đô nân',swift:'xờ guýp',taylor:'tây lơ',sunrise:'xăn rai',masterise:'mát xờ tơ rai',bitexco:'bi téc cô',sky:'xờ cai',view:'viu',rooftop:'rúp tóp',club:'cơ lắp',studio:'xờ tiu đi ô',school:'xờ cun',international:'in tơ ne sần nồ',university:'diu ni vơ xi ti',saigon:'Sài Gòn',vietnam:'Việt Nam',pasteur:'pát xờ tơ',google:'gu gồ',youtube:'diu túp',facebook:'phây búc',tiktok:'tích tóc',instagram:'in xờ ta gram',iphone:'ai phôn',apple:'áp pồ',samsung:'sam sung',netflix:'nét phờ lít',spotify:'xờ pô ti phai',minecraft:'mai craft',game:'gêm',online:'on lai',app:'áp',ok:'ô kê',okay:'ô kê',hello:'hê lô',hi:'hai',bye:'bai',wifi:'quai phai',email:'i meo',laptop:'láp tóp',nexus:'néc xớt',altas:'an tát',ib:'ai bi',ishcmc:'ai ét ếch xi em xi',myp:'em oai pi',dp:'đi pi',igcse:'ai gi xi ét i',ielts:'ai eo',sat:'ét ây ti',grand:'gran',royal:'roi ồ',golden:'gôn đần',green:'grin',blue:'blu',red:'rét',black:'blách',white:'oai',new:'niu',old:'ôn',little:'lít tồ',big:'bích',best:'bét',star:'xờ ta',sun:'xăn',moon:'mun',ocean:'ô sần',river:'ri vơ',side:'xai',riverside:'ri vơ xai',bay:'bây',hill:'hiu',lake:'lây',land:'len',world:'quơn',life:'lai',love:'lớp',happy:'háp pi',coffeehouse:'cóp phi hao',highlands:'hai lần',starbucks:'xờ ta bấc',phuc:'phúc',long:'long'};
+const VI_LET={a:'ây',b:'bi',c:'xi',d:'đi',e:'i',f:'ép',g:'gi',h:'ếch',i:'ai',j:'giây',k:'cây',l:'eo',m:'em',n:'en',o:'ô',p:'pi',q:'kiu',r:'a',s:'ét',t:'ti',u:'diu',v:'vi',w:'đáp bồ liu',x:'ích',y:'oai',z:'dét'};
+const VI_NUMW=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+function viNumSay(n){n=+n;if(n<10)return VI_NUMW[n];if(n<100){const t=Math.floor(n/10),u=n%10;return (t===1?'mười':VI_NUMW[t]+' mươi')+(u?' '+(u===5?'lăm':u===1&&t>1?'mốt':VI_NUMW[u]):'');}return String(n);}
+function viRule(w){ /* rough sound-alike for words not in the list */
+  let x=w.toLowerCase().replace(/chr/g,'kr').replace(/ph/g,'f').replace(/ck/g,'k').replace(/qu/g,'kw').replace(/x/g,'ks').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/([^aeiouy])e$/,'$1').replace(/(.)\1/g,'$1');
+  const ON={th:'th',sh:'s',ch:'ch',wh:'qu',w:'qu',j:'gi',z:'d',f:'ph',k:'c',s:'x',g:'g',y:'d',kw:'qu',dr:'đr',tr:'tr',d:'đ'};
+  const V={ee:'i',ea:'i',oo:'u',ou:'ao',ow:'ao',ai:'ây',ay:'ây',oa:'ô',ie:'i',ia:'i a',ei:'ây',au:'o',aw:'o',oi:'oi',oy:'oi',ue:'iu',ew:'iu',a:'a',e:'e',i:'i',o:'o',u:'ơ',y:'i'};
+  const FIN={c:'c',k:'c',t:'t',p:'p',m:'m',n:'n',ng:'ng',ch:'ch',l:'n',r:'',s:'t',z:'t',d:'t',b:'p',g:'c',v:'p',f:'p',sh:'s',th:'t',x:'c'};
+  const parts=x.match(/[^aeiouy]*[aeiouy]+(?:ng|[^aeiouy](?![aeiouy]))?|[^aeiouy]+$/g)||[x];const out=[];
+  for(const p of parts){const m=p.match(/^([^aeiouy]*)([aeiouy]*)([^aeiouy]*)$/);if(!m)continue;let[ ,on,vo,fi]=m;
+    let pre='';if(on.length>1&&!ON[on]){pre=on.slice(0,-1).split('').map(c=>(ON[c]||c)+'ờ').join(' ')+' ';on=on.slice(-1);}
+    on=ON[on]!==undefined?ON[on]:on;const vv=V[vo]||(vo?V[vo[0]]:'ơ');
+    let f='',post='';if(fi){if(FIN[fi]!==undefined)f=FIN[fi];else if(fi[0]==='r'&&FIN[fi.slice(1)]!==undefined)f=FIN[fi.slice(1)];else{f=FIN[fi[0]]||'';post=' '+fi.slice(1).split('').map(c=>(ON[c]||c)+'ờ').join(' ');}}
+    out.push(pre+on+vv+f+post);}
+  return out.join(' ');}
+function viSayWord(w){const lw=w.toLowerCase().replace(/['’]s$/,'');
+  if(VI_EN[lw])return VI_EN[lw];
+  const m=w.match(/^([A-Za-z]+)(\d+)$/);if(m)return (m[1].length===1?VI_LET[m[1].toLowerCase()]:viSayWord(m[1]))+' '+viNumSay(m[2]);
+  if(/^[A-Z]{2,5}$/.test(w))return w.toLowerCase().split('').map(c=>VI_LET[c]).join(' ');
+  if(/^\d+$/.test(w))return w;
+  return viRule(w);}
+
 /* Vietnamese voice + foreign names: "The Running Bean", "Pasteur", "V60" read with the English voice, the rest stays Vietnamese;
    times and prices said the Vietnamese way (8am-11pm, 60-150k) */
 const VI_NUC=new Set('a e i o u y ai ao au ay eo eu ia ie iu oa oe oi ua ue ui uo uy oai oay oeo uay uya uye uoi uou ieu yeu uyu ye uu'.split(' '));
@@ -887,7 +911,7 @@ function vParts(text,lang){
         let a=0,b=run.length-1;const keep=x=>/^\s+$/.test(x)||x==='&';
         while(a<=b&&(keep(run[a])||(!foreign(run[a])&&/^[a-z]/.test(run[a]))))a++;
         while(b>=a&&(keep(run[b])||(!foreign(run[b])&&/^[a-z]/.test(run[b]))))b--;
-        push(run.slice(0,a).join(''),'vi');if(a<=b)push(' '+run.slice(a,b+1).join('').replace(/&/g,' and ')+' ','en');push(run.slice(b+1).join(''),'vi');
+        push(run.slice(0,a).join(''),'vi');if(a<=b)push(' '+run.slice(a,b+1).map(x=>x==='&'?'en':ascii(x)?(VI_EN[x.toLowerCase()]||(foreign(x)?viSayWord(x):x)):x).join('')+' ','vi');push(run.slice(b+1).join(''),'vi');
       }else push(run.join(''),'vi');
       i=j;continue;}
     push(tok[i],'vi');i++;}
