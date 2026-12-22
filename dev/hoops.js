@@ -1292,7 +1292,7 @@ function pop(t,c){const e=$('.sz-pop');e.textContent=t;e.style.color=c||'#fff';e
 function note(t){const e=$('.sz-note');e.textContent=t;e.classList.add('on');noteT=1.6;}
 function meterFlash(g,off,wf,g3){note(g?(g3>1?L('HOÀN HẢO! Lần sau ô xanh 3 điểm nhỏ hơn','PERFECT! Next 3-point green is smaller'):L('HOÀN HẢO! Vào chắc!','PERFECT! Sure basket!')):off<0?(off>-wf*3?L('Hơi sớm','Slightly early'):L('Quá sớm','Early')):(off<wf*3?L('Hơi trễ','Slightly late'):L('Quá trễ','Late')));}
 function sndNote(){if(G&&!G.done)note(VOL?L('Đã bật tiếng','Sound on'):L('Đã tắt tiếng · bấm M hoặc nút loa để bật lại','Sound off · press M or the speaker button'));}
-function topBar(){$('.sz-top').innerHTML=`<span class="sz-gem">${SAVE.dia}</span><button class="sz-b g" data-a="mute" style="padding:4px 10px;font-size:13px">${VOL?'🔊':'🔇'}</button>`;}
+function topBar(){$('.sz-top').innerHTML=`<span class="sz-gem">${SAVE.dia}</span><button class="sz-b g" data-a="mute" style="padding:4px 10px;font-size:13px">${VOL?'🔊':'🔇'}</button><button class="sz-b g" data-a="mus" title="${L('Nhạc nền','Music')}" style="padding:4px 10px;font-size:13px">🎵${SAVE.mus===0||!VOL?' '+L('Tắt','Off'):''}</button>`;}
 const fmtClock=c=>{c=Math.max(0,c);if(c<60&&c>0)return c.toFixed(1);const m=Math.floor(c/60),s=Math.floor(c%60);return m+':'+String(s).padStart(2,'0');};
 const _pv=new T.Vector3();
 function hudStep(dt){if(popT>0){popT-=dt;if(popT<=0)$('.sz-pop').classList.remove('on');}if(noteT>0){noteT-=dt;if(noteT<=0)$('.sz-note').classList.remove('on');}
@@ -2039,7 +2039,18 @@ function bzTick(dt){
   const on=bzT>0;if(on)bzT-=dt;const blink=on&&Math.floor(bzT*6)%2===0;
   for(const h of hoops)h.led.visible=blink||(on&&bzT>1.9);
   const e=$('.sz-bzr');if(e)e.classList.toggle('on',on&&(blink||bzT>1.9));
-  ambTick(dt);}
+  ambTick(dt);musTick();}
+/* menu music: plays on every screen outside a match, fades out when a match starts. Christmas track while the Christmas theme is on, a Nexus Original the rest of the year. SAVE.mus=0 turns it off. */
+const MUS={el:null,g:null,off:0,wait:0};
+const musWant=()=>running&&!G&&VOL>0&&SAVE.mus!==0&&!document.hidden;
+function musPlay(){const a=AC;if(!a||!musWant())return;
+  if(!MUS.el){try{const el=new Audio('/music/'+(window.NexusXmas&&window.NexusXmas.on?'rimrush-giang-sinh':'buzzer-beater')+'.mp3');el.loop=true;el.preload='auto';const g=a.createGain();g.gain.value=0;a.createMediaElementSource(el).connect(g);g.connect(a.destination);MUS.el=el;MUS.g=g;}catch(_){return;}}
+  if(MUS.el.paused){MUS.wait=performance.now()+1500;const p=MUS.el.play();if(p&&p.catch)p.catch(()=>{});}}
+function musStop(){if(MUS.el){MUS.el.pause();MUS.wait=0;MUS.g.gain.value=0;}}
+function musTick(){const w=musWant();if(w&&!AC&&navigator.userActivation&&navigator.userActivation.hasBeenActive)ac();
+  if(w&&AC&&AC.state==='running'&&performance.now()>MUS.wait)musPlay();
+  if(!MUS.el||!AC)return;MUS.g.gain.setTargetAtTime(w?.42:0,AC.currentTime,w?.7:.35);
+  const now=performance.now();if(w)MUS.off=now;else if(now-MUS.off>2500&&!MUS.el.paused){MUS.el.pause();MUS.wait=0;}}
 /* low crowd murmur in matches, and rhythmic clapping when the other team has the ball */
 function ambTick(dt){const a=AC;if(!a||!VOL){if(ambG)ambG.gain.value=0;return;}
   if(!ambN&&NB){try{ambN=a.createBufferSource();ambN.buffer=NB;ambN.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=700;ambG=a.createGain();ambG.gain.value=0;ambN.connect(f);f.connect(ambG);ambG.connect(a.destination);ambN.start();}catch(_){ambN=null;}}
@@ -2347,8 +2358,8 @@ function onKey(e,down){if(!running)return;const tg=e.target;if(tg&&(tg.tagName==
   if(down&&k==='m'){VOL=VOL?0:1;SAVE.vol=VOL;saveNow();topBar();sndNote();return;}
   if(down&&G&&G.cine&&!G.cine.done&&G.phase==='intro'){if(k===' '||k==='enter')skipIntro();return;}
   if(G&&!G.done&&!paused)humanKey(k,down);}
-const kd=e=>onKey(e,true),ku=e=>onKey(e,false);{const un=()=>{if(running)ac();};document.addEventListener('pointerdown',un,true);document.addEventListener('touchend',un,true);}addEventListener('keydown',kd);addEventListener('keyup',ku);
-const blurFn=()=>{for(const k in KEY)KEY[k]=false;};addEventListener('blur',blurFn);
+const kd=e=>onKey(e,true),ku=e=>onKey(e,false);{const un=()=>{if(running){ac();musPlay();}};document.addEventListener('pointerdown',un,true);document.addEventListener('touchend',un,true);}addEventListener('keydown',kd);addEventListener('keyup',ku);
+const blurFn=()=>{for(const k in KEY)KEY[k]=false;};addEventListener('blur',blurFn);const visFn=()=>{if(document.hidden)musStop();};document.addEventListener('visibilitychange',visFn);
 function resume(){screen('');paused=false;}
 hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;ac();SFX.click();
   if(t.dataset.a==='skipintro'){skipIntro();return;}if(t.dataset.a==='arena'){SAVE.arena=SAVE.arena===0?1:0;saveNow();applyArena();showMenu();return;}
@@ -2366,6 +2377,7 @@ hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   case'ref':{if(window.NexusRef)window.NexusRef.open();break;}
   case'gift':{const d=dailyFix(SAVE);if(!d.gift){d.gift=true;SAVE.dia+=30;saveNow();SFX.coin();}showDaily();break;}
   case'mute':if(VOL&&(!AC||AC.state!=='running')){ac();break;}VOL=VOL?0:1;SAVE.vol=VOL;saveNow();topBar();sndNote();break;
+  case'mus':if(!VOL){VOL=SAVE.vol=1;SAVE.mus=1;}else SAVE.mus=SAVE.mus===0?1:0;MUS.wait=0;saveNow();topBar();musPlay();break;
   case'cm':SAVE.cm=SAVE.cm===0?1:0;saveNow();if(SAVE.cm===0)cmStop(.1);else{cmLoad('gen');if(G)for(const p of G.ps)if(cmHero(p))cmLoad(cmHero(p));}note(SAVE.cm===0?L('Đã tắt bình luận viên','Commentator off'):L('Đã bật bình luận viên','Commentator on'));break;
   case'resume':resume();break;case'help':helpOff=!helpOff;showPause();break;
   case'quit':if(G&&G.online){netLeave();}showMenu();break;}});
@@ -2382,10 +2394,10 @@ showMenu();
 
 return{
   start(){if(running)return;running=true;last=0;raf=requestAnimationFrame(frame);resize();},
-  stop(){running=false;cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
+  stop(){running=false;musStop();cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
   setPaused(b){if(b&&G&&!G.online&&!G.done)showPause();},
-  destroy(){this.stop();if(paidOff)paidOff();if(lbOff)lbOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
-  _dbg:{get G(){return G;},CM,jbOdds,jbRoll,startJBlock,ftLine,startFT,get REF(){return REF;},cmFx,cmSay,renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,duelGems,hoops,PRO,applyArena,skipIntro,CCAM}};
+  destroy(){this.stop();if(paidOff)paidOff();if(lbOff)lbOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);document.removeEventListener('visibilitychange',visFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
+  _dbg:{MUS,musWant,get AC(){return AC;},get G(){return G;},CM,jbOdds,jbRoll,startJBlock,ftLine,startFT,get REF(){return REF;},cmFx,cmSay,renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,duelGems,hoops,PRO,applyArena,skipIntro,CCAM}};
 }
 window.SlamZone={create,HEROES};
 })();
