@@ -863,6 +863,40 @@ function vPlay(a,gen){return new Promise(async res=>{if(gen!==V.gen)return res()
     V.src.add(s);s.onended=()=>{V.src.delete(s);V.lastEnd=Date.now();res();};s.start(V.ac.currentTime+(idle?0.6:0.05));}catch(_){res();}});}
 function vStop(){V.gen++;V.src.forEach(s=>{try{s.stop();}catch(_){}});V.src.clear();}
 
+/* Vietnamese voice + foreign names: "The Running Bean", "Pasteur", "V60" read with the English voice, the rest stays Vietnamese;
+   times and prices said the Vietnamese way (8am-11pm, 60-150k) */
+const VI_NUC=new Set('a e i o u y ai ao au ay eo eu ia ie iu oa oe oi ua ue ui uo uy oai oay oeo uay uya uye uoi uou ieu yeu uyu ye uu'.split(' '));
+function viSyl(w){const x=w.toLowerCase();const m=x.match(/^(ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdghklmnprstvx])?([aeiouy]{1,3})(ch|nh|ng|[cmnpt])?$/);return !!m&&VI_NUC.has(m[2]);}
+function viNums(t){
+  const h=(n,ap)=>{n=+n;if(ap==='am')return n+' giờ sáng';if(n===12)return '12 giờ trưa';return n+' giờ '+(n<6?'chiều':'tối');};
+  t=t.replace(/\b(\d{1,2})(?::(\d{2}))?\s?(am|pm)\b/gi,(_,n,mm,ap)=>h(n,ap.toLowerCase())+(mm&&mm!=='00'?' '+(+mm):''));
+  t=t.replace(/(\d)\s?[-–]\s?(\d)/g,'$1 đến $2').replace(/(sáng|trưa|chiều|tối)\s?[-–]\s?(?=\d)/g,'$1 đến ');
+  t=t.replace(/\b(\d+(?:[.,]\d+)?)\s?k\b/gi,'$1 nghìn').replace(/\b(\d+(?:[.,]\d+)?)\s?tr\b/gi,'$1 triệu');
+  return t.replace(/(\d+)\s?(?:đ|vnđ|vnd)\b/gi,'$1 đồng');}
+function vParts(text,lang){
+  if(lang!=='vi')return[{t:text,l:lang}];
+  text=viNums(text);
+  const tok=text.match(/[\p{L}\p{N}][\p{L}\p{N}'’&+-]*|\s+|[^\s\p{L}\p{N}]+/gu)||[];
+  const ascii=s=>/^[A-Za-z0-9][A-Za-z0-9'’&+-]*$/.test(s);
+  const foreign=s=>/[A-Za-z]/.test(s)&&(/\d/.test(s)||/[fjwz]/i.test(s)||!viSyl(s.replace(/['’.&+-]/g,'')));
+  const out=[];let i=0;const push=(t,l)=>{if(!t)return;const L=out[out.length-1];if(L&&L.l===l)L.t+=t;else out.push({t,l});};
+  while(i<tok.length){
+    if(ascii(tok[i])){let j=i;const run=[];while(j<tok.length&&(ascii(tok[j])||(/^\s+$/.test(tok[j])&&j+1<tok.length&&(ascii(tok[j+1])||tok[j+1]==='&'))||(tok[j]==='&'))){run.push(tok[j]);j++;}
+      const words=run.filter(x=>ascii(x));
+      if(words.some(foreign)){
+        let a=0,b=run.length-1;const keep=x=>/^\s+$/.test(x)||x==='&';
+        while(a<=b&&(keep(run[a])||(!foreign(run[a])&&/^[a-z]/.test(run[a]))))a++;
+        while(b>=a&&(keep(run[b])||(!foreign(run[b])&&/^[a-z]/.test(run[b]))))b--;
+        push(run.slice(0,a).join(''),'vi');if(a<=b)push(' '+run.slice(a,b+1).join('').replace(/&/g,' and ')+' ','en');push(run.slice(b+1).join(''),'vi');
+      }else push(run.join(''),'vi');
+      i=j;continue;}
+    push(tok[i],'vi');i++;}
+  return out.map(p=>({t:p.t.replace(/\s+/g,' ').trim(),l:p.l})).filter(p=>p.t&&/[\p{L}\p{N}]/u.test(p.t));}
+/* trim the quiet start and end of a piece, so a sentence made of several pieces flows without gaps */
+function vTrim(a,first,last){try{const p=a.pcm,th=0.012,pad=Math.round(a.sr*0.04);let s=0,e=p.length-1;
+  if(!first)while(s<e&&Math.abs(p[s])<th)s++;if(!last)while(e>s&&Math.abs(p[e])<th)e--;
+  s=Math.max(0,s-pad);e=Math.min(p.length-1,e+pad);return(s>0||e<p.length-1)?{pcm:p.subarray(s,e+1),sr:a.sr}:a;}catch(_){return a;}}
+
 /* ---------- expressive streaming speech ---------- */
 function emo(t){const x=t.toLowerCase();
   if(/buồn|tiếc|xin lỗi|thương|lo lắng|mệt|khóc|sad|sorry|worried|tired/.test(x))return{r:.94,p:-.08};
@@ -874,8 +908,9 @@ function pickVoice(vi,male){const vs=speechSynthesis.getVoices().filter(v=>v.lan
 function SpeakQ(male,onIdle){const q={n:0,done:false,said:0,stop:false};
   q.play=Promise.resolve();q.gen=V.gen;
   q.push=t=>{const raw=t;t=speakable(t).replace(/\s+/g,' ').trim();if(!t||q.stop)return;
-    if(vOn()){const e=emo(t);const tv=String(raw).replace(/\[\[[^\]]*\]\]/g,'').replace(/[*_#`|]/g,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();const p=vSay(tv||t,vLang(t),male,e.r>1.1?1.35:e.r<1?1.12:1.25);q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};
-      q.play=q.play.then(()=>p).then(a=>{if(!q.stop&&q.gen===V.gen)return vPlay(a,q.gen);}).catch(()=>{}).then(end);return;}
+    if(vOn()){const e=emo(t);const tv=String(raw).replace(/\[\[[^\]]*\]\]/g,'').replace(/[*_#`|]/g,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();const sp=e.r>1.1?1.35:e.r<1?1.12:1.25;const parts=vParts(tv||t,vLang(t));
+      parts.forEach((pt,k)=>{const p=vSay(pt.t,pt.l,male,sp);q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};
+        q.play=q.play.then(()=>p).then(a=>{if(!q.stop&&q.gen===V.gen)return vPlay(parts.length>1?vTrim(a,k===0,k===parts.length-1):a,q.gen);}).catch(()=>{}).then(end);});return;}
     if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const vi=/[À-ỹđĐ]/.test(t)||!EN();u.lang=vi?'vi-VN':'en-US';const v=pickVoice(vi,male);if(v)u.voice=v;
     const e=emo(t);u.rate=e.r;u.pitch=Math.max(.5,Math.min(2,(male?.88:1.12)+e.p));q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};u.onend=end;u.onerror=end;speechSynthesis.speak(u);};
   q.pushAudio=p=>{if(q.stop||!p)return;q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};q.play=q.play.then(()=>p).then(a=>{if(a&&!q.stop&&q.gen===V.gen)return vPlay(a,q.gen);}).catch(()=>{}).then(end);};
@@ -1027,7 +1062,7 @@ function autoStart(){if(CLOUD_URL&&!autoStart.waited){autoStart.waited=1;return 
 
 window.addEventListener('nexus-lang',()=>{if(cur){open(cur.cid,cur.side);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},CLOUD,get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},CLOUD,vParts,vSay,vTrim,get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();
