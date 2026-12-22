@@ -7,6 +7,7 @@
 //   GROQ_KEY  (secret)  the key from console.groq.com
 //   MODEL     (text, optional) default "qwen/qwen3.8-27b"
 //   FALLBACK  (text, optional) default "openai/gpt-oss-120b", used if MODEL is refused
+//   FALLBACK2 (text, optional) default "openai/gpt-oss-20b", the third choice
 const PROJECT = 'nexus-4012e';
 const ORIGINS = ['https://thenexusvn.github.io'];
 const PER_USER_HOUR = 150; // requests per person per hour (approximate, per Worker instance)
@@ -62,7 +63,8 @@ export default {
     // then answer from what it found. If search is refused or fails, carry on with a normal answer below.
     if (q.search) {
       try {
-        const sm = env.SEARCH_MODEL || 'openai/gpt-oss-120b';
+        // each model has its own daily free quota: if the first is used up, the second searches instead
+        for (const sm of [env.SEARCH_MODEL || 'openai/gpt-oss-120b', env.FALLBACK2 || 'openai/gpt-oss-20b']) {
         const rs = await ask(sm, { stream: false, tools: [{ type: 'browser_search' }], tool_choice: 'auto', reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 2500 });
         if (rs.ok) {
           const j = await rs.json();
@@ -75,6 +77,7 @@ export default {
             return new Response(sse, { headers: { ...cors(allow), 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-altas-model': sm + '+search' } });
           }
         }
+        }
       } catch (_) {}
     }
     let used = model;
@@ -85,6 +88,11 @@ export default {
       used = env.FALLBACK || 'openai/gpt-oss-120b';
       const r2 = await ask(used, { reasoning_effort: q.think ? 'medium' : 'low', include_reasoning: false });
       r = r2.status === 400 ? await ask(used, {}) : r2;
+    }
+    if (!r.ok) { // third choice: the small GPT-OSS, again with its own separate daily quota
+      used = env.FALLBACK2 || 'openai/gpt-oss-20b';
+      const r3 = await ask(used, { reasoning_effort: q.think ? 'medium' : 'low', include_reasoning: false });
+      r = r3.status === 400 ? await ask(used, {}) : r3;
     }
     if (!r.ok) return out(allow, r.status === 429 ? 429 : 502, { error: r.status === 429 ? 'quota' : 'upstream', status: r.status, detail: (await r.text()).slice(0, 300) });
     return new Response(r.body, { headers: { ...cors(allow), 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-altas-model': used } });
