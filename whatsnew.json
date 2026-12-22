@@ -1,12 +1,5 @@
 [
  {
-  "vi": "Rim Rush: lao vào chặn bóng, phạm lỗi và ném phạt",
-  "en": "Rim Rush: run-in blocks, fouls and free throws",
-  "dvi": "Không có bóng thì bấm J để lao vào chặn. Chặn lỗi sẽ bị trọng tài thổi phạt, đối thủ được 2 quả ném phạt.",
-  "den": "Without the ball, press J to run in and block. A foul gets the referee's whistle and 2 free throws for the shooter.",
-  "at": 1797749220000
- },
- {
   "vi": "Biểu tượng mới cho các khu vực",
   "en": "New icons for the areas",
   "dvi": "CourtDraft có quả bóng rổ 3D, The 7-Vault có quyển sách, TheArena có tay cầm game.",
@@ -258,5 +251,10 @@
   "at": 1797921241425,
   "vi": "Golazo: lưới khung thành co giãn thật, sân mới đẹp hơn, nút bấm dễ hơn, ăn mừng bàn thắng, 344 thẻ cầu thủ và gói miễn phí mỗi ngày",
   "en": "Golazo: a real stretchy goal net, a better stadium, easier buttons, goal celebrations, 344 player cards and a daily free pack"
+ },
+ {
+  "at": 1797922488390,
+  "vi": "Golazo đẹp hơn: camera kiểu truyền hình, cầu thủ có mặt và áo in số, chạy mượt hơn, tháp đèn sân vận động",
+  "en": "Golazo looks better: TV-style camera, players with faces and printed kits, smoother running, stadium light towers"
  }
 ]

@@ -1316,3 +1316,10 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - Controls: 5 context buttons + sprint (`act(b,down)`, `PADL`, `padTick`, `.pad`). Attack: J pass, K shoot, L through, I lob/cross, O skill. Defend: J tackle, K switch, L slide, I block (hold; shots near you get blocked via `ball.blk`), O press (`M.pressT`). Same pad on touch.
 - Celebrations: `goal()` sets `M.cel` (spin, slide, plane, fist), `celStep`, `celPose`, close camera, confetti, crowd jiggle. Any button skips after 1.5 s.
 - Cards: fixed catalogue `CAT` (344 made-up players, 9 types incl. Rising Star, Star of the Week, Hero, Legend, Winter), `drawCat`, new `PACKS` incl. daily free pack (`save.freeDay`), walk-out reveal for 82+ cards, album screen `album()`.
+
+## Golazo graphics pass (22 Dec 2026, `football.js?v=20261222fb4`)
+- Owner again asked for a 1:1 copy of a commercial football app, graphics first. Kept it original; improved genre-generic visuals only.
+- TV camera: lower and closer (H 11.5, D 19.5) with ball lead; option `save.cam` 'tv' / 'wide' in Match settings.
+- Players: `faceMat` (face drawn on the head texture, front of a sphere is u=.25), `shirtMat` (printed kit with side stripes, collar, number front and back; front of a cylinder is u=0), ears, MeshStandardMaterial on desktop (`HQ`).
+- Smoother run: body bob, lean with speed, sprint arm swing, idle breathing.
+- Grass blade strokes, standard material pitch on desktop, 4 corner floodlight towers.
