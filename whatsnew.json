@@ -1,12 +1,5 @@
 [
  {
-  "at": 1797751758967,
-  "vi": "Mục Có gì mới: mỗi cập nhật hiện đúng 24 giờ",
-  "en": "What's new: each update shows for exactly 24 hours",
-  "dvi": "Cập nhật đăng lúc mấy giờ thì đúng giờ đó hôm sau mới mất.",
-  "den": "An update posted at a given time disappears at that same time the next day."
- },
- {
   "at": 1797752955054,
   "vi": "The 7-Vault có 2 trợ lý AI: Altas gia sư IB và Lumi bạn thân tạo ảnh, video, gọi nói chuyện",
   "en": "The 7-Vault now has 2 AI assistants: Altas the IB tutor and Lumi, a fun friend who makes images, videos and takes voice calls"
@@ -240,5 +233,10 @@
   "at": 1797924203230,
   "vi": "Golazo: 8 sân vận động mới, cảnh ra sân từ đường hầm và bắt tay trước trận, tên in sau lưng áo",
   "en": "Golazo: 8 new stadiums, a tunnel walk-out and handshake before kick-off, names on the back of shirts"
+ },
+ {
+  "at": 1797924644522,
+  "vi": "Đã gỡ game bóng đá Golazo khỏi TheArena",
+  "en": "Removed the Golazo football game from TheArena"
  }
 ]

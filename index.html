@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261222072323">
+<meta name="nexus-build" content="20261222073044">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -1045,16 +1045,6 @@ return{t,setLang,get lang(){return lang;},D};
       <p class="lede">Game chạy ngay trên trình duyệt. Chơi đơn với bot, không cần chờ ai vào phòng. Skin là tuỳ chọn.</p>
     </div>
     <div class="card feature">
-      <canvas width="760" height="428" data-art="striker" aria-label="Ảnh bìa Golazo"></canvas>
-      <div class="info">
-        <span class="chip chip-lime" style="justify-self:start">Mới · Bóng đá 3D</span>
-        <h2>Golazo</h2>
-        <p class="muted">Bóng đá 3D 11 đấu 11. Sưu tầm thẻ cầu thủ, xếp đội hình 4-3-3, đá Giải Nexus với 8 câu lạc bộ, mở gói, huấn luyện cầu thủ và đá sự kiện Cúp Mùa Đông. Chơi được trên điện thoại và máy tính.</p>
-        <p class="rec none" id="nsRec">Chưa chơi trận nào</p>
-        <button class="btn btn-lime" style="justify-self:start" data-striker>Ra sân</button>
-      </div>
-    </div>
-    <div class="card feature">
       <canvas width="760" height="428" data-art="hoops" aria-label="Ảnh bìa Rim Rush"></canvas>
       <div class="info">
         <span class="chip chip-lime" style="justify-self:start">Mới · Bóng rổ 3D</span>
@@ -1409,12 +1399,6 @@ return{t,setLang,get lang(){return lang;},D};
   <div id="lzHud" style="position:absolute;inset:0;pointer-events:none"></div>
   <div style="position:absolute;left:14px;top:14px;z-index:9;display:flex;gap:8px"><button class="btn btn-ghost btn-sm" id="lzClose">Thoát</button></div>
   <p class="small" id="lzStatus" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--lime);font:600 16px Inter,sans-serif" aria-live="polite"></p>
-</div>
-<div class="city" id="ns" hidden role="dialog" aria-modal="true" aria-label="Golazo">
-  <div id="nsView" style="position:absolute;inset:0"></div>
-  <div id="nsHud" style="position:absolute;inset:0;pointer-events:none"></div>
-  <div style="position:absolute;left:14px;top:14px;z-index:9;display:flex;gap:8px"><button class="btn btn-ghost btn-sm" id="nsClose">Thoát</button></div>
-  <p class="small" id="nsStatus" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--lime);font:600 16px Inter,sans-serif" aria-live="polite"></p>
 </div>
 <div class="city" id="sz" hidden role="dialog" aria-modal="true" aria-label="Rim Rush">
   <div id="szView" style="position:absolute;inset:0"></div>
@@ -3365,25 +3349,6 @@ $('#lzClose').addEventListener('click',close);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!wrap.hidden&&!document.pointerLockElement)close();});
 window.addEventListener('hashchange',close);
 window.NexusLastZone={open,close,get game(){return game;}};
-})();
-/* ===== GOLAZO (football, code name Nexus Striker) launcher, 21 Dec 2026: loads three.js + football.js on demand ===== */
-(function(){
-const $=s=>document.querySelector(s);const wrap=$('#ns');let game=null,loading=false;
-function recText(sv){const r=$('#nsRec');if(r&&sv&&sv.st&&sv.st.g){r.textContent=(window.NexusI18n&&NexusI18n.lang==='en')?`${sv.st.g} matches · ${sv.st.w} wins · ${sv.st.gf} goals`:`${sv.st.g} trận · ${sv.st.w} trận thắng · ${sv.st.gf} bàn thắng`;r.classList.remove('none');}}
-try{recText(JSON.parse(localStorage.getItem('nexus-striker-save')||'null'));}catch(_){}
-function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusStriker)await load('football.js?v=20261222fb5');}
-async function open(){if(window.NexusCity)window.NexusCity.close();if(window.NexusMobaUI)window.NexusMobaUI.close();if(window.NexusLastZone)window.NexusLastZone.close();if(window.NexusSlam)window.NexusSlam.close();wrap.hidden=false;if(game){game.start();return;}if(loading)return;loading=true;$('#nsStatus').textContent='Đang dựng sân bóng, chờ vài giây...';
-  try{await ensure();}catch(_){$('#nsStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;return;}
-  await new Promise(r=>setTimeout(r,40));
-  try{const u=window.NexusData&&window.NexusData.user;game=window.NexusStriker.create({view:$('#nsView'),hudRoot:$('#nsHud'),mobile:matchMedia('(pointer:coarse)').matches,playerName:u&&!u.anon?u.name:'',onSave:sv=>recText(sv)});}
-  catch(e){console.error(e);$('#nsStatus').textContent='Trình duyệt này chưa chạy được đồ hoạ 3D (WebGL). Thử Chrome, Edge hoặc Safari bản mới.';loading=false;return;}
-  loading=false;$('#nsStatus').textContent='';game.start();}
-function close(){if(wrap.hidden)return;wrap.hidden=true;if(game)game.stop();}
-document.addEventListener('click',e=>{if(e.target.closest('[data-striker]'))open();});
-$('#nsClose').addEventListener('click',close);
-window.addEventListener('hashchange',close);
-window.NexusStrikerUI={open,close,get game(){return game;}};
 })();
 /* ===== RIM RUSH (basketball) launcher: loads three.js + hoops.js on demand ===== */
 (function(){
