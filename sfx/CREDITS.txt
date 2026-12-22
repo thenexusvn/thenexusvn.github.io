@@ -1,3 +1,11 @@
 Rim Rush real sounds (CC0 / public domain, from freesound.org), trimmed, filtered and normalised for the game.
 swish.mp3  "Basketball Swish" by vhschool2019                                  https://freesound.org/s/716930/
 rim.mp3    "hit - metallic - basketball hoop pipe 01.wav" by Anthousai (high-passed, shortened)  https://freesound.org/s/406490/
+crowd.mp3  crowd reactions, all CC0, cut, layered, given a hall echo and levelled:
+  roar   829453 (Sound Of Sankt Pauli), 678541 + 678546 (mglennsound, recorded for a basketball game)
+  cheer  678541, 678546 (mglennsound), 412162 "Scored Basket at a Basketball Game" (phillyfan972)
+  boo    764142 (ShangusBurger), 678539 (mglennsound), 324893 (deleted_user_2104797)
+  ooh    324897, 324898 (deleted_user_2104797)
+  aww    870631 (CHallSmith), 619007 (mrrap4food), 764219 (ShangusBurger), 324897
+  bed    506719 "happy crowd at interval"
+  (each number: https://freesound.org/s/<number>/)

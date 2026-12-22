@@ -1,15 +1,5 @@
 [
  {
-  "at": 1797776578040,
-  "vi": "Altas không còn lặp lại một câu trả lời, gọi điện tự nhiên hơn",
-  "en": "Altas no longer repeats the same reply; calls feel more natural"
- },
- {
-  "at": 1797777261468,
-  "vi": "Gọi Altas: không còn bị cụt giữa câu, trả lời nhanh hơn",
-  "en": "Altas calls: no more cut-off sentences, faster replies"
- },
- {
   "at": 1797814128847,
   "vi": "Altas tự chạy chậm lại khi máy bắt đầu giật, để máy luôn mượt",
   "en": "Altas slows itself down when the computer starts to stutter, so it stays smooth"
@@ -168,5 +158,10 @@
   "at": 1797948763692,
   "vi": "Rim Rush: xoá các kỷ lục ném 3 cũ trên 20 điểm, vì có từ trước khi phần thi khó hơn",
   "en": "Rim Rush: old 3-point records above 20 are cleared, they came from before the contest got harder"
+ },
+ {
+  "at": 1797951277094,
+  "vi": "Rim Rush: khán giả biết hò reo khi ghi bàn, la ó khi có lỗi, im lặng lúc ném phạt. Bình luận viên có thêm 50 câu mới.",
+  "en": "Rim Rush: the crowd now cheers baskets, boos fouls and goes quiet for free throws. The commentator has 50 new lines."
  }
 ]

@@ -1364,3 +1364,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Owner: scores above 20 come from before the harder contest (16 Dec), remove them and keep the latest round. On 22 Dec only the owner's row (25) was above 20; their latest round was 15. The game does not store past rounds.
 - `loadSave`: once per device (`SAVE.r3v`), `best3` > 20 becomes 0; the account's record then comes back from the leaderboard (`lbSync` on game start and sign-in).
 - Leaderboard: `lbOld` = `k3` > 20 posted before `R3CUT` (22 Dec 2026 15:00 UTC). Everyone sees it as `R3OLD` (15), and the row itself is rewritten when its owner opens Rim Rush signed in (`lbLoad`, `lbSubmit`). New scores above 20 count as normal.
+
+## Rim Rush: live crowd and 50 new commentator lines (22 Dec 2026, `?v=20261222cr1`)
+- Owner: fans should cheer and scream on baskets, be unhappy about fouls, go quiet at tense moments; 50 more commentator lines.
+- `sfx/crowd.mp3` (real CC0 recordings, sources in `sfx/CREDITS.txt`), index `CWI` {roar, cheer, boo, ooh, aww, bed}. State `CRD` (not `CW`, that is the court width). Sound part (`cwLoad/cwPlay/cwCut/cwStop`) sits before the styles block; match part (`cwFx`, `cwTick`) sits before COMMENTATOR, inside `create`.
+- `cwFx(kind,p)` runs in `fx()` right after `cmFx`, on host and online guests. The crowd backs the local player's team (online: each player hears their own fans); contests are neutral. During that call `SFX.cheer/ooh` stay silent and `crowd.cheer` is scaled by `CRD.k` (fans jump less when the other team scores). If the file is not loaded the old synth sounds play.
+- `cwTick` sets the murmur (`bed`): louder in the last 30 s of a close game, hush on big shots (`CRD.hush`), low after a three or dunk by the visitors (`CRD.low`), near silence on our free throws, boos during theirs, walk-out roar or boos. Everything drops while the commentator talks.
+- Commentator: 50 new lines in `sfx/cm/gen2.mp3` (`CMI.gen2`), same Chatterbox voice cloned from gen.mp3. `cmClip('gen',key)` treats gen and gen2 as one pool. New keys: `foul`, `ftset`, `ftin`, `ftno`, `hush`.
+- `_dbg` gained `fx, CRD, cwFx, cwPlay, cwTick, CWI`.
