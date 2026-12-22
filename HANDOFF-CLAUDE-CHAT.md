@@ -1332,3 +1332,12 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 
 ## 22 Dec 2026: Golazo removed
 The owner decided the football game was not a good fit and asked to remove it from the site. Removed `football.js` and `dev/football.js`, the Golazo card in TheArena, the `#ns` overlay and the `NexusStrikerUI` launcher (in both index.html and dev/index.html). Other launchers still guard `if(window.NexusStrikerUI)`, which is now always false. The cover-art branch `k==='striker'` and a few dictionary entries are left as harmless dead code. The old save key `nexus-striker-save` may still sit in players' browsers; nothing reads it. To bring the game back, restore from commit 877a7ed.
+
+## Rim Rush: online 3-point duel (22 Dec 2026, `?v=20261222duel2`)
+- Owner: a new ring in the online lobby for exactly two players; one shoots the 3-point contest while the other watches from a wide view, then swap, handshake, more diamonds for the higher score, record goes on the contest leaderboard, with commentary.
+- Lobby: `RINGS` has a 4th ring (n:4, pink), `ringNeed`, `ringName`. `createMatch` writes `mode:1, duel:1`; `joinMatch` starts `beginMatch({mode:'3pt', duel:{}, …})` + `duelInit`.
+- Block `ONLINE 3-POINT DUEL` (before the main loop): phases intro (normal tunnel walk-out) → `dready` → `live` → `dshow` → again for player 2 → `over` (normal `cineOutro` handshake) → `duelEnd`. All timed on `netNow()`.
+- `G.host` = "I am the current shooter": the shooter's device runs ball, clock and score, and writes `/gs` (extra fields dn turn, dr rack, db ball, dh hits "1011…"). Turn results in `lz/m/{mid}/d/{0|1}` {s,t,ff?}; `x/{sid}`=1 when a player quits (onDisconnect). Silent for 20 s = left. If the opponent leaves you still get your turn and win.
+- Team 1 shoots at the other basket (`rackBuild(-1)` mirrors the racks). Watcher: `duelCam` (C = side view), `duelHud` (25 balls, score to beat), `D.slide` shows rack changes as a run. Commentary `duelCm`, new fx kinds `c3make`, `c3money`, `dlead`, `dtie`.
+- Diamonds `duelGems`: win 100 + 2/point, tie or opponent left 60 + 2/point (a win after they leave still pays this), loss 30 + 1/point, +60 new record. The record is saved and posted when your own turn ends (`duelRecord`).
+- Tested with a fake two-page database (full match, quit, dropped shooter, silent player, tie, phone size) and once on the real database on /dev/.

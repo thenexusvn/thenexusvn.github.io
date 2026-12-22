@@ -1,10 +1,5 @@
 [
  {
-  "at": 1797752955054,
-  "vi": "The 7-Vault có 2 trợ lý AI: Altas gia sư IB và Lumi bạn thân tạo ảnh, video, gọi nói chuyện",
-  "en": "The 7-Vault now has 2 AI assistants: Altas the IB tutor and Lumi, a fun friend who makes images, videos and takes voice calls"
- },
- {
   "at": 1797759117629,
   "vi": "The 7-Vault: Altas và Lumi giờ chạy ngay trên máy bạn, miễn phí, tin nhắn không gửi đi đâu",
   "en": "The 7-Vault: Altas and Lumi now run right on your device, free, and your messages stay private"
@@ -238,5 +233,10 @@
   "at": 1797924644522,
   "vi": "Đã gỡ game bóng đá Golazo khỏi TheArena",
   "en": "Removed the Golazo football game from TheArena"
+ },
+ {
+  "at": 1797929927938,
+  "vi": "Rim Rush: thi ném 3 điểm online 1v1, vào vòng tròn hồng ở sảnh online",
+  "en": "Rim Rush: online 3-point duel for two players, step into the pink ring in the online lobby"
  }
 ]
