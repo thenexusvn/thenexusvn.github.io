@@ -248,5 +248,10 @@
   "at": 1797910824301,
   "vi": "Giọng tiếng Việt của Altas đọc tên nước ngoài theo kiểu người Việt, không đổi giọng",
   "en": "Altas's Vietnamese voice says foreign names the Vietnamese way, without switching voices"
+ },
+ {
+  "at": 1797913346046,
+  "vi": "Altas: chọn phiên bản Altas 1.0 đến 5.0, mỗi bản có lượt riêng",
+  "en": "Altas: pick Altas 1.0 to 5.0, each with its own allowance"
  }
 ]

@@ -1300,3 +1300,8 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - Worker: third fallback `openai/gpt-oss-20b` (env FALLBACK2) for normal answers and for web search (after gpt-oss-120b). Free plan is ~100 requests/200K tokens per day per model now, so 3 models ≈ 300/day. PER_USER_HOUR stays 150 (Sam's call).
 - Worker: PER_USER_HOUR 30.
 - Worker: 4th fallback Gemma 4 26B on Workers AI (`env.AI.run('@cf/google/gemma-4-26b-a4b-it')`, non-streaming → one SSE chunk), only if the binding AI exists. Free 10,000 neurons/day.
+
+## Altas versions 1.0-5.0 (b1, 22 Dec 2026)
+- Picker (`setupCard`) now lists `BRAINS`: a5 Qwen 3.8 27B, a4 GPT-OSS 120B (+search), a3 GPT-OSS 20B (+search), a2 Gemma 4 26B (Cloudflare, Wikipedia lookups via `webOn()`), a1 on-device (the old size tiers show under it). Stored in `nexus-ai-brain`; `brainOf()`, `brainLabel()`.
+- No silent switching: `cloudOn()` = chosen version is online + signed in. `cloudAsk` sends `brain`. On a long 429, `cloudFail` sets `CLOUD.block[k]` and `ask` answers with `limitText()` (wait N min or switch). Those notices have `m.lim` and stay out of `history()`.
+- Worker: per-person 30/hour per version (`uid:brain:hour`), each version uses only its own model; search: a4→120B, a3→20B, a5→120B then 20B, a2 none. Errors return `retry` seconds (hour, or 00:00 UTC for Gemma). Old pages (no `brain`) keep the old chain. Sam must paste the new worker.js.
