@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261222045656">
+<meta name="nexus-build" content="20261222063401">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -3372,7 +3372,7 @@ const $=s=>document.querySelector(s);const wrap=$('#ns');let game=null,loading=f
 function recText(sv){const r=$('#nsRec');if(r&&sv&&sv.st&&sv.st.g){r.textContent=(window.NexusI18n&&NexusI18n.lang==='en')?`${sv.st.g} matches · ${sv.st.w} wins · ${sv.st.gf} goals`:`${sv.st.g} trận · ${sv.st.w} trận thắng · ${sv.st.gf} bàn thắng`;r.classList.remove('none');}}
 try{recText(JSON.parse(localStorage.getItem('nexus-striker-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusStriker)await load('football.js?v=20261221fb2');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusStriker)await load('football.js?v=20261222fb3');}
 async function open(){if(window.NexusCity)window.NexusCity.close();if(window.NexusMobaUI)window.NexusMobaUI.close();if(window.NexusLastZone)window.NexusLastZone.close();if(window.NexusSlam)window.NexusSlam.close();wrap.hidden=false;if(game){game.start();return;}if(loading)return;loading=true;$('#nsStatus').textContent='Đang dựng sân bóng, chờ vài giây...';
   try{await ensure();}catch(_){$('#nsStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;return;}
   await new Promise(r=>setTimeout(r,40));

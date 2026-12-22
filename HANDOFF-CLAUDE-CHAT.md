@@ -1307,3 +1307,12 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - Worker: per-person 30/hour per version (`uid:brain:hour`), each version uses only its own model; search: a4→120B, a3→20B, a5→120B then 20B, a2 none. Errors return `retry` seconds (hour, or 00:00 UTC for Gemma). Old pages (no `brain`) keep the old chain. Sam must paste the new worker.js.
 - Gemma (a2): sends chat_template_kwargs.enable_thinking=false unless think (it took 10-14 s thinking for 'hi'); retries plain if refused.
 - b2: ask() retries a 429 up to 3 times when the wait is ≤60 s (status "Altas đang đợi lượt"), other errors only once; `CLOUD.log` keeps the last 20 failures. Worker Gemma: max_tokens +1500, tries enable_thinking/reasoning_effort, strips thought tags, and reports finish_reason/usage when empty.
+
+## Golazo big update (22 Dec 2026, `football.js?v=20261222fb3`)
+- Owner asked for an exact copy of a commercial football app again. Kept Golazo original (own names, card shapes, UI) and added the asked-for features.
+- Goal net: cloth of knots (`buildGoal`, `NETS`, `netHit` pushes knots with the ball in sub-steps and pulls the ball back, `netSim` springs + stretch limit, `netDraw`). Bulges about 0.6 m on a hard shot. `netSnd` sound.
+- Stadium: two sloped crowd tiers per side (`tier`, `standSide`), LED band, roof light strip, corner flags, sky gradient, ACES tone mapping, sun shadows on desktop (`HQ`, follows the camera). Phones keep blob shadows.
+- Players: rounded limbs with knees and elbows, shirt numbers (`buildPlayer(card,kit,num)`), kick swing (`kickA`), block stance, skill spin.
+- Controls: 5 context buttons + sprint (`act(b,down)`, `PADL`, `padTick`, `.pad`). Attack: J pass, K shoot, L through, I lob/cross, O skill. Defend: J tackle, K switch, L slide, I block (hold; shots near you get blocked via `ball.blk`), O press (`M.pressT`). Same pad on touch.
+- Celebrations: `goal()` sets `M.cel` (spin, slide, plane, fist), `celStep`, `celPose`, close camera, confetti, crowd jiggle. Any button skips after 1.5 s.
+- Cards: fixed catalogue `CAT` (344 made-up players, 9 types incl. Rising Star, Star of the Week, Hero, Legend, Winter), `drawCat`, new `PACKS` incl. daily free pack (`save.freeDay`), walk-out reveal for 82+ cards, album screen `album()`.
