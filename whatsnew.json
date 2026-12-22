@@ -228,5 +228,10 @@
   "at": 1797858103735,
   "vi": "Sửa lỗi Altas báo lỗi khi hỏi về địa điểm, tin tức",
   "en": "Fixed Altas erroring on place and news questions"
+ },
+ {
+  "at": 1797909467020,
+  "vi": "Altas Online tìm trên cả mạng, không chỉ Wikipedia, và nói rõ khi không chắc",
+  "en": "Altas Online searches the whole web, not only Wikipedia, and says when it is not sure"
  }
 ]

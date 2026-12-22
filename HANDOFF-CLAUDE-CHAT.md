@@ -1290,3 +1290,7 @@ Measured on the owner's Mac (built-in browser, Balanced 2B): 20–23 tok/s, page
 - r10: cut-off filter widened: any assistant reply under 60 chars with no ending punctuation/emoji.
 - r11: call replies cut to "Em"/"Chào" came from the circle tap (the hint says tap when done talking; a late tap landed in think/speak and set `cur.abort`, which stops the cloud stream after its first word). The tap now only stops the voice and listens again; the text always finishes. `think()` waits for a cloud reply instead of aborting it; after `ask`, `if(q.stop)return` so a stopped reply is not read out. Simulated a call with fake SpeechRecognition and taps every 0.5 s: full replies.
 - r12: fixed TDZ bug from r5 (`const wiki=...wiki0` shadowing inside lookup) → renamed to `wk`. It broke every question that reached a Wikipedia lookup.
+
+## Altas Online web search s1 (22/12)
+- Worker: if the request has `search:true`, it first asks `openai/gpt-oss-120b` with Groq's built-in `tools:[{type:'browser_search'}]` (non-streaming), returns the answer as one SSE chunk plus `altas_sources` (from `executed_tools[].search_results.results`), header `x-altas-model: …+search`. Any failure → normal answer path. Needs redeploy by Sam.
+- vault-ai.js: `lookup()` with `cloudOn()` sets `lookup.search=true` for facts/places/people/news (instead of Wikipedia) and shows "Altas đang tìm trên mạng..."; `cloudAsk` reads `altas_sources` into `CLOUD.srcs` → `ask.srcs` (shown as sources). Cloud prompts now say: answer precisely from search, say plainly when unsure.

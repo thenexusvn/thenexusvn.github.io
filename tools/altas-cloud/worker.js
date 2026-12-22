@@ -58,6 +58,25 @@ export default {
     const model = env.MODEL || 'qwen/qwen3.8-27b';
     // Chat and calls answer straight away (no hidden thinking, which used to eat the whole reply budget);
     // homework (think) lets the model reason first, hidden, with extra room for it.
+    // Questions about facts, places, people or news: let GPT-OSS search the web itself (Groq's built-in browser search),
+    // then answer from what it found. If search is refused or fails, carry on with a normal answer below.
+    if (q.search) {
+      try {
+        const sm = env.SEARCH_MODEL || 'openai/gpt-oss-120b';
+        const rs = await ask(sm, { stream: false, tools: [{ type: 'browser_search' }], tool_choice: 'auto', reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 2500 });
+        if (rs.ok) {
+          const j = await rs.json();
+          const m = j.choices && j.choices[0] && j.choices[0].message || {};
+          const text = String(m.content || '').trim();
+          if (text) {
+            const srcs = [];
+            for (const t of (m.executed_tools || [])) for (const x of ((t.search_results && t.search_results.results) || [])) if (x.url && srcs.length < 6) srcs.push({ t: String(x.title || x.url).slice(0, 120), u: x.url });
+            const sse = 'data: ' + JSON.stringify({ choices: [{ delta: { content: text } }], altas_sources: srcs }) + '\n\ndata: [DONE]\n\n';
+            return new Response(sse, { headers: { ...cors(allow), 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-altas-model': sm + '+search' } });
+          }
+        }
+      } catch (_) {}
+    }
     let used = model;
     let r = await ask(model, { reasoning_effort: q.think ? 'default' : 'none', reasoning_format: 'hidden' });
     if (r.status === 400) r = await ask(model, { reasoning_format: 'hidden' });

@@ -43,9 +43,9 @@ function sysPrompt(bot,voice,prog,study){const base=sysPrompt0(bot,voice,prog,st
   /* Altas Online: the big brain handles richer guidance well (the small on-device brains did not), so give it more */
   if(!(typeof cloudOn==='function'&&cloudOn()))return base;
   if(study)return base+`
-You are an excellent IB teacher. Go straight to the work: no greeting, no self-introduction. Give the final answer clearly, then explain the steps simply so a student really understands, and check the result. For essays or IB tasks, give concrete, specific feedback and examples. Keep it as short as the question allows.`;
+You are an excellent IB teacher. Go straight to the work: no greeting, no self-introduction. Give the final answer clearly, then explain the steps simply so a student really understands, and check the result. For essays or IB tasks, give concrete, specific feedback and examples. Keep it as short as the question allows. If you are not sure, say so plainly instead of guessing.`;
   return base+`
-Be genuinely smart and fun: give real, accurate, useful answers; when joking, tell jokes that actually land (wordplay, school life, relatable Gen Z humour, natural Vietnamese slang when chatting in Vietnamese). Sound like a real Vietnamese teen friend, not a robot or a textbook. Longer answers are fine when the question needs it.`;
+Be genuinely smart and fun: give real, accurate, useful answers; when joking, tell jokes that actually land (wordplay, school life, relatable Gen Z humour, natural Vietnamese slang when chatting in Vietnamese). Sound like a real Vietnamese teen friend, not a robot or a textbook. Longer answers are fine when the question needs it. When you searched the web, answer fully and precisely from what you found (names, addresses, dates, numbers). If you are not sure or could not find it, say so plainly instead of guessing.`;
 }
 function sysPrompt0(bot,voice,prog,study){
   const lang=EN()?'English':'Vietnamese';
@@ -668,11 +668,13 @@ async function weather(city){
   const days=(w.daily&&w.daily.time||[]).map((t,i)=>`${t}: ${d(w.daily.weather_code[i])}, ${Math.round(w.daily.temperature_2m_min[i])}–${Math.round(w.daily.temperature_2m_max[i])}°C, rain chance ${w.daily.precipitation_probability_max[i]}%`).join('; ');
   return{title:(EN()?'Weather in ':'Thời tiết ')+p.name,url:'https://open-meteo.com/',text:`${p.name}, ${p.country||''}. Now: ${d(w.current.weather_code)}, ${Math.round(w.current.temperature_2m)}°C (feels ${Math.round(w.current.apparent_temperature)}°C), humidity ${w.current.relative_humidity_2m}%, wind ${Math.round(w.current.wind_speed_10m)} km/h. Next days: ${days}.`};
 }
-async function lookup(text,onStatus){
+async function lookup(text,onStatus){lookup.search=false;
   if(store.get('lookup')===0||!navigator.onLine)return[];
   const term0=termOf(text);const pl=term0&&!WXQ.test(text)?{}:await plan(text);const out=[];
   if(pl.weather){onStatus&&onStatus(T('Altas đang xem thời tiết...','Altas is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
   /* Altas Online already knows general facts (YouTube, countries, people...): only look up recent things, so answers come right away */
+  /* Altas Online searches the whole web (many sites, not only Wikipedia) on the relay, for facts, places, people and news */
+  if(cloudOn()&&(pl.wiki||termOf(text)||/mới nhất|gần đây|hiện nay|tin tức|quán|nhà hàng|ở đâu|địa chỉ|giá|bao nhiêu tiền|\b(latest|news|where|price|address|restaurant|cafe)\b/i.test(text))){lookup.search=true;onStatus&&onStatus(T('Altas đang tìm trên mạng...','Altas is searching the web...'));return out;}
   if(cloudOn()&&!/mới nhất|gần đây|hiện nay|hiện tại|bây giờ|năm nay|tin tức|vừa (mới|rồi)|20(2[4-9]|3\d)|\b(latest|recent|current|currently|now|news|this year)\b/i.test(text))return out;
   const wk=q=>Promise.race([wiki(q),new Promise(r=>setTimeout(()=>r(null),3500))]);
   const term=termOf(text);let got=!!term&&KB.some(([re])=>re.test(term));
@@ -695,7 +697,7 @@ async function cloudAsk(msgs,opt,onDelta){
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',got=false;
   for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
     while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')return got;
-      try{const j=JSON.parse(d);const c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){got=true;if(onDelta(c)===false){ctl.abort();return got;}}}catch(_){}}}
+      try{const j=JSON.parse(d);if(j.altas_sources)CLOUD.srcs=j.altas_sources;const c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){got=true;if(onDelta(c)===false){ctl.abort();return got;}}}catch(_){}}}
   return got;}
 /* how long to wait after a "too many" answer: a per-minute limit clears in seconds, a daily one does not */
 function cloudWait(e){const d=String(e&&e.detail||'');if(/user-limit/.test(d))return 3600e3-Date.now()%3600e3;
@@ -743,14 +745,14 @@ async function ask(onText,voice,onStatus){
   const keep0=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu0);
   const cl0=x=>{x=noThink(x);return keep0?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
   if(useCloud){let acc='';const live=cur.data.msgs[cur.data.msgs.length-1];
-    const cm=msgs.map(m=>({role:m.role,content:m.role==='assistant'?String(m.content).replace(/<think>[\s\S]*?<\/think>\s*/,''):m.content}));
-    try{await cloudAsk(cm,{think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;if(loopy(acc)){acc=unloop(acc);onText(cl0(acc));return false;}onText(cl0(acc));if(cur&&cur.abort)return false;});
-      if(live&&live.r==='a')live.raw=acc;if(acc.trim()||(cur&&cur.abort))return cl0(acc);const e0=new Error('empty');e0.status=204;throw e0;}
+    CLOUD.srcs=[];const cm=msgs.map(m=>({role:m.role,content:m.role==='assistant'?String(m.content).replace(/<think>[\s\S]*?<\/think>\s*/,''):m.content}));
+    try{await cloudAsk(cm,{search:!!lookup.search&&!tut,think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;if(loopy(acc)){acc=unloop(acc);onText(cl0(acc));return false;}onText(cl0(acc));if(cur&&cur.abort)return false;});
+      if(live&&live.r==='a')live.raw=acc;if(CLOUD.srcs&&CLOUD.srcs.length)ask.srcs=CLOUD.srcs;if(acc.trim()||(cur&&cur.abort))return cl0(acc);const e0=new Error('empty');e0.status=204;throw e0;}
     catch(e){if(cur&&cur.abort)return cl0(acc);cloudFail(e);if(acc.trim())return cl0(acc);
       /* a per-minute limit: wait a few seconds and ask the big brain again, rather than loading the slow on-device one */
       for(let k=0;k<3&&!acc.trim()&&CLOUD.until-Date.now()<=25e3&&signedIn();k++){onStatus&&onStatus(T('Altas đang nghĩ...','Altas is thinking...'));
         await new Promise(r=>setTimeout(r,Math.max(800,CLOUD.until-Date.now())));if(cur&&cur.abort)return cl0(acc);CLOUD.until=0;
-        try{await cloudAsk(cm,{think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;onText(cl0(acc));if(cur&&cur.abort)return false;});if(acc.trim())return cl0(acc);}
+        try{await cloudAsk(cm,{search:!!lookup.search&&!tut,think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;onText(cl0(acc));if(cur&&cur.abort)return false;});if(acc.trim())return cl0(acc);}
         catch(e2){if(cur&&cur.abort)return cl0(acc);cloudFail(e2);if(acc.trim())return cl0(acc);}}}
     if(!(await startEngine()))throw new Error('nogpu');}
   const eng=E.eng;
