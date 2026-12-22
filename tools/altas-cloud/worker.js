@@ -77,14 +77,20 @@ export default {
     // Google's Gemma 4 26B on Cloudflare's own Workers AI (free daily allowance of its own, resets 00:00 UTC). Needs the binding named AI.
     const askGemma = async () => {
       if (!env.AI) return { err: 'no-ai-binding' };
-      try {
-        // Gemma 4 thinks first by default (10+ s even for "hi"): ask it to answer straight away, unless it is homework
-        const g0 = { messages, max_tokens: base.max_completion_tokens, temperature: base.temperature };
-        let res;
-        try { res = await env.AI.run(GEMMA, { ...g0, chat_template_kwargs: { enable_thinking: !!q.think } }); } catch (_) { res = await env.AI.run(GEMMA, g0); }
-        const text = String((res && (res.response ?? (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content))) || '').trim();
-        return text ? { text } : { err: 'empty' };
-      } catch (e) { return { err: String(e && e.message || e).slice(0, 200) }; }
+      // Gemma 4 can think first, and its thinking counts against max_tokens: ask it not to, and leave room in case it still does
+      const g0 = { messages, max_tokens: base.max_completion_tokens + 1500, temperature: base.temperature };
+      const pick = res => String((res && (res.response ?? (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content))) || '')
+        .replace(/<\|?channel\|?>thought[\s\S]*?<\|?channel\|?>/g, '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+      let res, last = '';
+      for (const extra of [{ chat_template_kwargs: { enable_thinking: !!q.think }, reasoning_effort: q.think ? 'medium' : 'low' }, { chat_template_kwargs: { enable_thinking: !!q.think } }, {}]) {
+        try { res = await env.AI.run(GEMMA, { ...g0, ...extra }); } catch (e) { last = String(e && e.message || e).slice(0, 200); if (/daily|allocation|neuron|4006/i.test(last)) break; continue; }
+        const text = pick(res);
+        if (text) return { text };
+        const c = res && res.choices && res.choices[0];
+        last = 'empty ' + JSON.stringify({ fin: c && c.finish_reason, keys: Object.keys((c && c.message) || res || {}), usage: res && res.usage }).slice(0, 220);
+        break;
+      }
+      return { err: last || 'empty' };
     };
     const gemmaFail = g => /daily|allocation|neuron|limit|quota|4006/i.test(g.err)
       ? out(allow, 429, { error: 'quota', retry: Math.ceil((86400e3 - Date.now() % 86400e3) / 1000), brain, detail: 'gemma per day: ' + g.err })

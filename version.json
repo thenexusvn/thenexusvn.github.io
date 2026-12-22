@@ -1,1 +1,1 @@
-{"build": "20261222042226", "note": "Altas: chọn phiên bản Altas 1.0 đến 5.0, mỗi bản có lượt riêng", "note_en": "Altas: pick Altas 1.0 to 5.0, each with its own allowance"}
+{"build": "20261222045656", "note": "Altas: đợi lượt ngắn thay vì báo lỗi", "note_en": "Altas: waits out short limits instead of erroring"}

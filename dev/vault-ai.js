@@ -715,7 +715,7 @@ const aiReady=()=>E.state==='ready'||cloudOn();
 async function cloudAsk(msgs,opt,onDelta){
   const tok=await firebase.auth().currentUser.getIdToken();const ctl=new AbortController();CLOUD.ctl=ctl;
   const r=await fetch(CLOUD_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({messages:msgs,...opt}),signal:ctl.signal});
-  if(!r.ok){const e=new Error('cloud '+r.status);e.status=r.status;try{e.detail=(await r.text()).slice(0,300);}catch(_){}CLOUD.last={st:r.status,d:e.detail,at:Date.now()};throw e;}CLOUD.last={st:200,model:r.headers.get('x-altas-model'),at:Date.now()};
+  if(!r.ok){const e=new Error('cloud '+r.status);e.status=r.status;try{e.detail=(await r.text()).slice(0,300);}catch(_){}CLOUD.last={st:r.status,d:e.detail,at:Date.now()};(CLOUD.log=CLOUD.log||[]).push({b:opt.brain,...CLOUD.last});if(CLOUD.log.length>20)CLOUD.log.shift();throw e;}CLOUD.last={st:200,model:r.headers.get('x-altas-model'),at:Date.now()};
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',got=false;
   for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
     while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')return got;
@@ -775,7 +775,7 @@ async function ask(onText,voice,onStatus){
       if(live&&live.r==='a')live.raw=acc;if(CLOUD.srcs&&CLOUD.srcs.length)ask.srcs=CLOUD.srcs;if(acc.trim()||(cur&&cur.abort))return cl0(acc);const e0=new Error('empty');e0.status=204;throw e0;}
     catch(e){if(cur&&cur.abort)return cl0(acc);cloudFail(e);if(acc.trim())return cl0(acc);
       /* a per-minute limit: wait a few seconds and ask the big brain again, rather than loading the slow on-device one */
-      for(let k=0;k<3&&!acc.trim()&&CLOUD.until-Date.now()<=25e3&&signedIn();k++){onStatus&&onStatus(T('Altas đang nghĩ...','Altas is thinking...'));
+      for(let k=0;k<(CLOUD.last&&CLOUD.last.st===429?3:1)&&!acc.trim()&&!blockOf(bk.k)&&CLOUD.until-Date.now()<=60e3&&signedIn();k++){const ws=Math.ceil((CLOUD.until-Date.now())/1000);onStatus&&onStatus(ws>5?T('Altas đang đợi lượt, khoảng '+ws+' giây...','Altas is waiting for its turn, about '+ws+' s...'):T('Altas đang nghĩ...','Altas is thinking...'));
         await new Promise(r=>setTimeout(r,Math.max(800,CLOUD.until-Date.now())));if(cur&&cur.abort)return cl0(acc);CLOUD.until=0;
         try{await cloudAsk(cm,{brain:bk.k,search:!!lookup.search&&!tut,think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;onText(cl0(acc));if(cur&&cur.abort)return false;});if(acc.trim())return cl0(acc);}
         catch(e2){if(cur&&cur.abort)return cl0(acc);cloudFail(e2);if(acc.trim())return cl0(acc);}}
