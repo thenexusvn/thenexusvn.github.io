@@ -1,6 +1,6 @@
 /* Rim Rush: 3D basketball for Nexus.
    Single player 1v1, 2v2, 3v3, 5v5 against AI with 4 difficulty levels.
-   Online 1v1, 2v2, 3v3: players walk into the ring at a desk in the lobby.
+   Online 1v1, 2v2, 3v3 and a two-player 3-point duel: players walk into the ring at a desk in the lobby.
    4-minute matches, MVP and box score after each match, diamonds buy player upgrades.
    Needs THREE r128 as a global. Exposes window.SlamZone.create(opt). */
 (function(){
@@ -693,7 +693,7 @@ const PRO=(()=>{const g=new T.Group();g.visible=false;scene.add(g);const lowQ=mo
   let hype=0;
   function tick(dt,t){BOB.uT.value=t;if(RF)RF.render();if(hype>0)hype=Math.max(0,hype-dt);BOB.uH.value=Math.min(1,hype);
     ribT.offset.x=(ribT.offset.x+dt*.012)%1;advT.offset.x=(advT.offset.x+dt*.05)%1;const rt=jb.userData.rt;rt.offset.x=(rt.offset.x+dt*.04)%1;
-    if(G&&!G.mode)scDraw(String(Math.max(0,Math.ceil(G.shot))),G.ot?'OT':fmtClock(G.clock));}
+    if(G&&!G.mode)scDraw(String(Math.max(0,Math.ceil(G.shot))),G.ot?'OT':fmtClock(G.clock));else if(G&&G.duel)scDraw(String(Math.max(0,Math.ceil(G.clock))),'3PT');}
   return{g,spots,tick,cheer(s){hype=Math.max(hype,s||2.5);},env};})();
 const crowd={tick(dt,t){if(ARENA_PRO)PRO.tick(dt,t);else crowdC.tick(dt,t);},cheer(s){crowdC.cheer(s);PRO.cheer(s);}};
 function applyArena(){const pro=SAVE.arena!==0;ARENA_PRO=pro;for(const o of CLSO)o.visible=!pro;PRO.g.visible=pro;for(const h of hoops){h.cls.forEach(m=>m.visible=!pro);if(h.pro)h.pro.visible=pro;}
@@ -1082,7 +1082,7 @@ function ballStep(dt){rimSndT-=dt;
     const cx=s*RIMX,hx=B.x-cx,hz=B.z,hl=hyp(hx,hz)||1e-4,qx=cx+hx/hl*RIMR,qz=hz/hl*RIMR,dx=B.x-qx,dy=B.y-RIMY,dz=B.z-qz,dl=hyp(dx,dy,dz);
     if(dl<BR+.02&&dl>1e-4){const nx=dx/dl,ny=dy/dl,nz=dz/dl;B.x=qx+nx*(BR+.021);B.y=RIMY+ny*(BR+.021);B.z=qz+nz*(BR+.021);const vn=B.vx*nx+B.vy*ny+B.vz*nz;if(vn<0){B.vx-=1.55*vn*nx;B.vy-=1.55*vn*ny;B.vz-=1.55*vn*nz;if(rimSndT<=0){SFX.rim();rimSndT=.15;const h=hoopOf(cx);h.lastHit=performance.now();h.rbv+=Math.min(.5,-vn*.12);}}}
     if(py>=RIMY&&B.y<RIMY&&hl<RIMR-.06&&B.vy<0&&G.phase==='live'&&!(B.noIn>0)){const team=s>0?0:1;const lt=B.lt&&B.lt.team===team?B.lt:G.ps.find(q=>q.team===team);if(lt){B.vx*=.2;B.vz*=.2;goNet(lt,2,'t');return;}}}
-  if(G.phase!=='live')return;
+  if(G.phase!=='live'||G.duel)return;
   let best=null,bd=.8;for(const p of G.ps){if(p.gone||p.stun>0||p.cd.grab>0)continue;const a=p.act&&p.act.k;if(a==='dnk'||a==='hang'||a==='lay'||a==='upd'||a==='shoot'||a==='drop'||a==='meteor')continue;
     const d=hyp(p.x-B.x,p.z-B.z);if(buffOn(p,'glass')&&B.reb&&d<4&&B.y<4.2){B.vx+=(p.x-B.x)*dt*6;B.vz+=(p.z-B.z)*dt*6;}
     if(d<bd&&B.y<p.y+p.H.h*1.24&&B.y>p.y-.3){bd=d;best=p;}}
@@ -1124,6 +1124,8 @@ function fx(kind,p,remote){if(!remote&&G&&G.online&&G.host)netSend({k:'fx',m:kin
   case'fireball':fireT=Math.max(fireT,2.2);SFX.fire();break;
   case'shatter':shatterBoard(p?rimX(p.team):RIMX);SFX.shatter();shake=1.1;crowd.cheer(5);break;
   case'meteor':SFX.cheer(true);crowd.cheer(6);pop(L('BỂ BẢNG! +10 ĐIỂM','BACKBOARD SMASHED! +10'),'#ff6a00');note('+10 '+nm);break;
+  case'c3make':case'c3money':{const m2=kind==='c3money';sbPlay('swish',.6,1);if(remote&&p)netKick(hoopOf(rimX(p.team)),1.6);crowd.cheer(m2?2:1);SFX.cheer();SFX.coin();pop(m2?L('BÓNG VÀNG ','MONEY BALL ')+'+2':'+1',m2?'#8fb8ff':'#3dff7a');break;}
+  case'dlead':case'dtie':crowd.cheer(3);SFX.cheer(true);if(p)note(kind==='dtie'?L('Đang hòa điểm!','Scores are level!'):duelNm(p)+L(' vượt lên dẫn trước!',' takes the lead!'));break;
   case'miss':break;
   case'airball':SFX.ooh();crowd.cheer(.6);pop(L('BÓNG BAY!','AIRBALL!'),'#c9ced8');note(L('Ném hụt cả vành','Missed everything'));break;
   case'out':SFX.whistle();note(L('Bóng ra ngoài','Out of bounds'));break;
@@ -1237,7 +1239,7 @@ function refTick(dt){if(!REF||!REF.g.visible)return;REF.t+=dt;const R=REF,t=R.t,
 
 /* ---------- human input ---------- */
 const KEY={};let joy={x:0,y:0};
-function humanTick(p,dt){if(!G||G.phase==='over'||G.phase==='ft'||(G.mode==='3pt')){p.wx=p.wz=0;p.ix=p.iz=0;if(G&&G.mode==='3pt')p.face=Math.atan2(rimX(p.team)-p.x,-p.z);return;}let ix=(KEY.d?1:0)-(KEY.a?1:0)+joy.x,iz=(KEY.s?1:0)-(KEY.w?1:0)+joy.y;const il=hyp(ix,iz);if(il>1){ix/=il;iz/=il;}
+function humanTick(p,dt){if(!G||G.phase==='over'||G.phase==='ft'||(G.mode==='3pt')){p.wx=p.wz=0;p.ix=p.iz=0;if(G&&G.mode==='3pt'){const w=G.duel&&(G.phase==='dshow'||G.phase==='over'?CCAM.p:G.duel.sh!==p&&G.duel.sh);p.face=w?Math.atan2(w.x-p.x,w.z-p.z):Math.atan2(rimX(p.team)-p.x,-p.z);}return;}let ix=(KEY.d?1:0)-(KEY.a?1:0)+joy.x,iz=(KEY.s?1:0)-(KEY.w?1:0)+joy.y;const il=hyp(ix,iz);if(il>1){ix/=il;iz/=il;}
   if(camMode===1&&G){const c=Math.cos(camYaw),s=Math.sin(camYaw);const ax=ix*c+iz*s,az=-ix*s+iz*c;ix=ax;iz=az;}
   const sp=spdOf(p)*(KEY.shift?1.22:1);p.wx=ix*sp;p.wz=iz*sp;p.ix=ix;p.iz=iz;p.guard=false;p.face=null;
   if(!has(p)&&B.own&&B.own.team!==p.team){p.face=Math.atan2(B.own.x-p.x,B.own.z-p.z);if(il<.1)p.guard=true;}
@@ -1271,6 +1273,7 @@ function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$
   else if(G.phase==='intro'){const a=G.introT*.5;camP.lerp(new T.Vector3(Math.sin(a)*14,6+G.introT,Math.cos(a)*16),k);camT.lerp(new T.Vector3(0,1.5,0),k);}
   else if(G.mode==='dunk'&&me&&me.act&&(['dnk','hang','drop','land'].includes(me.act.k)||me.act.k==='drive'&&rimD(me)<7)){const rx=rimX(0),sg=Math.sign(rx),sd=1,z=clamp((1-TS)/.7,0,1),kc=1-Math.exp(-dt/Math.max(TS,.3)*2.6);camP.lerp(new T.Vector3(rx-sg*lerp(5.2,3.7,z),lerp(1.7,1.95,z),sd*lerp(6.4,4.7,z)),kc);camT.lerp(new T.Vector3(lerp(me.x,rx,.4+.15*z),lerp(1.75,2.45,z),me.z*.4),kc);}
   else if(UAU&&UAU.t<1.75&&UAU.p&&!UAU.p.gone){const p=UAU.p,rx=UAU.rx,sg=Math.sign(rx),kc=1-Math.exp(-dt*(TS<.9?22:7)),z=Math.min(1,UAU.t*2.2);camP.lerp(new T.Vector3(rx-sg*lerp(4.5,1.6,z),lerp(2.8,1.45,z),UAU.sd*lerp(7.5,4.6,z)),kc);camT.lerp(new T.Vector3(lerp(p.x,rx,.4),lerp(1.8,2.35,z),lerp(p.z,0,.35)),kc);}
+  else if(G.duel&&me&&G.duel.sh!==me)duelCam(dt);
   else if(camMode===0){camP.lerp(new T.Vector3(fx0*.8,8,14+fz0*.25),k);camT.lerp(new T.Vector3(fx0*.9,.9,fz0*.35),k);}
   else{const tx=me?me.x:B.x,tz=me?me.z:B.z;camYaw=0;camP.lerp(new T.Vector3(tx*.92,5.4,tz+10),k);camT.lerp(new T.Vector3(tx,1.3,tz*.6),k);}
   camera.position.copy(camP);if(shake>0){shake-=dt;camera.position.x+=Math.sin(shake*90)*shake*.25;camera.position.y+=Math.cos(shake*70)*shake*.2;}camera.lookAt(camT);}
@@ -1295,6 +1298,7 @@ const _pv=new T.Vector3();
 function hudStep(dt){if(popT>0){popT-=dt;if(popT<=0)$('.sz-pop').classList.remove('on');}if(noteT>0){noteT-=dt;if(noteT<=0)$('.sz-note').classList.remove('on');}
   const inMatch=!!G&&!G.done;$('.sz-bug').hidden=!inMatch;$('.sz-help').hidden=!inMatch||helpOff||mobile;$('.sz-me').hidden=!inMatch;$('.sz-touch').hidden=!(inMatch&&mobile);$('.sz-top').hidden=inMatch;
   {const sb=$('.sz-snd');sb.hidden=!inMatch;if(inMatch){const live=!!AC&&AC.state==='running',t=!VOL?'🔇':live?'🔊':'🔇 '+L('Bấm để bật tiếng','Tap for sound');if(sb.textContent!==t){sb.textContent=t;sb.classList.toggle('off',!VOL||!live);}}}
+  duelHud();
   if(!inMatch){$('.sz-meter').style.display='none';return;}
   $('.na').textContent=G.names[0];$('.nb').textContent=G.names[1];$('.sa').textContent=G.score[0];$('.sb').textContent=G.score[1];
   const clkT=G.mode==='dunk'?L('LƯỢT ','DUNK ')+Math.min(5,G.C.n+1)+'/5':G.ot?L('HIỆP PHỤ','OT'):fmtClock(G.clock);$('.clk').textContent=clkT;$('.clk').classList.toggle('red',buzzed()||(G.mode!=='dunk'&&!G.ot&&G.clock<=5&&G.phase==='live'));const sc=$('.shc');sc.textContent=G.phase==='live'&&B.own&&!G.mode?Math.ceil(Math.max(0,G.shot)):'';sc.className='shc'+(G.shot<5?' low':'');
@@ -1318,7 +1322,7 @@ function showMenu(){leaveLobby();clearMatch();rackClear();const d=dailyFix(SAVE)
   <div class="sz-menu"><button class="sz-b big" data-a="single">${L('Chơi đơn','Single player')} <small>1v1 · 2v2 · 3v3 · 5v5</small></button>
   <button class="sz-b big" data-a="tour">🏆 ${L('Giải đấu','Tournament')} <small>${L('đấu tới chung kết','win the final')}</small></button>
   <button class="sz-b big" data-a="contest">🏅 ${L('Contest · Thi tài','Contest')} <small>${L('úp rổ · ném 3 điểm','dunks · threes')}</small></button>
-  <button class="sz-b big" data-a="online">${L('Chơi online','Online')} <small>1v1 · 2v2 · 3v3</small></button>
+  <button class="sz-b big" data-a="online">${L('Chơi online','Online')} <small>1v1 · 2v2 · 3v3 · ${L('thi 3 điểm','3-point duel')}</small></button>
   <button class="sz-b g" data-a="arena">🏟️ ${L('Sân đấu','Arena')} <small>${SAVE.arena===0?L('Sân cổ điển','Classic court'):L('Sân chuyên nghiệp','Pro arena')}</small></button>
   <button class="sz-b g" data-a="heroes">${L('Cầu thủ','Player')} <small>${L(HEROES.length+' người · nâng cấp','players: '+HEROES.length+' · upgrades')}${secretOk()?'':' · 🔒 '+L('Bí Mật','Secret')}</small></button>
   <button class="sz-b g" data-a="wardrobe">👕 ${L('Cửa hàng đồ · Tủ đồ','Fashion shop · Wardrobe')} <small>${L('áo · quần · giày · tóc','tops · bottoms · shoes · hair')}</small></button>
@@ -1768,8 +1772,8 @@ const DST={one:{k:'j',n:['Một tay','One-hand'],b:33},two:{k:'k',n:['Hai tay','
 const DKEY={};Object.keys(DST).forEach(s=>DKEY[DST[s].k]=s);
 const RACKS=[[RIMX-.45,-6.95],[RIMX-5,-5],[RIMX-7.2,0],[RIMX-5,5],[RIMX-.45,6.95]];
 let rackG=null;
-function rackBuild(){rackClear();rackG=new T.Group();scene.add(rackG);const mm=ballMesh.material.clone();mm.color=lin('#8fb8ff');
-  RACKS.forEach(([x,z],i)=>{const g=new T.Group();g.position.set(x-.7,0,z*1.0+(z===0?.9:-Math.sign(z)*.0)+(Math.abs(z)>6?-Math.sign(z)*.0:0));
+function rackBuild(sd){sd=sd||1;rackClear();rackG=new T.Group();scene.add(rackG);const mm=ballMesh.material.clone();mm.color=lin('#8fb8ff');
+  RACKS.forEach(([x,z],i)=>{const g=new T.Group();g.position.set(sd*(x-.7),0,z*1.0+(z===0?.9:-Math.sign(z)*.0)+(Math.abs(z)>6?-Math.sign(z)*.0:0));
     const st=new T.Mesh(new T.BoxGeometry(.9,.5,.3),mat('#333a4a'));st.position.y=.25;g.add(st);
     for(let b=0;b<5;b++){const m=new T.Mesh(ballMesh.geometry,b===4?mm:ballMesh.material);m.position.set(-.34+b*.17,.62,0);m.scale.setScalar(.9);g.add(m);}
     rackG.add(g);});}
@@ -1796,9 +1800,9 @@ function contestKey(p,k,down){const C=G.C;
 function judges(total,made){const j=[];if(!made){for(let i=0;i<5;i++)j.push(3+Math.floor(Math.random()*3));return j;}
   total=clamp(Math.round(total),30,50);for(let i=0;i<5;i++)j.push(Math.floor(total/5));let r=total-j[0]*5;while(r>0){const i=Math.floor(Math.random()*5);if(j[i]<10){j[i]++;r--;}}
   for(let s=0;s<3;s++){const a=Math.floor(Math.random()*5),b=Math.floor(Math.random()*5);if(a!==b&&j[a]<10&&j[b]>6){j[a]++;j[b]--;}}return j;}
-function contestScore(p,pts,type){const C=G.C;if(C.k==='3pt'){sbPlay('swish',.6,1);const v=C.ball===4?2:1;G.score[0]+=v;p.box.pts+=v;pop((v===2?L('BÓNG VÀNG ','MONEY BALL ')+'+2':'+1'),v===2?'#8fb8ff':'#3dff7a');SFX.coin();cmFx(v===2?'c3money':'c3make',p);}
+function contestScore(p,pts,type){const C=G.C;if(G.duel){duelScore(p);return;}if(C.k==='3pt'){sbPlay('swish',.6,1);const v=C.ball===4?2:1;G.score[0]+=v;p.box.pts+=v;pop((v===2?L('BÓNG VÀNG ','MONEY BALL ')+'+2':'+1'),v===2?'#8fb8ff':'#3dff7a');SFX.coin();cmFx(v===2?'c3money':'c3make',p);}
   else{fx('dunk',p);}}
-function contestTick(dt){const C=G.C,me=G.me;
+function contestTick(dt){if(G.duel){duelTick(dt);return;}const C=G.C,me=G.me;
   if(G.phase==='intro'){G.introT-=dt;if(G.introT<=0){G.phase='live';SFX.whistle();}return;}
   if(G.phase!=='live')return;
   if(C.k==='3pt'){G.clock=Math.max(0,G.clock-dt);C.line=L('Giá ','Rack ')+(C.rack+1)+'/5 · '+L('bóng ','ball ')+(C.ball+1)+'/5'+(C.ball===4?' · '+L('bóng vàng 2 điểm','money ball'):'');
@@ -1934,7 +1938,8 @@ function netLeave(){NET.offs.forEach(f=>{try{f();}catch(_){}});NET.offs=[];NET.m
 
 /* lobby: a hall with three desks; stand in the ring in front of a desk to queue */
 const lobbyScene=new T.Scene();lobbyScene.background=new T.Color(lin('#0a0d18'));lobbyScene.fog=new T.Fog(lin('#0a0d18'),22,45);
-const RINGS=[{n:1,x:-7,z:-2.2,c:'#ffd23f'},{n:2,x:0,z:-2.2,c:'#3dff7a'},{n:3,x:7,z:-2.2,c:'#5aa0ff'}];
+const RINGS=[{n:1,x:-10.5,z:-2.2,c:'#ffd23f'},{n:2,x:-3.5,z:-2.2,c:'#3dff7a'},{n:3,x:3.5,z:-2.2,c:'#5aa0ff'},{n:4,x:10.5,z:-2.2,c:'#ff7ad9'}];/* 4 = online 3-point duel, always 2 players */
+const ringNeed=n=>n===4?2:n*2,ringName=n=>n===4?L('thi ném 3 điểm','3-point duel'):n+'v'+n;
 function spriteText(txt,col,w){const c=cvs(512,128),g=c.getContext('2d');const draw=(t,cl)=>{g.clearRect(0,0,512,128);g.fillStyle='rgba(8,10,18,.75)';g.beginPath();g.roundRect?g.roundRect(8,24,496,80,24):g.rect(8,24,496,80);g.fill();g.fillStyle=cl||'#fff';g.font='800 46px Inter,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,66);};
   draw(txt,col);const t=ctex(c);const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(w||2.4,(w||2.4)/4,1);s.renderOrder=5;s.userData.set=(a,b)=>{draw(a,b);t.needsUpdate=true;};return s;}
 (function buildLobby(){const S=lobbyScene;S.add(new T.HemisphereLight(lin('#d0dcff'),lin('#302018'),.9));const dl=new T.DirectionalLight(lin('#fff'),.8);dl.position.set(4,12,8);S.add(dl);
@@ -1945,10 +1950,10 @@ function spriteText(txt,col,w){const c=cvs(512,128),g=c.getContext('2d');const d
   const ban=spriteText(L('SẢNH ONLINE','ONLINE LOBBY'),'#ffd23f',9);ban.position.set(0,5.6,-7.6);S.add(ban);
   for(const r of RINGS){const desk=new T.Mesh(new T.BoxGeometry(3,1.1,1),mat('#232b48',{roughness:.5}));desk.position.set(r.x,.55,-5.6);S.add(desk);
     const top=new T.Mesh(new T.BoxGeometry(3.1,.08,1.1),mat(r.c,{roughness:.4,emissive:lin(r.c),emissiveIntensity:.25}));top.position.set(r.x,1.14,-5.6);S.add(top);
-    const sg=spriteText(L('QUẦY ','DESK ')+r.n+'v'+r.n,r.c,4);sg.position.set(r.x,3.2,-6.6);S.add(sg);
+    const sg=spriteText(r.n===4?L('THI 3 ĐIỂM 1v1','3PT DUEL 1v1'):L('QUẦY ','DESK ')+r.n+'v'+r.n,r.c,4);sg.position.set(r.x,3.2,-6.6);S.add(sg);
     const ring=new T.Mesh(new T.RingGeometry(1.15,1.4,48),new T.MeshBasicMaterial({color:lin(r.c),transparent:true,opacity:.9,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(r.x,.03,r.z);S.add(ring);
     const disc=new T.Mesh(new T.CircleGeometry(1.15,40),new T.MeshBasicMaterial({color:lin(r.c),transparent:true,opacity:.12}));disc.rotation.x=-Math.PI/2;disc.position.set(r.x,.025,r.z);S.add(disc);
-    r.ring=ring;r.lbl=spriteText('0/'+r.n*2,'#fff',2.2);r.lbl.position.set(r.x,2.2,r.z);S.add(r.lbl);}})();
+    r.ring=ring;r.lbl=spriteText('0/'+ringNeed(r.n),'#fff',2.2);r.lbl.position.set(r.x,2.2,r.z);S.add(r.lbl);}})();
 const LOB={on:false,me:null,ring:0,j:0,q:{},others:{},wT:0,mT:0,creating:false,status:''};
 function lobbyBody(hero,team,lk){const M=makeBody(hero,COLS[team][0],COLS[team][1],lk||null);lobbyScene.add(M.R);lobbyScene.add(M.sh);return{M,H:M.H,x:0,z:4,y:0,f:Math.PI,spd:0,ph:0,act:null,stun:0,st:HMAP[hero].s,cd:{},cross:1};}
 function lobbyFree(b){lobbyScene.remove(b.M.R);lobbyScene.remove(b.M.sh);if(b.lbl)lobbyScene.remove(b.lbl);}
@@ -1968,26 +1973,27 @@ function lobbyStep(dt){const me=LOB.me;if(!me)return;let ix=(KEY.d?1:0)-(KEY.a?1
   for(const[k,e]of live){if(k===NET.sid)continue;seen[k]=1;let o=LOB.others[k];if(!o||o.hero!==e.h||o.lk!==(e.lk||'')){if(o)lobbyFree(o);o=LOB.others[k]=lobbyBody(HMAP[e.h]?e.h:'curry',1,lookParse(e.lk));o.hero=e.h;o.lk=e.lk||'';o.x=e.x;o.z=e.z;o.lbl=spriteText(String(e.n||'').slice(0,16),'#fff',1.8);lobbyScene.add(o.lbl);}
     const k2=1-Math.exp(-dt*8),ox=o.x,oz=o.z;o.x+=(e.x-o.x)*k2;o.z+=(e.z-o.z)*k2;o.spd=hyp(o.x-ox,o.z-oz)/dt;o.ph+=o.spd*dt*2.3;if(o.spd>.3)o.f=lerpA(o.f,Math.atan2(o.x-ox,o.z-oz),k2);pose(o,dt);o.lbl.position.set(o.x,o.H.h+.6,o.z);}
   for(const k in LOB.others)if(!seen[k]){lobbyFree(LOB.others[k]);delete LOB.others[k];}
-  const counts={1:0,2:0,3:0};for(const[,e]of live)if(e.r)counts[e.r]=(counts[e.r]||0)+1;
-  for(const R of RINGS){R.lbl.userData.set(counts[R.n]+'/'+R.n*2,counts[R.n]?'#3dff7a':'#fff');R.ring.material.opacity=.6+Math.sin(performance.now()/300)*.3*(LOB.ring===R.n?1:.3);}
-  const st=$('.sz-lobby');if(st){const txt=LOB.ring?L(`Đang chờ ở vòng ${LOB.ring}v${LOB.ring}: ${counts[LOB.ring]}/${LOB.ring*2} người. Đủ người là vào trận.`,`Waiting in the ${LOB.ring}v${LOB.ring} ring: ${counts[LOB.ring]}/${LOB.ring*2}. The match starts when it is full.`):L(`Đi tới quầy và đứng vào vòng tròn 1v1, 2v2 hoặc 3v3 · ${live.length} người trong sảnh`,`Walk to a desk and stand in the 1v1, 2v2 or 3v3 ring · ${live.length} in the lobby`);if(st.textContent!==txt)st.textContent=txt;}
-  LOB.mT-=dt;if(LOB.ring&&LOB.mT<=0&&!LOB.creating){LOB.mT=.5;const need=LOB.ring*2,list=live.filter(([k,e])=>e.r===LOB.ring).sort((a,b)=>(a[1].j||0)-(b[1].j||0)||(a[0]<b[0]?-1:1));
+  const counts={1:0,2:0,3:0,4:0};for(const[,e]of live)if(e.r)counts[e.r]=(counts[e.r]||0)+1;
+  for(const R of RINGS){R.lbl.userData.set(Math.min(counts[R.n],R.n===4?2:99)+'/'+ringNeed(R.n),counts[R.n]?'#3dff7a':'#fff');R.ring.material.opacity=.6+Math.sin(performance.now()/300)*.3*(LOB.ring===R.n?1:.3);}
+  const st=$('.sz-lobby');if(st){const rn=LOB.ring,nd=ringNeed(rn),txt=rn?L(`Đang chờ ở vòng ${ringName(rn)}: ${Math.min(counts[rn],rn===4?2:99)}/${nd} người. Đủ người là vào trận.`,`Waiting in the ${ringName(rn)} ring: ${Math.min(counts[rn],rn===4?2:99)}/${nd}. The match starts when it is full.`):L(`Đứng vào vòng tròn 1v1, 2v2, 3v3 hoặc thi ném 3 điểm (vòng hồng) · ${live.length} người trong sảnh`,`Stand in the 1v1, 2v2, 3v3 or 3-point duel ring (pink) · ${live.length} in the lobby`);if(st.textContent!==txt)st.textContent=txt;}
+  LOB.mT-=dt;if(LOB.ring&&LOB.mT<=0&&!LOB.creating){LOB.mT=.5;const need=ringNeed(LOB.ring),list=live.filter(([k,e])=>e.r===LOB.ring).sort((a,b)=>(a[1].j||0)-(b[1].j||0)||(a[0]<b[0]?-1:1));
     if(list.length>=need&&list[0][0]===NET.sid)createMatch(list.slice(0,need));}
   camera.position.lerp(new T.Vector3(me.x*.85,7.5,me.z+10),1-Math.exp(-dt*4));camera.lookAt(me.x*.9,1,me.z-2);}
 async function createMatch(sel){LOB.creating=true;try{const ref=NET.db.ref('lz/m').push(),mid=ref.key,p={};
   sel.forEach(([k,e],i)=>p[k]={n:String(e.n||'').slice(0,16),h:HMAP[e.h]?e.h:'curry',tm:i%2,i:Math.floor(i/2),u:toArr(e.up,4).map(v=>clamp(v|0,0,5)),lk:typeof e.lk==='string'?e.lk.slice(0,80):''});
-  await ref.set({g:'bb',mode:LOB.ring,host:NET.sid,t0:netNow()+3500+Math.round(introLen(LOB.ring)*1000),p,first:Math.random()<.5?0:1,at:firebase.database.ServerValue.TIMESTAMP});
+  await ref.set({g:'bb',mode:LOB.ring===4?1:LOB.ring,duel:LOB.ring===4?1:null,host:NET.sid,t0:netNow()+3500+Math.round(introLen(LOB.ring===4?1:LOB.ring)*1000),p,first:Math.random()<.5?0:1,at:firebase.database.ServerValue.TIMESTAMP});
   const up={};for(const[k]of sel)up['lz/inv/'+k]=mid;await NET.db.ref().update(up);}catch(e){console.warn('slam create',e);}setTimeout(()=>LOB.creating=false,4000);}
 /* host game state lives at /gs: it used to be /g, which overwrote the g:'bb' marker, so a slow joiner saw no match and stayed in the lobby */
 async function joinMatch(mid){LOB.joining=true;try{NET.db.ref('lz/q/'+NET.sid).remove();}catch(_){}let m=null;try{m=(await NET.db.ref('lz/m/'+mid).get()).val();}catch(_){}LOB.joining=false;if(!m||(m.g!=='bb'&&!(m.g&&typeof m.g==='object'))||!m.p||!m.p[NET.sid])return;
   leaveLobby();NET.mid=mid;const ps=[];const ent=Object.entries(m.p).sort((a,b)=>a[1].tm-b[1].tm||a[1].i-b[1].i);
   for(const[sid,e]of ent)ps.push(newPlayer({hero:HMAP[e.h]?e.h:'curry',team:e.tm,ctrl:sid===NET.sid?'me':'net',idx:e.i,sid,name:e.n,up:toArr(e.u,4),fit:sid===NET.sid?myLook():lookParse(e.lk)}));
-  beginMatch({ps,fmt:m.mode,online:true,host:m.host===NET.sid,first:m.first||0,names:[L('ĐỘI VÀNG','GOLD'),L('ĐỘI XANH','BLUE')]});
+  const du=!!m.duel;if(du&&ps.length!==2)return;beginMatch(Object.assign({ps,fmt:m.mode,online:true,host:m.host===NET.sid,first:m.first||0,names:[L('ĐỘI VÀNG','GOLD'),L('ĐỘI XANH','BLUE')]},du?{mode:'3pt',duel:{},clock:60,C:{k:'3pt',rack:0,ball:0,line:'',hits:''},host:ps[m.first?1:0].ctrl==='me',names:[0,1].map(t=>duelNm(ps.find(p=>p.team===t)).toUpperCase())}:{}));
   G.introT=clamp((m.t0-netNow())/1000,1.5,introLen(m.mode||1)+4);NET.lastG=netNow();const base='lz/m/'+mid;const joinT=netNow()-3000;
   const onS=s=>{const p=G&&G.ps.find(q=>q.sid===s.key);const v=s.val();if(!p||p.ctrl==='me'||!v)return;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;if(!(v.pt>0)||v.pt!==p.lpt){p.lpt=v.pt;snapPush(p,v.x,v.y||0,v.z,v.f||0,snapTime(p,v.pt));}p.seen=netNow();p.gone=false;
     p.act=v.a>=0&&ACODES[v.a]?{k:ACODES[v.a],t:(v.u||0)*ACTDUR[ACODES[v.a]],dur:ACTDUR[ACODES[v.a]],remote:true}:null;if(!G.host)p.stun=v.st||0;p.poster=!!v.pz;if(p.poster&&G.host){p.stun=Math.max(p.stun,v.st||0);}};
   netOn(NET.db.ref(base+'/s'),'child_added',onS);netOn(NET.db.ref(base+'/s'),'child_changed',onS);
-  if(!G.host)netOn(NET.db.ref(base+'/gs'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();{const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}}G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
+  if(du)duelInit(m,base);
+  else if(!G.host)netOn(NET.db.ref(base+'/gs'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();{const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}}G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
     if(g.bx)for(const p of G.ps)if(g.bx[p.sid])p.box=g.bx[p.sid];});
   netOn(NET.db.ref(base+'/e'),'child_added',s=>{const e=s.val();if(!e||!G||e.s===NET.sid||(e.t||0)<joinT)return;netEvent(e);});}
 function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
@@ -2008,7 +2014,8 @@ function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
 function netTick(dt){if(!NET.mid||!G)return;NET.sendT-=dt;const now=netNow();
   if(NET.sendT<=0){NET.sendT=Math.max(-.02,NET.sendT)+1/50;const pt=Math.round(performance.now());const me=G.me,a=me.act;NET.db.ref('lz/m/'+NET.mid+'/s/'+NET.sid).set({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt}).catch(()=>{});
     if(G.host){NET.gn++;const g={vx:+B.vx.toFixed(2),vy:+B.vy.toFixed(2),vz:+B.vz.toFixed(2),x:+B.x.toFixed(2),y:+B.y.toFixed(2),z:+B.z.toFixed(2),o:B.own?B.own.sid:'',p:G.phase,c:+G.clock.toFixed(1),k:+G.shot.toFixed(1),a:G.score[0],b:G.score[1],ot:G.ot?1:0,pt};
-      if(NET.gn%25===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}NET.db.ref('lz/m/'+NET.mid+'/gs').set(g).catch(()=>{});}}
+      if(G.duel){g.dn=G.duel.n;g.dr=G.C.rack;g.db=G.C.ball;g.dh=G.C.hits;}if(NET.gn%25===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}NET.db.ref('lz/m/'+NET.mid+'/gs').set(g).catch(()=>{});}}
+  if(G.duel)return;/* duelTick watches for a missing player */
   if(G.host){for(const p of G.ps)if(p.ctrl==='net'){if(!p.seen)p.seen=now;if(now-p.seen>10000&&!p.gone){p.gone=true;p.M.R.visible=false;p.M.sh.visible=false;if(B.own===p)setOwner(null);note(p.name+L(' đã rời trận',' left the match'));}}}
   else if(G.phase!=='over'&&now-NET.lastG>9000&&!G.done){netLeave();G.done=true;screen(`<div class="sz-box" style="width:min(460px,100%);text-align:center"><div class="sz-h">${L('Mất kết nối với trận đấu','Lost connection to the match')}</div><div class="sz-row"><button class="sz-b" data-a="online">${L('Về sảnh','Lobby')}</button><button class="sz-b g" data-a="menu">Menu</button></div></div>`);}}
 /* clients that are not the host: ball comes from the host */
@@ -2047,7 +2054,7 @@ const CCAM={on:false,p:new T.Vector3(),t:new T.Vector3(),k:3};
 const IW=2.3,ICEL=1.6,IJOG=1.2,CSTY=['arms','pound','point','jump','spin','roar','dance','salute'];
 function introGap(n){return n>1?Math.min(.45,1.4/(n-1)):0;}
 function introLen(n){const d=introGap(n);return 2*d*(n-1)+3+IW+ICEL+IJOG+.5;}
-function cineInit(){G.cine=null;G.hs=null;CCAM.on=false;if(G.mode)return;
+function cineInit(){G.cine=null;G.hs=null;CCAM.on=false;if(G.mode&&!G.duel)return;
   const n=Math.max(1,...[0,1].map(t=>G.ps.filter(p=>p.team===t).length)),d=introGap(n);
   G.cine={len:introLen(n),n,d,tb:d*(n-1)+3,done:false};CCAM.snap=true;G.introT=G.cine.len;
   for(const t of[0,1])G.ps.filter(p=>p.team===t).sort((a,b)=>a.idx-b.idx).forEach((p,i)=>{p.ci=i;let h=7;for(const ch of p.H.id+i)h=(h*31+ch.charCodeAt(0))%997;p.csty=CSTY[(h+t*3)%CSTY.length];p.L0={x:p.x,z:p.z,f:p.f};});}
@@ -2103,18 +2110,121 @@ function cineOutro(dt){if(!G.hs){G.hs={t:0,go:false};if(G.host)G.hsEnd=7.5;}cons
     else{cineSet(p,h.x,h.z,h.f,0,dt,true);if(t>=H.ts){const s=t-H.ts,pm=s<1.3?Math.sin(s*14)*.09:0;p.icp={sRx:-1.32+pm,sRz:-.12,eR:-.28,sLx:s>1.1?-1.25:-.15,sLz:s>1.1?.32:-.12,eL:s>1.1?-.5:-.15,ln:.1};}
       else p.icp={sRx:-.4,eR:-.4,ln:.05};}}
   if(H.n){const zm=H.pairs.length>1?0:H.pairs[0][2];CCAM.on=true;CCAM.k=1.8;CCAM.t.set(0,1.2,zm);CCAM.p.set(2.6+H.n*.6,1.9+H.n*.15,zm+3.6+H.n*1.1);}}
-function cineTick(dt){if(!G||G.mode)return;
+function cineTick(dt){if(!G||G.mode&&!G.duel)return;
   if(G.cine&&!G.cine.done)cineIntro(dt);
-  if(G.phase==='over')cineOutro(dt);}
+  if(G.phase==='over'&&!(G.duel&&(G.duel.solo||G.done)))cineOutro(dt);}
 {const st=document.createElement('style');st.textContent=`.sz-intro{position:absolute;left:4%;bottom:12%;pointer-events:none;opacity:0;transform:translateX(-30px);transition:all .45s ease;font-family:Inter,system-ui,sans-serif;z-index:6}
 .sz-intro.on{opacity:1;transform:none}.sz-intro .t{background:linear-gradient(90deg,rgba(6,8,16,.92),rgba(6,8,16,.55));border-left:6px solid;border-radius:6px;padding:10px 18px;color:#fff;display:grid;gap:2px;max-width:80vw}
 .sz-intro small{font:700 12px Inter;letter-spacing:.2em;text-transform:uppercase;opacity:.75}.sz-intro b{font:900 clamp(26px,4.5vw,44px) Inter;letter-spacing:.02em}.sz-intro span{font:600 14px Inter;opacity:.9}.sz-intro i{opacity:.6;font-style:normal}
 .sz.cine .sz-help,.sz.cine .sz-me,.sz.cine .sz-touch,.sz.cine .sz-meter{opacity:0!important;pointer-events:none}
 .sz-skip{position:absolute;right:16px;bottom:18px;z-index:7;background:rgba(10,12,20,.75);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 16px;font:700 14px Inter,system-ui;cursor:pointer}`;document.head.appendChild(st);}
 
+/* ===== ONLINE 3-POINT DUEL (22 Dec 2026): 4th ring in the online lobby, exactly two players.
+   One shoots a full 3-point round while the other watches from a wide camera, then they swap, shake hands and get diamonds.
+   The current shooter runs the ball, clock and score on their own device (G.host moves with the turn), so shooting has no lag.
+   Every step hangs on shared server time: match t0 (end of the walk-out), and lz/m/{mid}/d/{turn} = {s:score, t:time, ff?:sid of the player left behind}.
+   Phases: intro → dready (walk to the rack, 3-2-1) → live → dshow (score card) → dready → live → dshow → over (handshake) → duelEnd.
+   lz/m/{mid}/x/{sid} = 1 means that player quit or lost the connection. ===== */
+const DSHOW=2800,DREADY=5600,DNB=25;
+const duelSg=p=>Math.sign(rimX(p.team));
+const duelNm=p=>String(p&&p.name||L('Người chơi','Player')).slice(0,14);
+function duelInit(m,base){const D=G.duel;D.base=base;D.n=-1;D.res=[null,null];D.x={};D.t0=m.t0;D.order=[G.ps.find(p=>p.team===(m.first||0)),G.ps.find(p=>p.team!==(m.first||0))];D.sh=D.order[0];D.ot=G.ps.find(p=>p!==G.me);D.ot.seen=netNow();D.uid=0;
+  G.C={k:'3pt',rack:0,ball:0,wait:.6,n:0,st:'ready',used:{},line:'',hits:''};G.firstMsg=null;G.clock=60;
+  const db=NET.db,xr=db.ref(base+'/x/'+NET.sid);D.bye=q=>{try{xr.onDisconnect().cancel();}catch(_){}if(q)xr.set(1).catch(()=>{});clearInterval(D.hb);};
+  try{xr.onDisconnect().set(1);}catch(_){}
+  NET.offs.push(()=>D.bye(!D.fin));
+  netOn(db.ref(base+'/x'),'value',s=>{D.x=s.val()||{};});
+  for(const n of[0,1])netOn(db.ref(base+'/d/'+n),'value',s=>{const v=s.val();if(v&&G&&G.duel===D)duelResult(n,v);});
+  netOn(db.ref(base+'/gs'),'value',s=>{const g=s.val();if(!g||!G||G.duel!==D||G.host||G.phase!=='live'||g.dn!==D.n)return;
+    NET.g=g;NET.gT=NET.lastG=netNow();const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}
+    const t=D.sh.team;G.score[t]=(t?g.b:g.a)|0;G.clock=+g.c||0;const C=G.C;C.hits=String(g.dh||'').slice(0,DNB);if(C.rack!==(g.dr|0)||C.ball!==(g.db|0)){C.rack=clamp(g.dr|0,0,4);C.ball=clamp(g.db|0,0,4);rackShow();}});
+  /* the browser stops drawing a hidden tab: keep telling the shooter that the watcher is still there */
+  D.hb=setInterval(()=>{if(document.hidden&&G&&G.duel===D&&!D.fin&&D.sh!==G.me&&G.phase==='live')db.ref(base+'/s/'+NET.sid+'/hb').set(netNow()).catch(()=>{});},2000);}
+/* turn n: the shooter walks to rack 1, the other player to the watching spot near half court */
+function duelTurn(n,at){const D=G.duel,sh=D.order[n],wt=D.order[1-n],sg=duelSg(sh);D.n=n;D.sh=sh;D.at=at;D.cnt=9;G.host=sh===G.me;G.phase='dready';G.clock=60;G.bzW=0;bzSec=99;bzPrev=60;
+  Object.assign(G.C,{rack:0,ball:0,wait:.35,hits:'',hit:0});NET.g=null;NET.flight=null;NET.bs={};sh.g3=0;D.lead=null;D.slide=null;
+  rackBuild(sg);rackShow();const[rx,rz]=RACKS[0],spot=[[sh,sg*rx,rz],[wt,sg*(RIMX-10.6),-6.1]];
+  D.walk=spot.map(([p,x,z])=>({p,x0:p.x,z0:p.z,x,z,d:hyp(x-p.x,z-p.z)}));setOwner(sh);}
+function duelWalk(dt){const D=G.duel,e=(DREADY-(D.at-netNow()))/1000;for(const w of D.walk){const p=w.p,u=clamp(e/2.9,0,1),k=ease(u);p.y=0;p.icp=null;
+    if(u<1&&w.d>.3)cineSet(p,lerp(w.x0,w.x,k),lerp(w.z0,w.z,k),Math.atan2(w.x-w.x0,w.z-w.z0),Math.min(5.2,w.d/2.9*1.4),dt,true);
+    else{const tx=p===D.sh?rimX(p.team):D.walk[0].x,tz=p===D.sh?0:D.walk[0].z;cineSet(p,w.x,w.z,Math.atan2(tx-w.x,tz-w.z),0,dt,true);}}}
+function duelResult(n,v){const D=G.duel;if(D.res[n]!=null||G.phase==='over'||G.done)return;if(D.n<n)duelTurn(n,netNow());
+  const p=D.order[n];D.res[n]=clamp(v.s|0,0,30);G.score[p.team]=D.res[n];if(v.ff)D.ff=v.ff;D.showT=+v.t||netNow();G.phase='dshow';
+  if(p===G.me){G.me.act=null;if(!v.ff||v.ff===NET.sid)duelRecord(D.res[n]);}
+  NET.g=null;NET.flight=null;setOwner(null);B.reb=false;rackShow();
+  pop(duelNm(p)+': '+D.res[n]+L(' ĐIỂM',' POINTS'),COLS[p.team][0]);popT=2.4;crowd.cheer(3);SFX.cheer(D.res[n]>=15);
+  if(!D.ff)cmSay('gen',D.res[n]>=18?'cgreat':'ctime',2.5,{chain:1,age:2});}
+/* my own round counts for my record and the real leaderboard as soon as it ends */
+function duelRecord(s){const D=G.duel;D.mine=s;D.rec=s>(SAVE.best3|0);if(D.rec){SAVE.best3=s;saveNow();if(lbMember())lbAct('lbsend','3pt');}}
+function duelClose(ff){const D=G.duel,n=D.n,o={s:G.score[D.sh.team]|0,t:Math.round(netNow())};if(ff)o.ff=NET.sid;NET.db.ref(D.base+'/d/'+n).set(o).catch(()=>{});if(D.res[n]==null)duelResult(n,o);}
+function duelTick(dt){const D=G.duel,C=G.C,me=G.me,now=netNow(),sh=D.sh,sg=duelSg(sh);if(G.done)return;
+  if(G.phase==='intro'){G.introT=(D.t0-now)/1000;if(G.introT<=0)duelTurn(0,D.t0+DREADY);return;}
+  if(G.phase==='over'){D.ov=(D.ov||0)+dt;if(D.ov<1.7||D.solo){const w=D.win||sh;CCAM.on=true;CCAM.k=3;duelClose3(w);}
+    if(D.solo?D.ov>2.6:(G.hs&&G.hs.ts&&G.hs.t>G.hs.ts+2.5)||D.ov>9)duelEnd();return;}
+  /* the other player quit (x) or went silent */
+  if(!D.left&&now-(D.ot.seen||now)>(D.x[D.ot.sid]?3000:20000)){D.left=true;D.ot.gone=true;cineVis(D.ot,false);note(duelNm(D.ot)+L(' đã rời trận',' left the match'));}
+  if(D.left&&!D.ot.gone){D.ot.gone=true;cineVis(D.ot,false);}
+  if(D.left&&sh===D.ot&&D.n>=0&&D.res[D.n]==null){duelClose(true);return;}
+  if(G.phase==='dready'){duelWalk(dt);const left=(D.at-now)/1000;if(left>2.4){CCAM.on=true;CCAM.k=2;CCAM.p.set(sg*1.5,6.2,12.5);CCAM.t.set(sg*7.5,1.6,-1);}else CCAM.on=false;
+    const c=Math.ceil(left);if(c<D.cnt&&c>=1&&c<=3){D.cnt=c;pop(String(c),'#ffd23f');popT=.8;SFX.tick();}
+    else if(D.cnt===9&&c<=5){D.cnt=5;pop(sh===me?L('LƯỢT CỦA BẠN!','YOUR TURN!'):L('LƯỢT CỦA ','NOW SHOOTING: ')+duelNm(sh),COLS[sh.team][0]);popT=1.6;}
+    if(left<=0){G.phase='live';CCAM.on=false;SFX.whistle();if(G.host){cineSet(me,D.walk.find(w=>w.p===me).x,D.walk.find(w=>w.p===me).z,Math.atan2(rimX(me.team)-me.x,-me.z),0,dt);setOwner(me);}}
+    return;}
+  if(G.phase==='dshow'){CCAM.on=true;CCAM.k=2.6;duelClose3(sh);if(now>=D.showT+DSHOW){CCAM.on=false;if(D.n===0)duelTurn(1,D.showT+DSHOW+DREADY);else duelOver();}return;}
+  if(G.phase!=='live')return;
+  C.line=L('Giá ','Rack ')+(C.rack+1)+'/5 · '+L('bóng ','ball ')+(C.ball+1)+'/5'+(C.ball===4?' · '+L('bóng vàng 2 điểm','money ball'):'');
+  if(!G.host){/* watcher: the shooter jumps from rack to rack on their own screen, show it as a quick run */const p=sh,l=D.lp||(D.lp={x:p.x,z:p.z});if(!D.slide&&hyp(p.x-l.x,p.z-l.z)>1.5)D.slide={x:l.x,z:l.z,t:0};
+    if(D.slide){const s=D.slide;s.t+=dt;const k=ease(s.t/.5),tx=p.x,tz=p.z;p.x=lerp(s.x,tx,k);p.z=lerp(s.z,tz,k);if(s.t<.42){p.f=Math.atan2(tx-s.x,tz-s.z);p.spd=5;p.ph+=5*dt*2.3;}if(s.t>=.5)D.slide=null;}
+    l.x=p.x;l.z=p.z;return;}
+  G.clock=Math.max(0,G.clock-dt);
+  const busy=has(me)||B.st==='fly'||B.st==='net'||(me.act&&me.act.k!=='drop');
+  if(G.clock<=0&&B.st!=='fly'&&B.st!=='net'&&!shotLive(dt)){duelClose();return;}
+  if(busy){C.wait=.35;return;}C.wait-=dt;if(C.wait>0)return;
+  C.hits+=C.hit?'1':'0';C.hit=0;C.ball++;if(C.ball>=5){C.ball=0;C.rack++;if(C.rack>=5){C.rack=4;C.ball=4;duelClose();return;}}
+  const[x,z]=RACKS[C.rack];me.x=me.nx=sg*x;me.z=me.nz=z;me.vx=me.vz=0;me.act=null;me.y=0;me.f=Math.atan2(rimX(me.team)-me.x,-z);rackShow();setOwner(me);}
+/* a make: only the shooter's device counts it, fx tells the watcher */
+function duelScore(p){const C=G.C;if(!G.host||p!==G.me||C.hit||G.phase!=='live')return;C.hit=1;const v=C.ball===4?2:1;G.score[p.team]+=v;p.box.pts+=v;fx(v===2?'c3money':'c3make',p);
+  const o=G.duel.res[0];if(G.duel.n===1&&o!=null){const s=G.score[p.team],ld=s>o?1:s===o?0:-1;if(ld>=0&&ld!==G.duel.lead){G.duel.lead=ld;fx(ld?'dlead':'dtie',p);}}}
+function duelClose3(p){const l=hyp(p.x,p.z)||1,sg=duelSg(p),dx=-p.x/l,dz=(p.z>0?-1:1)*Math.max(.25,Math.abs(p.z/l)),m=hyp(dx,dz);CCAM.t.set(p.x,1.35,p.z);CCAM.p.set(p.x+dx/m*3.9-sg*.3,1.95,p.z+dz/m*3.9);}
+/* watcher camera: wide, from half court, whole arc + rim + crowd in the picture, drifting slowly. C = high side view */
+function duelCam(dt){const D=G.duel,p=D.sh,sg=duelSg(p),rx=rimX(p.team);D.ca=(D.ca||0)+dt;const k=1-Math.exp(-dt*1.7),by=B.st==='fly'?clamp(B.y,1.5,5):2;
+  const pt=clamp(1.25-camera.aspect,0,.8);/* upright phone: step further back */if(camMode===0){camP.lerp(new T.Vector3(rx-sg*(16.4+pt*9+Math.sin(D.ca*.21)*.8),5.6+pt*4+Math.sin(D.ca*.17)*.5,-p.z*.42+Math.sin(D.ca*.13)*1.6),k);camT.lerp(new T.Vector3(rx-sg*3.4,1.5+by*.32,p.z*.24),k);}
+  else{camP.lerp(new T.Vector3(rx-sg*(8.5+Math.sin(D.ca*.15)*1.5),7.4,12.2),k);camT.lerp(new T.Vector3(rx-sg*4,1.6,p.z*.2-.6),k);}}
+function duelOver(){const D=G.duel,a=D.order[0],b=D.order[1],me=G.me;G.phase='over';G.celeb=true;D.solo=!!(D.left||D.ff);rackClear();setOwner(null);
+  D.win=D.left?me:D.ff?G.ps.find(p=>p.sid===D.ff):D.res[0]===D.res[1]?null:D.res[0]>D.res[1]?a:b;
+  if(D.win===me){me.act=null;setAct(me,'celeb',{dur:1.6});}
+  pop(D.win?duelNm(D.win)+L(' THẮNG!',' WINS!'):L('HÒA!','IT\'S A TIE!'),D.win?COLS[D.win.team][0]:'#ffd23f');popT=2.2;crowd.cheer(5);SFX.cheer(true);
+  if(D.win){cmSay('gen','final',4);if(cmHero(D.win))CM.q2={sp:cmHero(D.win),k:'mvp',at:performance.now()/1000+1.9};}else cmSay('gen','tie',4);}
+/* diamonds: win 100 + 2 per point, tie or the other player left 60 + 2 per point, loss 30 + 1 per point; +60 for a new personal record. A winner always gets more than the loser. */
+function duelGems(w,s,rec){return(w>0?100+s*2:w===0?60+s*2:30+s)+(rec?60:0);}
+function duelEnd(){if(G.done)return;const D=G.duel,me=G.me,ot=D.ot,s=D.mine|0,w=D.win===me?1:D.win?-1:0,quit=D.solo&&w<0,gems=quit?0:duelGems(D.solo?0:w,s,D.rec);
+  G.done=true;D.fin=true;popT=.01;noteT=.01;rackClear();hud.classList.remove('cine');CCAM.on=false;SAVE.dia+=gems;saveNow();
+  const mid=NET.mid,db=NET.db;if(D.solo||D.order[1]===me)setTimeout(()=>{try{db.ref('lz/m/'+mid).remove().catch(()=>{});}catch(_){}},20000);netLeave();
+  const card=p=>`<div style="flex:1;min-width:0;text-align:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border-top:4px solid ${COLS[p.team][0]}"><div style="font:800 15px Inter;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${D.win===p?'👑 ':''}${esc(duelNm(p))}${p===me?' ('+L('bạn','you')+')':''}</div><div style="opacity:.7;font-size:12px">${esc(p.H.n)}</div><div style="font:900 44px Inter;color:${COLS[p.team][0]}">${G.score[p.team]}</div></div>`;
+  screen(`<div class="sz-box" style="width:min(560px,100%)"><div class="sz-title" style="font-size:clamp(34px,6vw,58px)">${w>0?L('BẠN THẮNG!','YOU WIN!'):w<0?L('THUA RỒI','DEFEAT'):L('HÒA!','TIE!')}</div>
+  <div class="sz-sub" style="text-align:center">${L('Thi ném 3 điểm online 1v1','Online 3-point duel')}</div><div style="display:flex;gap:10px;margin:8px 0">${card(G.ps[0])}${card(G.ps[1])}</div>
+  <div class="sz-card" style="text-align:center">${D.left?L('Đối thủ đã rời trận. ','The other player left. '):quit?L('Bạn rời trận quá lâu nên bị tính thua. ','You were away too long, so this counts as a loss. '):''}${D.rec?'<b>'+L('KỶ LỤC MỚI!','NEW RECORD!')+'</b> · ':''}${L('Kỷ lục của bạn','Your best')}: <b>${SAVE.best3|0}</b> · ${L('Nhận được','Earned')} <span class="sz-gem">+${gems}</span></div>
+  ${lbHTML('3pt')}
+  <div class="sz-row"><button class="sz-b g" data-a="menu">${L('Về menu','Menu')}</button><button class="sz-b big" data-a="online">${L('Về sảnh online','Back to lobby')}</button></div></div>`);SFX.coin();if(!LB.busy)lbRefresh('3pt');}
+/* card at the bottom: who is shooting, rack, 25 balls, score to beat */
+let duelEl=null;
+function duelHud(){const D=G&&!G.done&&G.duel,on=!!D&&D.n>=0&&(G.phase==='live'||G.phase==='dready')&&!hud.classList.contains('cine');if(!duelEl){if(!on)return;duelEl=document.createElement('div');duelEl.className='sz-duel';hud.appendChild(duelEl);}
+  duelEl.hidden=!on;if(!D)return;const watch=D.sh!==G.me;$('.sz-me').hidden=true;if(watch||G.phase!=='live'){$('.sz-help').hidden=true;$('.sz-touch').hidden=true;}if(!on)return;
+  const C=G.C,o=D.res[0],key=[D.n,C.rack,C.ball,C.hits,watch,G.score[0],G.score[1],G.phase].join('|');if(duelEl.dataset.k===key)return;duelEl.dataset.k=key;duelEl.classList.toggle('me',!watch);
+  let b='';for(let i=0;i<DNB;i++){const h=C.hits[i];b+=`<i class="${i%5===4?'m ':''}${h==='1'?'y':h==='0'?'n':i===C.rack*5+C.ball&&G.phase==='live'?'c':''}"></i>`+(i%5===4&&i<24?'<s></s>':'');}
+  duelEl.innerHTML=`<div><b style="color:${COLS[D.sh.team][0]}">${watch?'👀 '+L('Đang xem ','Watching ')+esc(duelNm(D.sh)):'🏀 '+L('Lượt của bạn','Your turn')}</b><span>${D.n===1&&o!=null?L('Cần vượt ','To beat: ')+'<b>'+o+'</b>'+L(' điểm',''):watch?L('Xong lượt này tới bạn ném','You shoot next'):L('Đối thủ đang xem bạn','Your opponent is watching')}</span></div><p>${b}</p>`;}
+function duelCm(now){const D=G.duel;if(D.n===1&&G.phase==='dready'&&!CM.ann.d1&&D.at-netNow()<4600){CM.ann.d1=1;if(cmHero(D.sh))cmSay(cmHero(D.sh),'ann',3,{chain:1,age:2});}
+  if(G.phase!=='live')return;const tk='t'+D.n;if(G.clock<10.5&&G.clock>8&&!CM.ann[tk]){CM.ann[tk]=1;cmSay('gen','ten',2.4,{age:1.5});}
+  const idle=now-Math.max(CM.last,CM.cur?CM.cur.end:0);if(idle>6+Math.random()*4&&!CM.q){CM.last=now;cmSay('gen','hype',.4,{age:.4});}}
+{const st=document.createElement('style');st.textContent=`.sz-duel{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:linear-gradient(180deg,rgba(14,18,32,.88),rgba(8,10,18,.88));border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 16px 10px;color:#fff;font:600 13px Inter,system-ui,sans-serif;pointer-events:none;max-width:94vw;box-sizing:border-box}
+.sz-duel[hidden]{display:none}.sz-duel div{display:flex;gap:18px;justify-content:space-between;align-items:baseline;white-space:nowrap}.sz-duel div>b{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis}.sz-duel span{opacity:.85}
+.sz-duel p{display:flex;gap:4px;margin:8px 0 0;justify-content:center}.sz-duel i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.14);box-sizing:border-box}.sz-duel s{width:6px}.sz-duel i.m{outline:1.5px solid #8fb8ff;outline-offset:1px}
+.sz-duel i.y{background:#3dff7a}.sz-duel i.n{background:#ff4d5e}.sz-duel i.c{background:#ffd23f}
+@media (max-width:640px){.sz-duel{bottom:18px;padding:7px 10px}.sz-duel.me{bottom:auto;top:112px}.sz-duel i{width:8px;height:8px}.sz-duel p{gap:3px}.sz-duel s{width:3px}.sz-duel div{gap:10px;font-size:12px}}`;document.head.appendChild(st);}
+
 let raf=0,last=0,running=false,paused=false,menuT=0;
 function matchStep(dt){G.time+=dt;if(helpT>0)helpT-=dt;
-  if(G.online&&!G.host){const me=G.me;if(G.phase==='live'||G.phase==='dead')humanTick(me,dt);else me.wx=me.wz=0;actStep(me,dt);for(const p of G.ps)moveStep(p,dt);ballClient(dt);cineTick(dt);for(const p of G.ps)pose(p,dt);camStep(dt);netTick(dt);return;}
+  if(G.online&&!G.host){const me=G.me;if(G.phase==='live'||G.phase==='dead')humanTick(me,dt);else me.wx=me.wz=0;actStep(me,dt);for(const p of G.ps)moveStep(p,dt);if(G.duel){duelTick(dt);if(G.phase==='live'&&!G.host)ballClient(dt);else ballStep(dt);}else ballClient(dt);cineTick(dt);for(const p of G.ps)pose(p,dt);camStep(dt);netTick(dt);return;}
   for(const p of G.ps){if(p.gone)continue;if(p.ctrl==='me')humanTick(p,dt);else if(p.ctrl==='ai')aiTick(p,dt);}
   for(const p of G.ps){if(p.gone)continue;if(p.ctrl!=='net')actStep(p,dt);moveStep(p,dt);}
   separate();ballStep(dt);if(G.toss)tossStep(dt);if(G.mode)contestTick(dt);else rules(dt);cineTick(dt);for(const p of G.ps)pose(p,dt);camStep(dt);if(G.online)netTick(dt);
@@ -2172,6 +2282,7 @@ function cmFx(kind,p){if(!G||!cmOn())return;const h=cmHero(p),now=performance.no
   case'uau':cmSay('gen',Math.random()<.6?'uau':'cwow',3.5);return;
   case'bzb':h&&Math.random()<.6?cmSay(h,'bzb',4):cmSay('gen','bzb',4);return;
   case'ast':if(p&&Math.random()<.45&&!CM.q2)CM.q2={sp:'gen',k:'pass',at:now+1.5};return;
+  case'dlead':cmSay('gen','lead',2.8,{age:1.6});return;case'dtie':cmSay('gen','tie',2.6,{age:1.6});return;
   case'c3money':hit();if(Math.random()<.6)cmSay('gen','cmoney',1.5,{age:.6});return;
   case'c3make':{const n=hit();if(n===4||n===7||n===10)cmSay('gen','chot',2);else if(n>=5&&n%5===0)cmSay('gen','fire',2.5);return;}}}
 /* dunk contest judges */
@@ -2189,9 +2300,10 @@ function cmTick(dt){{const hb=$('.sz-cmb'),sb=$('.sz-snd');if(hb&&sb){hb.hidden=
   /* walk-out intro: announce each team's lead player as they come out of the tunnel */
   if(G.phase==='intro'&&G.cine&&!G.cine.done){const C=G.cine,e=C.len-Math.max(0,G.introT);
     for(const tm of[0,1]){const ts=(tm?C.tb:0)+.15;if(!CM.ann[tm]&&e>=ts){CM.ann[tm]=1;const ps=G.ps.filter(p=>p.team===tm);const p=ps.find(p=>p.ctrl==='me')||ps.find(p=>p.ctrl==='net')||ps[0];if(cmHero(p))cmSay(cmHero(p),'ann',3);}}
-    if(!CM.tip&&G.introT<1.6){CM.tip=1;cmSay('gen','tip',3,{age:2});}return;}
+    if(!CM.tip&&G.introT<1.6){CM.tip=1;cmSay('gen',G.duel?'c3open':'tip',3,{age:2});}return;}
   if(G.phase==='intro'&&!CM.tip&&!G.cine){CM.tip=1;cmSay('gen',G.mode==='3pt'?'c3open':G.mode==='dunk'?'cdopen':'tip',2);return;}
   if(!CM.tip&&G.phase==='live'){CM.tip=1;if(!G.mode&&now-CM.last>4)cmSay('gen','tip',2);}
+  if(G.duel){duelCm(now);return;}
   if(G.mode==='3pt'){if(G.clock<=0&&!CM.cend){CM.cend=1;cmSay('gen',G.score[0]>=18?'cgreat':'ctime',2.5);}return;}
   if(G.mode)return;
   /* score story: ties, lead changes, runs */
@@ -2271,7 +2383,7 @@ return{
   stop(){running=false;cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
   setPaused(b){if(b&&G&&!G.online&&!G.done)showPause();},
   destroy(){this.stop();if(paidOff)paidOff();if(lbOff)lbOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
-  _dbg:{get G(){return G;},CM,jbOdds,jbRoll,startJBlock,ftLine,startFT,get REF(){return REF;},cmFx,cmSay,renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,hoops,PRO,applyArena,skipIntro,CCAM}};
+  _dbg:{get G(){return G;},CM,jbOdds,jbRoll,startJBlock,ftLine,startFT,get REF(){return REF;},cmFx,cmSay,renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,duelGems,hoops,PRO,applyArena,skipIntro,CCAM}};
 }
 window.SlamZone={create,HEROES};
 })();
