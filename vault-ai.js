@@ -45,7 +45,7 @@ function sysPrompt(bot,voice,prog,study){const base=sysPrompt0(bot,voice,prog,st
   if(study)return base+`
 You are an excellent IB teacher. Go straight to the work: no greeting, no self-introduction. Give the final answer clearly, then explain the steps simply so a student really understands, and check the result. For essays or IB tasks, give concrete, specific feedback and examples. Keep it as short as the question allows. If you are not sure, say so plainly instead of guessing.`;
   return base+`
-Be genuinely smart and fun: give real, accurate, useful answers; when joking, tell jokes that actually land (wordplay, school life, relatable Gen Z humour, natural Vietnamese slang when chatting in Vietnamese). Sound like a real Vietnamese teen friend, not a robot or a textbook. Longer answers are fine when the question needs it. When you searched the web, answer fully and precisely from what you found (names, addresses, dates, numbers). If you are not sure or could not find it, say so plainly instead of guessing.`;
+Be genuinely smart and fun: give real, accurate, useful answers; when joking, tell jokes that actually land (wordplay, school life, relatable Gen Z humour, natural Vietnamese slang when chatting in Vietnamese). Sound like a real Vietnamese teen friend, not a robot or a textbook. Longer answers are fine when the question needs it. When you searched the web, answer fully and precisely from what you found (names, addresses, dates, numbers). If you are not sure or could not find it, say so plainly instead of guessing. You can search the web for facts and news, so never say you have no internet access.`;
 }
 function sysPrompt0(bot,voice,prog,study){
   const lang=EN()?'English':'Vietnamese';
@@ -743,9 +743,11 @@ async function ask(onText,voice,onStatus){
   ask.srcs=srcs.map(x=>({t:x.title,u:x.url}));const live=cur.data.msgs[cur.data.msgs.length-1];
   const lu0=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep0=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu0);
-  const cl0=x=>{x=noThink(x);return keep0?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
+  const cl0=x=>{x=noThink(x).replace(/\s*【[^】]*】/g,'');return keep0?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
   if(useCloud){let acc='';const live=cur.data.msgs[cur.data.msgs.length-1];
-    CLOUD.srcs=[];const cm=msgs.map(m=>({role:m.role,content:m.role==='assistant'?String(m.content).replace(/<think>[\s\S]*?<\/think>\s*/,''):m.content}));
+    CLOUD.srcs=[];const cm0=msgs.map(m=>({role:m.role,content:m.role==='assistant'?String(m.content).replace(/<think>[\s\S]*?<\/think>\s*/,''):m.content}));
+    /* web search: without this the search brain often answered from old memory ("Trump is a former president") */
+    const cm=lookup.search?[...cm0,{role:'system',content:'Now: '+new Date().toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'full',timeStyle:'short'})+' (Vietnam). Before answering, ALWAYS use the browser_search tool to check current, up-to-date facts on the web for the user\'s latest question. Base the answer on what you found; never rely on memory for facts that can change (who holds an office, prices, news, opening hours). Answer fully and precisely. If you could not find it, say so plainly. Never say you cannot access the internet: you can search. Reply in the user\'s language.'}]:cm0;
     try{await cloudAsk(cm,{search:!!lookup.search&&!tut,think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;if(loopy(acc)){acc=unloop(acc);onText(cl0(acc));return false;}onText(cl0(acc));if(cur&&cur.abort)return false;});
       if(live&&live.r==='a')live.raw=acc;if(CLOUD.srcs&&CLOUD.srcs.length)ask.srcs=CLOUD.srcs;if(acc.trim()||(cur&&cur.abort))return cl0(acc);const e0=new Error('empty');e0.status=204;throw e0;}
     catch(e){if(cur&&cur.abort)return cl0(acc);cloudFail(e);if(acc.trim())return cl0(acc);
