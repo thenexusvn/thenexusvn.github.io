@@ -927,9 +927,11 @@ function mpCancel(timeout){mpStopListen();if(MP.db&&MP.sid){MP.db.ref('lz/q/'+MP
 async function mpCreate(sel){const ref=MP.db.ref('lz/m').push();const mid=ref.key,p={};sel.forEach(([k,e],i)=>p[k]={n:e.n||'Người chơi',i});
   try{await ref.set({seed:Math.floor(Math.random()*2e9),t0:mpNow()+5000,p,at:firebase.database.ServerValue.TIMESTAMP});const up={};for(const[k]of sel)up['lz/inv/'+k]=mid;await MP.db.ref().update(up);}catch(e){console.warn('lz create',e);MP.leader=false;}}
 async function mpJoin(mid){mpStopListen();MP.db.ref('lz/q/'+MP.sid).remove().catch(()=>{});MP.mid=mid;const s=await MP.db.ref('lz/m/'+mid).get();const m=s.val();if(!m||!m.p||!m.p[MP.sid]){mpCancel(false);return;}
-  MP.t0=m.t0;MP.seed=m.seed;MP.players=m.p;
+  MP.t0=+m.t0||0;MP.seed=m.seed;MP.players=m.p;for(const k in m.p){const q=m.p[k];if(!q||typeof q!=='object'){delete m.p[k];continue;}q.n=mpName(q.n);}
   const tick=()=>{const left=Math.ceil((MP.t0-mpNow())/1000);if(left>0){mpUI(`<div style="display:grid;gap:10px;justify-items:center;text-align:center"><span style="font-size:15px;color:#c1f354;letter-spacing:.08em">${LZL('ĐÃ ĐỦ','READY')} · ${Object.keys(MP.players).length} ${LZL('NGƯỜI','PLAYERS')}</span><span style="font-size:54px">${left}</span><small style="font:500 14px Inter,sans-serif;color:#aab">${Object.values(MP.players).map(p=>p.n).join(' · ')}</small></div>`);setTimeout(tick,200);}
     else{$('.lzl-load').hidden=true;MP.on=true;ended=false;startMatch();if(!MOBILE)try{cv.requestPointerLock();}catch(_){}}};tick();}
+/* names come from other players: plain text only */
+function mpName(n){return String(n==null?'':n).replace(/[<>&"'`]/g,'').slice(0,16)||'Người chơi';}
 function mpBase(){return MP.db.ref('lz/m/'+MP.mid);}
 function mpSend(ev){if(!MP.on)return;ev.s=MP.sid;mpBase().child('e').push(ev).catch(()=>{});}
 /* called from startMatch: remote avatars + listeners */

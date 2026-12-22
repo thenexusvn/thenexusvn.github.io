@@ -1804,8 +1804,10 @@ $('#vaultList').addEventListener('click',async e=>{const b=e.target.closest('[da
   const body=$('#mdBody');body.textContent='Đang tải...';$('#mdDel').hidden=!(me()&&(me().uid===d.uid||ND.admin));$('#mdDel').dataset.id=d.id;
   $('#modal').hidden=false;$('#mdClose').focus();ND.viewDoc(d.id);
   try{const url=await ND.getDocFile(d.id);if(!url){body.textContent='Không tìm thấy file.';return;}
-    if(viewUrl)URL.revokeObjectURL(viewUrl);const blob=await (await fetch(url)).blob();viewUrl=URL.createObjectURL(blob);
-    body.textContent='';if((d.fileType||'').startsWith('image/')){const im=document.createElement('img');im.src=viewUrl;im.alt=d.t;body.appendChild(im);}else{const fr=document.createElement('iframe');fr.src=viewUrl;fr.title=d.t;body.appendChild(fr);}
+    /* the type comes from the file itself and only photos and PDF are opened; anything else can only be downloaded */
+    const ft=(/^data:(image\/(?:png|jpe?g|webp|gif|bmp|avif|hei[cf])|application\/pdf)[;,]/i.exec(url)||[])[1]||'';if(!/^data:/i.test(url))throw new Error('file');
+    if(viewUrl)URL.revokeObjectURL(viewUrl);const blob=new Blob([await (await fetch(url)).arrayBuffer()],{type:ft.toLowerCase()||'application/octet-stream'});viewUrl=URL.createObjectURL(blob);
+    body.textContent='';if(!ft)body.textContent='Không xem trước được loại file này.';else if(/^image/i.test(ft)){const im=document.createElement('img');im.src=viewUrl;im.alt=d.t;body.appendChild(im);}else{const fr=document.createElement('iframe');fr.src=viewUrl;fr.title=d.t;body.appendChild(fr);}
     $('#mdDl').href=viewUrl;$('#mdDl').setAttribute('download',d.fileName||'tai-lieu');}
   catch(_){body.textContent='Không mở được file. Thử lại sau.';}});
 $('#mdDel').addEventListener('click',async()=>{try{await ND.deleteDoc($('#mdDel').dataset.id);$('#modal').hidden=true;toast('Đã xoá bài');}catch(e){toast(e.message||'Không xoá được');}});
@@ -2474,7 +2476,7 @@ function hubStart(){const u=me();if(!hubCloud()||!chatOK()){if(HUB.uid)hubStop()
   if(HUB.uid===u.uid)return;hubStop();HUB.uid=u.uid;
   HUB.unsub.push(db.collection('profiles').limit(1000).onSnapshot(s=>{HUB.people={};s.docs.forEach(d=>HUB.people[d.id]=d.data());renderChans();renderPeople();renderChat();},e=>console.warn('profiles',e)));
   HUB.unsub.push(db.collection('friends').where('users','array-contains',u.uid).onSnapshot(s=>{HUB.friends={};s.docs.forEach(d=>HUB.friends[d.id]=d.data());renderChans();renderPeople();},e=>console.warn('friends',e)));
-  HUB.unsub.push(db.collection('rooms').where('members','array-contains',u.uid).onSnapshot(s=>{HUB.rooms={};s.docs.forEach(d=>HUB.rooms[d.id]=Object.assign({id:d.id},d.data()));if(HUB.roomCur&&!HUB.rooms[HUB.roomCur])openChannel('chung');hubCount();hubPing();renderChans();if(HUB.roomCur)renderChat();},e=>console.warn('rooms',e)));
+  HUB.unsub.push(db.collection('rooms').where('members','array-contains',u.uid).onSnapshot(s=>{HUB.rooms={};s.docs.forEach(d=>{const r=Object.assign({id:d.id},d.data());if(/^dm_/.test(d.id)&&(r.type!=='dm'||(r.members||[]).length!==2))return;HUB.rooms[d.id]=r;});if(HUB.roomCur&&!HUB.rooms[HUB.roomCur])openChannel('chung');hubCount();hubPing();renderChans();if(HUB.roomCur)renderChat();},e=>console.warn('rooms',e)));
   const pres=st=>{HUB.online=new Set(st||[]);renderPeople();renderChans();};if(ND.state.onlineSet)pres(ND.state.onlineSet);const offP=ND.on('onlineSet',pres);if(typeof offP==='function')HUB.unsub.push(offP);}
 ND.on('user',()=>hubStart());ND.on('mode',()=>hubStart());
 const friendState=uid=>{const f=HUB.friends[pairId(HUB.uid,uid)];if(!f)return 'none';if(f.status==='ok')return 'friend';return f.by===HUB.uid?'sent':'incoming';};
@@ -2518,8 +2520,8 @@ async function friendAct(kind,uid){const db=ND._db,FV=ND._FV,id=pairId(HUB.uid,u
     else if(kind==='accept'){await ref.update({status:'ok'});toast('Đã thành bạn bè');}
     else if(kind==='cancel'){await ref.delete();}}catch(err){toast(permMsg(err));}}
 async function openDM(uid){const db=ND._db,FV=ND._FV,id='dm_'+pairId(HUB.uid,uid);
-  if(!HUB.rooms[id]){try{const p=HUB.people[uid]||{},mine=me();await db.collection('rooms').doc(id).set({type:'dm',members:[HUB.uid,uid].sort(),owner:HUB.uid,name:'',names:{[HUB.uid]:String(mine.name||'').slice(0,40),[uid]:String(p.name||'').slice(0,40)},createdAt:FV.serverTimestamp(),lastAt:FV.serverTimestamp(),last:'',lastBy:''});}
-    catch(err){try{const s=await db.collection('rooms').doc(id).get();if(!s.exists){toast(permMsg(err));return;}}catch(_){toast(permMsg(err));return;}}}
+  if(!HUB.rooms[id]||HUB.rooms[id].type!=='dm'){try{const p=HUB.people[uid]||{},mine=me();await db.collection('rooms').doc(id).set({type:'dm',members:[HUB.uid,uid].sort(),owner:HUB.uid,name:'',names:{[HUB.uid]:String(mine.name||'').slice(0,40),[uid]:String(p.name||'').slice(0,40)},createdAt:FV.serverTimestamp(),lastAt:FV.serverTimestamp(),last:'',lastBy:''});}
+    catch(err){try{const s=await db.collection('rooms').doc(id).get();if(!s.exists||s.data().type!=='dm'){toast(permMsg(err));return;}}catch(_){toast(permMsg(err));return;}}}
   $('#pplModal').hidden=true;openRoom(id);}
 async function makeGroup(){const name=$('#pplGName').value.trim().slice(0,40)||'Nhóm của '+(me().name||'bạn');try{window.NexusMod.guard(name);}catch(_){return;}const members=[HUB.uid,...pplPick];if(members.length>50){toast('Nhóm tối đa 50 người');return;}
   const db=ND._db,FV=ND._FV;try{const ref=db.collection('rooms').doc();const names={};members.forEach(u=>names[u]=String((HUB.people[u]||{}).name||'').slice(0,40));
@@ -2652,7 +2654,7 @@ document.addEventListener('click',e=>{const box=$('#msgs');if(!HUB.roomCur||!box
   renderChat();},true);
 setInterval(()=>{if(HUB.roomCur&&!document.hidden&&HUB.roomMsgs.some(m=>m._p&&HUB.out[m.id]&&!HUB.out[m.id].shownSlow&&Date.now()-HUB.out[m.id].t>MST_SLOW&&(HUB.out[m.id].shownSlow=1)))renderChat();},3000);
 document.addEventListener('visibilitychange',mstMark);addEventListener('hashchange',()=>setTimeout(mstMark,300));
-Object.assign(window.NexusI18n.D,{'Đang gửi…':'Sending…','Đã gửi':'Sent','Đã xem':'Seen','Gửi không được':'Couldn’t send','Thử lại':'Retry'});
+Object.assign(window.NexusI18n.D,{'Không xem trước được loại file này.':'This file type cannot be previewed.','Đang gửi…':'Sending…','Đã gửi':'Sent','Đã xem':'Seen','Gửi không được':'Couldn’t send','Thử lại':'Retry'});
 window.NexusMst={of:mstOf,out:HUB.out,seen:HUB.seen};
 
 /* ===== COMMSHUB CALLS: voice and video calls in private chats (WebRTC, peer to peer) =====
@@ -2816,9 +2818,9 @@ async function callRing(d,db,invRef){if(!d||!d.id||!d.from||d.from===callMe())re
   const ref=db.ref('lz/m/call_'+d.id);
   if(CALL.st==='out'&&CALL.peer===d.from&&CALL.id!==d.id){if(callMe()<d.from){invRef.remove().catch(()=>{});return;}callEnd('',true,'glare');}
   if(CALL.st!=='idle'){if(CALL.id!==d.id){ref.child('st').set('busy').catch(()=>{});invRef.remove().catch(()=>{});}return;}
-  let c;try{c=(await ref.once('value')).val();}catch(_){return;}if(!c||c.st!=='ring'||c.to!==callMe()||!c.offer){invRef.remove().catch(()=>{});return;}
+  let c;try{c=(await ref.once('value')).val();}catch(_){return;}if(!c||c.st!=='ring'||c.to!==callMe()||c.from!==d.from||!c.offer){invRef.remove().catch(()=>{});return;}
   if(CALL.st!=='idle')return;
-  CALL.st='in';CALL.role='in';CALL.id=d.id;CALL.ref=ref;CALL.inv=invRef;CALL.peer=d.from;CALL.pname=d.name||'';CALL.v=!!c.v;CALL.offer=c.offer;CALL.muted=false;CALL.camOff=false;CALL.peerCamOff=false;CALL.facing='user';
+  CALL.st='in';CALL.role='in';CALL.id=d.id;CALL.ref=ref;CALL.inv=invRef;CALL.peer=d.from;CALL.pname=(HUB.people[d.from]||{}).name||d.name||'';CALL.v=!!c.v;CALL.offer=c.offer;CALL.muted=false;CALL.camOff=false;CALL.peerCamOff=false;CALL.facing='user';
   if(pingAway())pingCall();else callShow('in');$('#callAccV').hidden=!CALL.v;callSt(CALL.v?'Cuộc gọi video đến':'Cuộc gọi thoại đến');callTone('in');callWatchSt();
   CALL.ringTO=setTimeout(()=>{if(CALL.st==='in')callEnd('Cuộc gọi nhỡ',false);},50000);
   if(document.hidden){CALL.title=document.title;document.title='📞 '+(CALL.pname||'Cuộc gọi đến');}}
@@ -3264,7 +3266,7 @@ const wrap=$('#city');let game=null,loading=false,char='joseph';
 function recText(sv){const r=$('#cityRec');if(r&&sv){r.textContent='Tiền của bạn: $'+Math.round(sv.money).toLocaleString('vi-VN')+(sv.heists?` · ${sv.heists} vụ cướp ngân hàng`:'');r.classList.remove('none');}}
 try{const sv=JSON.parse(localStorage.getItem('nexus-city2-save')||'null');if(sv){if(sv.char)char=sv.char;recText(sv);}}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusCity2)await load('city.js?v=20261217mp1');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusCity2)await load('city.js?v=20261222s1');}
 let gfx=localStorage.getItem('nexus-city-gfx')||(matchMedia('(pointer:coarse)').matches?'low':'mid');if(gfx==='high')gfx='mid';
 let gfxDirty=false,gfxBuilt=null;function setGfx(v){if(game&&gfxBuilt){gfxDirty=v!==gfxBuilt;const st=document.getElementById('cStatus');if(st){const en=window.NexusI18n&&window.NexusI18n.lang==='en';st.textContent=gfxDirty?(en?'Press Resume to switch graphics (the city reloads in a few seconds, your progress is saved).':'Bấm Tiếp tục để đổi đồ hoạ (thành phố tải lại vài giây, tiến độ vẫn giữ).'):'';}}gfx=v;try{localStorage.setItem('nexus-city-gfx',v);}catch(_){}document.querySelectorAll('[data-gfx]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gfx===v)));if(game&&game.setGfx)game.setGfx(v);}
 document.querySelectorAll('[data-gfx]').forEach(b=>b.addEventListener('click',()=>setGfx(b.dataset.gfx)));setGfx(gfx);
@@ -3334,7 +3336,7 @@ const $=s=>document.querySelector(s);const wrap=$('#lz');let game=null,loading=f
 function recText(sv){const r=$('#lzRec');if(r&&sv&&sv.stats&&sv.stats.matches){r.textContent=`${sv.stats.matches} trận · ${sv.stats.wins} lần Top 1 · ${sv.stats.kills} hạ gục`;r.classList.remove('none');}}
 try{recText(JSON.parse(localStorage.getItem('lastzone-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.LastZone)await load('lastzone.js?v=20261217mp1');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.LastZone)await load('lastzone.js?v=20261222s1');}
 let stale=false;
 if(window.NexusData)window.NexusData.on('sync',e=>{if(!(e.changed||[]).includes('lastzone'))return;const sv=(()=>{try{return JSON.parse(localStorage.getItem('lastzone-save')||'null');}catch(_){return null;}})();const r=$('#lzRec');if(sv)recText(sv);else if(r)r.classList.add('none');if(game)stale=true;});
 async function open(){if(stale){location.reload();return;}if(window.NexusCity)window.NexusCity.close();if(window.NexusMobaUI)window.NexusMobaUI.close();wrap.hidden=false;if(game){game.start();return;}if(loading)return;loading=true;$('#lzStatus').textContent='Đang dựng đảo, chờ vài giây...';
@@ -3356,7 +3358,7 @@ const $=s=>document.querySelector(s);const wrap=$('#sz');let game=null,loading=f
 function recText(sv){const r=$('#szRec');if(r&&sv&&sv.st&&sv.st.g){r.textContent=`${sv.st.g} trận · ${sv.st.w} trận thắng · ${sv.st.mvp} lần MVP`;r.classList.remove('none');}}
 try{recText(JSON.parse(localStorage.getItem('slamzone-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.SlamZone)await load('hoops.js?v=20261222duel2');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.SlamZone)await load('hoops.js?v=20261222s1');}
 async function open(){if(window.NexusCity)window.NexusCity.close();if(window.NexusMobaUI)window.NexusMobaUI.close();if(window.NexusLastZone)window.NexusLastZone.close();if(window.NexusStrikerUI)window.NexusStrikerUI.close();wrap.hidden=false;if(game){game.start();return;}if(loading)return;loading=true;$('#szStatus').textContent='Đang dựng sân, chờ vài giây...';
   try{await ensure();}catch(_){$('#szStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;return;}
   await new Promise(r=>setTimeout(r,40));
@@ -3540,8 +3542,8 @@ function adRender(){const el=document.getElementById('adOrders');if(!el)return;
   const live=adOrders.filter(o=>o.st==='new'),old=adOrders.filter(o=>o.st!=='new').slice(0,20);
   const row=o=>{const I=ITEMS[o.item],t=o.at&&o.at.toDate?o.at.toDate().toLocaleString('vi-VN'):'';const how=o.method==='cash'?'💵 '+L('Tiền mặt','Cash'):o.method==='bank'?'🏦 '+L('Chuyển khoản','Transfer')+' · '+L('nội dung','message')+' '+(o.code||''):'';
     const info=o.method==='cash'?`<br>${esc(L('Họ tên','Name'))}: <b>${esc(o.full||'')}</b> · ${esc(o.email||'')}<br>📍 ${esc(o.place||'')} · 🕒 ${esc(o.when||'')}`:'';
-    return`<div class="ban"><span><b>${esc(o.name||o.uid)}</b> · ${I?esc(L(I.n[0],I.n[1])):esc(o.item)} · <b>${vnd(o.price||0)}</b><br><small class="muted">${esc(how)} · ${esc(t)}${o.st!=='new'?' · '+esc(L(...(ST[o.st]||ST.new))):''}</small>${info}</span>
-    ${o.st==='new'?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-lime btn-sm" type="button" data-ord-ok="${o.id}">OK · ${esc(L('Đã nhận tiền','Paid'))}</button><button class="btn btn-ghost btn-sm" type="button" data-ord-no="${o.id}">Cancel</button></span>`:''}</div>`;};
+    return`<div class="ban"><span><b>${esc(o.name||o.uid)}</b> · ${I?esc(L(I.n[0],I.n[1])):esc(o.item)} · <b>${vnd(I?I.price:o.price||0)}</b>${I&&o.price!==I.price?` <b style="color:#ff6b6b">⚠️ ${esc(L('đơn ghi sai giá: ','wrong price in order: '))}${vnd(o.price||0)}</b>`:''}<br><small class="muted">${esc(how)} · ${esc(t)}${o.st!=='new'?' · '+esc(L(...(ST[o.st]||ST.new))):''}</small>${info}</span>
+    ${o.st==='new'?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-lime btn-sm" type="button" data-ord-ok="${esc(o.id)}">OK · ${esc(L('Đã nhận tiền','Paid'))}</button><button class="btn btn-ghost btn-sm" type="button" data-ord-no="${esc(o.id)}">Cancel</button></span>`:''}</div>`;};
   el.innerHTML=(live.length?live.map(row).join(''):`<p class="muted small">${esc(L('Chưa có đơn nào đang chờ.','No orders waiting.'))}</p>`)+(old.length?`<details style="margin-top:8px"><summary class="muted small">${esc(L('Đơn đã xử lý','Handled orders'))} (${old.length})</summary>${old.map(row).join('')}</details>`:'');}
 document.addEventListener('click',async e=>{const ok=e.target.closest('[data-ord-ok]'),no=e.target.closest('[data-ord-no]');if(!ok&&!no)return;
   const id=(ok||no).dataset[ok?'ordOk':'ordNo'],o=adOrders.find(x=>x.id===id);if(!o)return;const b=ok||no;

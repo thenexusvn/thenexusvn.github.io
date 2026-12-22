@@ -1374,7 +1374,7 @@ function startSingle(){if(HMAP[SAVE.hero].lock&&!secretOk())SAVE.hero='curry';co
   beginMatch({ps,fmt,diff,names:['NEXUS',LL(pick(OPPN)).toUpperCase()]});}
 function mvpOf(){let best=null,bs=-1e9;const win=G.score[0]>G.score[1]?0:1;for(const p of G.ps){const b=p.box,s=b.pts+b.reb*1.2+b.ast*1.5+b.stl*2+b.blk*2+b.ank+(p.team===win?4:0);if(s>bs){bs=s;best=p;}}return best;}
 function finish(netData){if(!G||G.done)return;G.done=true;popT=.01;noteT=.01;
-  if(netData){for(const p of G.ps){const b=netData.bx&&netData.bx[p.sid];if(b)p.box=b;}G.score=netData.sc||G.score;}
+  if(netData){for(const p of G.ps){const b=netData.bx&&netData.bx[p.sid];if(b)p.box=netBox(b);}if(netData.sc)G.score=[netData.sc[0]|0,netData.sc[1]|0];}
   else if(G.online&&G.host){const bx={};G.ps.forEach(p=>bx[p.sid]=p.box);netSend({k:'end',bx,sc:G.score});setTimeout(()=>{try{NET.db.ref('lz/m/'+NET.mid).remove();}catch(_){}},20000);}
   const me=G.me,mvp=mvpOf(),win=G.score[me.team]>G.score[1-me.team],b=me.box;
   let gems=10+b.pts+(win?25:0)+(mvp===me?15:0);gems=Math.round(gems*(G.online?1.5:DIFF[G.diff].gem))+(G.online&&win?40:0);
@@ -1986,7 +1986,7 @@ async function createMatch(sel){LOB.creating=true;try{const ref=NET.db.ref('lz/m
 /* host game state lives at /gs: it used to be /g, which overwrote the g:'bb' marker, so a slow joiner saw no match and stayed in the lobby */
 async function joinMatch(mid){LOB.joining=true;try{NET.db.ref('lz/q/'+NET.sid).remove();}catch(_){}let m=null;try{m=(await NET.db.ref('lz/m/'+mid).get()).val();}catch(_){}LOB.joining=false;if(!m||(m.g!=='bb'&&!(m.g&&typeof m.g==='object'))||!m.p||!m.p[NET.sid])return;
   leaveLobby();NET.mid=mid;const ps=[];const ent=Object.entries(m.p).sort((a,b)=>a[1].tm-b[1].tm||a[1].i-b[1].i);
-  for(const[sid,e]of ent)ps.push(newPlayer({hero:HMAP[e.h]?e.h:'curry',team:e.tm,ctrl:sid===NET.sid?'me':'net',idx:e.i,sid,name:e.n,up:toArr(e.u,4),fit:sid===NET.sid?myLook():lookParse(e.lk)}));
+  for(const[sid,e]of ent)ps.push(newPlayer({hero:HMAP[e.h]?e.h:'curry',team:e.tm?1:0,ctrl:sid===NET.sid?'me':'net',idx:e.i|0,sid,name:String(e.n||'').slice(0,16),up:toArr(e.u,4),fit:sid===NET.sid?myLook():lookParse(e.lk)}));
   const du=!!m.duel;if(du&&ps.length!==2)return;beginMatch(Object.assign({ps,fmt:m.mode,online:true,host:m.host===NET.sid,first:m.first||0,names:[L('ĐỘI VÀNG','GOLD'),L('ĐỘI XANH','BLUE')]},du?{mode:'3pt',duel:{},clock:60,C:{k:'3pt',rack:0,ball:0,line:'',hits:''},host:ps[m.first?1:0].ctrl==='me',names:[0,1].map(t=>duelNm(ps.find(p=>p.team===t)).toUpperCase())}:{}));
   G.introT=clamp((m.t0-netNow())/1000,1.5,introLen(m.mode||1)+4);NET.lastG=netNow();const base='lz/m/'+mid;const joinT=netNow()-3000;
   const onS=s=>{const p=G&&G.ps.find(q=>q.sid===s.key);const v=s.val();if(!p||p.ctrl==='me'||!v)return;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;if(!(v.pt>0)||v.pt!==p.lpt){p.lpt=v.pt;snapPush(p,v.x,v.y||0,v.z,v.f||0,snapTime(p,v.pt));}p.seen=netNow();p.gone=false;
@@ -1994,8 +1994,10 @@ async function joinMatch(mid){LOB.joining=true;try{NET.db.ref('lz/q/'+NET.sid).r
   netOn(NET.db.ref(base+'/s'),'child_added',onS);netOn(NET.db.ref(base+'/s'),'child_changed',onS);
   if(du)duelInit(m,base);
   else if(!G.host)netOn(NET.db.ref(base+'/gs'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();{const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}}G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
-    if(g.bx)for(const p of G.ps)if(g.bx[p.sid])p.box=g.bx[p.sid];});
+    if(g.bx)for(const p of G.ps)if(g.bx[p.sid])p.box=netBox(g.bx[p.sid]);});
   netOn(NET.db.ref(base+'/e'),'child_added',s=>{const e=s.val();if(!e||!G||e.s===NET.sid||(e.t||0)<joinT)return;netEvent(e);});}
+/* box scores and names come from another device: numbers and plain text only */
+function netBox(b){const o={};for(const k in b)o[k]=+b[k]||0;for(const k of['pts','reb','ast','stl','blk','fgm','fga','tpm','tpa','dnk','ank'])o[k]=o[k]||0;return o;}
 function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
   if(G.host&&p){switch(e.k){
     case'rel':p.x=p.nx=e.x;p.z=p.nz=e.z;p.uad=!!e.u;p.sure=!!e.su&&p.H.id==='kobe';doRel(p,e.ty,e.q,!!e.g);return;
