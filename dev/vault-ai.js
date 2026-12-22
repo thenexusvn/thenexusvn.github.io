@@ -78,6 +78,16 @@ const TIERS=[
   {k:'max',id:'Qwen3.5-4B',gb:'2,4 GB',vi:'Mạnh',en:'Strong',dvi:'Rất giỏi. Cho máy tính có card đồ hoạ khá.',den:'Very smart. For computers with a decent graphics chip.'},
   {k:'mid',id:'Qwen3.5-2B',gb:'1,1 GB',vi:'Vừa',en:'Balanced',dvi:'Cân bằng. Hợp đa số laptop và điện thoại mạnh.',den:'Balanced. Fits most laptops and strong phones.'},
   {k:'min',id:'Qwen3.5-0.8B',gb:'0,45 GB',vi:'Nhẹ',en:'Light',dvi:'Nhẹ nhất, nhanh, nhưng kém thông minh hơn.',den:'Lightest and fastest, but less smart.'}];
+/* Altas versions the person picks: 1.0 runs on this device (size picked below it), 2.0-5.0 run online through our relay.
+   Each online one uses only its own brain and has its own hourly allowance; when it runs out Altas says so instead of switching silently */
+const BRAINS=[
+  {k:'a5',n:'Altas 5.0',m:'Qwen 3.8 27B',vi:'Bộ não chính: thông minh và nhanh nhất. Tự tìm trên mạng khi cần.',en:'The main brain: smartest and fastest. Searches the web when needed.'},
+  {k:'a4',n:'Altas 4.0',m:'GPT-OSS 120B',vi:'Rất giỏi, chuyên tìm kiếm trên mạng.',en:'Very smart, the web-search expert.'},
+  {k:'a3',n:'Altas 3.0',m:'GPT-OSS 20B',vi:'Nhanh, cũng tìm được trên mạng.',en:'Fast, can also search the web.'},
+  {k:'a2',n:'Altas 2.0',m:'Gemma 4 26B',vi:'Của Google, chạy trên Cloudflare. Tra Wikipedia khi cần.',en:'By Google, runs on Cloudflare. Looks things up on Wikipedia.'},
+  {k:'a1',n:'Altas 1.0',mvi:'Chạy trên máy',men:'On this device',vi:'Yếu nhất, nhưng không giới hạn lượt và không cần mạng sau khi tải.',en:'The weakest, but no limits and no internet needed once downloaded.'}];
+const brainOf=()=>BRAINS.find(b=>b.k===store.get('brain'))||BRAINS[store.get('cloud')===0?4:0];
+const brainLabel=()=>{const b=brainOf();return (b.k==='a1'?'🧠 ':'☁️ ')+b.n;};
 const E={eng:null,p:null,model:null,state:'off',pct:0,text:'',err:null,gpu:null,wl:null};
 async function gpuInfo(){
   if(E.gpu)return E.gpu;
@@ -280,7 +290,7 @@ const css=`
 @media(max-width:520px){.vai-tiers{grid-template-columns:1fr}}
 .vai-tiers button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
 .vai-tiers button[aria-pressed=true]{border-color:rgba(122,215,255,.6);background:rgba(122,215,255,.08)}.vai-tiers button:disabled{opacity:.55;cursor:default}
-.vai-tiers b{font:600 14px var(--display)}.vai-tiers span{font-size:12px;color:var(--mfg)}.vai-tiers small{font-size:11.5px;color:var(--dim);line-height:1.35}
+.vai-tiers b{font:600 14px var(--display)}.vai-tiers span{font-size:12px;color:var(--mfg)}.vai-tiers small{font-size:11.5px;color:var(--dim);line-height:1.35}.vai-tiers em{font-style:normal;font-size:11.5px;color:#ffb36b}
 .vai-prog{width:100%;max-width:420px;height:8px;border-radius:99px;background:var(--raise);overflow:hidden}.vai-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--st1),var(--fn1));transition:width .3s}
 .vai-brain{border:1px solid var(--line);background:none;color:var(--mfg);font:500 12.5px var(--body);padding:6px 11px;border-radius:99px;cursor:pointer}.vai-brain:hover{color:var(--fg);background:var(--hover)}
 .vai-src{font-size:12px;color:var(--mfg);padding:3px 7px;border-radius:7px;text-decoration:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vai-src:hover{background:var(--hover);color:var(--fg)}
@@ -379,7 +389,7 @@ function open(cid,side){
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>cur&&cur.inp.focus(),50);
 }
 function grow(){const t=cur.inp;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px';}
-function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,clang:cur.data.clang,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,hide:m.hide?1:undefined,files:m.files,att:m.att,ctx:m.ctx,raw:m.raw,hz:m.hz,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);chatTouch(cur.cid,d);}
+function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,clang:cur.data.clang,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,hide:m.hide?1:undefined,lim:m.lim?1:undefined,files:m.files,att:m.att,ctx:m.ctx,raw:m.raw,hz:m.hz,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);chatTouch(cur.cid,d);}
 /* ---------- attachments: pictures and files, read on this device ---------- */
 const SEE={w:null,state:'off',pct:0,id:0,wait:{}};
 function seeStart(){if(SEE.w)return;SEE.state='loading';SEE.w=new Worker(new URL('vault-see-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
@@ -438,30 +448,36 @@ function toggleSide(on){if(!cur)return;cur.side=on===undefined?!cur.side:on;cur.
 function scrollEnd(force){const m=cur.msgs;if(force||m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight;}
 function renderAll(){
   const m=cur.msgs;m.innerHTML='';
-  const b=cur.el.querySelector('[data-a=brain]');if(b){const t=tierOf();b.textContent=cloudOn()?'☁️ Online':'🧠 '+T(t.vi,t.en);}
+  const b=cur.el.querySelector('[data-a=brain]');if(b)b.textContent=brainLabel();
   if(!aiReady()||cur.setup){m.appendChild(setupCard());scrollEnd(true);return;}
   if(!cur.data.msgs.length)m.appendChild(empty());
   cur.data.msgs.forEach((x,i)=>m.appendChild(bubble(x,i)));
   scrollEnd(true);
 }
 function setupCard(){
-  const t=tierOf(),busy=E.state==='loading';
-  const g=h(`<div class="vai-gate vai-setup"><span class="vai-orb ${cur.bot.hue}" style="width:70px;height:70px"></span><h3>${cur.bot.name}</h3>
-    <p class="muted">${T('AI chạy ngay trên máy của bạn: miễn phí, tin nhắn không gửi đi đâu. Lần đầu cần tải bộ não AI, chỉ tải 1 lần.','The AI runs right on your device: free, and your messages never leave it. The first time it downloads the AI brain, only once.')}</p>
-    <div class="vai-tiers">${TIERS.map(x=>`<button type="button" data-t="${x.k}" aria-pressed="${x.k===t.k}"${busy?' disabled':''}><b>${T(x.vi,x.en)}</b><span>${x.gb}</span><small>${T(x.dvi,x.den)}</small></button>`).join('')}</div>
+  const t=tierOf(),busy=E.state==='loading',br=brainOf(),dev=br.k==='a1';
+  const note=x=>{const bl=blockOf(x.k);return bl?'<em>'+T('Hết lượt, đợi khoảng ','Out of messages, wait about ')+waitText(bl.until-Date.now())+'</em>':'';};
+  const g=h(`<div class="vai-gate vai-setup"><span class="vai-orb ${cur.bot.hue}" style="width:70px;height:70px"></span><h3>${T('Chọn phiên bản Altas','Pick an Altas version')}</h3>
+    <p class="muted">${T('Altas 2.0 đến 5.0 chạy trên mạng: nhanh và thông minh, mỗi bản có 30 tin nhắn mỗi tiếng cho mỗi bạn. Hết lượt bản này thì chuyển qua bản khác. Altas 1.0 chạy ngay trên máy: miễn phí, không giới hạn, tin nhắn không gửi đi đâu.','Altas 2.0 to 5.0 run online: fast and smart, each gives you 30 messages an hour. When one runs out, switch to another. Altas 1.0 runs right on your device: free, unlimited, and your messages never leave it.')}</p>
+    <div class="vai-tiers vai-brains">${BRAINS.map(x=>`<button type="button" data-b="${x.k}" aria-pressed="${x.k===br.k}"${busy?' disabled':''}><b>${x.n}</b><span>${x.m||T(x.mvi,x.men)}</span><small>${T(x.vi,x.en)}</small>${note(x)}</button>`).join('')}</div>
+    ${dev?`<p class="muted small">${T('Altas 1.0 cần tải bộ não về máy, chỉ tải 1 lần. Chọn cỡ hợp với máy:','Altas 1.0 downloads its brain to your device, only once. Pick a size that fits your device:')}</p>
+    <div class="vai-tiers">${TIERS.map(x=>`<button type="button" data-t="${x.k}" aria-pressed="${x.k===t.k}"${busy?' disabled':''}><b>${T(x.vi,x.en)}</b><span>${x.gb}</span><small>${T(x.dvi,x.den)}</small></button>`).join('')}</div>`:''}
     <div class="vai-prog" ${busy?'':'hidden'}><i style="width:${E.pct}%"></i></div><p class="muted small" data-r="st"></p>
     <button class="btn btn-lime" type="button" data-a="go"${busy?' disabled':''}></button></div>`);
   const st=g.querySelector('[data-r=st]'),go=g.querySelector('[data-a=go]');
   const sync=()=>{
+    if(!dev){go.hidden=false;go.textContent=T('Dùng ','Use ')+br.n;st.textContent=signedIn()?'':T('Cần đăng nhập Nexus để dùng bản chạy trên mạng.','Sign in to Nexus to use the online versions.');return;}
     if(E.state==='nogpu'){st.textContent=T('Máy hoặc trình duyệt này chưa chạy được AI. Dùng Chrome hoặc Edge bản mới trên máy tính, Chrome trên Android, hoặc Safari trên iPhone đời mới.','This device or browser can\'t run the AI yet. Use a recent Chrome or Edge on a computer, Chrome on Android, or Safari on a recent iPhone.');go.hidden=true;return;}
     go.textContent=E.state==='ready'&&E.model===modelId(tierOf())?T('Xong, quay lại trò chuyện','Done, back to chat'):T('Tải và bật AI','Download and turn on AI');
     st.textContent=E.state==='loading'?(E.text||'')+(E.pct?' · '+E.pct+'%':''):E.state==='error'?errText(E.err):'';};
   sync();
+  g.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{store.set('brain',x.dataset.b);const bb=cur.el.querySelector('[data-a=brain]');if(bb)bb.textContent=brainLabel();g.replaceWith(setupCard());});
   g.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{store.set('tier',x.dataset.t);g.querySelectorAll('[data-t]').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));sync();});
-  go.onclick=()=>{if(E.state==='ready'&&E.model===modelId(tierOf())){cur.setup=false;renderAll();return;}cur.setup=false;startEngine(tierOf()).then(()=>{if(cur){renderAll();cur.inp.focus();}}).catch(()=>{});renderAll();};
+  go.onclick=()=>{if(!dev){if(!signedIn())return;cur.setup=false;renderAll();cur.inp.focus();return;}
+    if(E.state==='ready'&&E.model===modelId(tierOf())){cur.setup=false;renderAll();return;}cur.setup=false;startEngine(tierOf()).then(()=>{if(cur){renderAll();cur.inp.focus();}}).catch(()=>{});renderAll();};
   return g;
 }
-window.addEventListener('vai-engine',()=>{if(!cur)return;{const bb=cur.el.querySelector('[data-a=brain]');if(bb){const t=tierOf();bb.textContent=cloudOn()?'☁️ Online':'🧠 '+T(t.vi,t.en);}}const g=cur.msgs.querySelector('.vai-setup');
+window.addEventListener('vai-engine',()=>{if(!cur)return;{const bb=cur.el.querySelector('[data-a=brain]');if(bb)bb.textContent=brainLabel();}const g=cur.msgs.querySelector('.vai-setup');
   if(E.state==='ready'&&g&&!cur.setup){renderAll();return;}
   if(g){const bar=g.querySelector('.vai-prog');if(bar){bar.hidden=E.state!=='loading';bar.firstChild.style.width=E.pct+'%';}
     const st=g.querySelector('[data-r=st]');if(st)st.textContent=E.state==='loading'?(E.text||'')+(E.pct?' · '+E.pct+'%':''):E.state==='error'?errText(E.err):st.textContent;
@@ -532,7 +548,7 @@ function mediaBox(m){
 const TUT=/[0-9]\s*[-+*/^=×÷]|[=√∫∑]|phương trình|giải|tính|chứng minh|đạo hàm|tích phân|bài tập|homework|essay|rubric|tiêu chí|criteri|\b(IA|EE|TOK|MYP|DP|IGCSE)\b|solve|equation|calculate|derivative|integral|prove/i;
 function history(voice,study){
   const lim=6000;const out=[];
-  const list0=cur.data.msgs.filter(m=>!m.err&&!m.live&&m.t);
+  const list0=cur.data.msgs.filter(m=>!m.err&&!m.live&&!m.lim&&m.t);
   /* leave out replies that were cut off ("Chào", "Em", "C"): the AI copies them and answers with one word again. Drop the question with them */
   const cutA=m=>m.r==='a'&&!/[.!?…:)\]\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*$/u.test(m.t.trim())&&m.t.trim().length<60;
   const list=[];for(let i=0;i<list0.length;i++){const m=list0[i];if(i<list0.length-1&&cutA(m)){if(list.length&&list[list.length-1].r==='u')list.pop();continue;}list.push(m);}
@@ -674,8 +690,8 @@ async function lookup(text,onStatus){lookup.search=false;
   if(pl.weather){onStatus&&onStatus(T('Altas đang xem thời tiết...','Altas is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
   /* Altas Online already knows general facts (YouTube, countries, people...): only look up recent things, so answers come right away */
   /* Altas Online searches the whole web (many sites, not only Wikipedia) on the relay, for facts, places, people and news */
-  if(cloudOn()&&(pl.wiki||termOf(text)||/mới nhất|gần đây|hiện nay|tin tức|quán|nhà hàng|ở đâu|địa chỉ|giá|bao nhiêu tiền|\b(latest|news|where|price|address|restaurant|cafe)\b/i.test(text))){lookup.search=true;onStatus&&onStatus(T('Altas đang tìm trên mạng...','Altas is searching the web...'));return out;}
-  if(cloudOn()&&!/mới nhất|gần đây|hiện nay|hiện tại|bây giờ|năm nay|tin tức|vừa (mới|rồi)|20(2[4-9]|3\d)|\b(latest|recent|current|currently|now|news|this year)\b/i.test(text))return out;
+  if(webOn()&&(pl.wiki||termOf(text)||/mới nhất|gần đây|hiện nay|tin tức|quán|nhà hàng|ở đâu|địa chỉ|giá|bao nhiêu tiền|\b(latest|news|where|price|address|restaurant|cafe)\b/i.test(text))){lookup.search=true;onStatus&&onStatus(T('Altas đang tìm trên mạng...','Altas is searching the web...'));return out;}
+  if(webOn()&&!/mới nhất|gần đây|hiện nay|hiện tại|bây giờ|năm nay|tin tức|vừa (mới|rồi)|20(2[4-9]|3\d)|\b(latest|recent|current|currently|now|news|this year)\b/i.test(text))return out;
   const wk=q=>Promise.race([wiki(q),new Promise(r=>setTimeout(()=>r(null),3500))]);
   const term=termOf(text);let got=!!term&&KB.some(([re])=>re.test(term));
   if(term&&!got){onStatus&&onStatus(T(cur.bot.name+' đang tra Wikipedia...',cur.bot.name+' is looking it up on Wikipedia...'));const r=await wk(term);if(r){out.push(...r);got=true;}}
@@ -686,9 +702,15 @@ async function lookup(text,onStatus){lookup.search=false;
 /* ---------- Altas Online: a big open model on Groq's free tier, through our own small relay that hides the key ----------
    Used when the relay is set up and the person is signed in. If it fails or the free daily quota runs out, Altas falls back to the brain on this device. */
 const CLOUD_URL=window.NEXUS_AI_URL||'https://altas.nexus-altas.workers.dev'; /* our relay; the Groq key stays on Cloudflare, never here */
-const CLOUD={until:0,used:false};
+const CLOUD={until:0,used:false,block:{}};
 const signedIn=()=>{try{return !!(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser);}catch(_){return false;}};
-const cloudOn=()=>!!CLOUD_URL&&store.get('cloud')!==0&&Date.now()>CLOUD.until&&signedIn();
+const cloudOn=()=>!!CLOUD_URL&&brainOf().k!=='a1'&&signedIn();
+const webOn=()=>cloudOn()&&brainOf().k!=='a2'; /* Altas 2.0 (Gemma) cannot search the web itself: it gets Wikipedia lookups like the device brain */
+const blockOf=k=>{const b=CLOUD.block[k];return b&&b.until>Date.now()?b:null;};
+function waitText(ms){const m=Math.max(1,Math.ceil(ms/60e3));return m<60?T(m+' phút',m+' min'):T(Math.round(m/60)+' tiếng',Math.round(m/60)+' h');}
+function limitText(b,bl){const w=waitText(bl.until-Date.now());
+  return bl.why==='hour'?T(b.n+' đã hết lượt nhắn trong 1 tiếng này rồi. Bạn vui lòng đợi khoảng '+w+', hoặc chuyển qua Altas khác nhé (bấm nút "'+b.n+'" ngay dưới ô nhắn).',b.n+' is out of messages for this hour. Please wait about '+w+', or switch to another Altas (tap the "'+b.n+'" button under the message box).')
+    :T(b.n+' đã hết lượt miễn phí hôm nay rồi. Bạn vui lòng đợi khoảng '+w+', hoặc chuyển qua Altas khác nhé (bấm nút "'+b.n+'" ngay dưới ô nhắn).',b.n+' has used up today\'s free messages. Please wait about '+w+', or switch to another Altas (tap the "'+b.n+'" button under the message box).');}
 const aiReady=()=>E.state==='ready'||cloudOn();
 async function cloudAsk(msgs,opt,onDelta){
   const tok=await firebase.auth().currentUser.getIdToken();const ctl=new AbortController();CLOUD.ctl=ctl;
@@ -700,21 +722,20 @@ async function cloudAsk(msgs,opt,onDelta){
       try{const j=JSON.parse(d);if(j.altas_sources)CLOUD.srcs=j.altas_sources;const c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){got=true;if(onDelta(c)===false){ctl.abort();return got;}}}catch(_){}}}
   return got;}
 /* how long to wait after a "too many" answer: a per-minute limit clears in seconds, a daily one does not */
-function cloudWait(e){const d=String(e&&e.detail||'');if(/user-limit/.test(d))return 3600e3-Date.now()%3600e3;
-  const m=d.match(/try again in\s*(?:(\d+)m)?\s*([\d.]+)s/i);const sec=m?(+(m[1]||0))*60+(+m[2]):0;
+function cloudWait(e){const d=String(e&&e.detail||'');const rt=d.match(/"retry":(\d+)/);if(rt)return +rt[1]*1000;if(/user-limit/.test(d))return 3600e3-Date.now()%3600e3;
+  const m=d.match(/try again in\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*([\d.]+)s/i);const sec=m?(+(m[1]||0))*3600+(+(m[2]||0))*60+(+m[3]):0;
   if(/per day|\(RPD\)|\(TPD\)/i.test(d))return Math.max(sec*1000,30*60e3);
   if(sec)return Math.min(sec*1000+500,120e3);return /per minute|\(RPM\)|\(TPM\)/i.test(d)?20e3:30*60e3;}
-function cloudFail(e){const st=e&&e.status;const w=st===429?cloudWait(e):(st===401||st===403?5:st===204?0.2:1)*60e3;CLOUD.until=Date.now()+w;
+function cloudFail(e){const st=e&&e.status;const w=st===429?cloudWait(e):st===204?12e3:st===401||st===403?60e3:3e3;CLOUD.until=Date.now()+w;
   try{console.warn('[Altas Online]',st,e&&e.detail);}catch(_){}
-  if(st===429&&w<=60e3)return;
-  if(st===429)toast(T('Altas Online đã hết lượt miễn phí, tạm dùng AI trên máy nhé.','Altas Online used up its free quota, using the on-device AI for now.'));
-  else toast(T('Altas Online đang lỗi, tạm dùng AI trên máy nhé.','Altas Online hit an error, using the on-device AI for now.'));}
+  /* out of messages for the hour or the day: remember it for this Altas version, so the next message gets the answer at once */
+  if(st===429&&w>60e3)CLOUD.block[brainOf().k]={until:Date.now()+w,why:/user-limit/.test(String(e&&e.detail||''))?'hour':'day'};}
 /* small brains sometimes get stuck repeating one line ("Đáp án: 8" forever): spot it, stop, keep one copy */
 function loopy(t){const L=t.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length<4)return false;const a=L[L.length-2];return a.length>2&&L[L.length-3]===a&&L[L.length-4]===a;}
 function unloop(t){const L=t.split('\n');const keep=[];let last='';for(const x of L){const y=x.trim();if(y){if(y===last)break;last=y;}keep.push(x);}return keep.join('\n').replace(/\s+$/,'');}
 async function ask(onText,voice,onStatus){
   const useCloud=cloudOn();CLOUD.used=useCloud;
-  {const b=cur&&cur.el&&cur.el.querySelector('[data-a=brain]');if(b&&useCloud)b.textContent='☁️ Online';}
+  {const b=cur&&cur.el&&cur.el.querySelector('[data-a=brain]');if(b)b.textContent=brainLabel();}
   if(!useCloud&&!(await startEngine()))throw new Error('nogpu');
   const lastU=[...cur.data.msgs].reverse().find(m=>m.r==='u');let srcs=[];
   const study=!voice&&!!lastU&&TUT.test(lastU.t);
@@ -744,19 +765,23 @@ async function ask(onText,voice,onStatus){
   const lu0=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
   const keep0=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|tiếng (trung|nhật|hàn|hoa)|chữ (hán|nhật|hàn)|chinese|japanese|korean|kanji|hanzi|hangul/i.test(lu0);
   const cl0=x=>{x=noThink(x).replace(/\s*【[^】]*】/g,'');return keep0?x:x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+(\s*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff01-\uff60\u3000-\u303f]+)*[!?]?/g,'').replace(/ {2,}/g,' ').replace(/ ([,.!?])/g,'$1');};
-  if(useCloud){let acc='';const live=cur.data.msgs[cur.data.msgs.length-1];
+  if(useCloud){let acc='';const live=cur.data.msgs[cur.data.msgs.length-1];const bk=brainOf();
+    const said=x=>{if(live&&live.r==='a')live.lim=1;onText(x);return x;};
+    if(blockOf(bk.k))return said(limitText(bk,blockOf(bk.k)));
     CLOUD.srcs=[];const cm0=msgs.map(m=>({role:m.role,content:m.role==='assistant'?String(m.content).replace(/<think>[\s\S]*?<\/think>\s*/,''):m.content}));
     /* web search: without this the search brain often answered from old memory ("Trump is a former president") */
     const cm=lookup.search?[...cm0,{role:'system',content:'Now: '+new Date().toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'full',timeStyle:'short'})+' (Vietnam). Before answering, ALWAYS use the browser_search tool to check current, up-to-date facts on the web for the user\'s latest question. Base the answer on what you found; never rely on memory for facts that can change (who holds an office, prices, news, opening hours). Answer fully and precisely. If you could not find it, say so plainly. Never say you cannot access the internet: you can search. Reply in the user\'s language.'}]:cm0;
-    try{await cloudAsk(cm,{search:!!lookup.search&&!tut,think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;if(loopy(acc)){acc=unloop(acc);onText(cl0(acc));return false;}onText(cl0(acc));if(cur&&cur.abort)return false;});
+    try{await cloudAsk(cm,{brain:bk.k,search:!!lookup.search&&!tut,think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;if(loopy(acc)){acc=unloop(acc);onText(cl0(acc));return false;}onText(cl0(acc));if(cur&&cur.abort)return false;});
       if(live&&live.r==='a')live.raw=acc;if(CLOUD.srcs&&CLOUD.srcs.length)ask.srcs=CLOUD.srcs;if(acc.trim()||(cur&&cur.abort))return cl0(acc);const e0=new Error('empty');e0.status=204;throw e0;}
     catch(e){if(cur&&cur.abort)return cl0(acc);cloudFail(e);if(acc.trim())return cl0(acc);
       /* a per-minute limit: wait a few seconds and ask the big brain again, rather than loading the slow on-device one */
       for(let k=0;k<3&&!acc.trim()&&CLOUD.until-Date.now()<=25e3&&signedIn();k++){onStatus&&onStatus(T('Altas đang nghĩ...','Altas is thinking...'));
         await new Promise(r=>setTimeout(r,Math.max(800,CLOUD.until-Date.now())));if(cur&&cur.abort)return cl0(acc);CLOUD.until=0;
-        try{await cloudAsk(cm,{search:!!lookup.search&&!tut,think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;onText(cl0(acc));if(cur&&cur.abort)return false;});if(acc.trim())return cl0(acc);}
-        catch(e2){if(cur&&cur.abort)return cl0(acc);cloudFail(e2);if(acc.trim())return cl0(acc);}}}
-    if(!(await startEngine()))throw new Error('nogpu');}
+        try{await cloudAsk(cm,{brain:bk.k,search:!!lookup.search&&!tut,think:!!tut&&!voice,temperature:tut?0.3:0.7,max_tokens:voice?(ask.maxT||160):(tut?1800:700)},d=>{acc+=d;onText(cl0(acc));if(cur&&cur.abort)return false;});if(acc.trim())return cl0(acc);}
+        catch(e2){if(cur&&cur.abort)return cl0(acc);cloudFail(e2);if(acc.trim())return cl0(acc);}}
+      if(blockOf(bk.k))return said(limitText(bk,blockOf(bk.k)));
+      return said(CLOUD.last&&CLOUD.last.st===401?T('Bạn cần đăng nhập lại Nexus để dùng '+bk.n+' nhé.','Please sign in to Nexus again to use '+bk.n+'.')
+        :T(bk.n+' đang bận hoặc bị lỗi. Bạn thử lại sau ít phút, hoặc chuyển qua Altas khác nhé (bấm nút "'+bk.n+'" ngay dưới ô nhắn).',bk.n+' is busy or hit an error. Try again in a few minutes, or switch to another Altas (tap the "'+bk.n+'" button under the message box).'));}}
   const eng=E.eng;
   const it=await eng.chat.completions.create({messages:msgs,stream:true,temperature:tut?0.2:0.7,top_p:0.9,frequency_penalty:tut?0:0.15,presence_penalty:tut?0:0.1,repetition_penalty:tut?1:1.05,max_tokens:voice?(ask.maxT||130):(tut?1500:450),extra_body:{enable_thinking:false}});
   let acc='';const lu=([...cur.data.msgs].reverse().find(m=>m.r==='u')||{}).t||'';
