@@ -238,5 +238,10 @@
   "at": 1797910017715,
   "vi": "Altas luôn tìm thông tin mới nhất trên mạng trước khi trả lời",
   "en": "Altas always checks the latest info on the web before answering"
+ },
+ {
+  "at": 1797910497172,
+  "vi": "Giọng tiếng Việt của Altas đọc đúng tên quán, tên đường nước ngoài, giờ và giá",
+  "en": "Altas's Vietnamese voice reads foreign names, times and prices correctly"
  }
 ]

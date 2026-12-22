@@ -893,7 +893,7 @@ function vParts(text,lang){
     push(tok[i],'vi');i++;}
   return out.map(p=>({t:p.t.replace(/\s+/g,' ').trim(),l:p.l})).filter(p=>p.t&&/[\p{L}\p{N}]/u.test(p.t));}
 /* trim the quiet start and end of a piece, so a sentence made of several pieces flows without gaps */
-function vTrim(a,first,last){try{const p=a.pcm,th=0.012,pad=Math.round(a.sr*0.04);let s=0,e=p.length-1;
+function vTrim(a,first,last){try{const p=a.pcm,th=0.012,pad=Math.round(a.sr*0.07);let s=0,e=p.length-1;
   if(!first)while(s<e&&Math.abs(p[s])<th)s++;if(!last)while(e>s&&Math.abs(p[e])<th)e--;
   s=Math.max(0,s-pad);e=Math.min(p.length-1,e+pad);return(s>0||e<p.length-1)?{pcm:p.subarray(s,e+1),sr:a.sr}:a;}catch(_){return a;}}
 
@@ -909,7 +909,7 @@ function SpeakQ(male,onIdle){const q={n:0,done:false,said:0,stop:false};
   q.play=Promise.resolve();q.gen=V.gen;
   q.push=t=>{const raw=t;t=speakable(t).replace(/\s+/g,' ').trim();if(!t||q.stop)return;
     if(vOn()){const e=emo(t);const tv=String(raw).replace(/\[\[[^\]]*\]\]/g,'').replace(/[*_#`|]/g,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();const sp=e.r>1.1?1.35:e.r<1?1.12:1.25;const parts=vParts(tv||t,vLang(t));
-      parts.forEach((pt,k)=>{const p=vSay(pt.t,pt.l,male,sp);q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};
+      parts.forEach((pt,k)=>{const p=vSay(pt.t,pt.l,male,pt.l==='en'&&parts.length>1?Math.min(sp,1.1):sp);q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};
         q.play=q.play.then(()=>p).then(a=>{if(!q.stop&&q.gen===V.gen)return vPlay(parts.length>1?vTrim(a,k===0,k===parts.length-1):a,q.gen);}).catch(()=>{}).then(end);});return;}
     if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const vi=/[À-ỹđĐ]/.test(t)||!EN();u.lang=vi?'vi-VN':'en-US';const v=pickVoice(vi,male);if(v)u.voice=v;
     const e=emo(t);u.rate=e.r;u.pitch=Math.max(.5,Math.min(2,(male?.88:1.12)+e.p));q.n++;const end=()=>{q.n--;if(!q.n&&q.done&&!q.stop)onIdle();};u.onend=end;u.onerror=end;speechSynthesis.speak(u);};
