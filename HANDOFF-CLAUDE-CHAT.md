@@ -1341,3 +1341,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Team 1 shoots at the other basket (`rackBuild(-1)` mirrors the racks). Watcher: `duelCam` (C = side view), `duelHud` (25 balls, score to beat), `D.slide` shows rack changes as a run. Commentary `duelCm`, new fx kinds `c3make`, `c3money`, `dlead`, `dtie`.
 - Diamonds `duelGems`: win 100 + 2/point, tie or opponent left 60 + 2/point (a win after they leave still pays this), loss 30 + 1/point, +60 new record. The record is saved and posted when your own turn ends (`duelRecord`).
 - Tested with a fake two-page database (full match, quit, dropped shooter, silent player, tie, phone size) and once on the real database on /dev/.
+
+## Safer handling of outside data (22 Dec 2026, city/lastzone/hoops `?v=20261222s1`)
+- Everything that comes from another player or user is treated as plain text: `mpName` (lastzone), `netBox` (hoops, numbers only), `mpSet` (city, cleans `d.n`). Keep this rule for any new field read from the database.
+- Always `esc()` ids as well as names when building HTML.
+- The 7-Vault viewer takes the file type from the file itself and only opens photos and PDF.
+- Admin orders show the real price from `ITEMS` and warn when an order says something else. `tools/pay-worker.js` uses its own price table (`priceOf`): change it together with `ITEMS`/`TIERS`.
+- CommsHub: private chats must be of type `dm` with two members; the call screen shows the caller's profile name.
