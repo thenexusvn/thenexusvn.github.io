@@ -81,7 +81,7 @@ function act(k){
 
 /* ---- search: areas, games, songs, people, Altas ---- */
 const flat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
-const PLACES=()=>[['g-hoops','🏀','Rim Rush',L('Game bóng rổ','Basketball game')],['g-lastzone','🪂','Last Zone',L('Game sinh tồn','Survival game')],['g-city','🌇','Solaria',L('Game thế giới mở','Open world game')],
+const PLACES=()=>[['g-hoops','🏀','Rim Rush',L('Game bóng rổ','Basketball game')],['g-lastzone','🪂','Last Zone',L('Game sinh tồn','Survival game')],['g-city','🌇','Solaria',L('Game thế giới mở','Open world game')],['g-desky','🕹️','Desky',L('10 game nhỏ: rắn, bắn bi, đua xe','10 mini games: snake, marbles, racing')],
   ['#vault',ALTAS,'Altas',L('Trợ lý AI','AI assistant')],['#loopy',ui('reel'),'Loopy',L('Video ngắn và dài','Short and long videos')],['#sonicdeck',ui('head'),'SonicDeck',L('Nghe nhạc','Music')],['#commshub',ui('chat'),'CommsHub',L('Nhắn tin, nhóm chat','Messages, group chats')],
   ['people',pi('user'),L('Bạn bè và mọi người','Friends and people'),''],['match',ui('trophy'),L('Trận bóng rổ','Basketball matches'),'courtdraft'],['#pro',pi('bag'),L('Cửa hàng','Shop'),L('Gói và kim cương trong game','Game packs and diamonds')],['#sign-in',pi('user'),L('Tài khoản','Account'),L('Đăng nhập, đổi tên, ảnh','Sign in, name, picture')]];
 function search(){const d=document.createElement('div');d.className='tq';d.innerHTML=`<div class="tq-h"><span class="tt"><button type="button" data-x aria-label="${L('Quay lại','Back')}">${pi('back')}</button></span><input class="input" type="search" enterkeyhint="search" placeholder="${L('Tìm trong Nexus','Search Nexus')}"></div><div class="tq-l"></div>`;
@@ -109,7 +109,7 @@ const stats=$('.hero .stats',hw);
 const SAY=[['Mỗi ngày là một trận mới.','Every day is a new match.'],['Rủ thêm một người, vui gấp đôi.','Bring a friend, double the fun.'],['Bật nhạc lên rồi vào sân thôi.','Turn the music on and hit the court.'],['Hôm nay thử một thứ chưa từng thử nhé.','Try something new today.'],['Thắng thì vui, thua thì chơi lại.','Win and smile, lose and replay.'],['Chơi hết mình, nghỉ đúng lúc.','Play hard, rest well.'],['Lâu rồi chưa nhắn ai? Hỏi thăm một câu đi.','Say hi to a friend you have not talked to lately.']];
 function hello(){const h=new Date().getHours(),u=ND&&ND.user,n=u&&(!u.anon||u.guest)&&u.name||'',g=h>=5&&h<11?['☀️','Chào buổi sáng','Good morning']:h>=11&&h<14?['🌤️','Chào buổi trưa','Hello']:h>=14&&h<18?['🌇','Chào buổi chiều','Good afternoon']:['🌙','Chào buổi tối','Good evening'],d=SAY[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%SAY.length];
   return `<i>${g[0]}</i><span><b>${L(g[1],g[2])}${n?', '+esc(n):''}</b><small>${L(...d)}</small></span>`;}
-const GM=[['hoops','Rim Rush','Bóng rổ 3D','3D basketball'],['lastzone','Last Zone','Sinh tồn 3D','3D survival'],['city','Solaria','Thế giới mở','Open world']];
+const GM=[['hoops','Rim Rush','Bóng rổ 3D','3D basketball'],['lastzone','Last Zone','Sinh tồn 3D','3D survival'],['city','Solaria','Thế giới mở','Open world'],['desky','Desky','10 game nhỏ','10 mini games']];
 function home(){th.innerHTML=`<div class="th-hi" data-noi18n>${hello()}</div>
   <h2>${L('Chơi ngay','Play now')}</h2><div class="th-g">${GM.map(g=>`<button type="button" data-k="g-${g[0]}"><canvas width="760" height="428" data-c="${g[0]}"></canvas><span class="b"><span><b>${g[1]}</b><small>${L(g[2],g[3])}</small></span><span class="pl">${L('Chơi','Play')}</span></span></button>`).join('')}</div>`;
   th.appendChild(stats);news();paint();}

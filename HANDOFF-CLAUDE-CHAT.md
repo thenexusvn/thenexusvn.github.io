@@ -1482,3 +1482,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - The camera `<video>` is never hidden: `#stCv` covers it only after the first real frame (`cvon`). `camShot()` = filter samples, `recShot()` = cover; recordings no longer go through `probe()` when the canvas was recorded.
 - Safari cannot filter on canvas (`CVF` false): the look is CSS, and the chosen filter is saved with the post.
 - Closing while recording throws the take away. `touch.js` makes the studio a layer, so Back closes it.
+
+## Desky: 10 small 2D games (23 Dec 2026, `desky.js?v=20261223a`)
+- Owner asked for one more game in TheArena, "Desky" (written like "desktop"), holding 10 light 2D time-killers. Names and art are our own (no Flappy Bird / Chrome dino copies).
+- `desky.js` = canvas 2D only, no three.js. `window.Desky.create({root,onExit,onSave})`; launcher in index.html is `window.NexusDesky` (`#dk`, `[data-desky]`, `#dkRec`). Cover art: `drawArtHD` key `desky`. Phone home card and search: `GM` / `PLACES` in touch.js. Snow is hidden while `#dk` is open (xmas.js).
+- `GAMES` entries (`id`): bee, dino, race, marble (hex-grid shooter), drop (merge bubbles 2..2048, own circle physics `step`), snake, brick, tower, num (4x4 merge), space. Each has `icon(c)` (200x200) and `make(E)` returning `{update,draw,down,move,up,swipe,key,anim?,dbg?}`.
+- Engine `E`: logical size 400 x 560-820 (`wide` games use 720x400 in landscape), `layer`/`sprite` pre-render to offscreen canvases (that is what keeps it smooth), `add`/`set` score, `puff`, `float`, `over`. Time steps are at most 1/60 s; pixel ratio is capped at 2.
+- Phone Back goes game, Desky menu, TheArena (`push`/`popstate`, state `{dk:n}`). Leaving the tab pauses.
+- Save: localStorage `desky-save` `{best,plays,mute}`, on this device only. To sync it with the account, add `desky` to `XKEYS`/`XMAX`/`XMERGE` and to `/saves/{uid}` in firestore.rules (the owner must publish the rules).
+- Test hooks: `NexusDesky.game._dbg` (`openGame(id)`, `start()`, `tick(dt)`, `paint()`, `E`, `G.dbg`).
