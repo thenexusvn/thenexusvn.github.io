@@ -1460,3 +1460,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - The round shortcuts and the "ask Altas" box are gone; `hello()` is one slim greeting with a line that changes daily (`SAY`).
 - The menu button and side menu are gone on touch; everything in it is on the Me page.
 - Later the same day (`?v=20261223t4`): the Altas button in the top bar shows its small name beside the logo (`.t-al`).
+
+## 2026-12-23: Blurry, stretched picture on phones (city.js, lastzone.js, hoops.js `?v=20261223ph1`)
+- Cause 1: phones often report the new view size after the `resize` event when turned, so the canvas stayed at the old shape and was stretched. `fitView()` (called in `frame`) compares the view size every frame and calls `resize()`.
+- Cause 2: phones drew at pixel ratio 1 (1.5 in Rim Rush). `PHONE` (= mobile and short screen side < 600) now uses min(2, DPR) plus antialias; `adapt` never goes below 1.5 on phones. Tablets and computers keep their old settings.
+- Solaria and Last Zone HUD on phones: class `ph` on `.nc` / `.lz`, with one CSS block per orientation. Tablets do not get it. Rim Rush buttons unchanged.

@@ -176,7 +176,7 @@ function speckle(g,w,h,base,n,a){g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=
 
 /* ======================================================================= */
 function create(opt){
-const view=opt.view,root=opt.hudRoot,MOBILE=!!opt.mobile;
+const view=opt.view,root=opt.hudRoot,MOBILE=!!opt.mobile,PHONE=MOBILE&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<600;/* phone, not a tablet */
 /* graphics tier: low = Smooth, mid = Good, ultra = Ultra (old saves said 'high', which is Good now) */
 const GFX=opt.gfx==='low'?'low':opt.gfx==='ultra'?'ultra':opt.gfx==='insane'?'insane':'mid';GFX_T=GFX;
 /* Meltdown (insane) = Ultra and then much more: 2-2.5x supersampling, 8K shadows over a wider area, 2K photo textures, denser AO and sun shafts, extra-wide grass, longest view, busiest streets */
@@ -184,7 +184,7 @@ const ULTRA=GFX==='ultra'||GFX==='insane',INSANE=GFX==='insane';
 // tiers: Smooth = lean (hard shadows, 1x resolution, no post FX, fewer people, shorter view); Good = balanced;
 // Ultra = everything on: supersampled 1.5-2x resolution, 4096 soft shadows, AO, god rays, 16x texture filtering, sharper drawn textures, busier streets, longer view, never auto-downgraded
 const DPR=window.devicePixelRatio||1;
-const Q=MOBILE?{peds:16,traffic:16,shadows:true,pr:1,cull:130,tex:256}
+const Q=MOBILE?{peds:16,traffic:16,shadows:true,pr:PHONE?Math.min(2,DPR):1,cull:130,tex:256}
   :GFX==='low'?{peds:18,traffic:18,shadows:true,pr:1,cull:135,tex:256,cap:60}
   :INSANE?{peds:64,traffic:58,shadows:true,pr:Math.min(2.5,Math.max(2,DPR*1.5)),cull:320,tex:2048}
   :GFX==='ultra'?{peds:46,traffic:44,shadows:true,pr:Math.min(2,Math.max(1.5,DPR)),cull:235,tex:1024}
@@ -202,7 +202,7 @@ if(opt.char)save.char=opt.char;if(save.char==='minh'||!save.char)save.char='jose
 function writeSave(){try{save.hour=Math.round(tod.hour*100)/100;}catch(_){}try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(_){}if(opt.mode==='story'){if(opt.onStory)opt.onStory(save);}else if(opt.onSave)opt.onSave(save);}
 
 /* ---------- renderer, scene, sky ---------- */
-const renderer=new T.WebGLRenderer({antialias:!MOBILE,powerPreference:'high-performance'});
+const renderer=new T.WebGLRenderer({antialias:!MOBILE||PHONE,powerPreference:'high-performance'});
 renderer.setPixelRatio(Q.pr);MAXANISO=renderer.capabilities.getMaxAnisotropy()||4;
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 renderer.shadowMap.enabled=Q.shadows;renderer.shadowMap.type=GFX==='low'?T.PCFShadowMap:T.PCFSoftShadowMap;
@@ -7986,9 +7986,25 @@ const css=document.createElement('style');css.textContent=`
 .nc-joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.7)}
 .nc-btns{position:absolute;right:14px;bottom:84px;display:grid;grid-template-columns:repeat(2,58px);gap:9px;pointer-events:auto}
 .nc-btns button{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:700 12px Inter,sans-serif;touch-action:none}
-@media (max-width:700px){.nc-mini{width:150px}.nc-mini canvas{width:150px;height:110px}.nc-money{font-size:24px}.nc-help{max-width:62vw;font-size:12.5px}.nc-speed{bottom:auto;top:170px;font-size:30px}.nc-obj{bottom:170px;font-size:14px}.nc-prompt{bottom:auto;top:118px;white-space:normal;max-width:80vw;text-align:center}.nc-tr{top:58px}}`;
+@media (max-width:700px){.nc-mini{width:150px}.nc-mini canvas{width:150px;height:110px}.nc-money{font-size:24px}.nc-help{max-width:62vw;font-size:12.5px}.nc-speed{bottom:auto;top:170px;font-size:30px}.nc-obj{bottom:170px;font-size:14px}.nc-prompt{bottom:auto;top:118px;white-space:normal;max-width:80vw;text-align:center}.nc-tr{top:58px}}
+/* phone held sideways: map top left, stick bottom left, buttons bottom right, nothing on top of anything else */
+@media (orientation:landscape){
+.nc.ph .nc-mini{left:10px;top:8px;bottom:auto;width:132px}.nc.ph .nc-mini canvas{width:132px;height:86px}.nc.ph .nc-bars{gap:3px;margin-top:5px}.nc.ph .nc-hpbar{height:6px}.nc.ph .nc-gps{position:absolute;left:142px;top:0;margin:0;font-size:12px;white-space:nowrap}
+.nc.ph .nc-joy{left:18px;bottom:14px;width:124px;height:124px}
+.nc.ph .nc-btns{right:12px;bottom:12px;grid-template-columns:repeat(3,52px);gap:7px}.nc.ph .nc-btns button{width:52px;height:52px;font-size:11px;padding:0}
+.nc.ph .nc-tr{right:14px;top:52px;grid-template-columns:auto auto;column-gap:10px;row-gap:0;align-items:center}.nc.ph .nc-clock{font-size:18px}.nc.ph .nc-money{font-size:24px;-webkit-text-stroke-width:1.4px}.nc.ph .nc-dirty{font-size:12px;grid-column:1/-1}.nc.ph .nc-stars{grid-column:2;font-size:18px;letter-spacing:1px;-webkit-text-stroke-width:1px}.nc.ph .nc-fist{grid-column:1;grid-row:3;min-width:34px;height:30px;padding:0 6px;margin:2px 0 0;font-size:12px}.nc.ph .nc-fist .e{font-size:16px}
+.nc.ph .nc-obj{left:154px;right:192px;bottom:auto;top:22px;transform:none;max-width:none;font-size:13px}
+.nc.ph .nc-prompt{bottom:auto;top:64px;font-size:13px;padding:6px 12px;white-space:normal;max-width:42vw;text-align:center}
+.nc.ph .nc-foe{top:104px}
+.nc.ph .nc-speed{right:204px;bottom:auto;top:58px;font-size:30px}
+.nc.ph .nc-dl{left:18px;bottom:12px;gap:4px}.nc.ph .nc-dp button{width:60px;height:60px;font-size:22px}
+.nc.ph .nc-dr{right:200px;bottom:12px;grid-template-columns:repeat(2,60px)}.nc.ph .nc-dr.sky{grid-template-columns:repeat(3,50px);gap:5px}.nc.ph .nc-dr.sky button{width:50px;height:50px}
+.nc.ph .nc-help{left:154px;top:50px;max-width:290px;font-size:12px;padding:8px 10px}
+.nc.ph .nc-banner b{font-size:34px}.nc.ph .nc-banner span{font-size:13px}
+}
+@media (orientation:portrait){.nc.ph .nc-prompt{left:12px;top:70px;transform:none;max-width:calc(100% - 200px)}}`;
 root.appendChild(css);
-const hudEl=document.createElement('div');hudEl.className='nc';hudEl.innerHTML=`
+const hudEl=document.createElement('div');hudEl.className=PHONE?'nc ph':'nc';hudEl.innerHTML=`
 <div class="nc-flash"></div><div class="nc-fade"></div><div class="nc-shop" hidden><div class="nc-shopbox"><div class="nc-shophead"><h3></h3><span class="nc-cash"></span></div><div class="nc-items"></div><p>Bấm số hoặc chạm để mua · E để đóng</p><button type="button" class="nc-shopx">Đóng</button></div></div>
 <div class="nc-help" hidden><b></b><div></div><button type="button" class="nc-skip1">Bỏ qua bước này</button> <button type="button" class="nc-skipall">Tắt hướng dẫn</button></div>
 <div class="nc-tr"><div class="nc-clock"></div><div class="nc-money"></div><div class="nc-dirty"></div><div class="nc-stars"></div><div class="nc-fist" title="Đổi vũ khí (1-3)"><span class="e">✊</span></div></div><div class="nc-cross" hidden></div><div class="nc-lock" hidden>${L('Bấm vào màn hình để điều khiển bằng chuột / touchpad','Click the screen to control with the mouse / touchpad')}</div>
@@ -9025,7 +9041,7 @@ let perfT=0,perfN=0,lowQ=false;const _aimD=new T.Vector3();
 function adapt(raw){if(lowQ||paused||ULTRA)return;perfT+=raw;perfN++;if(perfT>4){const avg=perfT/perfN;perfT=0;perfN=0;
   // step down gently: resolution first, then bloom, then shadows (each only if it is still slow)
   if(avg>.03&&(PP.ao||PP.gr)){PP.ao=PP.gr=false;return;}
-  if(avg>.034&&renderer.getPixelRatio()>1){renderer.setPixelRatio(1);resize();return;}
+  {const lo=PHONE?Math.min(1.5,DPR):1;if(avg>.034&&renderer.getPixelRatio()>lo){renderer.setPixelRatio(lo);resize();return;}}
   if(avg>.04&&PP.on){PP.on=false;return;}
   if(avg>.05){lowQ=true;if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);}});}resize();}}}
 /* ---------- post-processing: HDR-ish bloom, a San Andreas style colour grade (warm highlights, cool shadows, smog haze),
@@ -10346,8 +10362,10 @@ function portTick(){const A=PP.on&&!MOV.on?portAnchor():null;
   renderer.setRenderTarget(PORT.rt);renderer.render(scene,c);renderer.setRenderTarget(null);
   F.near=fn;F.far=ff;sun.intensity=si;hemi.intensity=hi;sky.position.copy(sp);renderer.shadowMap.autoUpdate=au;
   for(const o of vis)o.visible=false;for(const m of hid)m.visible=true;}
-function frame(now){raf=requestAnimationFrame(frame);if(paused&&!MP.on&&!MOV.on&&now-last<80)return;if(Q.cap&&!paused){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;let dt=Math.max(0,Math.min(.05,raw));last=now;if(hitStop>0){hitStop-=dt;dt*=.12;}if(raw>0&&raw<1)adapt(raw);cinTick(dt);if(MOV.on)movTick(dt);else{if(!paused&&!mapOpen&&!shopOpen&&CIN.ts>.003)step(dt*CIN.ts);camUpdate(dt);}hudUpdate(dt);hdrTick(dt);if(MP.on){mpTick(dt);if(mapOpen){mapT-=dt;if(mapT<=0){mapT=.25;drawBigMap();}}}audioUpdate(dt);if(GRASS&&!P.inside)GRASS.update(P.car?P.car.x:P.x,P.car?P.car.z:P.z);portTick();PP.render();}
-function resize(){const w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const pr=renderer.getPixelRatio();PP.setSize(Math.round(w*pr),Math.round(h*pr));}
+function frame(now){raf=requestAnimationFrame(frame);if(paused&&!MP.on&&!MOV.on&&now-last<80)return;if(Q.cap&&!paused){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;let dt=Math.max(0,Math.min(.05,raw));last=now;fitView();if(hitStop>0){hitStop-=dt;dt*=.12;}if(raw>0&&raw<1)adapt(raw);cinTick(dt);if(MOV.on)movTick(dt);else{if(!paused&&!mapOpen&&!shopOpen&&CIN.ts>.003)step(dt*CIN.ts);camUpdate(dt);}hudUpdate(dt);hdrTick(dt);if(MP.on){mpTick(dt);if(mapOpen){mapT-=dt;if(mapT<=0){mapT=.25;drawBigMap();}}}audioUpdate(dt);if(GRASS&&!P.inside)GRASS.update(P.car?P.car.x:P.x,P.car?P.car.z:P.z);portTick();PP.render();}
+let fitW=0,fitH=0;
+function fitView(){const w=view.clientWidth,h=view.clientHeight;if(w&&h&&(w!==fitW||h!==fitH))resize();}/* phones report the new size late after turning: check every frame, or the picture stays stretched */
+function resize(){const w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;fitW=w;fitH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const pr=renderer.getPixelRatio();PP.setSize(Math.round(w*pr),Math.round(h*pr));}
 window.addEventListener('resize',()=>{if(!view.closest('[hidden]'))resize();});
 camera.position.set(P.x,4,P.z+7);
 if(STORY)setTimeout(stOpening,1100);

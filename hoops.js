@@ -355,6 +355,7 @@ const CSS=`
 
 function create(opt){
 const view=opt.view,root=opt.hudRoot,mobile=!!opt.mobile||/iPad|iPhone|iPod|Android/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);/* iPad says it is a Mac */
+const PHONE=mobile&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<600;/* phone, not a tablet */
 let SAVE=loadSave();VOL=SAVE.vol;dailyFix(SAVE);
 function saveNow(){try{localStorage.setItem(SK,JSON.stringify(SAVE));}catch(_){}try{opt.onSave&&opt.onSave(SAVE);}catch(_){}}
 /* game shop (14 Dec 2026): Superstar Pack unlocks the Secret player while the account owns it; diamonds bought are taken once per account */
@@ -375,13 +376,15 @@ addEventListener('nexus-ref',refGift);setTimeout(refGift,3000);
 if(!document.getElementById('sz-css')){const st=document.createElement('style');st.id='sz-css';st.textContent=CSS;document.head.appendChild(st);}
 
 /* ---------- renderer ---------- */
-const renderer=new T.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.5:2));
+const renderer=new T.WebGLRenderer({antialias:!mobile||PHONE,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile&&!PHONE?1.5:2));
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 view.appendChild(renderer.domElement);renderer.domElement.style.cssText='width:100%;height:100%;display:block;outline:none';renderer.domElement.tabIndex=0;
 const scene=new T.Scene();scene.background=new T.Color(lin('#07080d'));scene.fog=new T.Fog(lin('#07080d'),40,90);
 const camera=new T.PerspectiveCamera(42,1,.1,200);camera.position.set(0,10,20);
-function resize(){const w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+let fitW=0,fitH=0;
+function fitView(){const w=view.clientWidth,h=view.clientHeight;if(w&&h&&(w!==fitW||h!==fitH))resize();}/* phones report the new size late after turning: check every frame, or the picture stays stretched */
+function resize(){const w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;fitW=w;fitH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 resize();addEventListener('resize',resize);
 
 const mats={};
@@ -2550,7 +2553,7 @@ function step(dt){
   else if(!G){menuT+=dt;const a=menuT*.08;camera.position.set(Math.sin(a)*19,7+Math.sin(menuT*.2)*1.5,Math.cos(a)*15);camera.lookAt(0,ARENA_PRO?3.4:1.5,0);
     B.vy-=9.8*dt;B.y+=B.vy*dt;if(B.y<BR){B.y=BR;B.vy=6.5;}B.x=0;B.z=0;}
   bzTick(dt);cmTick(dt);hoopTick(G&&!paused?dt*TS:dt);fxTick(dt);refTick(dt);crowd.tick(dt,performance.now()/1000);ballRender();renderer.render(scene,camera);hudStep(dt);}
-function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(dt>0)step(dt);}
+function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(last||t))/1000);last=t;fitView();if(dt>0)step(dt);}
 
 /* ---------- input ---------- */
 const KMAP={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};

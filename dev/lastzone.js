@@ -31,7 +31,7 @@ function speckle(g,w,h,base,n,a,sz){g.fillStyle=base;g.fillRect(0,0,w,h);for(let
 
 /* ======================================================================= */
 function create(opt){
-const view=opt.view,root=opt.hudRoot,MOBILE=!!opt.mobile;
+const view=opt.view,root=opt.hudRoot,MOBILE=!!opt.mobile,PHONE=MOBILE&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<600;/* phone, not a tablet */
 /* ---------- save ---------- */
 const SAVE_KEY='lastzone-save';
 const save={diamonds:120,owned:[],equipped:{},stats:{matches:0,wins:0,kills:0,best:0,top10:0},xp:0,mode:'normal',sens:1,quality:MOBILE?'low':'high',name:''};
@@ -44,9 +44,10 @@ const QP={low:{pr:1,shadow:0,grass:0,far:460,trees:.6,aa:false,cap:60},mid:{pr:M
   // Meltdown: Ultra and then much more (2-2.5x supersampling, 8K shadows over a wider area, dense grass, longest view, denser AO and sun shafts)
   insane:{pr:Math.min(2.5,Math.max(2,DPR*1.5)),shadow:8192,grass:22000,far:1500,trees:1,aa:true}};
 if(save.quality==='high')save.quality='ultra';if(!QP[save.quality])save.quality=MOBILE?'low':'mid';if(!save.play)save.play='single';
+if(PHONE)QP.low.pr=QP.mid.pr=Math.min(2,DPR);/* sharp on small screens */
 let Q=QP[save.quality];const GFX=save.quality,ULTRA=GFX==='ultra'||GFX==='insane',INSANE=GFX==='insane';
 /* ---------- renderer ---------- */
-const renderer=new T.WebGLRenderer({antialias:!MOBILE,powerPreference:'high-performance'});
+const renderer=new T.WebGLRenderer({antialias:!MOBILE||PHONE,powerPreference:'high-performance'});
 renderer.setPixelRatio(Q.pr);renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=!!Q.shadow;renderer.shadowMap.type=T.PCFSoftShadowMap;view.appendChild(renderer.domElement);
 const scene=new T.Scene();const FOGC=lin('#b9cbd8');scene.fog=new T.Fog(FOGC,120,Q.far);
@@ -748,9 +749,32 @@ const css=document.createElement('style');css.textContent=`
 .tp{border-radius:14px;padding:14px;background:linear-gradient(160deg,rgba(77,168,255,.12),rgba(173,141,255,.12));border:1px solid rgba(255,255,255,.12);display:grid;gap:6px;text-align:center}.tp b{font:700 22px "Space Grotesk",sans-serif}
 .lzl-load{position:absolute;inset:0;background:rgba(5,7,10,.7);display:grid;place-items:center;font:700 22px "Space Grotesk",sans-serif;pointer-events:auto}
 .lzl-set{display:grid;gap:10px}.lzl-set label{display:grid;gap:4px;font:600 13px Inter,sans-serif}
-@media (max-width:760px){.lzl{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}.lzl-right{justify-items:start;grid-auto-flow:column;overflow-x:auto}.lzl-right .lz-btn{width:auto}.lzl-left{max-width:none}}`;
+@media (max-width:760px){.lzl{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}.lzl-right{justify-items:start;grid-auto-flow:column;overflow-x:auto}.lzl-right .lz-btn{width:auto}.lzl-left{max-width:none}}
+/* phone: room for thumbs, nothing on top of anything else */
+.lz.ph .lz-tb button{padding:0}
+@media (orientation:landscape){
+.lz.ph .lz-top{top:10px;gap:6px}.lz.ph .lz-pill{padding:4px 9px;font-size:12px}.lz.ph .lz-top b{font-size:14px}.lz.ph .lz-comp{top:44px;width:min(300px,40vw)}
+.lz.ph .lz-mini{top:10px;right:12px;width:112px;height:112px}.lz.ph .lz-feed{top:44px;right:134px;font-size:11px}
+.lz.ph .lz-slots{left:14px;right:auto;bottom:auto;top:58px;gap:4px;justify-items:start}.lz.ph .lz-slot{min-width:0;width:172px;padding:4px 8px;font-size:11px;border-radius:9px}.lz.ph .lz-slot b{font-size:15px}
+.lz.ph .lz-joy{left:20px;bottom:14px;width:124px;height:124px}
+.lz.ph .lz-bl{left:50%;bottom:10px;transform:translateX(-50%);width:min(250px,34vw);gap:4px}.lz.ph .lz-arm,.lz.ph .lz-heals{font-size:11px;gap:4px;justify-content:center}.lz.ph .lz-arm span,.lz.ph .lz-heals span{padding:2px 6px;font-size:11px;white-space:nowrap}.lz.ph .lz-heals span:nth-child(n+3){display:none}
+.lz.ph .lz-prompt{bottom:84px;font-size:13px;padding:6px 12px}
+.lz.ph .lz-tb{right:12px;bottom:12px;grid-template-columns:repeat(4,50px);grid-auto-rows:50px;gap:7px;pointer-events:none}.lz.ph .lz-tb button{width:50px;height:50px;pointer-events:auto}
+.lz.ph .lz-tb [data-t=map]{grid-area:1/1}.lz.ph .lz-tb [data-t=car]{grid-area:1/2}.lz.ph .lz-tb [data-t=heal]{grid-area:1/3}.lz.ph .lz-tb [data-t=pick]{grid-area:1/4}
+.lz.ph .lz-tb [data-t=crouch]{grid-area:2/1}.lz.ph .lz-tb [data-t=reload]{grid-area:2/2}.lz.ph .lz-tb [data-t=jump]{grid-area:2/3}.lz.ph .lz-tb [data-t=aim]{grid-area:3/3}.lz.ph .lz-tb .fire{grid-area:2/4/4/5;height:107px}
+.lz.ph .lzl{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;padding-top:12px;padding-bottom:10px;gap:8px}.lz.ph .lzl-left{max-width:380px;min-height:0;overflow-y:auto;touch-action:pan-y}.lz.ph .lzl-right{grid-auto-flow:row;justify-items:end;min-height:0;overflow-y:auto;touch-action:pan-y;gap:6px}.lz.ph .lzl-right .lz-btn{width:150px;padding:8px 12px;font-size:13px}
+.lz.ph .lzl-bottom{flex-wrap:nowrap;align-items:center}.lz.ph .lzl-start{font-size:18px;padding:11px 40px}.lz.ph .lzl-stats b{font-size:16px}
+}
+@media (orientation:portrait){
+.lz.ph .lz-top{left:92px;right:10px;transform:none;gap:5px}.lz.ph .lz-pill{padding:5px 8px;font-size:11px;white-space:nowrap}.lz.ph .lz-top b{font-size:14px}
+.lz.ph .lz-mini{top:62px;right:12px;width:108px;height:108px}.lz.ph .lz-comp{left:12px;transform:none;top:64px;width:calc(100% - 144px)}.lz.ph .lz-feed{top:178px}
+.lz.ph .lz-slots{top:62px;margin-top:26px;left:12px;right:auto;justify-items:start}.lz.ph .lz-slot{width:180px;min-width:0;font-size:12px}
+.lz.ph .lz-tb{bottom:110px;right:12px;grid-template-columns:repeat(3,54px);gap:7px}.lz.ph .lz-tb button{width:54px;height:54px}.lz.ph .lz-tb .fire{height:115px}
+.lz.ph .lz-joy{left:14px;bottom:140px}.lz.ph .lz-bl{left:12px;right:12px;bottom:12px;width:auto}.lz.ph .lz-prompt{bottom:364px}
+.lz.ph .lzl{overflow-y:auto;touch-action:pan-y}
+}`;
 root.appendChild(css);
-const hud=document.createElement('div');hud.className='lz';root.appendChild(hud);
+const hud=document.createElement('div');hud.className=PHONE?'lz ph':'lz';root.appendChild(hud);
 hud.innerHTML=`<div class="lz-vig"></div><div class="lz-scope" hidden></div>
 <div class="lz-game" hidden>
  <div class="lz-top"><span class="lz-pill"><span>Còn sống</span><b class="alive">0</b></span><span class="lz-pill"><span>Hạ</span><b class="kills">0</b></span><span class="lz-pill zone"><span class="ztxt"></span></span></div>
@@ -1000,12 +1024,14 @@ function audioUpdate(){if(!AC)return;loopsInit();const t=AC.currentTime,on=runni
   const pd=plane.on?hyp(plane.g.position.x-camera.position.x,plane.g.position.z-camera.position.z):1e9;LP.plane.g.gain.setTargetAtTime(on&&plane.on?clamp(1-pd/600,0,1)*.4:0,t,.3);LP.amb.g.gain.setTargetAtTime(on&&P.state==='ground'?.03:0,t,.5);
   const c=P.car;LP.eo.frequency.setTargetAtTime(c?45+Math.abs(c.spd)*4:40,t,.1);LP.eg.gain.setTargetAtTime(on&&c?.07:0,t,.1);}
 let capNext=0;
-function frame(now){raf=requestAnimationFrame(frame);if(Q.cap){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;const dt=Math.min(.05,raw);last=now;
+function frame(now){raf=requestAnimationFrame(frame);if(Q.cap){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;const dt=Math.min(.05,raw);last=now;fitView();
   if(running){if(phase==='match'||phase==='result'){if(phase==='match')step(dt);else{for(const b of bots)if(b.dead)animHuman(b.H,dt,{dead:true});fxUpdate(dt);}camUpdate(dt);if(XMS)XMS.tick(dt,camera,false,1,renderer);hudUpdate(dt);if(Math.random()<.25&&phase==='match')drawMini();PP.render();}
     else{lobby.t+=dt;const L=lobby;if(L.H){L.H.root.rotation.y=Math.sin(L.t*.35)*.5+.3;animHuman(L.H,dt,{spd:0,aim:true,pitch:-.05});}L.ring2.rotation.z+=dt*.2;L.dust.rotation.y+=dt*.02;
       const a=L.t*.08;L.cam.position.set(Math.sin(a)*.6+.8,1.55,4.6);L.cam.lookAt(.2,1.15,0);renderer.render(L.scene,L.cam);}
-    if(raw>0&&raw<.5&&!lowered&&GFX==='mid'){perfT+=raw;perfN++;if(perfN>=180){const avg=perfT/perfN;perfT=0;perfN=0;if(avg>.034){lowered=true;if(avg>.042)PP.on=false;renderer.setPixelRatio(1);if(grass){grass.visible=false;}if(avg>.045&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);});}resize();}}}}}
-function resize(){const w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const pr=renderer.getPixelRatio();PP.setSize(Math.round(w*pr),Math.round(h*pr));lobby.cam.aspect=w/h;lobby.cam.updateProjectionMatrix();}
+    if(raw>0&&raw<.5&&!lowered&&GFX==='mid'){perfT+=raw;perfN++;if(perfN>=180){const avg=perfT/perfN;perfT=0;perfN=0;if(avg>.034){lowered=true;if(avg>.042)PP.on=false;renderer.setPixelRatio(PHONE?Math.min(1.5,DPR):1);if(grass){grass.visible=false;}if(avg>.045&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);});}resize();}}}}}
+let fitW=0,fitH=0;
+function fitView(){const w=view.clientWidth,h=view.clientHeight;if(w&&h&&(w!==fitW||h!==fitH))resize();}/* phones report the new size late after turning: check every frame, or the picture stays stretched */
+function resize(){const w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;fitW=w;fitH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const pr=renderer.getPixelRatio();PP.setSize(Math.round(w*pr),Math.round(h*pr));lobby.cam.aspect=w/h;lobby.cam.updateProjectionMatrix();}
 addEventListener('resize',()=>{if(!view.closest('[hidden]'))resize();});
 lobbyHero();renderLobby();hudShow('lobby');
 const api={start(){running=true;active=true;try{if(AC&&AC.state==='suspended')AC.resume();}catch(_){}last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);resize();},

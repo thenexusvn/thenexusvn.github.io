@@ -3340,7 +3340,7 @@ const wrap=$('#city');let game=null,loading=false,char='joseph';
 function recText(sv){const r=$('#cityRec');if(r&&sv){r.textContent='Tiền của bạn: $'+Math.round(sv.money).toLocaleString('vi-VN')+(sv.heists?` · ${sv.heists} vụ cướp ngân hàng`:'');r.classList.remove('none');}}
 try{const sv=JSON.parse(localStorage.getItem('nexus-city2-save')||'null');if(sv){if(sv.char)char=sv.char;recText(sv);}}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusCity2)await load('city.js?v=20261223al1');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusCity2)await load('city.js?v=20261223ph1');}
 let gfx=localStorage.getItem('nexus-city-gfx')||(matchMedia('(pointer:coarse)').matches?'low':'mid');if(gfx==='high')gfx='mid';
 let gfxDirty=false,gfxBuilt=null;function setGfx(v){if(game&&gfxBuilt){gfxDirty=v!==gfxBuilt;const st=document.getElementById('cStatus');if(st){const en=window.NexusI18n&&window.NexusI18n.lang==='en';st.textContent=gfxDirty?(en?'Press Resume to switch graphics (the city reloads in a few seconds, your progress is saved).':'Bấm Tiếp tục để đổi đồ hoạ (thành phố tải lại vài giây, tiến độ vẫn giữ).'):'';}}gfx=v;try{localStorage.setItem('nexus-city-gfx',v);}catch(_){}document.querySelectorAll('[data-gfx]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gfx===v)));if(game&&game.setGfx)game.setGfx(v);}
 document.querySelectorAll('[data-gfx]').forEach(b=>b.addEventListener('click',()=>setGfx(b.dataset.gfx)));setGfx(gfx);
@@ -3424,7 +3424,7 @@ const $=s=>document.querySelector(s);const wrap=$('#lz');let game=null,loading=f
 function recText(sv){const r=$('#lzRec');if(r&&sv&&sv.stats&&sv.stats.matches){r.textContent=`${sv.stats.matches} trận · ${sv.stats.wins} lần Top 1 · ${sv.stats.kills} hạ gục`;r.classList.remove('none');}}
 try{recText(JSON.parse(localStorage.getItem('lastzone-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.LastZone)await load('lastzone.js?v=20261222s1');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.LastZone)await load('lastzone.js?v=20261223ph1');}
 let stale=false;
 if(window.NexusData)window.NexusData.on('sync',e=>{if(!(e.changed||[]).includes('lastzone'))return;const sv=(()=>{try{return JSON.parse(localStorage.getItem('lastzone-save')||'null');}catch(_){return null;}})();const r=$('#lzRec');if(sv)recText(sv);else if(r)r.classList.add('none');if(game)stale=true;});
 async function open(){if(stale){location.reload();return;}if(window.NexusCity)window.NexusCity.close();if(window.NexusMobaUI)window.NexusMobaUI.close();wrap.hidden=false;if(game){if(window.NexusReopen.stale('lz'))return;game.start();return;}if(loading)return;loading=true;window.NexusReopen.mark('lz');$('#lzStatus').textContent='Đang dựng đảo, chờ vài giây...';
@@ -3447,7 +3447,7 @@ const $=s=>document.querySelector(s);const wrap=$('#sz');let game=null,loading=f
 function recText(sv){const r=$('#szRec');if(r&&sv&&sv.st&&sv.st.g){r.textContent=`${sv.st.g} trận · ${sv.st.w} trận thắng · ${sv.st.mvp} lần MVP`;r.classList.remove('none');}}
 try{recText(JSON.parse(localStorage.getItem('slamzone-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.SlamZone)await load('hoops.js?v=20261223tb2');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.SlamZone)await load('hoops.js?v=20261223ph1');}
 async function open(){if(window.NexusCity)window.NexusCity.close();if(window.NexusMobaUI)window.NexusMobaUI.close();if(window.NexusLastZone)window.NexusLastZone.close();if(window.NexusStrikerUI)window.NexusStrikerUI.close();wrap.hidden=false;if(game){if(window.NexusReopen.stale('sz'))return;game.start();return;}if(loading)return;loading=true;window.NexusReopen.mark('sz');$('#szStatus').textContent='Đang dựng sân, chờ vài giây...';
   try{await ensure();}catch(_){$('#szStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;return;}
   await new Promise(r=>setTimeout(r,40));
