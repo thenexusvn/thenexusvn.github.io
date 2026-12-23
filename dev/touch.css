@@ -1,0 +1,262 @@
+/* Phone and iPad interface (23 Dec 2026): bottom tab bar, app-style top bar. Everything is under html.touch,
+   which index.html sets only on touch screens, so the computer layout never changes. Logic: touch.js. */
+html.touch{--tabh:58px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+html.touch body{overflow:hidden;overscroll-behavior:none}
+html.touch a,html.touch button,html.touch [role=button],html.touch label{touch-action:manipulation}
+html.touch .btn,html.touch .tt button,html.touch .tabs a{user-select:none;-webkit-user-select:none}
+html.touch .btn{height:44px;border-radius:12px;font-size:15px}
+html.touch .btn-sm{height:38px;font-size:14px;border-radius:10px}
+html.touch .btn:active,html.touch .card.zone:active{transform:scale(.97)}
+html.touch .input,html.touch .vai-comp textarea,html.touch .adtools textarea{font-size:16px}
+html.touch .input:not(textarea){height:46px;border-radius:12px}
+html.touch .searchbox svg{top:15px}
+html.touch .seg button{height:38px;padding:0 14px;font-size:14px}
+html.touch .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+html.touch .chips::-webkit-scrollbar{display:none}
+html.touch .chips button{height:38px;flex:none;font-size:14px}
+
+/* frame: top bar, page, small music player, tab bar */
+html.touch .app{height:var(--apph,100%);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+html.touch .topbar{grid-row:1;display:flex;align-items:center;gap:4px;height:54px;padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));border:0;border-bottom:1px solid var(--line);background:var(--side)}
+html.touch .topbar>*{display:none}
+html.touch .app>*{grid-column:1}
+html.touch .main{grid-row:2;-webkit-overflow-scrolling:touch}
+html.touch .wrap{padding:14px 14px 28px;gap:16px}
+html.touch .view:not([hidden]){animation:ttIn .2s ease-out}
+@keyframes ttIn{from{opacity:.25}}
+html.touch .topbar>.tt{display:flex;align-items:center;flex:none}
+html.touch .topbar>.tt[hidden]{display:none}
+.tt button,.tt a{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--fg)}
+.tt button:active,.tt a:active{background:var(--hover)}
+html.touch .tt svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.touch .tt .altas-ic{width:29px;height:29px;margin:0}html.touch .tt .altas-ic svg.i{width:19px;height:19px;fill:#fff;stroke:none}
+html.touch .topbar>.tt-t{display:block;flex:1;min-width:0;font:700 22px var(--display);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+html.touch.v-home .topbar>.logo{display:flex;flex:1;padding:0 4px}
+html.touch.v-home .topbar>.tt-t,html.touch.v-loopy .topbar>.tt-t{display:none}
+
+/* tab bar */
+.tabs{display:none}
+html.touch .tabs{grid-row:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;height:calc(var(--tabh) + var(--sb,env(safe-area-inset-bottom,0px)));padding:0 env(safe-area-inset-right,0px) var(--sb,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);background:var(--side);border-top:1px solid var(--line)}
+html.touch.ios-app{--sb:max(18px,env(safe-area-inset-bottom,0px))}
+.tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;color:var(--mfg);font:600 11px var(--body);min-width:0}
+.tabs a>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.touch .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.tabs a:active svg,.tabs a:active .t-av{transform:scale(.86)}
+.tabs a[aria-current=page]{color:var(--lime)}
+html.touch .tabs a[aria-current=page] svg{fill:color-mix(in srgb,var(--lime) 26%,transparent);animation:tabPop .28s ease-out}
+@keyframes tabPop{40%{transform:scale(1.18)}}
+.tabs .ln{position:absolute;top:-1px;left:0;height:3px;width:calc(100%/6);transition:transform .25s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.tabs .ln::after{content:"";position:absolute;inset:0 18%;border-radius:0 0 4px 4px;background:var(--lime)}
+.tabs .t-av{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:15px;transition:transform .15s}
+.tabs a[aria-current=page] .t-av{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--lime)}
+.tabs .nav-count{position:absolute;top:4px;left:calc(50% + 5px);min-width:19px;height:19px;border-radius:99px;padding:0 5px;background:#fb3b4e;color:#fff;font:800 11px/19px var(--body);text-align:center;box-shadow:0 0 0 2px var(--side)}
+.tabs .nav-count[hidden]{display:none}
+html.touch.kb .tabs,html.touch.kb .mini{display:none}
+
+/* side menu: same content, bigger rows, opens over everything */
+html.touch .side{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);z-index:50;transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility .22s;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+html.touch .side.open{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+html.touch .nav a{padding:13px 12px;font-size:16px;gap:14px}
+html.touch .nav a svg{width:21px;height:21px}
+html.touch .langsw button{min-height:40px}
+
+/* floating things sit above the tab bar */
+html.touch #toast{bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom,0px))}
+html.touch .pwa-ban,html.touch .fbpop{bottom:calc(var(--tabh) + 10px + var(--sb,env(safe-area-inset-bottom,0px)))}
+
+/* sheets that slide up from the bottom */
+.ts{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.6);display:grid;align-items:end;justify-items:center;animation:ttIn .18s}
+.ts-b{width:min(560px,100%);background:var(--card);border-radius:22px 22px 0 0;padding:8px 12px calc(16px + env(safe-area-inset-bottom,0px));animation:tsUp .25s cubic-bezier(.2,.8,.2,1)}
+.ts-b::before{content:"";display:block;width:42px;height:5px;border-radius:9px;background:var(--hover);margin:4px auto 8px}
+.ts-b h3{font-size:19px;padding:4px 10px 8px}
+@keyframes tsUp{from{transform:translateY(60%)}}
+.tr{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 10px;border-radius:14px;text-align:left;font-size:16px;font-weight:600;color:var(--fg)}
+.tr:active{background:var(--hover)}
+.tr>.ic{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--muted);color:var(--lime);font-size:21px}
+.tr>.ic>svg.i,.tr>.ic>svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tr>.ic .altas-ic,.th-st .altas-ic{width:30px;height:30px;margin:0}.th-st .altas-ic{width:44px;height:44px}.tr .altas-ic svg.i{width:20px;height:20px}.th-st .altas-ic svg.i{width:29px;height:29px}
+.tr .x{flex:1;min-width:0}.tr .x small{display:block;color:var(--mfg);font-weight:400;font-size:13px}
+.ts .go,.tq .go,.tm .go{flex:none;width:18px;height:18px;color:var(--dim);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tq{position:fixed;inset:0;z-index:54;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr);animation:ttIn .15s}
+.tq-h{display:flex;align-items:center;gap:6px;padding:8px 12px 8px 6px;border-bottom:1px solid var(--line)}
+.tq-h .input{flex:1;border-radius:99px;padding:0 18px;background:var(--muted);border:0}
+.tq-l{overflow-y:auto;padding:8px;width:min(680px,100%);margin:0 auto}
+html.touch .modal,html.touch .ppl-modal{z-index:300}
+@media (max-width:699px){
+  html.touch .modal,html.touch .ppl-modal{align-items:end;padding:0}
+  html.touch .modal>.card,html.touch .ppl-modal>.card,html.touch .modal>form{width:100%;max-width:none;max-height:90vh;overflow-y:auto;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));animation:tsUp .25s cubic-bezier(.2,.8,.2,1)}
+}
+
+/* home */
+.th{display:none}
+html.touch .th{display:grid;gap:16px;min-width:0}
+html.touch [data-view=home] .hero,html.touch [data-view=home] .zones,html.touch [data-view=home] .t-hide{display:none}
+.th-st{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:3px 14px 0}
+.th-st::-webkit-scrollbar,.th-g::-webkit-scrollbar{display:none}
+.th-st button{flex:none;width:72px;display:grid;justify-items:center;gap:7px;font:600 12px var(--body)}
+.th-st button:active .r,.th-g button:active,.tm-g>*:active{transform:scale(.95)}
+.th-st .r{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--lime),#ad8dff,#ff8fd8,var(--lime));transition:transform .12s}
+.th-st .r>i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);font-size:28px;font-style:normal;background:var(--muted)}
+.th-st .r>i>svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.th-ask{display:flex;align-items:center;gap:12px;padding:10px 12px;width:100%;text-align:left}
+.th-ask .p{flex:1;height:44px;border-radius:99px;background:var(--muted);color:var(--mfg);display:flex;align-items:center;padding:0 16px;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden}
+.th-ask .altas-ic{width:40px;height:40px;margin:0}.th-ask .altas-ic svg.i{width:26px;height:26px}
+.th h2{font-size:20px}
+.th-g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -14px;padding:0 14px;scroll-padding:14px}
+.th-g button{position:relative;flex:none;width:min(74vw,330px);aspect-ratio:16/10;border-radius:18px;overflow:hidden;scroll-snap-align:start;border:1px solid var(--line);transition:transform .12s;text-align:left}
+.th-g canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th-g .b{position:absolute;inset:auto 0 0;padding:44px 14px 12px;display:flex;align-items:end;justify-content:space-between;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff}
+.th-g b{display:block;font:700 19px var(--display)}.th-g small{font-size:12.5px;color:#d2d5de}
+.th-g .pl{flex:none;padding:8px 16px;border-radius:99px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:14px}
+html.touch .th .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:0}
+html.touch .th .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+html.touch .th .stats strong{font-size:21px}
+html.touch .sharecard{padding:16px;gap:14px;margin:0}
+html.touch .sharecard .stx{min-width:180px}
+
+/* games */
+html.touch [data-view=arena] .head,html.touch [data-view=sonicdeck] .head,html.touch .head .eyebrow,html.touch [data-view=pro] .head h1{display:none}
+html.touch .head{padding-bottom:14px}
+html.touch [data-view=arena] .wrap{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+html.touch [data-view=arena] .feature .info{padding:16px;gap:10px}
+html.touch [data-view=arena] .feature h2{font-size:25px}
+html.touch [data-view=arena] .feature .info>p.muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.touch [data-view=arena] .feature .info>p.muted.more{-webkit-line-clamp:99}
+html.touch [data-view=arena] .feature .btn{width:100%;height:50px;font-size:17px;border-radius:14px}
+
+/* music: list first, player opens full screen, small player stays above the tabs */
+.mini{display:none}
+html.touch .plist{padding:0;border:0;background:none}
+html.touch .plist .seg{width:100%;overflow-x:auto;scrollbar-width:none}
+html.touch .plist .seg button{flex:1 0 auto}
+html.touch .wlist{max-height:none;overflow:visible}
+html.touch .wrow{padding:10px 8px;font-size:15.5px;grid-template-columns:24px minmax(0,1fr) auto auto}
+html.touch .wrow .meta{grid-column:auto;grid-row:auto}html.touch .wrow .meta .chip{display:none}html.touch .wrow .x{grid-column:auto;grid-row:auto}
+html.touch .wrow>span:empty{display:none}
+html.touch .wrow.now{background:var(--lime-soft)}
+.np-x{display:none}
+@media (max-width:999px){
+  html.touch .deck{grid-template-columns:minmax(0,1fr)}
+  html.touch .deck>.player{position:fixed;inset:0;z-index:45;order:0;border:0;border-radius:0;overflow-y:auto;align-content:center;gap:22px;padding:60px max(22px,calc(50vw - 280px)) calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#1b2030,var(--bg) 70%);transform:translateY(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
+  html.touch.np-open .deck>.player{transform:none;visibility:visible}
+  html.touch .player .np h3{font-size:23px}
+  html.touch .player .controls{gap:24px}html.touch .player .controls button{width:50px;height:50px}html.touch .player .controls .play{width:70px;height:70px}
+  html.touch .player input[type=range]{height:28px;width:100%}
+  html.touch .np-x{display:grid;place-items:center;position:absolute;left:10px;top:8px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .np-x svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+}
+html.touch.has-song .mini{grid-row:3;display:flex;align-items:center;gap:10px;height:58px;padding:0 6px 0 12px;background:var(--raise);border-top:1px solid var(--line)}
+.mini .c{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--lime),#ad8dff);color:#0b0d10;flex:none}
+.mini .x{flex:1;min-width:0;text-align:left}.mini .x b,.mini .x small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .x small{color:var(--mfg)}
+.mini>button.k{width:46px;height:46px;display:grid;place-items:center}html.touch .mini svg{width:22px;height:22px}
+html.touch.v-loopy .mini,html.touch.v-vault .mini{display:none!important}
+@media (min-width:1000px){html.touch.v-sonicdeck .mini{display:none!important}}
+
+/* chat: list like Messenger, tap opens the conversation */
+html.touch .hub{grid-template-columns:320px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+html.touch .chans{flex-direction:column;overflow-x:hidden;overflow-y:auto;border:0;border-right:1px solid var(--line);padding:12px 10px 20px;gap:2px}
+html.touch .chans .eyebrow,html.touch .chans>.chip{display:none}
+html.touch .chans .hub-sec{display:block;font-size:13px;letter-spacing:.02em;text-transform:none;font-weight:700;color:var(--mfg);padding:16px 10px 6px}
+html.touch .chans .hub-empty{display:block;font-size:14px;padding:6px 10px}
+html.touch .hub-new{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+html.touch .hub-new .btn{padding:0 8px;color:inherit}html.touch .hub-new .btn-lime{color:var(--lime-ink)}
+html.touch .chans>button{min-height:62px;padding:8px 10px;gap:14px;border-radius:14px;font-size:16px;font-weight:600;color:var(--fg)}
+html.touch .chans>button:active{background:var(--hover)}
+html.touch .chans>button>svg.i{width:46px;height:46px;padding:12px;margin:0;border-radius:50%;background:var(--muted);color:var(--lime)}
+html.touch .chans .hub-mini,html.touch .chans .hub-mini .av,html.touch .chans .hub-mini .hub-av{width:46px;height:46px;font-size:22px}
+html.touch .chans .hub-mini.grp svg{width:21px;height:21px}
+html.touch .chans .hub-mini .dot{width:13px;height:13px}
+html.touch .chans .badge{min-width:23px;height:23px;font-size:12px}
+.ch-back{display:none}
+html.touch .chat-h{padding:10px 14px}
+html.touch .msgs{padding:16px 14px;gap:12px}
+html.touch .msg{grid-template-columns:34px minmax(0,1fr);gap:9px}
+html.touch .msg .av{width:34px;height:34px;align-self:end}
+html.touch .msg .who{font-size:12.5px;color:var(--mfg)}
+html.touch .msg .txt{font-size:16px;line-height:1.4;width:fit-content;max-width:88%;margin-top:3px;padding:9px 14px;border-radius:20px;background:var(--hover);overflow-wrap:anywhere}
+html.touch .msg.me{grid-template-columns:minmax(0,1fr)}
+html.touch .msg.me>.av{display:none}
+html.touch .msg.me>div{display:grid;justify-items:end}
+html.touch .msg.me .txt{background:var(--lime);color:var(--lime-ink)}
+html.touch .msg .del{min-height:30px;padding:0 8px}
+html.touch .compose{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+html.touch .compose .input{border-radius:99px;padding:0 18px;height:46px}
+html.touch .compose .btn{border-radius:50%;width:46px;height:46px;flex:none}
+@media (max-width:699px){
+  html.touch .hub{grid-template-columns:minmax(0,1fr)}
+  html.touch .chans{border:0}
+  html.touch .chans>button[aria-current=true]{background:none}
+  html.touch .hub>.chat{display:none}
+  html.touch.chat-open.v-commshub .hub>.chans,html.touch.chat-open.v-commshub .topbar,html.touch.chat-open.v-commshub .tabs,html.touch.chat-open.v-commshub .mini{display:none!important}
+  html.touch.chat-open .hub>.chat{display:grid;animation:tcIn .22s ease-out}
+  @keyframes tcIn{from{transform:translateX(30%);opacity:.3}}
+  html.touch .ch-back{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-4px 0 -4px -10px}
+  .ch-back svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  html.touch .chat-h>div:first-child{justify-content:flex-start!important}
+  html.touch .chat-h h2{flex:1;min-width:0}html.touch .chat-h h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* Loopy: full-screen video, tabs on top like TikTok */
+html.touch .lt{padding:0;gap:0;grid-template-rows:minmax(0,1fr)}
+html.touch .lt-top{display:none}
+html.touch .lt-pane{padding:14px}
+html.touch .topbar>.lt-tabs{display:none}
+html.touch.v-loopy .topbar>.lt-tabs{display:flex;flex:1;min-width:0;justify-content:safe center;gap:0;background:none;border:0;border-radius:0;padding:0;overflow-x:auto;scrollbar-width:none}
+html.touch .topbar>.lt-tabs button{flex:none;height:44px;padding:0 9px;font-size:15px;font-weight:600;color:inherit;opacity:.68;background:none;box-shadow:none;border-radius:0;position:relative}
+html.touch .topbar>.lt-tabs button[data-lt=me]{display:none}
+html.touch .topbar>.lt-tabs button[aria-pressed=true]{opacity:1;font-weight:700}
+html.touch .topbar>.lt-tabs button[aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:4px;width:26px;height:3px;margin-left:-13px;border-radius:3px;background:currentColor}
+html.touch.v-loopy.lt-s .main{grid-row:1/3}
+html.touch.v-loopy.lt-s .topbar{position:relative;z-index:6;background:linear-gradient(rgba(0,0,0,.6),transparent);border:0;color:#fff}
+html.touch .sh-empty{align-content:center}
+html.touch .lt-shorts{width:min(560px,100%);min-height:0;border-radius:0}
+html.touch .sh-mute{top:64px;padding:9px 13px}
+html.touch .sh-rail{bottom:84px;gap:20px}
+html.touch .sh-rail .i{width:34px;height:34px}
+html.touch .sh-info .who .fol{padding:6px 12px;font-size:13px}
+@media (max-height:480px){html.touch .sh-rail{bottom:12px;gap:8px}html.touch .sh-rail .i{width:26px;height:26px}}
+
+/* Altas fills the page */
+html.touch.v-vault .topbar{display:none}
+html.touch #vaiRoot{height:100%;padding:0;display:block;max-width:900px}
+html.touch [data-view=vault]:not([hidden]){height:100%}
+html.touch .vai-chat{height:100%;min-height:0;max-width:none;padding:0 12px 8px}
+html.touch .vai-top{padding:8px 0;flex-wrap:nowrap;gap:8px}
+html.touch .vai-top .who{min-width:0}html.touch .vai-top .who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.touch .vai-top button{white-space:nowrap;flex:none}
+html.touch .vai-burger{width:42px;height:40px}
+html.touch .vai-m .b{font-size:16px}
+
+/* Me page */
+.tm{display:grid;gap:14px}
+.tm-h{display:flex;align-items:center;gap:14px;padding:16px;width:100%;text-align:left}
+.tm-h .a>*{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:34px;margin:0}
+.tm-h .a .n{background:var(--muted);color:var(--mfg)}.tm-h .a svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tm-h b{display:block;font:700 21px var(--display);overflow-wrap:anywhere}.tm-h small{color:var(--mfg);font-size:14px}
+.tm-h .x{flex:1;min-width:0}
+.tm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tm-g>*{display:grid;gap:10px;justify-items:start;padding:14px;min-height:92px;text-align:left;font-weight:600;font-size:15.5px;background:var(--card);border:1px solid var(--line);border-radius:16px;transition:transform .12s}
+.tm-g .e{font-size:27px;line-height:1;height:30px}.tm-g .altas-ic{width:30px;height:30px;margin:0}
+.tm-l{padding:6px}
+.tm-l .seg button{height:36px}
+
+/* phone on its side: thinner bars */
+@media (max-height:480px){html.touch{--tabh:44px}html.touch .topbar{height:46px}.tabs a>span:not(.t-av):not(.nav-count){display:none}}
+@media (min-width:700px){
+  html.touch{--tabh:64px}
+  .tabs a{font-size:12.5px}html.touch .tabs svg{width:28px;height:28px}
+  html.touch .tabs{padding-left:max(0px,calc(50vw - 380px));padding-right:max(0px,calc(50vw - 380px))}
+  .tabs .ln{left:max(0px,calc(50vw - 380px));width:min(calc(100%/6),calc(760px/6))}
+  html.touch .wrap{padding:20px 24px 36px;gap:20px}
+  .th-st{gap:22px}.th-st button{width:86px;font-size:13.5px}.th-st .r{width:80px;height:80px}
+  .th-g button{width:330px}
+}
+@media (prefers-reduced-motion:reduce){html.touch *{animation:none!important}}
+/* small finishing rules */
+html.touch .tq-h .input{border-radius:99px}
+html.touch .player .np{display:grid;gap:10px;justify-items:start}html.touch .player .np .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html.touch #toast{width:max-content;max-width:calc(100vw - 28px);z-index:400}
+html.touch.has-song:not(.v-loopy):not(.v-vault) #toast,html.touch.has-song:not(.v-loopy):not(.v-vault) .pwa-ban{margin-bottom:58px}
+html.touch.chat-open .pwa-ban,html.touch.np-open .pwa-ban,html.touch.kb .pwa-ban,html.touch.v-vault .pwa-ban,html.touch.v-loopy .pwa-ban{display:none}
+html.touch .sh-info{right:0;padding-right:76px}
+@media (max-width:430px){html.touch .topbar>.lt-tabs button{padding:0 6px;font-size:14px}}
