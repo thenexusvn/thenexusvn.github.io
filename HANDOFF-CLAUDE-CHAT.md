@@ -1471,3 +1471,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Source: `icons/nexus.svg`. PNGs `icons/nexus-192/512/256`, `nexus-maskable-512` (N at 75% for the safe area), `nexus-touch-180` (full bleed, iOS rounds it). The old file names (icon-192, icon-512, maskable-512, apple-touch-icon, logo-256) hold the same new art for cached pages and installed apps.
 - index.html: `.logo-ic` and `.onb-logo` are now `<img>` of nexus.svg (no more inline svg, so the admin gold and Christmas red recolours of the icon are gone; the santa hat stays). Favicon, `#appSplash`, pwa.js and the manifest use the new files with `?v=20261223logo`; change that `?v=` when the art changes.
 - Drafts: project files `nexus-logo-game/` (final in `chot-cham-nho/`).
+
+## 2026-12-23: People panel on phones and iPads (`?v=20261223t5`)
+- Owner: the friends list was hard to read. On touch `renderPeople` uses `pplTouch(list)` in index.html: one 62 px line per person, grouped into friend requests, friends and everyone else; my own row is left out. Each tab shows only its own control: tap a row to message, tick a row for a group, or add / accept.
+- Removing a friend moved from "×" to the "..." sheet in touch.js (`data-pmore`), which asks twice and calls `NexusHub.unfriend`. The search box no longer opens the keyboard by itself on touch.
+- Computers still use the old rows.

@@ -1,15 +1,5 @@
 [
  {
-  "at": 1797856403035,
-  "vi": "Altas không còn trả lời cụt một chữ",
-  "en": "Altas no longer replies with a single cut-off word"
- },
- {
-  "at": 1797857418657,
-  "vi": "Cuộc gọi Altas: chạm vòng tròn không còn làm câu trả lời bị cụt",
-  "en": "Altas calls: tapping the circle no longer cuts the answer"
- },
- {
   "at": 1797858103735,
   "vi": "Sửa lỗi Altas báo lỗi khi hỏi về địa điểm, tin tức",
   "en": "Fixed Altas erroring on place and news questions"
@@ -138,5 +128,10 @@
   "at": 1798027279393,
   "vi": "Nexus có logo mới: chữ N xanh nổi khối trên nền tím",
   "en": "Nexus has a new logo: a chunky green N on purple"
+ },
+ {
+  "at": 1798030725560,
+  "vi": "Điện thoại: bảng bạn bè gọn và dễ nhìn hơn, mỗi người một dòng",
+  "en": "Phones: a cleaner friends list, one line per person"
  }
 ]
