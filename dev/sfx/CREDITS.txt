@@ -9,3 +9,4 @@ crowd.mp3  crowd reactions, all CC0, cut, layered, given a hall echo and levelle
   aww    870631 (CHallSmith), 619007 (mrrap4food), 764219 (ShangusBurger), 324897
   bed    506719 "happy crowd at interval"
   (each number: https://freesound.org/s/<number>/)
+green/1-5.mp3  perfect-release sounds supplied by the site owner (not from freesound, not CC0), trimmed and levelled.

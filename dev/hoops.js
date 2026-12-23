@@ -146,8 +146,8 @@ const SFX={
  whistle(){tone(2300,.32,'sine',.13,2350);tone(2600,.32,'sine',.06,2650);},
  foul(){/* referee: two short blasts and a long one */[[0,.11],[.15,.11],[.31,.75]].forEach(([t,d])=>{tone(3050,d,'sine',.15,2980,t);tone(3420,d,'sine',.05,3360,t);noise(d,.04,3100,4,null,t);});},
  buzzer(){tone(233,1.5,'sawtooth',.13);tone(237,1.5,'sawtooth',.1);tone(117,1.5,'square',.07);tone(466,1.4,'sawtooth',.035);},
- cheer(big){if(cwOn()){if(!cwHeld())cwPlay(big?'roar':'cheer',big?.85:.6);return;}noise(big?2.4:1.4,big?.22:.13,900,.35);noise(big?2:1.1,big?.12:.07,2200,.5,null,.05);},
- ooh(){if(cwOn()){if(!cwHeld())cwPlay('ooh',.7);return;}tone(260,.8,'sine',.05,200);noise(.9,.08,700,.6);},
+ cheer(big){if(grOn()&&!cwOn())return;if(cwOn()){if(!cwHeld())cwPlay(big?'roar':'cheer',big?.85:.6);return;}noise(big?2.4:1.4,big?.22:.13,900,.35);noise(big?2:1.1,big?.12:.07,2200,.5,null,.05);},
+ ooh(){if(grOn()&&!cwOn())return;if(cwOn()){if(!cwHeld())cwPlay('ooh',.7);return;}tone(260,.8,'sine',.05,200);noise(.9,.08,700,.6);},
  steal(){tone(420,.08,'square',.08,900);},
  fire(){noise(1.1,.22,700,.5,'lowpass');tone(90,.9,'sawtooth',.05,60);},
  shatter(){noise(1,.4,5200,.6,'highpass');noise(.5,.3,1800,.8);tone(2600,.5,'triangle',.07,1700);tone(3300,.35,'sine',.05,2600,.08);tone(60,.4,'sine',.4,35);},
@@ -207,7 +207,20 @@ function cwPlay(k,vol,delay){if(!cwOn()||!(vol>0))return false;const L0=CWI[k];i
     const v={s,g};CRD.v.push(v);s.onended=()=>{CRD.v=CRD.v.filter(q=>q!==v);};s.start(a.currentTime+(delay||0),L0[i][0],L0[i][1]);return true;}catch(_){return false;}}
 /* fade out every reaction still sounding */
 function cwCut(f){if(!AC)return;const t=AC.currentTime;for(const v of CRD.v)try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,f/3);v.s.stop(t+f+.1);}catch(_){}}
-function cwStop(){cwCut(.1);if(CRD.bg)try{CRD.bg.gain.cancelScheduledValues(0);CRD.bg.gain.value=0;}catch(_){}}
+function cwStop(){grStop();cwCut(.1);if(CRD.bg)try{CRD.bg.gain.cancelScheduledValues(0);CRD.bg.gain.value=0;}catch(_){}}
+
+/* ---------- GREEN SOUNDS (23 Dec 2026): a random clip from sfx/green/ when the local player releases in the green.
+   While it plays the crowd (cwTick, ambTick, clapping, synth cheers) and the commentator (cmSay, cmTick) are silent; both come back when it ends. ---------- */
+const GRS=5,GRN={b:[],want:0,src:null,g:null,end:0,said:-1};
+const grOn=()=>cwNow()<GRN.end;
+function grLoad(){if(GRN.want||!window.fetch)return;const a=ac();if(!a)return;GRN.want=1;
+  for(let i=0;i<GRS;i++)fetch(SFX_BASE+'green/'+(i+1)+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(0)).then(ab=>new Promise((ok,no)=>{const q=a.decodeAudioData(ab,ok,no);if(q&&q.catch)q.catch(no);})).then(b=>{GRN.b[i]=b;}).catch(()=>{GRN.want=0;});}
+function grStop(){const s=GRN.src,g=GRN.g;GRN.src=GRN.g=null;GRN.end=0;if(s)try{g.gain.setTargetAtTime(0,AC.currentTime,.015);s.stop(AC.currentTime+.08);}catch(_){}}
+function grPlay(){const a=AC;if(!a||a.state!=='running'||!VOL)return false;const I=[];for(let i=0;i<GRS;i++)if(GRN.b[i])I.push(i);if(!I.length)return false;
+  const J=I.length>1?I.filter(i=>i!==GRN.said):I,i=J[Math.random()*J.length|0];grStop();
+  try{const s=a.createBufferSource(),g=a.createGain();s.buffer=GRN.b[i];g.gain.value=.9*VOL;s.connect(g);g.connect(a.destination);s.start();GRN.src=s;GRN.g=g;GRN.said=i;GRN.end=cwNow()+s.buffer.duration;
+    s.onended=()=>{if(GRN.src===s){GRN.src=GRN.g=null;GRN.end=0;}};
+    if(CRD.m)CRD.m.gain.setTargetAtTime(0,a.currentTime,.015);return true;}catch(_){return false;}}
 
 /* ---------- styles ---------- */
 const CSS=`
@@ -943,7 +956,7 @@ const GZ=.8;/* green width: smaller from deep range and when a defender is close
 function greenW(p){if(G.phase==='ft')return .075;let wf=shotWindow(p)/ACTDUR.gather*(hum(p)?.65:1);const d=hyp(p.x-rimX(p.team),p.z);if(d>7.2)wf*=clamp(1-(d-7.2)*.12,.45,1);let c=0;for(const o of opp(p)){if(o.stun>0)continue;const od=d2(o,p);if(od<2.3)c=Math.max(c,1-od/2.3);}if(G.mode==='3pt')wf*=.62*(1-.05*G.C.rack)*Math.max(.55,Math.pow(.88,p.g3||0));/* contest: narrower, shrinks each rack and with streaks */if(isThree(p.x,p.z,p.team)&&!G.mode)wf*=Math.max(.35,Math.pow(.72,p.g3||0));/* green 3s in a row shrink it */return wf*(1-.6*c);}
 function gatherFill(a){return clamp(a.t/a.dur,0,1);}
 function releaseGather(p){const a=p.act;if(!a||a.k!=='gather')return;const off=Math.abs(gatherFill(a)-a.gz),wf=greenW(p),q=1-clamp(off*ACTDUR.gather/.42,0,1),green=off<wf;
-  const fade=p.H.id==='kobe'||p.H.id==='durant'||p.sbT>0;p.g3=green&&isThree(p.x,p.z,p.team)?(p.g3||0)+1:0;setAct(p,'shoot',{q,green,fade,rel:false});if(p===G.me)meterFlash(green,gatherFill(a)-a.gz,wf,p.g3);}
+  const fade=p.H.id==='kobe'||p.H.id==='durant'||p.sbT>0;p.g3=green&&isThree(p.x,p.z,p.team)?(p.g3||0)+1:0;setAct(p,'shoot',{q,green,fade,rel:false});if(p===G.me){meterFlash(green,gatherFill(a)-a.gz,wf,p.g3);if(green&&grPlay()){cmStop(.04);CM.q=null;}}}
 function startDrive(p,type){if(!canAct(p)||!has(p))return false;p.sure=false;const d=rimD(p);
   let max=type==='dnk'?(3.6+p.st.dnk/45):7.8;if(type==='dnk'&&buffOn(p,'fly'))max=8.2;if(type==='dnk'&&buffOn(p,'stride'))max=Math.max(max,7);if(type==='dnk'&&p.st.dnk<50)max=2.6;
   if(G.mode==='dunk')max=13;if(d>max){if(p===G.me)note(type==='dnk'?L('Xa quá, lại gần rổ hơn để úp','Too far, get closer to dunk'):L('Xa quá để lên rổ','Too far for a layup'));return false;}
@@ -2166,10 +2179,10 @@ function musTick(){const w=musWant();if(w&&!AC&&navigator.userActivation&&naviga
 /* low crowd murmur in matches, and rhythmic clapping when the other team has the ball */
 function ambTick(dt){const a=AC;if(!a||!VOL){if(ambG)ambG.gain.value=0;return;}
   if(!ambN&&NB){try{ambN=a.createBufferSource();ambN.buffer=NB;ambN.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=700;ambG=a.createGain();ambG.gain.value=0;ambN.connect(f);f.connect(ambG);ambG.connect(a.destination);ambN.start();}catch(_){ambN=null;}}
-  const live=!!G&&!G.done&&!paused&&!LOB.on;if(ambG)ambG.gain.setTargetAtTime(live&&!CRD.b?.028*VOL:0,a.currentTime,.4);
+  const live=!!G&&!G.done&&!paused&&!LOB.on;if(ambG)ambG.gain.setTargetAtTime(live&&!CRD.b&&!grOn()?.028*VOL:0,a.currentTime,grOn()?.03:.4);
   if(!live||G.mode||G.phase!=='live'||!B.own||!G.me||B.own.team===G.me.team){clapN=0;return;}
   clapT-=dt;if(clapT>0)return;if(clapN<=0){clapN=Math.random()<.5?8:0;clapT=clapN?.1:3;return;}
-  SFX.clap();clapN--;clapT=clapN%2?.32:.62;}
+  if(!grOn())SFX.clap();clapN--;clapT=clapN%2?.32:.62;}
 
 /* ---------- main loop ---------- */
 /* ===== MATCH CINEMATICS (17 Dec 2026): before tip-off each team walks out of its tunnel and celebrates (team 1, then team 2);
@@ -2386,9 +2399,10 @@ function cwFx(kind,p){if(!G)return;const now=cwNow(),H=cwHome(p),X=cwCrunch(),v=
   case'c3make':P('cheer',.35);return;case'c3money':P('cheer',.65);return;
   case'final':if(cwDiff()>=0){P('roar',1.1,.3);P('cheer',.8,1.8);P('roar',.8,3);}else{CRD.k=.3;CRD.low=now+30;P('aww',.95,.3);P('cheer',.25,1);}return;}}
 function cwTick(dt){const now=cwNow();if(!AC)return;
-  if(CRD.G!==G){CRD.G=G;CRD.hush=CRD.low=CRD.foulT=CRD.ftOn=0;CRD.ann={};CRD.idle=now+8;cwCut(G?.2:1.5);if(G)cwLoad();}
+  if(CRD.G!==G){CRD.G=G;CRD.hush=CRD.low=CRD.foulT=CRD.ftOn=0;CRD.ann={};CRD.idle=now+8;cwCut(G?.2:1.5);if(G){cwLoad();grLoad();}else grStop();}
+  const gr=grOn();if(gr&&!VOL)grStop();
   if(!CRD.b)return;const live=!!G&&!G.done&&!paused&&!LOB.on;
-  cwOut().gain.setTargetAtTime(paused||LOB.on?0:VOL*(CM.cur&&now<CM.cur.end?.55:.85),AC.currentTime,.12);
+  cwOut().gain.setTargetAtTime(paused||LOB.on||gr?0:VOL*(CM.cur&&now<CM.cur.end?.55:.85),AC.currentTime,gr?.015:.12);
   if(!CRD.bed){try{const s=AC.createBufferSource(),b=CWI.bed[0];s.buffer=CRD.b;s.loop=true;s.loopStart=b[0]+.5;s.loopEnd=b[0]+b[1]-.5;CRD.bg=AC.createGain();CRD.bg.gain.value=0;s.connect(CRD.bg);CRD.bg.connect(cwOut());s.start(0,s.loopStart);CRD.bed=s;}catch(_){return;}}
   if(!live){CRD.bg.gain.setTargetAtTime(0,AC.currentTime,.4);return;}
   const X=cwCrunch();let lv=X?1:.6,tc=.6;if(cwDiff()<=-10)lv*=.6;
@@ -2422,6 +2436,7 @@ function cmPlay(c,pr){const a=AC;if(!a||a.state!=='running'||!c)return false;try
   s.onended=()=>{if(CM.src===s){CM.src=null;CM.cur=null;}};CM.last=performance.now()/1000;CM.talk=c.d;return true;}catch(_){return false;}}
 /* say(): pr 0 filler … 3 huge play. A bigger play cuts in; a same-size one waits up to `age` s; `chain` waits for the current line to end (result after "for three…") */
 function cmSay(sp,key,pr,o){if(!cmOn()||!G)return;o=o||{};const c=cmClip(sp,key)||(o.alt?cmClip('gen',o.alt):null);if(!c)return;const now=performance.now()/1000;
+  if(grOn()){/* green sound playing: results wait for it to end, small talk is dropped */if(pr>=1.6&&(!CM.q||pr>=CM.q.pr))CM.q={c,pr,at:Math.max(GRN.end,now+(o.delay||0)),until:Math.max(GRN.end,now+(o.delay||0))+1.4};return;}
   if(CM.cur&&now<CM.cur.end){if(pr>=CM.cur.pr+2||pr>=3&&CM.cur.pr<3&&!o.chain){cmStop();cmPlay(c,pr);return;}if(!CM.q||pr>=CM.q.pr)CM.q={c,pr,until:now+(o.age||1.4)+(CM.cur.end-now)};return;}
   if(o.delay){CM.q={c,pr,at:now+o.delay,until:now+o.delay+1};return;}return cmPlay(c,pr);}
 function cmFx(kind,p){if(!G||!cmOn())return;const h=cmHero(p),now=performance.now()/1000,C3=G.mode==='3pt',DK=G.mode==='dunk';
@@ -2471,6 +2486,7 @@ function cmTick(dt){{const hb=$('.sz-cmb'),sb=$('.sz-snd');if(hb&&sb){hb.hidden=
   if(!cmOn()){if(CM.src)cmStop(.15);CM.q=null;return;}
   
   /* queued lines */
+  if(grOn())return;
   if(CM.q&&(!CM.cur||now>=CM.cur.end)){const q=CM.q;if(q.at&&now<q.at){}else{CM.q=null;if(now<=q.until)cmPlay(q.c,q.pr);}}
   if(CM.q2&&now>=CM.q2.at&&(!CM.cur||now>=CM.cur.end)){const q=CM.q2;CM.q2=null;cmSay(q.sp,q.k,2);}
   if(G.done&&G.mode)return;
@@ -2565,7 +2581,7 @@ return{
   /* another device saved newer progress: take it from localStorage (safe during a match, rewards are added to the new copy) */
   reload(){const cup=SAVE.tour;SAVE=loadSave();if(G&&cup)SAVE.tour=cup;VOL=SAVE.vol;dailyFix(SAVE);applyArena();if(!G&&$('.sz-menu'))showMenu();},
   destroy(){this.stop();if(paidOff)paidOff();if(lbOff)lbOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);document.removeEventListener('visibilitychange',visFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
-  _dbg:{fx,CRD,cwFx,cwPlay,cwTick,CWI,MUS,musWant,get AC(){return AC;},get G(){return G;},CM,jbOdds,jbRoll,startJBlock,ftLine,startFT,get REF(){return REF;},cmFx,cmSay,renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,duelGems,hoops,PRO,applyArena,skipIntro,CCAM}};
+  _dbg:{fx,GRN,grPlay,grOn,releaseGather,CRD,cwFx,cwPlay,cwTick,CWI,MUS,musWant,get AC(){return AC;},get G(){return G;},CM,jbOdds,jbRoll,startJBlock,ftLine,startFT,get REF(){return REF;},cmFx,cmSay,renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,duelGems,hoops,PRO,applyArena,skipIntro,CCAM}};
 }
 window.SlamZone={create,HEROES};
 })();
