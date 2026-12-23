@@ -1476,3 +1476,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Owner: the friends list was hard to read. On touch `renderPeople` uses `pplTouch(list)` in index.html: one 62 px line per person, grouped into friend requests, friends and everyone else; my own row is left out. Each tab shows only its own control: tap a row to message, tick a row for a group, or add / accept.
 - Removing a friend moved from "×" to the "..." sheet in touch.js (`data-pmore`), which asks twice and calls `NexusHub.unfriend`. The search box no longer opens the keyboard by itself on touch.
 - Computers still use the old rows.
+
+## Loopy studio on phones (23/12/2026, `touch.css?v=20261223t6`)
+- `#ltStudio` gets class `cam` / `edit` / `rec` from `stMode()`; `data-row` (`stRail()`) picks the game or colour filter row. Touch layout is at the end of `touch.css`; PC keeps the two-column panel.
+- The camera `<video>` is never hidden: `#stCv` covers it only after the first real frame (`cvon`). `camShot()` = filter samples, `recShot()` = cover; recordings no longer go through `probe()` when the canvas was recorded.
+- Safari cannot filter on canvas (`CVF` false): the look is CSS, and the chosen filter is saved with the post.
+- Closing while recording throws the take away. `touch.js` makes the studio a layer, so Back closes it.
