@@ -36,7 +36,7 @@ tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;con
 /* ---- top bar ---- */
 const top=$('.topbar'),mk=(c,h)=>{const d=document.createElement('div');d.className='tt '+c;d.innerHTML=h;return d;};
 const tl=mk('tt-l',`<button type="button" data-t="back">${pi('back')}</button>`),ttl=document.createElement('div');ttl.className='tt-t';
-const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><button type="button" data-t="add">${pi('plus')}</button><button type="button" data-t="find">${pi('find')}</button><a href="#vault" aria-label="Altas">${ALTAS}</a>`);
+const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><button type="button" data-t="add">${pi('plus')}</button><button type="button" data-t="find">${pi('find')}</button><a class="t-al" href="#vault" aria-label="Altas">${ALTAS}<b>Altas</b></a>`);
 top.prepend(tl);top.append(ttl,$('#ltTabs'),tr);
 const TT={arena:['TheArena','TheArena'],sonicdeck:['SonicDeck','SonicDeck'],commshub:['CommsHub','CommsHub'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms']};
 top.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;

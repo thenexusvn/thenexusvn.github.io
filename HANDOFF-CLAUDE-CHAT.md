@@ -1459,3 +1459,4 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Tab names are the area names: Nexus, Loopy, TheArena, SonicDeck, CommsHub, Tôi. Text size scales with the screen width.
 - The round shortcuts and the "ask Altas" box are gone; `hello()` is one slim greeting with a line that changes daily (`SAY`).
 - The menu button and side menu are gone on touch; everything in it is on the Me page.
+- Later the same day (`?v=20261223t4`): the Altas button in the top bar shows its small name beside the logo (`.t-al`).
