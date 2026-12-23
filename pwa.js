@@ -89,7 +89,7 @@ function open(){
   let os=IOS?'ios':ANDROID?'android':'pc';
   const inapp=INAPP?`<div class="pwa-warn"><span>${L('Bạn đang mở Nexus trong Facebook, Zalo hoặc TikTok nên chưa cài được. Bấm '+K('','hdots')+' hoặc '+K('','dots')+' rồi chọn <b>Mở bằng trình duyệt</b> ('+(IOS?'Safari':'Chrome')+'), sau đó làm theo các bước dưới.','You opened Nexus inside Facebook, Zalo or TikTok, which can\'t install apps. Tap '+K('','hdots')+' or '+K('','dots')+' and pick <b>Open in browser</b> ('+(IOS?'Safari':'Chrome')+'), then follow the steps below.')}</span><button type="button" class="btn btn-ghost btn-sm" data-copy>${L('Sao chép link','Copy link')}</button></div>`:'';
   m.innerHTML=`<div class="box">
-    <div class="pwa-hd"><img src="/icons/icon-192.png" alt=""><div><h3>${L('Cài Nexus lên điện thoại','Install Nexus on your phone')}</h3><p>${L('Có icon ngoài màn hình chính, mở toàn màn hình như app thật. Không cần App Store hay CH Play, không tốn dung lượng.','Get an icon on your home screen and open full screen like a real app. No App Store or Play Store needed, barely any storage.')}</p></div><button type="button" class="pwa-x" data-x aria-label="${L('Đóng','Close')}">×</button></div>
+    <div class="pwa-hd"><img src="/icons/nexus-192.png?v=20261223logo" alt=""><div><h3>${L('Cài Nexus lên điện thoại','Install Nexus on your phone')}</h3><p>${L('Có icon ngoài màn hình chính, mở toàn màn hình như app thật. Không cần App Store hay CH Play, không tốn dung lượng.','Get an icon on your home screen and open full screen like a real app. No App Store or Play Store needed, barely any storage.')}</p></div><button type="button" class="pwa-x" data-x aria-label="${L('Đóng','Close')}">×</button></div>
     ${bip&&!INAPP?`<button type="button" class="btn btn-lime pwa-go" data-go>${L('Cài ngay','Install now')}</button><p class="pwa-note" style="text-align:center">${L('Hoặc làm theo các bước dưới đây','Or follow the steps below')}</p>`:''}
     ${inapp}
     <div class="pwa-tabs" role="tablist"><button type="button" data-os="ios">iPhone · iPad</button><button type="button" data-os="android">Android</button><button type="button" data-os="pc">${L('Máy tính','Computer')}</button></div>
@@ -119,7 +119,7 @@ function maybeBanner(){
   try{const v=+localStorage.getItem(HIDE_KEY)||0;if(Date.now()-v<14*864e5)return;}catch(_){}
   if(busy()){setTimeout(maybeBanner,20000);return;}
   banner=document.createElement('div');banner.className='pwa-ban';banner.setAttribute('data-noi18n','');banner.setAttribute('data-pwa-install','');
-  banner.innerHTML=`<img src="/icons/icon-192.png" alt=""><div><b>${L('Cài Nexus lên điện thoại','Install Nexus on your phone')}</b>${L('Mở nhanh từ màn hình chính như app','Open it from your home screen like an app')}</div><button type="button" class="btn btn-lime btn-sm" data-go>${L('Cài','Install')}</button><button type="button" class="x" aria-label="${L('Đóng','Close')}">×</button>`;
+  banner.innerHTML=`<img src="/icons/nexus-192.png?v=20261223logo" alt=""><div><b>${L('Cài Nexus lên điện thoại','Install Nexus on your phone')}</b>${L('Mở nhanh từ màn hình chính như app','Open it from your home screen like an app')}</div><button type="button" class="btn btn-lime btn-sm" data-go>${L('Cài','Install')}</button><button type="button" class="x" aria-label="${L('Đóng','Close')}">×</button>`;
   banner.querySelector('[data-go]').onclick=()=>{open();};
   banner.querySelector('.x').onclick=()=>{try{localStorage.setItem(HIDE_KEY,String(Date.now()));}catch(_){}hideBanner();};
   document.body.appendChild(banner);

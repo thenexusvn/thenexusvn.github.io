@@ -1465,3 +1465,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Cause 1: phones often report the new view size after the `resize` event when turned, so the canvas stayed at the old shape and was stretched. `fitView()` (called in `frame`) compares the view size every frame and calls `resize()`.
 - Cause 2: phones drew at pixel ratio 1 (1.5 in Rim Rush). `PHONE` (= mobile and short screen side < 600) now uses min(2, DPR) plus antialias; `adapt` steps down to 1.5, then 1.25 if still very slow, on phones. Tablets and computers keep their old settings.
 - Solaria and Last Zone HUD on phones: class `ph` on `.nc` / `.lz`, with one CSS block per orientation. Tablets do not get it. Rim Rush buttons unchanged.
+
+## New Nexus logo (23 Dec 2026)
+- Owner's pick: tilted cartoon lime N with dark outline on a purple sunburst, small violet dot (#ad8dff) at the top right. The "nexus" wordmark (`.wm`) is unchanged.
+- Source: `icons/nexus.svg`. PNGs `icons/nexus-192/512/256`, `nexus-maskable-512` (N at 75% for the safe area), `nexus-touch-180` (full bleed, iOS rounds it). The old file names (icon-192, icon-512, maskable-512, apple-touch-icon, logo-256) hold the same new art for cached pages and installed apps.
+- index.html: `.logo-ic` and `.onb-logo` are now `<img>` of nexus.svg (no more inline svg, so the admin gold and Christmas red recolours of the icon are gone; the santa hat stays). Favicon, `#appSplash`, pwa.js and the manifest use the new files with `?v=20261223logo`; change that `?v=` when the art changes.
+- Drafts: project files `nexus-logo-game/` (final in `chot-cham-nho/`).
