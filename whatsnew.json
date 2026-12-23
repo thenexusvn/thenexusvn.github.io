@@ -1,20 +1,5 @@
 [
  {
-  "at": 1797842767794,
-  "vi": "Altas Online trả lời đầy đủ hơn, báo rõ khi bị lỗi",
-  "en": "Altas Online gives fuller replies and says clearly when it fails"
- },
- {
-  "at": 1797843336953,
-  "vi": "Altas Online thông minh và vui hơn, giải bài đi thẳng vào đáp án",
-  "en": "Altas Online is smarter and funnier, homework goes straight to the answer"
- },
- {
-  "at": 1797843561492,
-  "vi": "Altas Online trả lời câu hỏi kiến thức ngay, không phải chờ tra cứu",
-  "en": "Altas Online answers general questions right away, no lookup wait"
- },
- {
   "at": 1797843810915,
   "vi": "Cuộc gọi Altas: không còn mất chữ ở đầu câu",
   "en": "Altas calls: no more missing words at the start of sentences"
@@ -153,5 +138,10 @@
   "at": 1798015065016,
   "vi": "Điện thoại: khung chat vừa khít màn hình, What's New gom vào một nút, thanh dưới dùng tên từng khu vực",
   "en": "Phones: chats fit the screen, What's New is one button, the bottom bar uses each area's name"
+ },
+ {
+  "at": 1798016484671,
+  "vi": "Chơi game trên điện thoại: Solaria, Last Zone và Rim Rush hình rõ nét, không còn bị nhòe hay kéo giãn. Nút Solaria và Last Zone xếp lại gọn hơn",
+  "en": "Games on phones: Solaria, Last Zone and Rim Rush are sharp again, no more blur or stretching. Solaria and Last Zone buttons are tidier"
  }
 ]

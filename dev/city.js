@@ -7991,7 +7991,7 @@ const css=document.createElement('style');css.textContent=`
 @media (orientation:landscape){
 .nc.ph .nc-mini{left:10px;top:8px;bottom:auto;width:132px}.nc.ph .nc-mini canvas{width:132px;height:86px}.nc.ph .nc-bars{gap:3px;margin-top:5px}.nc.ph .nc-hpbar{height:6px}.nc.ph .nc-gps{position:absolute;left:142px;top:0;margin:0;font-size:12px;white-space:nowrap}
 .nc.ph .nc-joy{left:18px;bottom:14px;width:124px;height:124px}
-.nc.ph .nc-btns{right:12px;bottom:12px;grid-template-columns:repeat(3,52px);gap:7px}.nc.ph .nc-btns button{width:52px;height:52px;font-size:11px;padding:0}
+.nc.ph .nc-btns{right:12px;bottom:12px;grid-template-columns:repeat(3,52px);gap:7px}.nc.ph .nc-btns button{width:52px;height:52px;font-size:10.5px;letter-spacing:-.02em;padding:0}
 .nc.ph .nc-tr{right:14px;top:52px;grid-template-columns:auto auto;column-gap:10px;row-gap:0;align-items:center}.nc.ph .nc-clock{font-size:18px}.nc.ph .nc-money{font-size:24px;-webkit-text-stroke-width:1.4px}.nc.ph .nc-dirty{font-size:12px;grid-column:1/-1}.nc.ph .nc-stars{grid-column:2;font-size:18px;letter-spacing:1px;-webkit-text-stroke-width:1px}.nc.ph .nc-fist{grid-column:1;grid-row:3;min-width:34px;height:30px;padding:0 6px;margin:2px 0 0;font-size:12px}.nc.ph .nc-fist .e{font-size:16px}
 .nc.ph .nc-obj{left:154px;right:192px;bottom:auto;top:22px;transform:none;max-width:none;font-size:13px}
 .nc.ph .nc-prompt{bottom:auto;top:64px;font-size:13px;padding:6px 12px;white-space:normal;max-width:42vw;text-align:center}
@@ -8015,7 +8015,7 @@ const hudEl=document.createElement('div');hudEl.className=PHONE?'nc ph':'nc';hud
 <div class="nc-speed" hidden></div>
 <div class="nc-banner"><b></b><span></span></div>
 <div class="nc-map" hidden><canvas width="900" height="900"></canvas><div class="nc-side"><b>Chỉ đường</b><p>Bấm vào một điểm trên bản đồ hoặc chọn địa điểm bên dưới. Đường đi hiện trên mặt đường và bản đồ nhỏ.</p><div class="nc-poi" style="display:grid;gap:6px"></div><div class="nc-row"><button type="button" class="nc-clr">Huỷ chỉ đường</button><button type="button" class="nc-close">Đóng (M)</button></div></div></div>
-<div class="nc-touch" hidden><div class="nc-joy"><i></i></div><div class="nc-dp" hidden><div class="nc-dl"><button data-d="lu">▲</button><span class="nc-dpl">${L('GA','GAS')}</span><button data-d="ld">▼</button></div><div class="nc-dr"><button data-d="u">▲</button><button data-d="l">◀</button><button data-d="r">▶</button><button data-d="d">▼</button></div></div><div class="nc-btns"><button data-b="punch">Đấm</button><button data-b="block">Đỡ</button><button data-b="jump">Nhảy<br>Phanh</button><button data-b="car">Xe</button><button data-b="act">E</button><button data-b="sprint">Chạy</button><button data-b="map">Bản đồ</button><button data-b="radio">Radio</button><button data-b="inv">Túi đồ</button></div></div>`;
+<div class="nc-touch" hidden><div class="nc-joy"><i></i></div><div class="nc-dp" hidden><div class="nc-dl"><button data-d="lu">▲</button><span class="nc-dpl">${L('GA','GAS')}</span><button data-d="ld">▼</button></div><div class="nc-dr"><button data-d="u">▲</button><button data-d="l">◀</button><button data-d="r">▶</button><button data-d="d">▼</button></div></div><div class="nc-btns"><button data-b="punch">Đấm</button><button data-b="block">Đỡ</button><button data-b="jump">${L('Nhảy<br>Phanh','Jump<br>Brake')}</button><button data-b="car">Xe</button><button data-b="act">E</button><button data-b="sprint">Chạy</button><button data-b="map">Bản đồ</button><button data-b="radio">Radio</button><button data-b="inv">Túi đồ</button></div></div>`;
 root.appendChild(hudEl);
 const $h=s=>hudEl.querySelector(s);
 const hud={help:$h('.nc-help'),money:$h('.nc-money'),dirty:$h('.nc-dirty'),stars:$h('.nc-stars'),mini:$h('.nc-mini canvas'),hp:$h('.nc-hpm i'),hunger:$h('.nc-hu i'),obj:$h('.nc-obj'),prompt:$h('.nc-prompt'),bar:$h('.nc-bar'),barI:$h('.nc-bar i'),speed:$h('.nc-speed'),banner:$h('.nc-banner'),flash:$h('.nc-flash'),map:$h('.nc-map'),mapC:$h('.nc-map canvas'),touch:$h('.nc-touch'),gps:$h('.nc-gps'),fistEl:$h('.nc-fist'),cross:$h('.nc-cross'),armor:$h('.nc-ar i'),arRow:$h('.nc-ar'),huRow:$h('.nc-hu'),shop:$h('.nc-shop'),clock:$h('.nc-clock'),foe:$h('.nc-foe'),foeN:$h('.nc-foe span'),foeI:$h('.nc-foe i'),poi:$h('.nc-poi')};
@@ -9041,7 +9041,7 @@ let perfT=0,perfN=0,lowQ=false;const _aimD=new T.Vector3();
 function adapt(raw){if(lowQ||paused||ULTRA)return;perfT+=raw;perfN++;if(perfT>4){const avg=perfT/perfN;perfT=0;perfN=0;
   // step down gently: resolution first, then bloom, then shadows (each only if it is still slow)
   if(avg>.03&&(PP.ao||PP.gr)){PP.ao=PP.gr=false;return;}
-  {const lo=PHONE?Math.min(1.5,DPR):1;if(avg>.034&&renderer.getPixelRatio()>lo){renderer.setPixelRatio(lo);resize();return;}}
+  {const lo=PHONE?Math.min(avg>.05?1.25:1.5,DPR):1;if(avg>.034&&renderer.getPixelRatio()>lo){renderer.setPixelRatio(lo);resize();return;}}
   if(avg>.04&&PP.on){PP.on=false;return;}
   if(avg>.05){lowQ=true;if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);}});}resize();}}}
 /* ---------- post-processing: HDR-ish bloom, a San Andreas style colour grade (warm highlights, cool shadows, smog haze),
