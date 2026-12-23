@@ -137,15 +137,15 @@ const DEF={
   top10:()=>ranking({n:10,title:()=>L('🏆 Top 10 món ăn ngon nhất','🏆 Top 10 foods of all time'),col:'#ffd166',items:()=>shuffle(FOODS().concat(TREND())),done:()=>L('Top 10 của bạn đây! 🍽️','Here is your top 10! 🍽️')}),
   trend:()=>randomizer({title:()=>L('🔥 Món đang trend hợp với bạn','🔥 Your trending food'),col:'#ff5fa2',col2:'#ffd166',items:TREND,dur:3.6,sub:()=>L('Độ hot: 🔥🔥🔥🔥🔥 · đi ăn liền!','Hype: 🔥🔥🔥🔥🔥 · go eat it now!')}),
   meme5:()=>memes(),
-  nexusrank:()=>{const cats=[[L('Ai sẽ giàu nhất?','Who will be the richest?'),'💰'],[L('Ai chơi game giỏi nhất?','Best gamer?'),'🎮'],[L('Ai hay trễ hẹn nhất?','Always late?'),'⏰'],[L('Ai hài hước nhất?','Funniest?'),'😂'],[L('Ai học giỏi nhất?','Smartest?'),'🧠'],[L('Ai dễ thương nhất?','Cutest?'),'🥰']];const cat=R(cats);
+  nexusrank:()=>{const cats=[[L('Ai sẽ giàu nhất?','Who will be the richest?'),'💰'],[L('Ai chơi game giỏi nhất?','Best gamer?'),'🎮'],[L('Ai hay trễ hẹn nhất?','Always late?'),'⏰'],[L('Ai hài hước nhất?','Funniest?'),'😂'],[L('Ai thông minh nhất?','Smartest?'),'🧠'],[L('Ai dễ thương nhất?','Cutest?'),'🥰']];const cat=R(cats);
     return ranking({n:5,title:()=>L('👥 Xếp hạng bạn Nexus · ','👥 Rank your Nexus friends · ')+cat[0],col:'#a78bfa',items:()=>shuffle(people(5)).slice(0,5).map(p=>[p.friend?'⭐':cat[1],p.name]),done:()=>L('Đã xếp xong bạn bè 👀','Friends ranked 👀')});},
   nexusbff:()=>{const q=R([[L('Ai trên Nexus sẽ là bạn thân của bạn?','Who on Nexus will be your best friend?'),L('Rủ đi trà sữa liền!','Take them out for milk tea!')],[L('Ai sẽ bao bạn trà sữa hôm nay?','Who buys you milk tea today?'),L('Nhắn họ ngay đi 😆','Text them now 😆')],[L('Ai sẽ cùng bạn leo rank tối nay?','Who climbs rank with you tonight?'),L('Mở game thôi! 🎮','Open the game! 🎮')]]);
     return randomizer({title:()=>'👥 '+q[0],col:'#a78bfa',col2:'#7df9ff',items:()=>shuffle(people(6)).slice(0,10).map(p=>[p.friend?'⭐':'🧑',p.name]),dur:3.8,sub:()=>q[1]});},
-  score7:()=>randomizer({title:()=>L('📝 Khi nào bạn được 7 điểm?','📝 When will you score a 7?'),col:'#7df9ff',col2:'#c1f354',dur:3.8,
-    items:()=>[['📅',L('Tuần sau','Next week')],['🗓️',L('Kỳ thi tới','Next exam')],['⏳',L('Năm sau','Next year')],['🌙',L('Trong mơ','In your dreams')],['🍀',L('Ngày mai luôn','Tomorrow!')],['📚',L('Khi chịu học bài','When you study')],['😭',L('Không bao giờ','Never')],['🔥',L('Sắp rồi đó','Very soon')]],
-    sub:it=>it[0]==='😭'?L('Đùa thôi, học đi nha 😂','Just kidding, go study 😂'):L('Cố lên! 💪','You got this! 💪')}),
+  score7:()=>randomizer({title:()=>L('💰 Khi nào bạn giàu?','💰 When will you get rich?'),col:'#7df9ff',col2:'#c1f354',dur:3.8,
+    items:()=>[['📅',L('Tuần sau','Next week')],['🗓️',L('Tháng sau','Next month')],['⏳',L('Năm sau','Next year')],['🌙',L('Trong mơ','In your dreams')],['🍀',L('Ngày mai luôn','Tomorrow!')],['🛌',L('Khi bớt ngủ nướng','When you stop sleeping in')],['😭',L('Không bao giờ','Never')],['🔥',L('Sắp rồi đó','Very soon')]],
+    sub:it=>it[0]==='😭'?L('Đùa thôi, cố lên nha 😂','Just kidding, keep going 😂'):L('Cố lên! 💪','You got this! 💪')}),
   bo:()=>randomizer({title:()=>L('💞 Khi nào bạn có bồ?','💞 When will you get a partner?'),col:'#ff5fa2',col2:'#ffb3d1',dur:3.8,
-    items:()=>[['📅',L('Tháng sau','Next month')],['🌸',L('Mùa xuân năm sau','Next spring')],['🕐',L('Ngày mai','Tomorrow')],['👀',L('Có rồi mà giấu','Already have one 👀')],['🎓',L('Khi ra trường','After graduation')],['💍',L('Năm 30 tuổi','At 30')],['🐶',L('Lấy chó làm bồ','Your dog counts')],['🚫',L('Chưa có cửa','Not a chance')]],sub:()=>L('Tag người đó vào đi 👀','Tag them 👀')}),
+    items:()=>[['📅',L('Tháng sau','Next month')],['🌸',L('Mùa xuân năm sau','Next spring')],['🕐',L('Ngày mai','Tomorrow')],['👀',L('Có rồi mà giấu','Already have one 👀')],['✈️',L('Trong chuyến du lịch tới','On your next trip')],['💍',L('Năm 30 tuổi','At 30')],['🐶',L('Lấy chó làm bồ','Your dog counts')],['🚫',L('Chưa có cửa','Not a chance')]],sub:()=>L('Tag người đó vào đi 👀','Tag them 👀')}),
   dare:()=>dare(),
   flappy:()=>flappy(),
   whack:()=>whack(),
@@ -187,7 +187,7 @@ const DEF={
         em=em.filter(p=>(p.t+=dt)<1.6);for(const p of em){const k=back(Math.min(1,p.t*3));c.save();c.globalAlpha=Math.min(1,(1.6-p.t)*2);c.translate(p.x,p.y-p.t*40);c.scale(k,k);T(c,p.e,0,0,90,'#fff',{ns:1});c.restore();}},tap(){}};}};
 let W0=720;
 const LIST=()=>[['top10','🏆',L('Top 10 món ăn','Top 10 foods')],['trend','🔥',L('Món đang trend','Trending food')],['meme5','🤲',L('5 meme làm theo','5 meme challenge')],['nexusrank','👥',L('Xếp hạng bạn Nexus','Rank Nexus friends')],['nexusbff','🫶',L('Bạn thân trên Nexus','Nexus bestie')],
-  ['score7','📝',L('Khi nào được 7 điểm?','When do I score 7?')],['bo','💞',L('Khi nào có bồ?','When do I get a partner?')],['dare','😈',L('Sự thật hay thử thách','Truth or dare')],['flappy','🐤',L('Game: Bay qua ống','Game: Flappy')],['whack','🔨',L('Game: Đập chuột','Game: Whack-a-mole')],
+  ['score7','💰',L('Khi nào giàu?','When do I get rich?')],['bo','💞',L('Khi nào có bồ?','When do I get a partner?')],['dare','😈',L('Sự thật hay thử thách','Truth or dare')],['flappy','🐤',L('Game: Bay qua ống','Game: Flappy')],['whack','🔨',L('Game: Đập chuột','Game: Whack-a-mole')],
   ['tapspeed','👆',L('Game: Bấm siêu tốc','Game: Speed tap')],['hud','🕹️',L('Màn hình game','Game HUD')],['gamer','🎮',L('Rank game thủ','Gamer rank')],['quiz','❓',L('Đố vui 5 giây','5-second quiz')],['nolaugh','😐',L('Nhịn cười','Try not to laugh')]].map(([id,e,n])=>({id,e,n}));
 window.LoopyFX={get list(){return LIST();},set people(a){PEOPLE=(a||[]).slice(0,60);},make(id){const f=DEF[id];return f?f():null;},onSound(fn){snd=fn||(()=>{});},set width(w){W0=w;}};
 })();
