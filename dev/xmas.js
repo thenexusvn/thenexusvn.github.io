@@ -92,7 +92,7 @@ function snowCanvas(){const rm=matchMedia('(prefers-reduced-motion:reduce)').mat
     const want=Math.round(Math.min(140,W*H/9000)*(rm?.4:1));while(F.length<want)F.push(mk(true));F.length=want;}
   function mk(any){return{x:Math.random()*W,y:any?Math.random()*H:-8,r:.8+Math.random()*2.4,s:18+Math.random()*40,p:Math.random()*6.28,a:.35+Math.random()*.55};}
   size();addEventListener('resize',size);
-  const games=['city','lz','nlw'].map(id=>document.getElementById(id)).filter(Boolean);
+  const games=['city','lz','nlw','dk'].map(id=>document.getElementById(id)).filter(Boolean);
   let last=performance.now();
   function fr(t){requestAnimationFrame(fr);const dt=Math.min(.05,(t-last)/1000);last=t;
     const hide=document.hidden||games.some(e=>!e.hidden);cv.style.display=hide?'none':'';const lt=document.querySelector('.xm-lights');if(lt)lt.style.display=hide?'none':'';if(hide)return;
