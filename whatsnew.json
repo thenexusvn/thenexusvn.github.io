@@ -1,15 +1,5 @@
 [
  {
-  "at": 1797814128847,
-  "vi": "Altas tự chạy chậm lại khi máy bắt đầu giật, để máy luôn mượt",
-  "en": "Altas slows itself down when the computer starts to stutter, so it stays smooth"
- },
- {
-  "at": 1797819997420,
-  "vi": "Gọi Altas: không còn tự ngắt giữa câu; muốn nói chen thì chạm vòng tròn",
-  "en": "Altas calls: no more cutting off mid-sentence; tap the circle to interrupt"
- },
- {
   "at": 1797826138441,
   "vi": "Game mới: Nexus Striker, bóng đá 3D 11 đấu 11 với thẻ cầu thủ, đội hình, mở gói và Cúp Mùa Đông",
   "en": "New game: Nexus Striker, 3D 11-a-side football with player cards, squads, packs and the Winter Cup"
@@ -168,5 +158,10 @@
   "at": 1797952342438,
   "vi": "Rim Rush trên điện thoại và iPad có bộ nút bấm mới: nút Ném to ở góc, các chiêu xếp vòng quanh, mỗi nút một hình riêng",
   "en": "Rim Rush on phones and iPad has new touch buttons: a big Shoot button in the corner, every move around it, each with its own picture"
+ },
+ {
+  "at": 1797993795806,
+  "vi": "Chế độ tiếng Anh: sửa những chữ tiếng Việt còn sót trên web và trong game",
+  "en": "English mode: fixed leftover Vietnamese text on the site and in the games"
  }
 ]

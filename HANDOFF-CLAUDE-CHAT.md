@@ -1397,3 +1397,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - **Needs `firestore.rules` with `/aichats`** published by the owner; until then chats stay on the device.
 - Test with several accounts: `node tools/test_accounts.js dev`.
 - `?v=20261223sy3`: `synBar` always shows a status box in the chat list (signed out, server refused = rules not published, only on this device, saving, saved, network error) with a retry button (`SYN.off`, `SYN.err`).
+
+## Leftover Vietnamese in English mode (23 Dec 2026, moba `?v=20261223en1`)
+- `NexusI18n.t` trims text before the lookup, so a dictionary key must never start or end with a space (" · 1 lần" never matched). Added about 40 missing entries: moderation notices, invite code errors, guest card, admin orders, chat labels.
+- `NexusReopen` (index.html, before the Legends launcher): Legends, Last Zone and Rim Rush keep the language they were built in. After a language change, reopening the game reloads the page and goes straight back into it (`mark`, `stale`, `boot`; sessionStorage `nexus-game-boot`). Solaria already did this with `langDirty`.
+- Legends bot names now have English versions (`BOTNAMES`).
+- Kept in Vietnamese on purpose: song titles and artists, the "Tiếng Việt" button, bánh mì, phở, Đà Nẵng, the name Vương.
