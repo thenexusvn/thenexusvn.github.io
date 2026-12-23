@@ -1417,3 +1417,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Remote moves: `p.ab` history of [time, act code, progress]; `netAct(p)` in moveStep plays the move on the delayed timeline, progress never goes backwards.
 - Teleports (`teleport`, `lineUp`) mark `p.tpT/tpX/tpZ`; onS ignores that player's old-spot packets for up to 1.5 s. Players get `p.tp=2`.
 - Jitter buffer in hoops.js tuned to `late>o.jit?.15:.015` and `jit*1.6+10` (city.js/lastzone.js unchanged).
+
+## 2026-12-23: Nexus is for everyone, not one school (owner changed strategy)
+- All visible school/study wording replaced (vi + en, page text and `NexusI18n` dictionary): home, CourtDraft, Loopy, CommsHub, SonicDeck, placeholders, sign-in, welcome screens, terms (updated 23/12/2026). New text must never assume the reader is a student. The welcome send-off no longer mentions teachers.
+- Home stat "Bài thi lưu trữ" became "Bài nhạc" (`NexusSongCount` = catalogue + shared songs).
+- Six Nexus Originals were retitled; mp3 file names and keys are unchanged.
+- Altas: IB tutor wording, the MYP/DP/IGCSE picker and the school lines in the prompts are gone; it still solves problems. loopyfx `score7` is now "Khi nào bạn giàu?" (id kept).
+- Shop: cash removed. "Mua" goes straight to a bank order (`placeOrder('bank')`); an unpaid order for the same item is reused. While `NEXUS_BANK.acc` is empty the buyer sees "Đã gửi yêu cầu mua" with the order code and the admin messages them. Old cash orders still show in the admin list.
+- Kept on purpose: the high school building in Solaria's city, the hidden old Vault markup, unused dictionary entries.
