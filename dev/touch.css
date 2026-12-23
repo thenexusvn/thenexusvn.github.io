@@ -305,3 +305,48 @@ html.touch .pt .btn{padding:0 13px;border-radius:99px;flex:none}
 .pt input[type=checkbox]{width:24px;height:24px;margin:0 8px;accent-color:var(--lime);flex:none}
 html.touch .ppl-tabs{display:flex}html.touch .ppl-tabs button{flex:1 1 auto;padding:0 3px;font-size:clamp(12px,3.5vw,14px)}
 html.touch .ppl-group{flex-wrap:wrap}html.touch .ppl-group .input{flex:1 1 170px;min-width:0}html.touch .ppl-group .btn{height:46px;flex:0 1 auto}
+
+/* Loopy studio: full-screen camera first, then a post form with the button always in reach */
+html.touch .lt-studio{padding:0;background:#000;z-index:62}
+html.touch .st-box{width:100%;height:100dvh;max-height:none;border:0;border-radius:0;background:#0d0f14;align-content:start;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));overflow:hidden auto;overscroll-behavior:contain}
+html.touch #stClose{width:40px;height:40px;padding:0;border-radius:50%;font-size:0;flex:none}html.touch #stClose::before{content:"×";font:400 27px/1 var(--body)}
+html.touch .st-side .chips{margin:0 -16px;padding:0 16px}
+html.touch .st-row input[type=color]{height:46px}
+html.touch .st-gfx,html.touch .st-filters{scrollbar-width:none}html.touch .st-gfx::-webkit-scrollbar,html.touch .st-filters::-webkit-scrollbar{display:none}
+/* after recording or choosing a file */
+html.touch .edit .st-box{padding-bottom:0}
+html.touch .edit .st-frame{width:auto;height:42dvh;max-width:100%}
+html.touch .edit .st-ti{order:-3}html.touch .edit .st-de{order:-2}html.touch .edit #stKind{order:-1}
+html.touch .edit .st-acts{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#0d0f14;border-top:1px solid rgba(255,255,255,.1);flex-wrap:nowrap}
+html.touch .edit .st-acts .btn{height:48px;border-radius:12px;white-space:nowrap}html.touch .edit #stGo{flex:1}
+html.touch .edit .st-err,html.touch .edit #stErr{scroll-margin-bottom:90px}html.touch .edit .st-prog{margin-top:14px}
+/* camera */
+html.touch .cam .st-box{padding:0;background:#000;overflow:hidden;display:block;position:relative}
+html.touch .cam .st-head{position:absolute;z-index:6;left:12px;top:calc(10px + env(safe-area-inset-top,0px))}html.touch .cam .st-head h3{display:none}
+html.touch .cam #stClose{background:rgba(0,0,0,.45);border-color:transparent;color:#fff}
+html.touch .cam .st-edit{display:block;height:100%}
+html.touch .cam .st-stage{height:100%;display:grid;justify-items:center;align-items:start}
+html.touch .cam .st-frame{width:min(100vw,calc(100dvh * 9 / 16));max-height:none;border-radius:0;margin:0;position:static;aspect-ratio:auto;height:100%;overflow:visible;background:none}
+html.touch .cam .st-frame video,html.touch .cam .st-frame canvas,html.touch .cam .st-frame .lt-fx{position:absolute;inset:0 auto auto 50%;translate:-50% 0;width:min(100vw,calc(100dvh * 9 / 16));height:auto;aspect-ratio:9/16}
+html.touch .cam .st-side{position:absolute;z-index:4;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom,0px));display:block;padding:0 0 4px}
+html.touch .cam .st-side>*{display:none}
+html.touch .cam[data-row=game] #stGfxWrap:not([hidden]),html.touch .cam[data-row=color] #stFilters{display:grid}
+html.touch .cam .st-label{display:none}
+html.touch .cam .st-gfx,html.touch .cam .st-filters{padding:4px 14px}
+html.touch .cam .st-gfx{grid-auto-columns:70px}html.touch .cam .st-gfx .e{width:54px;height:54px;font-size:26px}
+html.touch .cam .st-filters{grid-auto-columns:58px}html.touch .cam .st-filters .sw{width:58px;height:74px}
+html.touch .cam .st-gfx button,html.touch .cam .st-filters button{color:#fff;text-shadow:0 1px 3px #000}
+html.touch .cam .st-rec{bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:5;min-height:76px}
+html.touch .st-rec[hidden]{display:none}
+html.touch .cam .st-recbtn{width:76px;height:76px;border-width:5px;box-shadow:0 2px 14px rgba(0,0,0,.4)}html.touch .cam .st-recbtn.on{width:64px;height:64px}
+html.touch .cam #stFlip{display:none}
+html.touch .cam #stReplay{position:absolute;left:14px;background:rgba(0,0,0,.5)}
+html.touch .cam[data-row=""] #stReplay,html.touch .cam[data-row=color] #stReplay,html.touch .cam.rec #stReplay{display:none}
+html.touch .cam .st-timer{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px}html.touch .cam.rec .st-timer{background:#ff3b3b}
+html.touch .cam .st-rail{display:grid;gap:16px;position:absolute;z-index:5;right:8px;top:calc(14px + env(safe-area-inset-top,0px))}
+.st-rail button{display:grid;justify-items:center;gap:4px;width:62px;padding:0;background:none;border:0;color:#fff;font:600 11px/1.2 var(--body);text-shadow:0 1px 3px #000}
+.st-rail i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45)}html.touch .st-rail svg.i{width:23px;height:23px}
+.st-rail [aria-pressed=true] i{background:#fff;color:#111}
+html.touch .cam.rec .st-rail,html.touch .cam.rec .st-side,html.touch .cam.rec .st-head{display:none}
+@media (min-width:700px){html.touch .st-pick{max-width:760px;width:100%;margin:6vh auto 0}html.touch .edit .st-edit{max-width:980px;width:100%;margin:0 auto}html.touch .edit .st-frame{height:auto;width:100%}}
+@media (max-height:480px){html.touch .cam .st-rec{left:auto;right:calc(84px + env(safe-area-inset-right,0px));top:0;bottom:0}html.touch .cam #stReplay{position:static}html.touch .cam .st-side{bottom:8px;right:auto;width:36vw;padding-left:env(safe-area-inset-left,0px)}html.touch .cam .st-rail{gap:8px;right:calc(8px + env(safe-area-inset-right,0px))}html.touch .edit .st-frame{height:62dvh;width:auto}}

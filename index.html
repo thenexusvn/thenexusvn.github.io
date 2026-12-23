@@ -7,7 +7,7 @@
 <title>Nexus</title>
 <script>/* phone and iPad get the app-style interface (touch.css, touch.js); computers keep the old one */
 if(matchMedia('(pointer:coarse)').matches||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))document.documentElement.classList.add('touch');</script>
-<link rel="stylesheet" href="touch.css?v=20261223t5">
+<link rel="stylesheet" href="touch.css?v=20261223t6">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -595,7 +595,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .sheet-x{position:absolute;right:12px;top:10px}
 /* upload studio */
 .lt-studio{position:fixed;inset:0;z-index:62;background:rgba(6,8,12,.86);display:grid;place-items:center;padding:16px}
-.st-box{width:min(980px,100%);max-height:94vh;overflow:auto;background:#101318;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:18px;display:grid;gap:14px}
+.st-box{width:min(980px,100%);max-height:94vh;overflow:auto;background:#101318;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .st-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.st-head h3{margin:0;font:700 20px var(--display)}
 .st-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .st-big{display:grid;gap:6px;justify-items:center;text-align:center;padding:34px 16px;border-radius:16px;border:1.5px dashed rgba(193,243,84,.45);background:rgba(193,243,84,.05);color:#fff;cursor:pointer;font:inherit}
@@ -605,18 +605,19 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 @media (max-width:760px){.st-edit{grid-template-columns:minmax(0,1fr)}}
 .st-frame{aspect-ratio:9/16;border-radius:16px;max-height:70vh;margin:0 auto;width:100%}
 .st-frame video{width:100%;height:100%;object-fit:cover;display:block}
-.st-frame canvas{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1;touch-action:none}.st-frame.cvon canvas{display:block}.st-frame.cvon video{visibility:hidden}
+.st-frame canvas{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1;touch-action:none}.st-frame.cvon canvas{display:block}.st-frame.selfie video{transform:scaleX(-1)}
+.st-rail{display:none}
 .st-gfx{display:grid;grid-auto-flow:column;grid-auto-columns:82px;gap:8px;overflow-x:auto;padding-bottom:6px}
 .st-gfx button{display:grid;justify-items:center;gap:5px;background:none;border:0;color:#c9cdd6;font:600 11px/1.2 Inter,sans-serif;cursor:pointer;padding:0;text-align:center}
 .st-gfx .e{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#2a2e3a,#15171f);border:2px solid transparent;transition:transform .15s}
 .st-gfx button:hover .e{transform:scale(1.06)}.st-gfx [aria-pressed=true] .e{border-color:#c1f354;box-shadow:0 0 0 3px rgba(193,243,84,.25)}.st-gfx [aria-pressed=true]{color:#c1f354}
-.st-side{display:grid;gap:10px;align-content:start;min-width:0}
+.st-side{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;min-width:0}
 .st-label{font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9aa0ab}
 .st-filters{display:grid;grid-auto-flow:column;grid-auto-columns:72px;gap:8px;overflow-x:auto;padding-bottom:4px}
 .st-filters button{display:grid;gap:4px;background:none;border:0;color:#c9cdd6;font:500 11px Inter,sans-serif;cursor:pointer;padding:0}
 .st-filters .sw{width:72px;height:96px;border-radius:10px;background:#222 center/cover;border:2px solid transparent}
 .st-filters [aria-pressed=true] .sw{border-color:#c1f354}.st-filters [aria-pressed=true]{color:#c1f354}
-.st-row{display:grid;grid-template-columns:1fr 90px 44px;gap:8px}.st-row input[type=color]{width:44px;height:100%;min-height:38px;border:0;background:none;padding:0}
+.st-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:8px}.st-row input[type=color]{width:44px;height:100%;min-height:38px;border:0;background:none;padding:0}
 .st-rec{position:absolute;left:0;right:0;bottom:14px;z-index:3;display:flex;align-items:center;justify-content:center;gap:16px}
 .st-recbtn{width:66px;height:66px;border-radius:50%;border:4px solid #fff;background:#ff3b3b;cursor:pointer}
 .st-recbtn.on{border-radius:16px;width:56px;height:56px;animation:ltrec 1s infinite}@keyframes ltrec{50%{opacity:.6}}
@@ -826,7 +827,7 @@ const D={
 "Đã đủ người, ra sân thôi":"Full, time to play","Địa lý":"Geography","Tin học":"Computer science","GDCD":"Civics","Khác":"Other","Đăng nhập hoặc tạo tài khoản":"Sign in or create an account","Bạn đã vào Đội Sáng":"You joined the Light team","Bạn đã vào Đội Tối":"You joined the Dark team",
 "Loopy":"Loopy","Shorts và video dài từ mọi người, có bộ lọc, bình luận, theo dõi.":"Shorts and long videos from everyone, with filters, comments and follows.","Mới · Miễn phí":"New · Free","Video từ cộng đồng Nexus":"Videos from the Nexus community","Mục trong Loopy":"Loopy sections","Video dài":"Long videos","Đang theo dõi":"Following","Hồ sơ":"Profile","Đăng video":"Post video","Xem video":"Watch video","← Quay lại":"← Back","Chia sẻ":"Share","Xoá video":"Delete video","Bấm lần nữa để xoá":"Tap again to delete","Video khác":"More videos","Bình luận":"Comments",
 "Đăng video lên Loopy":"Post to Loopy","Quay video":"Record video","Dùng camera, tối đa 60 giây":"Use your camera, up to 60 seconds","Chọn video từ máy":"Choose a video","MP4, MOV, WebM, tối đa 100 MB":"MP4, MOV, WebM, up to 100 MB","Video dọc dưới 60 giây sẽ lên mục Shorts, còn lại là Video dài. Chỉ đăng video bạn tự quay hoặc có quyền dùng.":"Vertical videos under 60 seconds go to Shorts, everything else is a long video. Only post videos you filmed or have the right to use.",
-"Đổi camera":"Flip camera","Bắt đầu quay":"Start recording","Dừng quay":"Stop recording","Bộ lọc":"Filters","Hiệu ứng":"Effects","Chữ trên video":"Text on video","Viết gì đó lên video...":"Write something on the video...","Vị trí chữ":"Text position","Trên":"Top","Giữa":"Middle","Dưới":"Bottom","Màu chữ":"Text color","Tiêu đề":"Title","Đặt tên cho video":"Give your video a title","Mô tả":"Description","Kể thêm về video, gắn #hashtag":"Tell people more, add #hashtags","Loại video":"Video type","Chọn video khác":"Choose another video",
+"Đổi camera":"Flip camera","Trò chơi":"Games","Bắt đầu quay":"Start recording","Dừng quay":"Stop recording","Bộ lọc":"Filters","Hiệu ứng":"Effects","Chữ trên video":"Text on video","Viết gì đó lên video...":"Write something on the video...","Vị trí chữ":"Text position","Trên":"Top","Giữa":"Middle","Dưới":"Bottom","Màu chữ":"Text color","Tiêu đề":"Title","Đặt tên cho video":"Give your video a title","Mô tả":"Description","Kể thêm về video, gắn #hashtag":"Tell people more, add #hashtags","Loại video":"Video type","Chọn video khác":"Choose another video",
 "Gốc":"Original","Rực rỡ":"Vivid","Nắng ấm":"Golden","Biển xanh":"Ocean","Phim cũ":"Old film","Đen trắng":"Black & white","Mơ màng":"Dreamy","Đêm phố":"City night","Không":"None","Viền tối":"Vignette","Sọc VHS":"VHS lines","Ánh sáng":"Light leak","Hạt phim":"Film grain",
 "Chưa có Shorts nào":"No Shorts yet","Quay một video dọc dưới 60 giây và đăng lên để mở màn.":"Record a vertical video under 60 seconds and be the first to post.","Bật tiếng":"Unmute","Tắt tiếng":"Mute","Xem hồ sơ":"View profile","Theo dõi":"Follow","ẩn danh":"anonymous","vừa xong":"just now","Đã chép link video":"Video link copied",
 "Chưa có video dài nào":"No long videos yet","Vlog, phim ngắn, highlight game... đăng lên cho mọi người cùng xem.":"Vlogs, short films, game highlights... post them for everyone to watch.","Theo dõi bạn bè để thấy video mới của họ ở đây":"Follow friends to see their new videos here","Bạn chưa theo dõi ai, hoặc họ chưa đăng video":"You are not following anyone yet, or they have not posted","Bấm Theo dõi trên video hoặc hồ sơ của bạn bè.":"Tap Follow on a video or a friend's profile.",
@@ -1326,13 +1327,14 @@ return{t,setLang,get lang(){return lang;},D};
           <div class="st-rec" id="stRecUI" hidden><button class="lt-pill" type="button" id="stFlip">Đổi camera</button><button class="lt-pill" type="button" id="stReplay">▶ Chơi thử</button><button class="st-recbtn" type="button" id="stRec" aria-label="Bắt đầu quay"></button><span class="st-timer num" id="stTimer">0:00</span></div>
         </div>
       </div>
+      <div class="st-rail" id="stRail"><button type="button" data-r="flip"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4M4 4v4h4M4 13a8 8 0 0 0 14.3 4M20 20v-4h-4"/></svg></i><span>Đổi camera</span></button><button type="button" data-r="game" aria-pressed="true"><i><svg class="i"><use href="#i-game"/></svg></i><span>Trò chơi</span></button><button type="button" data-r="color" aria-pressed="false"><i><svg class="i"><use href="#i-spark"/></svg></i><span>Bộ lọc</span></button></div>
       <div class="st-side">
         <div id="stGfxWrap" hidden><div class="st-label">Filter trò chơi · chọn rồi bấm quay</div><div class="st-gfx" id="stGfx"></div></div><div class="st-label">Bộ lọc</div><div class="st-filters" id="stFilters"></div>
         <div class="st-label">Hiệu ứng</div><div class="chips" id="stFxs"></div>
         <div class="st-label">Chữ trên video</div>
         <div class="st-row"><input class="input" id="stText" maxlength="60" placeholder="Viết gì đó lên video..."><select class="input" id="stPos" aria-label="Vị trí chữ"><option value="top">Trên</option><option value="mid" selected>Giữa</option><option value="bot">Dưới</option></select><input type="color" id="stColor" value="#ffffff" aria-label="Màu chữ"></div>
-        <div class="field"><label for="stTitleIn">Tiêu đề</label><input class="input" id="stTitleIn" maxlength="100" placeholder="Đặt tên cho video"></div>
-        <div class="field"><label for="stDesc">Mô tả</label><textarea class="input" id="stDesc" rows="3" maxlength="500" placeholder="Kể thêm về video, gắn #hashtag"></textarea></div>
+        <div class="field st-ti"><label for="stTitleIn">Tiêu đề</label><input class="input" id="stTitleIn" maxlength="100" placeholder="Đặt tên cho video"></div>
+        <div class="field st-de"><label for="stDesc">Mô tả</label><textarea class="input" id="stDesc" rows="3" maxlength="500" placeholder="Kể thêm về video, gắn #hashtag"></textarea></div>
         <div class="seg lime" role="group" aria-label="Loại video" id="stKind"><button type="button" data-k="short" aria-pressed="true">Shorts</button><button type="button" data-k="long" aria-pressed="false">Video dài</button></div>
         <p class="err" id="stErr" hidden></p>
         <div class="st-prog" id="stProg" hidden><i></i><span class="num"></span></div>
@@ -3259,14 +3261,17 @@ function openSheet(v){sheetV=v;$('#ltSheet').hidden=false;if(sheetUnsub)sheetUns
 function closeSheet(){$('#ltSheet').hidden=true;if(sheetUnsub)sheetUnsub();sheetUnsub=null;}
 $('#sheetClose').addEventListener('click',closeSheet);$('#ltSheet').addEventListener('click',e=>{if(e.target.id==='ltSheet')closeSheet();});
 /* ---------- upload studio ---------- */
-const st={blob:null,url:null,stream:null,rec:null,chunks:[],facing:'user',filter:'none',fx:'',kind:'short',meta:null,timer:0,busy:false};
+const st={blob:null,url:null,stream:null,rec:null,chunks:[],facing:'user',filter:'none',fx:'',kind:'short',meta:null,timer:0,busy:false,ask:0,thumb:'',cv:false};
+/* Safari cannot filter while drawing on a canvas: there the look is shown with CSS and saved with the post instead */
+const CVF='filter' in CanvasRenderingContext2D.prototype;
+function stMode(m){const c=$('#ltStudio').classList;c.toggle('cam',m==='cam');c.toggle('edit',m==='edit');c.remove('rec');}
 function openStudio(){const c=canPost();if(!c.ok){toast(c.why);if(!signedIn())location.hash='#sign-in';return;}pauseAll();$('#ltStudio').hidden=false;showPick();}
 $('#ltPost').addEventListener('click',openStudio);
-function stopCam(){gxStop();if(st.stream){st.stream.getTracks().forEach(t=>t.stop());st.stream=null;}if(st.rec&&st.rec.state!=='inactive')st.rec.stop();clearInterval(st.timer);}
-function showPick(){stopCam();if(st.url){URL.revokeObjectURL(st.url);st.url=null;}st.blob=null;$('#stPick').hidden=false;$('#stEdit').hidden=true;$('#stErr').hidden=true;$('#stProg').hidden=true;const v=$('#stVid');v.pause();v.removeAttribute('src');v.srcObject=null;}
+function stopCam(){gxStop();if(st.stream){st.stream.getTracks().forEach(t=>t.stop());st.stream=null;}st.ask++;if(st.rec&&st.rec.state!=='inactive'){st.rec.onstop=null;st.rec.stop();}clearInterval(st.timer);$('#stRec').classList.remove('on');}
+function showPick(){stopCam();stMode('');if(st.url){URL.revokeObjectURL(st.url);st.url=null;}st.blob=null;$('#stPick').hidden=false;$('#stEdit').hidden=true;$('#stErr').hidden=true;$('#stProg').hidden=true;const v=$('#stVid');v.pause();v.removeAttribute('src');v.srcObject=null;}
 function closeStudio(){if(st.busy)return;showPick();$('#ltStudio').hidden=true;}
 $('#stClose').addEventListener('click',closeStudio);$('#stBack').addEventListener('click',()=>{if(!st.busy)showPick();});
-function applyLook(){const v=$('#stVid');v.style.filter=fcss(st.filter);$('#stFx').className='lt-fx '+st.fx;const s=$('#stStk');s.textContent=$('#stText').value;s.className='lt-sticker '+$('#stPos').value;s.style.color=$('#stColor').value;
+function applyLook(){const v=$('#stVid');v.style.filter=fcss(st.filter);$('#stCv').style.filter=CVF?'':fcss(st.filter);$('#stFx').className='lt-fx '+st.fx;const s=$('#stStk');s.textContent=$('#stText').value;s.className='lt-sticker '+$('#stPos').value;s.style.color=$('#stColor').value;
   document.querySelectorAll('#stFilters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===st.filter)));document.querySelectorAll('#stFxs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fx===st.fx)));}
 function buildPickers(thumb){$('#stFilters').innerHTML=FILTERS.map(f=>`<button type="button" data-f="${f.id}" aria-pressed="false"><span class="sw" style="${thumb?`background-image:url(${thumb});`:''}filter:${f.css}"></span>${esc(f.n)}</button>`).join('');
   $('#stFxs').innerHTML=FXS.map(f=>`<button type="button" data-fx="${f.id}" aria-pressed="false">${esc(f.n)}</button>`).join('');applyLook();}
@@ -3280,10 +3285,10 @@ function probe(url){return new Promise((res,rej)=>{const v=document.createElemen
   v.onloadedmetadata=()=>{let d=v.duration;if(!isFinite(d)){v.currentTime=1e9;v.ontimeupdate=()=>{v.ontimeupdate=null;d=v.duration;v.currentTime=Math.min(.5,d/3);};}else v.currentTime=Math.min(.6,d/3);
     v.onseeked=()=>{if(done||!isFinite(v.duration))return;done=true;clearTimeout(to);const w=v.videoWidth||720,h=v.videoHeight||1280,sc=Math.min(1,320/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
       let thumb='';try{c.getContext('2d').drawImage(v,0,0,c.width,c.height);thumb=c.toDataURL('image/jpeg',.7);}catch(_){}res({duration:v.duration,w,h,thumb});};};v.onerror=fail;});}
-async function useBlob(blob){if(blob.size>100*1024*1024){toast('Video lớn hơn 100 MB');return;}stopCam();st.blob=blob;if(st.url)URL.revokeObjectURL(st.url);st.url=URL.createObjectURL(blob);
-  $('#stPick').hidden=true;$('#stEdit').hidden=false;$('#stRecUI').hidden=true;$('#stErr').hidden=true;const v=$('#stVid');v.srcObject=null;v.src=st.url;v.muted=true;v.play().catch(()=>{});
-  st.filter='none';st.fx='';$('#stText').value='';buildPickers('');
-  try{st.meta=await probe(st.url);buildPickers(st.meta.thumb);setKind(st.meta.h>=st.meta.w&&st.meta.duration<=60.5?'short':'long');$('#stFrame').style.aspectRatio=st.meta.w&&st.meta.h?`${st.meta.w}/${st.meta.h}`:'9/16';}
+async function useBlob(blob,rec){if(blob.size>100*1024*1024){toast('Video lớn hơn 100 MB');return;}stopCam();st.blob=blob;if(st.url)URL.revokeObjectURL(st.url);st.url=URL.createObjectURL(blob);
+  stMode('edit');$('#stPick').hidden=true;$('#stEdit').hidden=false;$('#stRecUI').hidden=true;$('#stErr').hidden=true;$('.st-box').scrollTop=0;const v=$('#stVid');v.srcObject=null;v.src=st.url;v.muted=true;v.play().catch(()=>{});
+  if(!rec){st.filter='none';st.fx='';$('#stText').value='';}else if(CVF&&rec.baked)st.filter='none';buildPickers(rec?rec.thumb:'');
+  try{st.meta=rec&&rec.thumb?{duration:rec.duration,w:720,h:1280,thumb:rec.thumb}:await probe(st.url);buildPickers(st.meta.thumb);setKind(st.meta.h>=st.meta.w&&st.meta.duration<=60.5?'short':'long');$('#stFrame').style.aspectRatio=st.meta.w&&st.meta.h?`${st.meta.w}/${st.meta.h}`:'9/16';}
   catch(e){st.meta=null;$('#stErr').textContent=e.message;$('#stErr').hidden=false;}}
 $('#stFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f){if(!/^video\//.test(f.type)){toast('Chọn file video');return;}if(!$('#stTitleIn').value)$('#stTitleIn').value=f.name.replace(/\.[^.]+$/,'').slice(0,100);useBlob(f);}});
 /* game filters (TikTok-style): camera is drawn to a canvas with the effect on top, and the canvas is what gets recorded */
@@ -3293,7 +3298,7 @@ function gxSnd(k){const ac=gx.ac;if(!ac)return;const t=ac.currentTime,outs=[ac.d
   const tone=(f,at,len,v,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+at);g.gain.exponentialRampToValueAtTime(v,t+at+.01);g.gain.exponentialRampToValueAtTime(.0001,t+at+len);o.connect(g);outs.forEach(d=>g.connect(d));o.start(t+at);o.stop(t+at+len+.05);};
   if(k==='tick')tone(1500,0,.05,.05,'square');else if(k==='ding')tone(1046,0,.5,.16);else{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.09,.5,.13));}}
 if(window.LoopyFX){LoopyFX.onSound(gxSnd);LoopyFX.width=720;}
-function gxAc(){if(!gx.ac){const C=window.AudioContext||window.webkitAudioContext;if(C)try{gx.ac=new C();}catch(_){}}if(gx.ac&&gx.ac.state==='suspended')gx.ac.resume();return gx.ac;}
+function gxAc(){if(!gx.ac){const C=window.AudioContext||window.webkitAudioContext;if(C)try{gx.ac=new C();}catch(_){}}if(gx.ac&&gx.ac.state!=='running')gx.ac.resume().catch(()=>{});return gx.ac;}
 function gxBuild(){if(!window.LoopyFX)return;$('#stGfx').innerHTML=`<button type="button" data-g="" aria-pressed="${!gx.id}"><span class="e">🚫</span>${esc(GL('Không','None'))}</button>`+LoopyFX.list.map(f=>`<button type="button" data-g="${f.id}" aria-pressed="${gx.id===f.id}"><span class="e">${f.e}</span>${esc(f.n)}</button>`).join('');}
 async function gxPeople(){if(gx.ppl||!window.LoopyFX)return;gx.ppl=1;try{const u=me(),db=ND._db;if(!db||ND.mode!=='cloud'){gx.ppl=0;return;}
   const [ps,fs]=await Promise.all([db.collection('profiles').limit(120).get(),u&&!u.anon?db.collection('friends').where('users','array-contains',u.uid).get().catch(()=>null):null]);
@@ -3303,29 +3308,45 @@ async function gxPeople(){if(gx.ppl||!window.LoopyFX)return;gx.ppl=1;try{const u
 $('#stGfx').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||(st.rec&&st.rec.state==='recording'))return;gxAc();gx.id=b.dataset.g;if(/^nexus/.test(b.dataset.g))gxPeople().then(()=>{if(gx.id===b.dataset.g)gx.fx=LoopyFX.make(gx.id);});gx.fx=gx.id?LoopyFX.make(gx.id):null;gxBuild();});
 $('#stReplay').addEventListener('click',()=>{gxAc();if(gx.fx)gx.fx.start(performance.now());else toast(GL('Chọn một filter trò chơi trước','Pick a game filter first'));});
 $('#stCv').addEventListener('pointerdown',e=>{if(!gx.fx)return;const r=e.currentTarget.getBoundingClientRect();gx.fx.tap((e.clientX-r.left)/r.width*720,(e.clientY-r.top)/r.height*1280,performance.now());});
-function gxLoop(){cancelAnimationFrame(gx.raf);const cv=$('#stCv'),c=cv.getContext('2d'),v=$('#stVid');gx.last=performance.now();$('#stFrame').classList.add('cvon');
+function gxLoop(){cancelAnimationFrame(gx.raf);const cv=$('#stCv'),c=cv.getContext('2d'),v=$('#stVid');gx.last=performance.now();let shown=0,pic=0;
   const tick=now=>{gx.raf=requestAnimationFrame(tick);if(!st.stream)return;const dt=Math.min(.1,Math.max(0,(now-gx.last)/1000));gx.last=now;const W=cv.width,H=cv.height;
-    c.fillStyle='#000';c.fillRect(0,0,W,H);const vw=v.videoWidth,vh=v.videoHeight;
-    if(vw){const s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;c.save();try{c.filter=fcss(st.filter);}catch(_){}if(st.facing==='user'){c.translate(W,0);c.scale(-1,1);}c.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);c.restore();try{c.filter='none';}catch(_){}}
+    const vw=v.videoWidth,vh=v.videoHeight;if(!vw||v.readyState<2)return;/* until the camera gives a picture, the plain video stays visible */
+    if(!shown){shown=now;$('#stFrame').classList.add('cvon');}c.fillStyle='#000';c.fillRect(0,0,W,H);
+    {const s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;c.save();try{c.filter=fcss(st.filter);}catch(_){}if(st.facing==='user'){c.translate(W,0);c.scale(-1,1);}c.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);c.restore();try{c.filter='none';}catch(_){}}
+    if(!pic&&now-shown>900){pic=1;buildPickers(camShot(v,vw,vh));}
     if(gx.fx)try{gx.fx.draw(c,W,H,now,dt);}catch(err){console.warn(err);}};gx.raf=requestAnimationFrame(tick);}
-function gxStop(){cancelAnimationFrame(gx.raf);gx.raf=0;const f=document.getElementById('stFrame');if(f)f.classList.remove('cvon');const w=document.getElementById('stGfxWrap');if(w)w.hidden=true;}
-function gxStream(){const vs=$('#stCv').captureStream?$('#stCv').captureStream(30):null;if(!vs)return st.stream;let aud=st.stream.getAudioTracks();
-  const ac=gxAc();if(ac){gx.dest=ac.createMediaStreamDestination();try{if(gx.mic)gx.mic.disconnect();}catch(_){}if(aud.length){gx.mic=ac.createMediaStreamSource(st.stream);gx.mic.connect(gx.dest);}aud=gx.dest.stream.getAudioTracks();}
+/* small still of the live camera, for the filter samples */
+function camShot(v,vw,vh){const c=document.createElement('canvas');c.width=144;c.height=192;const x=c.getContext('2d'),s=Math.max(144/vw,192/vh);if(st.facing==='user'){x.translate(144,0);x.scale(-1,1);}
+  try{x.drawImage(v,(144-vw*s)/2,(192-vh*s)/2,vw*s,vh*s);return c.toDataURL('image/jpeg',.7);}catch(_){return'';}}
+/* still of what is being recorded, used as the video's cover */
+function recShot(){const c=document.createElement('canvas');c.width=180;c.height=320;try{c.getContext('2d').drawImage($('#stCv'),0,0,180,320);return c.toDataURL('image/jpeg',.7);}catch(_){return'';}}
+function gxStop(){cancelAnimationFrame(gx.raf);gx.raf=0;const f=document.getElementById('stFrame');if(f)f.classList.remove('cvon','selfie');const w=document.getElementById('stGfxWrap');if(w)w.hidden=true;}
+function gxStream(){const vs=$('#stCv').captureStream?$('#stCv').captureStream(30):null;st.cv=!!vs;if(!vs)return st.stream;let aud=st.stream.getAudioTracks();
+  const ac=gxAc();if(ac&&ac.state==='running'){gx.dest=ac.createMediaStreamDestination();try{if(gx.mic)gx.mic.disconnect();}catch(_){}if(aud.length){gx.mic=ac.createMediaStreamSource(st.stream);gx.mic.connect(gx.dest);}aud=gx.dest.stream.getAudioTracks();}
   return new MediaStream([...vs.getVideoTracks(),...aud]);}
-async function startCam(){stopCam();try{st.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:st.facing,width:{ideal:720},height:{ideal:1280}},audio:true});}
-  catch(e){toast('Không mở được camera. Kiểm tra quyền truy cập camera và micro.');return false;}
-  $('#stPick').hidden=true;$('#stEdit').hidden=false;$('#stRecUI').hidden=false;$('#stFrame').style.aspectRatio='9/16';const v=$('#stVid');v.removeAttribute('src');v.srcObject=st.stream;v.muted=true;v.play().catch(()=>{});
-  st.filter='none';st.fx='';buildPickers('');setKind('short');$('#stTimer').textContent='0:00';$('#stGfxWrap').hidden=!window.LoopyFX;gxBuild();gxLoop();return true;}
-$('#stCam').addEventListener('click',()=>{gxAc();if(!navigator.mediaDevices||!window.MediaRecorder){toast('Trình duyệt này không quay video được. Hãy chọn video từ máy.');return;}startCam();});
+async function startCam(){stopCam();const ask=st.ask,cam=(video,audio)=>navigator.mediaDevices.getUserMedia({video,audio});let ms=null;
+  try{ms=await cam({facingMode:st.facing,width:{ideal:1280},height:{ideal:720}},true);}
+  catch(e){if(e.name!=='NotAllowedError'&&e.name!=='SecurityError')try{ms=await cam(true,true);}catch(_){try{ms=await cam(true,false);toast(GL('Không mở được micro nên video sẽ không có tiếng','The microphone did not open, so the video will have no sound'));}catch(_){}}
+    if(!ms){if(ask===st.ask){showPick();toast('Không mở được camera. Kiểm tra quyền truy cập camera và micro.');}return false;}}
+  if(ask!==st.ask||$('#ltStudio').hidden){ms.getTracks().forEach(t=>t.stop());return false;}
+  st.stream=ms;stMode('cam');
+  $('#stPick').hidden=true;$('#stEdit').hidden=false;$('#stRecUI').hidden=false;$('#stErr').hidden=true;$('#stFrame').style.aspectRatio='9/16';$('#stFrame').classList.toggle('selfie',st.facing==='user');
+  const v=$('#stVid');v.removeAttribute('src');v.srcObject=ms;v.muted=true;const play=()=>v.play().catch(()=>{});v.onloadedmetadata=()=>{if(st.stream===ms)play();};play();
+  buildPickers('');setKind('short');$('#stTimer').textContent='0:00';$('#stGfxWrap').hidden=!window.LoopyFX;gxBuild();gxLoop();return true;}
+/* coming back from another app: the phone may have paused or ended the camera */
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!st.stream)return;if(st.stream.getVideoTracks().some(t=>t.readyState==='ended'))startCam();else{$('#stVid').play().catch(()=>{});gxAc();}});
+function stRail(k){$('#ltStudio').dataset.row=k;document.querySelectorAll('#stRail [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===k)));}
+$('#stRail').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;if(k==='flip')$('#stFlip').click();else stRail($('#ltStudio').dataset.row===k?'':k);});
+$('#stCam').addEventListener('click',()=>{gxAc();if(!navigator.mediaDevices||!window.MediaRecorder){toast('Trình duyệt này không quay video được. Hãy chọn video từ máy.');return;}st.filter='none';st.fx='';$('#stText').value='';stRail('game');startCam();});
 $('#stFlip').addEventListener('click',()=>{if(st.rec&&st.rec.state==='recording')return;st.facing=st.facing==='user'?'environment':'user';startCam();});
-$('#stRec').addEventListener('click',()=>{const b=$('#stRec');if(st.rec&&st.rec.state==='recording'){st.rec.stop();return;}if(!st.stream)return;
+$('#stRec').addEventListener('click',()=>{const b=$('#stRec');if(st.rec&&st.rec.state==='recording'){st.rec.stop();return;}if(!st.stream)return;if(!$('#stFrame').classList.contains('cvon')){$('#stVid').play().catch(()=>{});toast(GL('Camera đang mở, chờ một chút','The camera is starting, one moment'));return;}
   const types=['video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-  st.chunks=[];let recStream=st.stream;try{recStream=gxStream();}catch(_){recStream=st.stream;}if(gx.fx)gx.fx.start(performance.now());try{st.rec=new MediaRecorder(recStream,type?{mimeType:type}:undefined);}catch(_){toast('Không quay được trên trình duyệt này');return;}
+  st.chunks=[];let recStream=st.stream,shot='',secs=0;st.cv=false;try{recStream=gxStream();}catch(_){recStream=st.stream;st.cv=false;}if(gx.fx)gx.fx.start(performance.now());try{st.rec=new MediaRecorder(recStream,type?{mimeType:type}:undefined);}catch(_){toast('Không quay được trên trình duyệt này');return;}
   st.rec.ondataavailable=e=>{if(e.data&&e.data.size)st.chunks.push(e.data);};
-  st.rec.onstop=()=>{clearInterval(st.timer);b.classList.remove('on');b.setAttribute('aria-label','Bắt đầu quay');const blob=new Blob(st.chunks,{type:st.rec.mimeType||type||'video/webm'});if(blob.size)useBlob(blob);};
-  st.rec.start(250);b.classList.add('on');b.setAttribute('aria-label','Dừng quay');const t0=Date.now();clearInterval(st.timer);
-  st.timer=setInterval(()=>{const s=(Date.now()-t0)/1000;$('#stTimer').textContent=dur(s);if(s>=60)st.rec.stop();},200);});
-$('#stGo').addEventListener('click',async()=>{if(st.busy)return;const bad=m=>{$('#stErr').textContent=m;$('#stErr').hidden=false;};$('#stErr').hidden=true;
+  st.rec.onstop=()=>{clearInterval(st.timer);b.classList.remove('on');$('#ltStudio').classList.remove('rec');b.setAttribute('aria-label','Bắt đầu quay');const blob=new Blob(st.chunks,{type:st.rec.mimeType||type||'video/webm'});if(blob.size)useBlob(blob,{baked:st.cv,duration:Math.max(.1,secs),thumb:st.cv?shot||recShot():''});else toast(GL('Chưa quay được gì, bạn bấm quay lại nhé','Nothing was recorded, please try again'));};
+  st.rec.start(250);b.classList.add('on');$('#ltStudio').classList.add('rec');b.setAttribute('aria-label','Dừng quay');const t0=Date.now();clearInterval(st.timer);
+  st.timer=setInterval(()=>{const s=(Date.now()-t0)/1000;secs=s;if(!shot&&s>.6)shot=recShot();$('#stTimer').textContent=dur(s);if(s>=60)st.rec.stop();},200);});
+$('#stGo').addEventListener('click',async()=>{if(st.busy)return;const bad=m=>{$('#stErr').textContent=m;$('#stErr').hidden=false;$('#stErr').scrollIntoView({block:'nearest'});};$('#stErr').hidden=true;
   const c=canPost();if(!c.ok)return bad(c.why);if(!st.blob)return bad('Chọn hoặc quay một video trước.');if(!st.meta)return bad('Video này không đọc được.');
   const title=$('#stTitleIn').value.trim();if(!title)return bad('Đặt tiêu đề cho video.');if(st.kind==='short'&&st.meta.duration>61)return bad('Shorts tối đa 60 giây. Chọn Video dài.');
   st.busy=true;$('#stGo').disabled=true;$('#stProg').hidden=false;const bar=$('#stProg i'),pct=$('#stProg span');const onP=p=>{bar.style.width=Math.round(p*100)+'%';pct.textContent=Math.round(p*100)+'%';};onP(0);
@@ -3901,6 +3922,6 @@ function show(j){shown=true;const d=document.createElement('div');d.className='u
 setTimeout(check,6000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});addEventListener('focus',check);
 window.NexusUpdate={check,get build(){return BUILD;}};})();
 </script>
-<script src="touch.js?v=20261223t5"></script>
+<script src="touch.js?v=20261223t6"></script>
 </body>
 </html>

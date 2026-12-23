@@ -22,6 +22,9 @@ addEventListener('popstate',e=>closeTo(e.state&&e.state.tl||0));
 function go(hash,then){const same=location.hash===hash||(hash==='#home'&&!location.hash);
   if(layers.length){if(same)back();else{const n=layers.length;closeTo(0);if(n>1)history.go(1-n);setTimeout(()=>location.replace(hash),n>1?60:0);}}else if(!same)location.hash=hash;
   if(then)setTimeout(then,240);}
+/* the Loopy studio is a layer too, so the phone's back button closes it */
+const stu=$('#ltStudio');new MutationObserver(()=>{const i=layers.findIndex(l=>l.name==='studio');if(!stu.hidden)open('studio',()=>{if(!stu.hidden)press('#stClose');});
+  else if(i>=0){layers.splice(i,1);if(history.state&&history.state.tl)history.back();}}).observe(stu,{attributes:true,attributeFilter:['hidden']});
 const press=s=>{const b=$(s);if(b)b.click();};
 const play=k=>press(`[data-view="arena"] [data-${k}]`);
 
