@@ -1436,3 +1436,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Owner asked to drop the name "The 7-Vault". Sidebar, home button and card, page title, feedback list, terms, Altas's own prompt and the Solaria billboard now say Altas. Internal ids keep "vault" (`#vault`, `data-nav="vault"`, file names, storage keys).
 - Logo: `.altas-ic` in index.html (colour ball plus the `i-spark` AI spark).
 - vault-ai.js: the intro page `home()` and the "Quay lại" button are gone; boot calls `open()`. `onShow()` scrolls and focuses when `#vault` is shown (the chat is built while hidden). A `NexusData` 'user' listener redraws when sign-in changes `aiReady()`. After sign-out the synced chats are removed first, then a new chat opens.
+
+## 2026-12-23: CourtDraft is now the #courtdraft public channel in CommsHub (`vault-ai.js?v=20261223cd1`)
+- Owner asked to drop the CourtDraft area and put it in CommsHub's public channels with its basketball logo. Sidebar link, home card, `courtdraft` view and feedback option are gone; texts say "5 khu vực".
+- index.html: `CH` has `{id:'courtdraft',ball:1}`; `chLabel(c)` draws the `i-trophy` ball and "#courtdraft"; messages live in `channels/courtdraft` (existing Firestore rule covers it).
+- The channel has two tabs, `#cdTabs` (`cdTab` 'chat' / 'match', `cdSync()` called at the end of `renderChat`). The match list and form (`#matches`, `#newMatch`, same ids and data) moved into `#cdPane`.
+- Old `#courtdraft` links still work: `route()` opens the channel and changes the address to `#commshub`.
