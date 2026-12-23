@@ -1122,6 +1122,8 @@ function frame(ts){if(!running)return;raf=requestAnimationFrame(frame);let dt=(t
   else{if(state==='select')selectTick(dt);if(state==='loading')loadingTick(dt);lobbyFrame(dt);LS.cam.aspect=camera.aspect;LS.cam.updateProjectionMatrix();renderer.domElement.style.filter='';present(LS.scene,LS.cam);}}
 ppSetup();screenLobby();
 return{start(){if(running)return;running=true;try{if(AC&&AC.state==='suspended')AC.resume();}catch(_){}resize();last=performance.now();raf=requestAnimationFrame(frame);},stop(){running=false;cancelAnimationFrame(raf);keys.clear();attackHeld=false;try{if(AC&&AC.state==='running')AC.suspend();}catch(_){}},
+  /* another device saved newer progress: take it from localStorage */
+  reload(){try{save=Object.assign({lv:1,xp:0,gold:0,matches:0,wins:0,k:0,d:0,a:0,mvp:0,last:'kael'},JSON.parse(localStorage.getItem(SAVEK)||'{}'));}catch(_){return;}if(state==='lobby')screenLobby();},
   _dbg:{get M(){return M;},SET,Q,PP,applyGfx,openSettings,get AIM(){return AIM;},skillDown,skillUp,step,startMatch,screenLobby,screenSelect,HEROES,castSkill,tryAttack,get state(){return state;},syncModels,hudUpdate,camUpdate,get save(){return save;},quickBuy,endMatch}};
 }
 window.NexusMoba={create};

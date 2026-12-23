@@ -1380,3 +1380,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - The online lobby now shows the joystick on touch screens (before, phones could not walk to a ring). Touch controls hide behind the pause menu. The pause menu can hide the button names.
 - iPad is detected even when it reports itself as a Mac.
 - Smallest move button is 42 px on small phones, plus a 4 px invisible edge (36 px plus a larger hit area for pause/camera). Checked at 844x340, 667x320, 390x740, 360x600, 1180x780 and 820x1100: no overlaps.
+
+## Progress sync between devices for Rim Rush, Legends, Story mode (23 Dec 2026, hoops/moba `?v=20261223sy1`)
+- Owner: Rim Rush progress was missing on the phone. Cause: only `lastzone` and `city` were in `SAVEKEYS`; Rim Rush, Nexus Legends and Solaria Story mode were saved only in the browser.
+- index.html (NexusData, before `syncAccount`): `XKEYS` = hoops, moba, story, legend, stored in `saves/{uid}` as `{t,v,d}`. `xPlan` decides per game (take, upload or merge with `XMERGE`) by comparing with the last common copy in localStorage `nexus-sync-base`; `xSync` runs it in a transaction, `xQueue` after each save. A device with no common copy merges, so an empty phone cannot wipe a full save. `XNORM.hoops` drops old 3-point records above 20.
+- `NexusData.pull()` runs on focus, on coming back to the tab, on opening a game and on Resume in Solaria after 30 s of pause. It also brings newer Solaria and Last Zone saves; `NexusCity.busy` / `NexusLastZone.busy` protect a game being played. Solaria: `fresh` = newer save found while paused, Resume then reloads the city with it. hoops.js and moba.js have `reload()`.
+- **Needs the new `firestore.rules` published by the owner** (`/saves/{uid}` now also allows hoops, moba, story, legend). Until then `xOff`: nothing uploaded, nothing local removed, old keys keep working.
+- Sign-out removes a game from the device only when the account has the same copy.
+- Still per device on purpose: graphics and sound settings, Altas chats, SonicDeck files added from the device, read marks in CommsHub.
+- Tests: `node tools/test_sync2.js dev` and `node tools/test_sync2.js dev <three.min.js r128>`.

@@ -225,9 +225,14 @@ service cloud.firestore {
     match /saves/{uid} {
       allow read: if member() && request.auth.uid == uid;
       allow write: if member() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['lastzone', 'city', 'at'])
+        && request.resource.data.keys().hasOnly(['lastzone', 'city', 'hoops', 'moba', 'story', 'legend', 'at'])
         && (!('lastzone' in request.resource.data) || str(request.resource.data.lastzone, 200000))
-        && (!('city' in request.resource.data) || str(request.resource.data.city, 200000));
+        && (!('city' in request.resource.data) || str(request.resource.data.city, 200000))
+        // 23/12/2026: Rim Rush, Nexus Legends, Story mode của Solaria và phần thưởng phá đảo
+        && (!('hoops' in request.resource.data) || str(request.resource.data.hoops, 50000))
+        && (!('moba' in request.resource.data) || str(request.resource.data.moba, 20000))
+        && (!('story' in request.resource.data) || str(request.resource.data.story, 200000))
+        && (!('legend' in request.resource.data) || str(request.resource.data.legend, 2000));
     }
     // gói thành viên: { pro, vaultPlus, premium } là thời điểm hết hạn (Timestamp).
     // Trình duyệt chỉ được đọc. Chỉ máy chủ thanh toán (Firebase Admin SDK) hoặc bạn trong Firebase console được ghi,
