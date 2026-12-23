@@ -35,9 +35,7 @@ if(!on)return;
 const css=`
 body.xmas:not(.is-admin){--lime:#ff5d6c;--lime-ink:#fff;--lime-soft:rgba(255,93,108,.13)}
 body.xmas{background:radial-gradient(900px 500px at 85% -10%,rgba(214,40,57,.16),transparent 70%),radial-gradient(800px 500px at 0% 110%,rgba(30,140,80,.14),transparent 70%),var(--bg);background-attachment:fixed}
-body.xmas:not(.is-admin) .logo-ic rect{fill:#e63946}
-body.xmas:not(.is-admin) .logo-ic path{stroke:#fff}
-body.xmas .onb-logo rect{fill:#e63946}body.xmas .onb-logo path{stroke:#fff}body.xmas .onb-word b{color:#ff5d6c}
+body.xmas .onb-word b{color:#ff5d6c}
 body.xmas .logo{position:relative}
 body.xmas .logo-ic{overflow:visible}
 .xm-hat{position:absolute;left:-7px;top:-13px;width:30px;height:24px;pointer-events:none;transform:rotate(-18deg);z-index:2}
