@@ -312,33 +312,41 @@ const CSS=`
 .sz-up{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}
 .sz-pips{display:flex;gap:4px}.sz-pips i{width:22px;height:8px;border-radius:3px;background:rgba(255,255,255,.15)}.sz-pips i.on{background:#ffd23f}
 .sz-touch{position:absolute;inset:0;pointer-events:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.sz-joy{position:absolute;left:calc(18px*var(--s,1));bottom:calc(20px*var(--s,1));width:calc(120px*var(--s,1));height:calc(120px*var(--s,1));border-radius:50%;background:radial-gradient(circle,rgba(20,34,66,.25) 40%,rgba(40,90,170,.35));border:2px solid rgba(150,200,255,.45);pointer-events:auto;touch-action:none}
+.sz-joy{position:absolute;left:calc(18px*var(--s,1));bottom:calc(20px*var(--s,1));width:calc(104px*var(--s,1));height:calc(104px*var(--s,1));border-radius:50%;background:radial-gradient(circle,rgba(20,34,66,.25) 40%,rgba(40,90,170,.35));border:2px solid rgba(150,200,255,.45);pointer-events:auto;touch-action:none}
 .sz-joy i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff,#9cc4ff 60%,#4f83d8);box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.85}
 .sz-tb{position:absolute;right:0;bottom:0;width:0;height:0}
-.sz-tb button,.sz-run,.sz-sys button{position:absolute;padding:0;border:0;border-radius:50%;color:#fff;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;--a:#7cc0ff;--m:#2465c8;--z:#0b1f4d;background:radial-gradient(circle at 50% 28%,var(--a),var(--m) 48%,var(--z) 100%);box-shadow:0 0 0 2px rgba(214,232,255,.85),0 0 0 4px rgba(24,58,120,.75),0 3px 10px rgba(0,0,0,.45);opacity:.94;transition:opacity .15s,filter .15s,transform .06s}
-.sz-tb button:before,.sz-run:before{content:'';position:absolute;inset:-4px;border-radius:50%}
+.sz-tb button,.sz-sys button{position:absolute;padding:0;border:0;border-radius:50%;color:#fff;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;--a:#7cc0ff;--m:#2465c8;--z:#0b1f4d;background:radial-gradient(circle at 50% 28%,var(--a),var(--m) 48%,var(--z) 100%);box-shadow:0 0 0 2px rgba(214,232,255,.85),0 0 0 4px rgba(24,58,120,.75),0 3px 10px rgba(0,0,0,.45);opacity:.94;transition:opacity .15s,filter .15s,transform .06s}
+.sz-tb button:before{content:'';position:absolute;inset:-6px;border-radius:50%}
 .sz-tb .c-or{--a:#ffc266;--m:#e0620f;--z:#5a1a00}.sz-tb .c-rd{--a:#ff8f7a;--m:#cf2525;--z:#4d0512}.sz-tb .c-gn{--a:#7df0d8;--m:#0f8f86;--z:#04363f}.sz-tb .c-go{--a:#fff0a0;--m:#dd9a00;--z:#5e3500}
-.sz-tb svg,.sz-run svg{position:absolute;left:14%;top:7%;width:72%;height:72%;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.sz-tb svg{position:absolute;left:14%;top:7%;width:72%;height:72%;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
 .sz-tb .big svg{left:13%;top:7%;width:74%;height:74%}
-.sz-tb b,.sz-run b{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font:800 calc(9.5px*var(--s,1))/1 Inter,system-ui,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 5px #000;pointer-events:none}
+.sz-tb b{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font:800 calc(9.5px*var(--s,1))/1 Inter,system-ui,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 5px #000;pointer-events:none}
 .sz-tb .big b{font-size:calc(13px*var(--s,1));bottom:5px}
 .sz-tb u{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(4,8,18,.78) var(--cd,0%),transparent 0);z-index:1;pointer-events:none}
 .sz-tb em{position:absolute;inset:0;display:grid;place-items:center;font:900 calc(18px*var(--s,1)) Inter,system-ui,sans-serif;z-index:2;text-shadow:0 1px 4px #000;pointer-events:none}
 .sz-tb button.dim{opacity:.42;filter:saturate(.45)}.sz-tb .c-go.dim{opacity:.85;filter:none}
-.sz-tb button.used:after{content:'✓';position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;background:#ffd23f;color:#141414;font:900 11px/16px Inter,sans-serif;text-align:center}
+.sz-tb button.used:after,.sz-tb .p.used:after{content:'✓';position:absolute;right:-3px;top:-3px;width:15px;height:15px;border-radius:50%;background:#ffd23f;color:#141414;font:900 10px/15px Inter,sans-serif;text-align:center}
+.sz-tb button.off{opacity:0;pointer-events:none}
+.sz-tb s{position:absolute;left:50%;top:50%;width:0;height:0;margin:-4px;border:4px solid transparent;border-bottom:6px solid #fff;border-top:0;filter:drop-shadow(0 0 2px #000);pointer-events:none}
+.sz-tb s.u{top:-8px}.sz-tb s.l{left:-8px;transform:rotate(-90deg)}.sz-tb s.d{top:calc(100% + 9px);transform:rotate(180deg)}.sz-tb s.r{left:calc(100% + 8px);transform:rotate(90deg)}
+.sz-tb .p{position:absolute;left:50%;top:50%;width:calc(38px*var(--s,1));height:calc(38px*var(--s,1));margin:calc(-19px*var(--s,1));border-radius:50%;background:radial-gradient(circle at 50% 28%,var(--a),var(--m) 48%,var(--z) 100%);box-shadow:0 0 0 2px #fff,0 3px 10px rgba(0,0,0,.5);opacity:0;transform:scale(.4);transition:none;pointer-events:none}
+.sz-tb .on .p{opacity:1;transform:translate(calc(var(--px)*var(--s,1)),calc(var(--py)*var(--s,1)));transition:opacity .1s .12s,transform .12s .12s}
+.sz-tb .p.u{--px:0px;--py:-56px}.sz-tb .p.l{--px:-60px;--py:0px}.sz-tb .p.d{--px:0px;--py:56px}.sz-tb .p.r{--px:58px;--py:0px}
+.sz-tb .on .p.go,.sz-tb .p.go{opacity:1;transform:translate(calc(var(--px)*var(--s,1)),calc(var(--py)*var(--s,1))) scale(1.18);box-shadow:0 0 0 3px #ffd23f,0 0 16px 4px rgba(255,210,63,.9);transition:none}
+.sz-tb button.on,.sz-tb button.show{z-index:5}.sz-tb.open button:not(.on):not(.show):not(.big):not(.off){opacity:.25}
+.sz-tb.open .on s{opacity:0}
 .sz-tb button.live{box-shadow:0 0 0 2px #fff,0 0 0 4px #ffb300,0 0 18px 5px #ffc93c}
-.sz-tb button.on,.sz-tb button.dim.on{transform:scale(.92);opacity:1;filter:brightness(1.25);box-shadow:0 0 0 3px #fff,0 0 16px 4px rgba(140,200,255,.85)}
-.sz-run{left:calc(20px*var(--s,1));bottom:calc(152px*var(--s,1));width:calc(50px*var(--s,1));height:calc(50px*var(--s,1))}
-.sz-run.on{--a:#fff0a0;--m:#e88a00;--z:#6a2c00;box-shadow:0 0 0 2px #fff,0 0 0 4px #ffb300,0 0 14px 3px rgba(255,190,50,.8)}
+.sz-tb button.on,.sz-tb button.dim.on{opacity:1;filter:brightness(1.25);box-shadow:0 0 0 3px #fff,0 0 16px 4px rgba(140,200,255,.85)}
+.sz-joy.run{border-color:#ffc93c;box-shadow:0 0 14px 2px rgba(255,200,60,.7)}.sz-joy.run i{background:radial-gradient(circle at 40% 30%,#fff,#ffd98a 60%,#e88a00)}
 .sz-sys button{width:36px;height:36px;top:12px;right:12px;border-radius:11px;background:rgba(10,14,26,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);touch-action:manipulation}.sz-sys button:after{content:'';position:absolute;inset:-4px -2px}
 .sz-sys button+button{right:54px}.sz-sys svg{width:20px;height:20px;display:block;margin:auto;pointer-events:none}
-.sz-touch[data-mode="3pt"] .sz-joy,.sz-touch[data-mode="3pt"] .sz-run,.sz-touch.lob .sz-tb,.sz-touch.lob .sz-sys,.sz-touch.nolb .sz-tb b,.sz-touch.nolb .sz-run b{display:none}
-.sz-touch.lob .sz-joy,.sz-touch.lob .sz-run{display:block}
+.sz-touch[data-mode="3pt"] .sz-joy,.sz-touch.lob .sz-tb,.sz-touch.lob .sz-sys,.sz-touch.nolb .sz-tb button>b{display:none}
+.sz-touch.lob .sz-joy{display:block}
 .sz.mob.cine .sz-touch{visibility:hidden}
 .sz.mob .sz-snd,.sz.mob .sz-cmb{top:12px;width:36px;height:36px;padding:0;border-radius:11px;font-size:16px;overflow:hidden}.sz.mob .sz-snd{right:96px}.sz.mob .sz-cmb{right:138px}
 .sz.mob .sz-me{bottom:auto;top:58px;left:14px;padding:5px 10px}.sz.mob .sz-ab{display:none}.sz.mob .sz-me b{font-size:13px}
 .sz.mob .sz-lobby{bottom:auto;top:108px;width:min(420px,92vw);font-size:13px}
-.sz.mob .sz-bug .c b{white-space:nowrap}.sz.mob.pt .sz-bug .c b{font-size:18px}.sz.mob.pt .sz-joy{left:10px;width:calc(112px*var(--s,1));height:calc(112px*var(--s,1))}.sz.mob.pt .sz-run{left:12px}
+.sz.mob .sz-bug .c b{white-space:nowrap}.sz.mob.pt .sz-bug .c b{font-size:18px}
 .sz.mob.pt .sz-sys button,.sz.mob.pt .sz-snd,.sz.mob.pt .sz-cmb{top:62px}.sz.mob.pt .sz-me{top:106px;left:8px}.sz.mob.pt .sz-note{top:158px}
 .sz-lobby{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(8,10,18,.8);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;text-align:center;pointer-events:auto}
 .sz-x{position:absolute;left:14px;top:60px;pointer-events:auto}
@@ -1849,33 +1857,40 @@ const TIC=(()=>{const hd=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.4" fill="#fff"
   w360:hi('M24 4A15 15 0 1 1 9 19M9 19l-4 4.5M9 19l4.5 4')+ln('M24 19L24 8M24 19L33 25M24 19L15 25')+bl(24,7,4.6)+`<text x="24" y="46" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="12" fill="#fff" stroke="none">360</text>`,
   g360:num('360',ln('M24 32L14 36L13 45M24 32L34 36L35 45')+bl(24,41,4.6))};
   return k=>`<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${S[k]||''}</svg>`;})();
-/* [key, label, icon, colour, ring (0 = the big one), slot order inside the ring] */
-const TB_DEF=()=>[['j',L('Ném','Shoot'),'j','or',0],
-  ['g',L('Cướp','Steal'),'g','gn',1],['e',L('Chuyền','Pass'),'e','gn',1],['r',L('Lên rổ','Layup'),'r','or',1],['t',L('Úp rổ','Dunk'),'t','rd',1],[' ',L('Nhảy','Jump'),' ','gn',1],
-  ['y',L('Xoay','Spin'),'y','bu',2],['u',L('Đảo','Cross'),'u','bu',2],['o',L('Lùi','Step'),'o','bu',2],['v',L('Sau lưng','Behind'),'v','bu',2],['k',L('Luồn','Up-under'),'k','or',2],['f',L('Chiêu','Skill'),'f','go',2]];
+/* touch buttons, second version (23 Dec 2026): few small buttons, each holds up to 5 moves: tap, or press and drag up / left / down / right.
+   {id, colour, x, y (centre from the right / bottom edge), z size, a: {t,u,l,d,r: [key, label, icon]}, hold: the key acts while pressed} */
+const TA=()=>({j:['j',L('Ném','Shoot'),'j'],jd:['j',L('Chặn','Block'),'jd'],g:['g',L('Cướp','Steal'),'g'],e:['e',L('Chuyền','Pass'),'e'],ec:['e',L('Gọi bóng','Call'),'ec'],r:['r',L('Lên rổ','Layup'),'r'],t:['t',L('Úp rổ','Dunk'),'t'],k:['k',L('Luồn','Up-under'),'k'],
+  s:[' ',L('Nhảy','Jump'),' '],y:['y',L('Xoay','Spin'),'y'],u:['u',L('Đảo','Cross'),'u'],o:['o',L('Lùi','Step'),'o'],v:['v',L('Sau lưng','Behind'),'v'],f:['f',L('Chiêu','Skill'),'f']});
+const TB_DEF=()=>{const A=TA();return[{id:'shot',c:'or',x:50,y:50,z:66,hold:1,a:{t:A.j}},{id:'pass',c:'gn',x:130,y:46,z:46,a:{t:A.e}},{id:'lay',c:'rd',x:110,y:107,z:48,a:{t:A.r,u:A.t,l:A.k}},{id:'drib',c:'bu',x:50,y:131,z:48,a:{t:A.u,u:A.y,l:A.v,d:A.o}},{id:'skill',c:'go',x:171,y:98,z:40,a:{t:A.f}}];};
 const TB_DK=()=>{const N={one:['Một tay','One'],two:['Hai tay','Two'],tom:['Tomahawk','Tomahawk'],rev:['Úp ngược','Reverse'],cradle:['Ôm bóng','Cradle'],s360:['Xoay 360','360'],wind:['Cối xay','Windmill'],btl:['Qua háng','Legs'],s540:['Xoay 540','540'],ft:['Bay xa','FT line'],pump:['Bơm bóng','Pump'],back:['Sau lưng','Behind'],elbow:['Khuỷu tay','Elbow'],self:['Tự tung','Off glass'],scorp:['Bọ cạp','Scorpion'],w360:['360 cối xay','360 mill'],g360:['360 háng','360 legs'],s720:['Xoay 720','720']};
-  return Object.keys(DST).sort((a,b)=>DST[a].b-DST[b].b).map((s,i)=>[DST[s].k,N[s]?LL(N[s]):LL(DST[s].n),s,i===0?'or':i<6?'gn':i<13?'bu':'rd',i===0?0:i<6?1:i<13?2:3]);};
-let TBL=[],tbKey='',tbW=0,tbH=0;
+  const g=(id,c,x,y,o)=>{const a={};for(const d in o)a[d]=[DST[o[d]].k,LL(N[o[d]]),o[d]];return{id,c,x,y,z:52,a};};
+  return[g('d1','or',72,66,{t:'one',u:'two',l:'tom',d:'rev',r:'cradle'}),g('d2','bu',146,66,{t:'wind',u:'btl',l:'back',d:'pump'}),g('d3','gn',72,140,{t:'ft',u:'self',l:'scorp',d:'elbow'}),g('d4','rd',146,140,{t:'s360',u:'s540',l:'s720',d:'w360',r:'g360'})];};
+const TDIR={u:[0,-1],l:[-1,0],d:[0,1],r:[1,0]};
+let TBL=[],tbKey='',tbW=0,tbH=0,tbTip=0;
+function tbDraw(el,a){const s=Object.keys(a).map(d=>d+a[d][2]).join();if(el.dataset.s===s)return;el.dataset.s=s;const D=Object.keys(TDIR).filter(d=>a[d]);el.setAttribute('aria-label',Object.values(a).map(v=>v[1]).join(', '));
+  el.innerHTML=`<u></u>${TIC(a.t[2])}<em></em><b>${a.t[1]}</b>`+D.map(d=>`<s class="${d}"></s>`).join('')+D.map(d=>`<span class="p ${d}" data-i="${a[d][2]}">${TIC(a[d][2])}<b>${a[d][1]}</b></span>`).join('');}
 function tbSet(mode){const tb=$('.sz-tb');if(!tb)return;TBL=mode==='dunk'?TB_DK():mode==='3pt'?TB_DEF().slice(0,1):TB_DEF();
-  tb.innerHTML=TBL.map(([k,n,ic,c,r])=>`<button type="button" data-k="${k}" class="c-${c}${r?'':' big'}" aria-label="${n}"><u></u>${TIC(ic)}<em></em><b>${n}</b></button>`).join('');
+  tb.innerHTML=TBL.map(b=>`<button type="button" data-b="${b.id}" class="c-${b.c}${b.id==='shot'?' big':''}"></button>`).join('');tb.querySelectorAll('button').forEach((el,q)=>tbDraw(el,TBL[q].a));tb.classList.remove('open');
   $('.sz-touch').dataset.mode=mode||'';tbKey='';tbW=0;}
-function tbLay(){const w=tbW=view.clientWidth||innerWidth,h=tbH=view.clientHeight||innerHeight,pt=w<620,s=clamp(Math.min(w,h)/390,.92,1.22);
-  hud.classList.toggle('mob',mobile);hud.classList.toggle('pt',pt);hud.style.setProperty('--s',s);
-  const RR=[0,108,169,229],SZ=[84,53,49,46],C=66,span=r=>r===3?(pt?[136,87]:[187,131]):r===2?[191,79]:[197,73];
-  const n=[0,0,0,0],i=[0,0,0,0];TBL.forEach(b=>n[b[4]]++);
-  $('.sz-tb').querySelectorAll('button').forEach((el,q)=>{const r=TBL[q][4],[a0,a1]=span(r),a=(n[r]>1?a0+(a1-a0)*i[r]/(n[r]-1):135)*Math.PI/180;i[r]++;
-    const z=SZ[r]*s,x=(C-(r?Math.cos(a)*RR[r]:0))*s,y=(C+(r?Math.sin(a)*RR[r]:0))*s;el.style.cssText=`width:${z}px;height:${z}px;right:${x-z/2}px;bottom:${y-z/2}px`;});}
+const tbS=()=>clamp(Math.min(tbW,tbH)/390,.88,1.15);
+function tbLay(){const w=tbW=view.clientWidth||innerWidth;tbH=view.clientHeight||innerHeight;const s=tbS();
+  hud.classList.toggle('mob',mobile);hud.classList.toggle('pt',w<620);hud.style.setProperty('--s',s);
+  $('.sz-tb').querySelectorAll('button').forEach((el,q)=>{const b=TBL[q],z=b.z*s;el.style.cssText=`width:${z}px;height:${z}px;right:${b.x*s-z/2}px;bottom:${b.y*s-z/2}px`;});}
 function tbTick(){const tc=$('.sz-touch'),lob=LOB.on,on=lob||!!G&&!G.done&&!$('.sz-scr');tc.hidden=!on;tc.classList.toggle('lob',lob);if(!on){if(joy.x||joy.y)joy.x=joy.y=0;return;}
   if((view.clientWidth||innerWidth)!==tbW||(view.clientHeight||innerHeight)!==tbH)tbLay();
+  if(!lob&&!tbTip&&G.phase==='live'&&G.mode!=='3pt'&&popT<=0&&noteT<=0){tbTip=1;note(L('Giữ nút để xem chiêu, kéo 4 hướng để ra chiêu','Hold a button to see its moves, drag to use one'));noteT=5;}
   const me=lob?null:G.me,hb=!!me&&has(me),ft=!!G&&G.phase==='ft',mate=!!me&&G.ps.length>2,cd=me?Math.ceil(me.cd.ab||0):0,mt=!!me&&!!B.own&&B.own!==me&&B.own.team===me.team,df=!!me&&!hb&&!ft&&!G.mode;
   const key=[lob,hb,ft,mate,cd,mt,df,!!KEY.shift,me&&me.buffT>0,G&&G.C&&G.C.used?Object.keys(G.C.used).length:0].join();if(key===tbKey)return;tbKey=key;
-  tc.querySelector('.sz-run').classList.toggle('on',!!KEY.shift);if(!me)return;
-  tc.querySelectorAll('.sz-tb button').forEach((el,q)=>{const k=TBL[q][0],ic=TBL[q][2];let off=false;
-    if(G.mode==='dunk')el.classList.toggle('used',!!G.C.used[ic]);
-    else if(!G.mode){off=ft?k!=='j':k==='g'?hb:k==='e'?!mate||!(hb||mt):k==='j'?false:k===' '?hb:k==='f'?cd>0:!hb;
-      const w=k==='j'?(df?'jd':'j'):k==='e'?(mate&&!hb?'ec':'e'):'';if(w&&el.dataset.i!==w){el.dataset.i=w;el.querySelector('svg').outerHTML=TIC(w);el.querySelector('b').textContent=w==='jd'?L('Chặn','Block'):w==='ec'?L('Gọi bóng','Call'):TBL[q][1];}
-      if(k==='f'){el.style.setProperty('--cd',cd>0?Math.min(100,me.cd.ab/me.H.ab.cd*100)+'%':'0%');el.querySelector('em').textContent=cd>0?(cd>99?'✕':cd):'';el.classList.toggle('live',me.buffT>0);}}
-    el.classList.toggle('dim',off);});}
+  tc.querySelector('.sz-joy').classList.toggle('run',!!KEY.shift);if(!me)return;const A=TA();
+  tc.querySelectorAll('.sz-tb button').forEach((el,q)=>{const b=TBL[q];
+    if(G.mode==='dunk'){el.classList.toggle('used',!!G.C.used[b.a.t[2]]);el.querySelectorAll('.p').forEach(p=>p.classList.toggle('used',!!G.C.used[p.dataset.i]));return;}
+    if(G.mode)return;let off=false;
+    if(b.id==='shot')b.a={t:df?A.jd:A.j};
+    else if(b.id==='pass'){b.a=hb?{t:A.e}:mt?{t:A.ec,u:A.s}:{t:A.g,u:A.s};off=ft||hb&&!mate;}
+    else if(b.id==='skill'){off=ft;el.style.setProperty('--cd',cd>0?Math.min(100,me.cd.ab/me.H.ab.cd*100)+'%':'0%');el.classList.toggle('live',me.buffT>0);el.classList.toggle('dim',cd>0);}
+    else off=ft||!hb;
+    tbDraw(el,b.a);if(b.id==='skill')el.querySelector('em').textContent=cd>0?(cd>99?'✕':cd):'';
+    el.classList.toggle('off',off);});}
 function setControls(mode){let help;
   if(mode==='dunk'){help=[['WASD',['Chạy','Run']],['Shift',['Chạy nhanh','Sprint']]].concat(Object.keys(DST).map(s=>[DST[s].k.toUpperCase(),DST[s].n]));}
   else if(mode==='3pt'){help=[['J',['Giữ rồi thả trúng ô xanh. Quả cuối mỗi giá được 2 điểm','Hold, release on green. Last ball of each rack is worth 2']],['Esc',['Tạm dừng','Pause']]];}
@@ -1910,7 +1925,7 @@ function startContest(kind){if(HMAP[SAVE.hero].lock&&!secretOk())SAVE.hero='curr
   setOwner(me);}
 function cTeleport(r){const me=G.me,[x,z]=RACKS[r];me.x=me.nx=x;me.z=me.nz=z;me.vx=me.vz=0;me.act=null;me.y=0;me.f=Math.atan2(rimX(0)-x,-z);rackShow();}
 function dReset(){const me=G.me;me.x=me.nx=1.5;me.z=me.nz=rnd(-3,3);me.vx=me.vz=0;me.act=null;me.y=0;me.dsty=null;me.f=Math.PI/2;setOwner(me);G.C.st='ready';
-  G.C.line=L('Lượt ','Dunk ')+(G.C.n+1)+'/5 · '+(mobile?L('chạy vào rồi bấm một kiểu úp rổ','run in, tap a dunk'):L('chạy vào rồi bấm phím kiểu úp rổ','run in, press a dunk key'));}
+  G.C.line=L('Lượt ','Dunk ')+(G.C.n+1)+'/5 · '+(mobile?L('chạy vào, bấm hoặc kéo nút để úp','run in, tap or drag a button'):L('chạy vào rồi bấm phím kiểu úp rổ','run in, press a dunk key'));}
 function contestKey(p,k,down){const C=G.C;
   if(!down){if(k==='j'&&p.act&&p.act.k==='gather')releaseGather(p);return;}
   if(G.phase!=='live')return;
@@ -2553,7 +2568,7 @@ function onKey(e,down){if(!running)return;const tg=e.target;if(tg&&(tg.tagName==
 const kd=e=>onKey(e,true),ku=e=>onKey(e,false);{const un=()=>{if(running){ac();musPlay();}};document.addEventListener('pointerdown',un,true);document.addEventListener('touchend',un,true);}addEventListener('keydown',kd);addEventListener('keyup',ku);
 const blurFn=()=>{for(const k in KEY)KEY[k]=false;};addEventListener('blur',blurFn);const visFn=()=>{if(document.hidden){musStop();cwStop();}};document.addEventListener('visibilitychange',visFn);
 function resume(){screen('');paused=false;}
-hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('.sz-tb')||t.classList.contains('sz-run'))return;ac();SFX.click();
+hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('.sz-tb'))return;ac();SFX.click();
   if(t.dataset.a==='skipintro'){skipIntro();return;}if(t.dataset.a==='arena'){SAVE.arena=SAVE.arena===0?1:0;saveNow();applyArena();showMenu();return;}
   if(t.dataset.buy){if(window.NexusShop)window.NexusShop.open(t.dataset.buy);else note(L('Cửa hàng chỉ mở khi chơi trên Nexus','The shop only opens on Nexus'));return;}
   if(t.dataset.hero){SAVE.hero=t.dataset.hero;saveNow();const sc=$('.sz-scr'),y=sc?sc.scrollTop:0;const a=$('[data-a="play"]')?'single':$('[data-up]')||$('.sz-up')?'upgrade':'heroes';({single:showSingle,upgrade:showUpgrade,heroes:showHeroes})[a]();const s2=$('.sz-scr');if(s2)s2.scrollTop=y;return;}
@@ -2574,15 +2589,22 @@ hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.clo
   case'resume':resume();break;case'pause':if(G&&!G.done)showPause();break;case'cam':camMode=1-camMode;break;case'help':helpOff=!helpOff;$('.sz-touch').classList.toggle('nolb',helpOff);showPause();break;
   case'quit':if(G&&G.online){netLeave();}showMenu();break;}});
 /* touch controls */
-(function(){const tc=$('.sz-touch');tc.innerHTML=`<div class="sz-joy"><i></i></div><button type="button" class="sz-run" aria-label="${L('Chạy nhanh','Sprint')}">${TIC('shift')}<b>${L('Chạy','Sprint')}</b></button><div class="sz-tb"></div><div class="sz-sys"><button type="button" data-a="pause" aria-label="${L('Tạm dừng','Pause')}"><svg viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button><button type="button" data-a="cam" aria-label="${L('Đổi góc nhìn','Change camera')}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div>`;tbSet(null);tc.addEventListener('contextmenu',e=>e.preventDefault());
+(function(){const tc=$('.sz-touch');tc.innerHTML=`<div class="sz-joy"><i></i></div><div class="sz-tb"></div><div class="sz-sys"><button type="button" data-a="pause" aria-label="${L('Tạm dừng','Pause')}"><svg viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button><button type="button" data-a="cam" aria-label="${L('Đổi góc nhìn','Change camera')}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div>`;tbSet(null);tc.addEventListener('contextmenu',e=>e.preventDefault());
   const jz=tc.querySelector('.sz-joy'),kn=jz.querySelector('i');let jid=null;
-  const jm=e=>{const r=jz.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=hyp(x,y);if(l>1){x/=l;y/=l;}joy.x=x;joy.y=y;kn.style.transform=`translate(${x*r.width*.3}px,${y*r.width*.3}px)`;};
+  const jm=e=>{const r=jz.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=hyp(x,y);KEY.shift=l>1.02;if(l>1){x/=l;y/=l;}joy.x=x;joy.y=y;kn.style.transform=`translate(${x*r.width*.3}px,${y*r.width*.3}px)`;};
   jz.addEventListener('pointerdown',e=>{e.preventDefault();ac();jid=e.pointerId;jz.setPointerCapture(jid);jm(e);});jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e);});
-  const je=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;kn.style.transform='';};jz.addEventListener('pointerup',je);jz.addEventListener('pointercancel',je);jz.addEventListener('lostpointercapture',je);
-  /* sprint: one tap switches it on, another tap switches it off */
-  tc.querySelector('.sz-run').addEventListener('pointerdown',e=>{e.preventDefault();ac();KEY.shift=!KEY.shift;});
-  const tbx=tc.querySelector('.sz-tb'),HB=new Map();tbx.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-k]');if(!b)return;e.preventDefault();ac();try{b.setPointerCapture(e.pointerId);}catch(_){}HB.set(e.pointerId,b);b.classList.add('on');if(G&&!G.done&&!paused)humanKey(b.dataset.k,true);});
-  const up=e=>{const b=HB.get(e.pointerId);if(!b)return;HB.delete(e.pointerId);b.classList.remove('on');if(G&&!G.done)humanKey(b.dataset.k,false);};for(const v of['pointerup','pointercancel','lostpointercapture'])tbx.addEventListener(v,up);})();
+  const je=e=>{if(e.pointerId!==jid)return;jid=null;KEY.shift=false;joy.x=joy.y=0;kn.style.transform='';};jz.addEventListener('pointerup',je);jz.addEventListener('pointercancel',je);jz.addEventListener('lostpointercapture',je);
+  /* sprint = stick pushed to the edge. Buttons: tap acts on release, a drag acts as soon as it is long enough, the shot button acts while held */
+  const tbx=tc.querySelector('.sz-tb'),HB=new Map(),hit=k=>{if(G&&!G.done&&!paused){humanKey(k,true);humanKey(k,false);}};
+  tbx.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-b]');if(!b)return;const T=TBL.find(t=>t.id===b.dataset.b);if(!T)return;e.preventDefault();ac();try{b.setPointerCapture(e.pointerId);}catch(_){}
+    const h={b,a:T.a,hold:T.hold,x:e.clientX,y:e.clientY,t:e.timeStamp};HB.set(e.pointerId,h);b.classList.add('on');
+    if(h.hold){if(G&&!G.done&&!paused)humanKey(h.a.t[0],true);}else if(Object.keys(h.a).length>1)tbx.classList.add('open');});
+  tbx.addEventListener('pointermove',e=>{const h=HB.get(e.pointerId);if(!h||h.hold||h.done)return;const x=e.clientX-h.x,y=e.clientY-h.y;if(hyp(x,y)<20*(tbS()))return;
+    const d=Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');if(!h.a[d])return;h.done=1;const p=h.b.querySelector('.p.'+d);if(p){p.classList.add('go');h.b.classList.add('show');setTimeout(()=>{p.classList.remove('go');h.b.classList.remove('show');},320);}hit(h.a[d][0]);});
+  /* a short press without a drag is a tap; a long press only shows the moves */
+  const up=e=>{const h=HB.get(e.pointerId);if(!h)return;HB.delete(e.pointerId);h.b.classList.remove('on');if(!HB.size||![...HB.values()].some(o=>!o.hold))tbx.classList.remove('open');
+    if(h.hold){if(G&&!G.done)humanKey(h.a.t[0],false);}else if(!h.done&&e.type==='pointerup'&&hyp(e.clientX-h.x,e.clientY-h.y)<20*tbS()&&(e.timeStamp-h.t<500||Object.keys(h.a).length<2))hit(h.a.t[0]);};
+  for(const v of['pointerup','pointercancel','lostpointercapture'])tbx.addEventListener(v,up);})();
 $('.sz-help').innerHTML=helpHTML();
 showMenu();
 

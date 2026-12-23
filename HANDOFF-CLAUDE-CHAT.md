@@ -1425,3 +1425,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Altas: IB tutor wording, the MYP/DP/IGCSE picker and the school lines in the prompts are gone; it still solves problems. loopyfx `score7` is now "Khi nào bạn giàu?" (id kept).
 - Shop: cash removed. "Mua" goes straight to a bank order (`placeOrder('bank')`); an unpaid order for the same item is reused. While `NEXUS_BANK.acc` is empty the buyer sees "Đã gửi yêu cầu mua" with the order code and the admin messages them. Old cash orders still show in the admin list.
 - Kept on purpose: the high school building in Solaria's city, the hidden old Vault markup, unused dictionary entries.
+
+## Rim Rush: fewer, smaller touch buttons with drag moves (23 Dec 2026, `?v=20261223tb2`)
+- Owner: the 22 Dec buttons covered the phone screen. Now 5 buttons on the right (2-3 without the ball) and the joystick; each button holds several moves: tap, or press and drag up / left / down / right. This replaces the ring layout, `TIC` icons stay.
+- hoops.js: `TB_DEF` (shot, pass, lay, drib, skill), `TB_DK` (18 contest dunks in 4 buttons), fields `a:{t,u,l,d,r}`; `tbDraw` (button plus drag bubbles `.p`), `tbLay`, `tbTick` (changes `a` by situation: steal / jump / call without the ball, hides what cannot be used), pointer code at the end of the touch block.
+- Match map: Layup (up dunk, left up-under), Cross (up spin, left behind the back, down step-back), Pass, without the ball Steal (up jump) or Call (up jump). Shoot has no drag, because a held shot must survive a sliding thumb.
+- A drag acts once it passes 20 px. Holding over 0.5 s (event time, so slow frames do not count) without dragging only shows the moves. Sprint = joystick pushed past its edge (the run button is gone).
