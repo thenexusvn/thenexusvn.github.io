@@ -1452,3 +1452,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Chat under 700 px: list, then conversation (`chat-open`). index.html calls `window.nexusTouch.chatOpen/chatClose` from `openRoom`, `leaveRoom` and the `#courtdraft` route; `NexusHub.leaveRoom` stops a closed room from being marked read.
 - `#ltTabs` is moved into the top bar on touch. `kb` class hides the tabs while typing.
 - After changing touch.css or touch.js: copy both to `dev/` and bump their `?v=` in both index files.
+
+## 2026-12-23: Phone interface, owner feedback (`touch.css` / `touch.js` `?v=20261223t3`)
+- Conversation was wider than the iPhone screen: `.chat` had no `minmax(0,1fr)` column and the wide "delete conversation" button pushed it out. On touch that button (`#chLeave`) is hidden; `.ch-more` ("...") opens a sheet that asks twice.
+- What's New is one button (`.wn-b`, `news()`) that opens `#wnList` under it. Computers still see the full list.
+- Tab names are the area names: Nexus, Loopy, TheArena, SonicDeck, CommsHub, Tôi. Text size scales with the screen width.
+- The round shortcuts and the "ask Altas" box are gone; `hello()` is one slim greeting with a line that changes daily (`SAY`).
+- The menu button and side menu are gone on touch; everything in it is on the Me page.

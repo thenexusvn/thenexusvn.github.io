@@ -26,7 +26,7 @@ const press=s=>{const b=$(s);if(b)b.click();};
 const play=k=>press(`[data-view="arena"] [data-${k}]`);
 
 /* ---- tab bar ---- */
-const TABS=[['home','home','Trang chủ','Home'],['loopy','reel','Loopy','Loopy'],['arena','game','Game','Games'],['sonicdeck','head','Nhạc','Music'],['commshub','chat','Chat','Chat'],['me','','Tôi','Me']];
+const TABS=[['home','home','Nexus','Nexus'],['loopy','reel','Loopy','Loopy'],['arena','game','TheArena','TheArena'],['sonicdeck','head','SonicDeck','SonicDeck'],['commshub','chat','CommsHub','CommsHub'],['me','','Tôi','Me']];
 const app=$('.app'),main=$('#main'),tabs=document.createElement('nav');tabs.className='tabs';
 tabs.innerHTML='<i class="ln"></i>'+TABS.map(t=>`<a href="#${t[0]}" data-nav="${t[0]}">${t[1]?ui(t[1]):'<span class="t-av"></span>'}<span></span></a>`).join('');app.appendChild(tabs);
 const pos={};let cur='';main.addEventListener('scroll',()=>{if(cur)pos[cur]=main.scrollTop;},{passive:true});
@@ -35,22 +35,19 @@ tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;con
 
 /* ---- top bar ---- */
 const top=$('.topbar'),mk=(c,h)=>{const d=document.createElement('div');d.className='tt '+c;d.innerHTML=h;return d;};
-const tl=mk('tt-l',`<button type="button" data-t="menu">${pi('menu')}</button><button type="button" data-t="back">${pi('back')}</button>`),ttl=document.createElement('div');ttl.className='tt-t';
+const tl=mk('tt-l',`<button type="button" data-t="back">${pi('back')}</button>`),ttl=document.createElement('div');ttl.className='tt-t';
 const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><button type="button" data-t="add">${pi('plus')}</button><button type="button" data-t="find">${pi('find')}</button><a href="#vault" aria-label="Altas">${ALTAS}</a>`);
 top.prepend(tl);top.append(ttl,$('#ltTabs'),tr);
 const TT={arena:['TheArena','TheArena'],sonicdeck:['SonicDeck','SonicDeck'],commshub:['CommsHub','CommsHub'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms']};
 top.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
-  if(k==='menu'){e.stopPropagation();$('#side').classList.add('open');open('side',()=>$('#side').classList.remove('open'));}
-  else if(k==='back'){if(cur0)history.back();else go('#me');}
+  if(k==='back'){if(cur0)history.back();else go('#me');}
   else if(k==='find')search();else if(k==='mine')press('#ltTabs [data-lt="me"]');
   else if(k==='add'){if(view()==='loopy')press('#ltPost');else create();}});
-/* the page's own handler closes the side menu on an outside tap; the layer has to follow */
-document.addEventListener('click',e=>{const s=layers[layers.length-1];if(s&&s.name==='side'&&!$('#side').classList.contains('open')&&!e.target.closest('a'))back();});
 
 function sync(){const v=view(),sub=['pro','sign-in','admin','terms'].includes(v);[...H.classList].forEach(c=>{if(c.startsWith('v-'))H.classList.remove(c);});H.classList.add('v-'+v);
   const on=sub?'me':v;let i=-1;$$('a',tabs).forEach((a,n)=>{const c=a.dataset.nav===on;if(c)i=n;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
   const ln=$('.ln',tabs);ln.hidden=i<0;if(i>=0)ln.style.transform=`translateX(${i*100}%)`;
-  $('[data-t=menu]').hidden=sub;$('[data-t=back]').hidden=!sub;$('[data-t=mine]').hidden=v!=='loopy';
+  tl.hidden=!sub;$('[data-t=back]').hidden=!sub;$('[data-t=mine]').hidden=v!=='loopy';
   $('[data-t=find]').hidden=v==='loopy'||sub;$('[data-t=add]').hidden=sub||v==='me'||v==='arena';tr.lastElementChild.hidden=v==='loopy'||sub;
   if(TT[v])ttl.textContent=L(...TT[v]);if(v==='home')paint();if(v==='me')me();}
 let cur0='';
@@ -99,15 +96,20 @@ function search(){const d=document.createElement('div');d.className='tq';d.inner
 
 /* ---- home ---- */
 const hw=$('[data-view="home"] .wrap'),th=document.createElement('div');th.className='th';hw.insertBefore(th,$('.hero',hw));
-$$('.section-title',hw).slice(-1)[0].classList.add('t-hide');
+$$('.section-title',hw).forEach(x=>x.classList.add('t-hide'));
+/* What's New is one button; the list opens under it */
+const wl=$('#wnList'),wb=document.createElement('button');wb.type='button';wb.className='card wn-b';wl.before(wb);
+function news(){const n=$$('.wn-it',wl).length,o=wl.classList.contains('open');wb.setAttribute('aria-expanded',String(o));wb.innerHTML=`<i>✨</i><b>What's New</b>${n?`<span class="num">${n}</span>`:''}${pi('down','go')}`;}
+wb.addEventListener('click',()=>{wl.classList.toggle('open');news();});new MutationObserver(news).observe(wl,{childList:true});
 const stats=$('.hero .stats',hw);
-const ST=[['#vault',`<i>${ALTAS}</i>`,'Altas'],['g-hoops','<i style="background:linear-gradient(135deg,#ff8a3d,#8a2c0f)">🏀</i>','Rim Rush'],['g-lastzone','<i style="background:linear-gradient(135deg,#4aa3ff,#123a63)">🪂</i>','Last Zone'],['g-city','<i style="background:linear-gradient(135deg,#ffb14d,#c8467a)">🌇</i>','Solaria'],
-  ['people','<i style="background:linear-gradient(135deg,#46d19a,#0c5a44)">👋</i>','Bạn bè','Friends'],['#sonicdeck','<i style="background:linear-gradient(135deg,#ad8dff,#3b2480)">🎧</i>','Nhạc','Music'],['#pro','<i style="background:linear-gradient(135deg,#ffd84d,#8a5a00)">🛍️</i>','Cửa hàng','Shop']];
+/* one slim greeting line; the second line changes every day */
+const SAY=[['Mỗi ngày là một trận mới.','Every day is a new match.'],['Rủ thêm một người, vui gấp đôi.','Bring a friend, double the fun.'],['Bật nhạc lên rồi vào sân thôi.','Turn the music on and hit the court.'],['Hôm nay thử một thứ chưa từng thử nhé.','Try something new today.'],['Thắng thì vui, thua thì chơi lại.','Win and smile, lose and replay.'],['Chơi hết mình, nghỉ đúng lúc.','Play hard, rest well.'],['Lâu rồi chưa nhắn ai? Hỏi thăm một câu đi.','Say hi to a friend you have not talked to lately.']];
+function hello(){const h=new Date().getHours(),u=ND&&ND.user,n=u&&(!u.anon||u.guest)&&u.name||'',g=h>=5&&h<11?['☀️','Chào buổi sáng','Good morning']:h>=11&&h<14?['🌤️','Chào buổi trưa','Hello']:h>=14&&h<18?['🌇','Chào buổi chiều','Good afternoon']:['🌙','Chào buổi tối','Good evening'],d=SAY[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%SAY.length];
+  return `<i>${g[0]}</i><span><b>${L(g[1],g[2])}${n?', '+esc(n):''}</b><small>${L(...d)}</small></span>`;}
 const GM=[['hoops','Rim Rush','Bóng rổ 3D','3D basketball'],['lastzone','Last Zone','Sinh tồn 3D','3D survival'],['city','Solaria','Thế giới mở','Open world']];
-function home(){th.innerHTML=`<div class="th-st">${ST.map(s=>`<button type="button" data-k="${s[0]}"><span class="r">${s[1]}</span>${s[3]?L(s[2],s[3]):s[2]}</button>`).join('')}</div>
-  <button type="button" class="card th-ask" data-k="#vault">${ALTAS}<span class="p">${L('Hỏi Altas bất cứ điều gì...','Ask Altas anything...')}</span></button>
+function home(){th.innerHTML=`<div class="th-hi" data-noi18n>${hello()}</div>
   <h2>${L('Chơi ngay','Play now')}</h2><div class="th-g">${GM.map(g=>`<button type="button" data-k="g-${g[0]}"><canvas width="760" height="428" data-c="${g[0]}"></canvas><span class="b"><span><b>${g[1]}</b><small>${L(g[2],g[3])}</small></span><span class="pl">${L('Chơi','Play')}</span></span></button>`).join('')}</div>`;
-  th.appendChild(stats);paint();}
+  th.appendChild(stats);news();paint();}
 function paint(){$$('canvas[data-c]',th).forEach(c=>{const s=$(`canvas[data-art="${c.dataset.c}"]`);if(s)try{c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);}catch(_){}});}
 th.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)act(b.dataset.k);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(paint,200));setTimeout(paint,1500);
@@ -144,6 +146,10 @@ const cb=document.createElement('button');cb.type='button';cb.className='ch-back
 const chat=window.nexusTouch={chatOpen(){if(!phone()||H.classList.contains('chat-open'))return;H.classList.add('chat-open');
     open('chat',()=>{H.classList.remove('chat-open');if(window.NexusHub&&window.NexusHub.leaveRoom)window.NexusHub.leaveRoom();});const m=$('#msgs');m.scrollTop=m.scrollHeight;},
   chatClose(){if(layers.some(l=>l.name==='chat'))back();}};
+/* the wide "delete conversation" button becomes a small "..." menu that asks twice */
+const cl=$('#chLeave'),cm=document.createElement('button');cm.type='button';cm.className='btn btn-ghost btn-sm ch-more';cm.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>';cl.after(cm);
+const more=()=>{cm.hidden=cl.hidden;};more();new MutationObserver(more).observe(cl,{attributes:true,attributeFilter:['hidden']});
+cm.addEventListener('click',()=>{let sure=false;sheet($('#chName').textContent,row('del',ui('x'),cl.textContent),()=>{const x=$('.ts .tr .x');if(!sure){sure=true;x.textContent=L('Bấm lần nữa để xác nhận','Tap again to confirm');return;}back();setTimeout(()=>{cl.dataset.sure='1';cl.click();},150);});});
 $('#chans').addEventListener('click',e=>{if(e.target.closest('[data-ch]'))setTimeout(chat.chatOpen,0);});
 if(location.hash==='#commshub'&&$('#chName').textContent==='#courtdraft')chat.chatOpen();
 
@@ -158,11 +164,11 @@ if(vv)vv.addEventListener('resize',fit);
 
 /* ---- language and account changes ---- */
 function labels(){tabs.setAttribute('aria-label',L('Khu vực','Areas'));$$('a',tabs).forEach((a,i)=>{const s=[...a.children].filter(x=>x.tagName==='SPAN'&&!/t-av|nav-count/.test(x.className))[0];s.textContent=L(TABS[i][2],TABS[i][3]);});
-  for(const[k,v,e]of[['menu','Mở menu','Open menu'],['back','Quay lại','Back'],['mine','Hồ sơ Loopy của tôi','My Loopy profile'],['add','Tạo mới','Create'],['find','Tìm kiếm','Search']])$(`[data-t=${k}]`).setAttribute('aria-label',L(v,e));
-  nx.setAttribute('aria-label',L('Thu nhỏ','Minimise'));cb.setAttribute('aria-label',L('Quay lại','Back'));$('[data-m=next]',mini).setAttribute('aria-label',L('Bài tiếp','Next song'));}
+  for(const[k,v,e]of[['back','Quay lại','Back'],['mine','Hồ sơ Loopy của tôi','My Loopy profile'],['add','Tạo mới','Create'],['find','Tìm kiếm','Search']])$(`[data-t=${k}]`).setAttribute('aria-label',L(v,e));
+  nx.setAttribute('aria-label',L('Thu nhỏ','Minimise'));cb.setAttribute('aria-label',L('Quay lại','Back'));cm.setAttribute('aria-label',L('Tuỳ chọn','Options'));$('[data-m=next]',mini).setAttribute('aria-label',L('Bài tiếp','Next song'));}
 function face(){const o=$('.t-av',tabs),d=document.createElement('div');d.innerHTML=avatar();o.replaceWith(d.firstChild);}
 function all(){labels();home();face();me();sync();}
 all();cur=view();
 addEventListener('nexus-lang',all);
-if(ND&&ND.on){ND.on('user',()=>{face();me();});ND.on('mode',()=>{face();me();});}
+if(ND&&ND.on){const hi=()=>{const x=$('.th-hi',th);if(x)x.innerHTML=hello();};ND.on('user',()=>{face();me();hi();});ND.on('mode',()=>{face();me();});}
 })();

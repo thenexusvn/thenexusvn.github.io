@@ -74,7 +74,7 @@ html.touch .pwa-ban,html.touch .fbpop{bottom:calc(var(--tabh) + 10px + var(--sb,
 .tr:active{background:var(--hover)}
 .tr>.ic{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--muted);color:var(--lime);font-size:21px}
 .tr>.ic>svg.i,.tr>.ic>svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tr>.ic .altas-ic,.th-st .altas-ic{width:30px;height:30px;margin:0}.th-st .altas-ic{width:44px;height:44px}.tr .altas-ic svg.i{width:20px;height:20px}.th-st .altas-ic svg.i{width:29px;height:29px}
+.tr>.ic .altas-ic{width:30px;height:30px;margin:0}.tr .altas-ic svg.i{width:20px;height:20px}
 .tr .x{flex:1;min-width:0}.tr .x small{display:block;color:var(--mfg);font-weight:400;font-size:13px}
 .ts .go,.tq .go,.tm .go{flex:none;width:18px;height:18px;color:var(--dim);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tq{position:fixed;inset:0;z-index:54;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr);animation:ttIn .15s}
@@ -91,16 +91,8 @@ html.touch .modal,html.touch .ppl-modal{z-index:300}
 .th{display:none}
 html.touch .th{display:grid;gap:16px;min-width:0}
 html.touch [data-view=home] .hero,html.touch [data-view=home] .zones,html.touch [data-view=home] .t-hide{display:none}
-.th-st{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:3px 14px 0}
-.th-st::-webkit-scrollbar,.th-g::-webkit-scrollbar{display:none}
-.th-st button{flex:none;width:72px;display:grid;justify-items:center;gap:7px;font:600 12px var(--body)}
-.th-st button:active .r,.th-g button:active,.tm-g>*:active{transform:scale(.95)}
-.th-st .r{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--lime),#ad8dff,#ff8fd8,var(--lime));transition:transform .12s}
-.th-st .r>i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);font-size:28px;font-style:normal;background:var(--muted)}
-.th-st .r>i>svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.th-ask{display:flex;align-items:center;gap:12px;padding:10px 12px;width:100%;text-align:left}
-.th-ask .p{flex:1;height:44px;border-radius:99px;background:var(--muted);color:var(--mfg);display:flex;align-items:center;padding:0 16px;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden}
-.th-ask .altas-ic{width:40px;height:40px;margin:0}.th-ask .altas-ic svg.i{width:26px;height:26px}
+.th-g::-webkit-scrollbar{display:none}
+.th-g button:active,.tm-g>*:active{transform:scale(.95)}
 .th h2{font-size:20px}
 .th-g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -14px;padding:0 14px;scroll-padding:14px}
 .th-g button{position:relative;flex:none;width:min(74vw,330px);aspect-ratio:16/10;border-radius:18px;overflow:hidden;scroll-snap-align:start;border:1px solid var(--line);transition:transform .12s;text-align:left}
@@ -248,7 +240,6 @@ html.touch .vai-m .b{font-size:16px}
   html.touch .tabs{padding-left:max(0px,calc(50vw - 380px));padding-right:max(0px,calc(50vw - 380px))}
   .tabs .ln{left:max(0px,calc(50vw - 380px));width:min(calc(100%/6),calc(760px/6))}
   html.touch .wrap{padding:20px 24px 36px;gap:20px}
-  .th-st{gap:22px}.th-st button{width:86px;font-size:13.5px}.th-st .r{width:80px;height:80px}
   .th-g button{width:330px}
 }
 @media (prefers-reduced-motion:reduce){html.touch *{animation:none!important}}
@@ -260,3 +251,30 @@ html.touch.has-song:not(.v-loopy):not(.v-vault) #toast,html.touch.has-song:not(.
 html.touch.chat-open .pwa-ban,html.touch.np-open .pwa-ban,html.touch.kb .pwa-ban,html.touch.v-vault .pwa-ban,html.touch.v-loopy .pwa-ban{display:none}
 html.touch .sh-info{right:0;padding-right:76px}
 @media (max-width:430px){html.touch .topbar>.lt-tabs button{padding:0 6px;font-size:14px}}
+
+/* owner feedback 23 Dec: slim greeting, What's New button, no side menu, conversation fits the screen */
+.th-hi{display:flex;align-items:center;gap:12px;padding:2px 2px 0;min-width:0}
+.th-hi i{font-style:normal;font-size:28px;line-height:1}
+.th-hi span{min-width:0}.th-hi b,.th-hi small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th-hi b{font:700 19px/1.25 var(--display);background:linear-gradient(90deg,var(--lime),#ff8fd8 55%,#ad8dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.th-hi small{font-size:13.5px;color:var(--mfg)}
+.wn-b{display:none}
+html.touch .wn-b{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:16px;text-align:left;font-size:16px}
+.wn-b i{font-style:normal;font-size:19px}.wn-b b{font:700 17px var(--display)}
+.wn-b span{min-width:24px;height:24px;border-radius:99px;padding:0 7px;background:var(--lime);color:var(--lime-ink);font:800 12.5px/24px var(--body);text-align:center}
+.wn-b .go{margin-left:auto;width:20px;height:20px;color:var(--mfg);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.wn-b[aria-expanded=true] .go{transform:rotate(180deg)}
+html.touch #wnList{display:none}html.touch #wnList.open{display:grid;gap:8px;margin-top:-6px}
+html.touch .wn-it{padding:12px 14px}html.touch .wn-it h3{font:600 14.5px/1.45 var(--body);text-wrap:wrap}
+html.touch .side{display:none}
+html.touch .topbar>.tt-t{padding-left:8px}html.touch.v-home .topbar>.logo{padding-left:8px}
+.tabs a{font-size:clamp(9.5px,2.85vw,12px)}.tabs .t-av{width:25px;height:25px}
+@media (min-width:700px){.tabs a{font-size:13px}}
+html.touch .chat{grid-template-columns:minmax(0,1fr);min-width:0}
+html.touch .chat-h h2{min-width:0;font-size:17px}html.touch .chat-h h2 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.touch #chLeave{display:none}
+.ch-more{display:none}html.touch .ch-more:not([hidden]){display:inline-flex;flex:none}
+html.touch .chat-h .btn{width:40px;height:40px;padding:0;border-radius:50%;flex:none}html.touch .chat-h .btn svg{width:20px;height:20px}
+html.touch .chat-h #chDesc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.touch .msg>div{min-width:0}html.touch .msg .txt{font-size:15px;padding:8px 13px;border-radius:18px}
+html.touch .compose .input{min-width:0}
