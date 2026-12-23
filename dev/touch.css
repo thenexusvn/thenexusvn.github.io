@@ -278,3 +278,6 @@ html.touch .chat-h .btn{width:40px;height:40px;padding:0;border-radius:50%;flex:
 html.touch .chat-h #chDesc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.touch .msg>div{min-width:0}html.touch .msg .txt{font-size:15px;padding:8px 13px;border-radius:18px}
 html.touch .compose .input{min-width:0}
+/* Altas in the top bar: logo with its small name beside it */
+html.touch .tt .t-al:not([hidden]){display:flex;align-items:center;gap:6px;width:auto;padding:0 6px 0 5px;border-radius:99px}
+.t-al b{font:700 14px var(--display);letter-spacing:-.01em;background:linear-gradient(90deg,#ff8fd8,#ad8dff 60%,#ffd36e);-webkit-background-clip:text;background-clip:text;color:transparent}
