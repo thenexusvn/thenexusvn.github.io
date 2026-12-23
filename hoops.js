@@ -1091,7 +1091,7 @@ function score(p,pts,type){if(G&&G.mode){const h=hoopOf(rimX(p.team));netKick(h,
 /* ---------- movement ---------- */
 function spdOf(p){let s=5.1*(.78+p.st.spd/350);if(buffOn(p,'stride'))s*=1.3;if(buffOn(p,'flash'))s*=1.4;if(buffOn(p,'tank'))s*=1.15;if(has(p))s*=.93;if(p.ctrl==='ai'&&G&&!G.online)s*=diffOf(p).spd;return s;}
 const POSACT={meteor:1,upd:1,tpat:1,tkick:1,ttoss:1,lay:1,dnk:1,hang:1,drop:1,spin:1,cross:1,btb:1,stepb:1};
-function moveStep(p,dt){if(p.ctrl==='net'){const k=1-Math.exp(-dt*14),sn=snapAt(p,35);if(sn){p.x=sn[1];p.y=sn[2];p.z=sn[3];p.f=sn[4];}else{p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;p.y+=(p.ny-p.y)*k;p.f=lerpA(p.f,p.nf,k);}{const cut=p.spd>3.4&&(p.nspd||0)<1.2;if(cut&&!p.cutOn&&p.y<=.05)squeakP(p,.85);p.cutOn=cut;}p.spd=lerp(p.spd,p.nspd||0,k);p.ph+=p.spd*dt*2.3;if(p.stun>0)p.stun-=dt;return;}
+function moveStep(p,dt){if(p.ctrl==='net'){const k=1-Math.exp(-dt*14),sn=snapAt(p,35);if(sn){p.x=sn[1];p.y=sn[2];p.z=sn[3];p.f=sn[4];netAct(p);}else{p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;p.y+=(p.ny-p.y)*k;p.f=lerpA(p.f,p.nf,k);}{const cut=p.spd>3.4&&(p.nspd||0)<1.2;if(cut&&!p.cutOn&&p.y<=.05)squeakP(p,.85);p.cutOn=cut;}p.spd=lerp(p.spd,p.nspd||0,k);p.ph+=p.spd*dt*2.3;if(p.stun>0)p.stun-=dt;return;}
   for(const k in p.cd)if(p.cd[k]>0)p.cd[k]-=dt;if(p.buffT>0)p.buffT-=dt;if(p.sbT>0)p.sbT-=dt;
   if(p.stun>0){p.stun-=dt;p.vx=p.vz=0;p.spd=0;if(p.y>0)p.y=Math.max(0,p.y-dt*4);return;}
   const a=p.act&&p.act.k;
@@ -1143,7 +1143,7 @@ function ballStep(dt){rimSndT-=dt;
     if(d<bd&&B.y<p.y+p.H.h*1.24&&B.y>p.y-.3){bd=d;best=p;}}
   if(best){SFX.catch();if(B.reb){best.box.reb++;B.reb=false;}if(G.poss!==best.team)G.shot=24;G.poss=best.team;setOwner(best);best.act=best.act&&best.act.k==='jump'?best.act:null;}}
 function outOfBounds(){if(G.mode)return;const lt=B.lt;const team=lt?1-lt.team:1-G.poss;fx('out',null);G.phase='dead';G.deadT=1.1;G.nextTeam=team;G.nextX=B.x;G.nextZ=B.z;B.vx=B.vz=0;}
-function teleport(p,x,z){p.sb=null;p.x=p.nx=x;p.z=p.nz=z;p.vx=p.vz=0;p.act=null;if(p.ctrl==='net')netSend({k:'tp',w:p.sid,x,z});}
+function teleport(p,x,z){p.sb=null;p.ab=null;p.tpT=fNow();p.tpX=x;p.tpZ=z;p.x=p.nx=x;p.z=p.nz=z;p.vx=p.vz=0;p.act=null;if(p.ctrl==='net')netSend({k:'tp',w:p.sid,x,z});}
 function inbound(team,x,z){const tm=G.ps.filter(p=>p.team===team&&!p.gone);if(!tm.length){G.phase='live';return;}
   let rec=tm[0];const me=tm.find(p=>p.ctrl==='me');if(G.online)rec=pick(tm);else if(me&&Math.random()<.7)rec=me;else rec=pick(tm);
   const hx=rimX(1-team);if(x==null){x=hx-Math.sign(hx)*1.4;z=rnd(-1.6,1.6);}else{x=clamp(x,-13.5,13.5);z=clamp(z,-7,7);}
@@ -1415,7 +1415,7 @@ function showPause(){if(!G)return;paused=!G.online;screen(`<div class="sz-box" s
 
 /* ---------- match lifecycle ---------- */
 function clearMatch(){if(G){if(G.cine)cineHudOff();CCAM.on=false;G.toss=null;G.ps.forEach(removePlayer);}G=null;paused=false;setOwner(null);B.st='loose';B.x=0;B.y=1;B.z=0;B.vx=B.vy=B.vz=0;}
-function lineUp(){for(const p of G.ps){const rx=rimX(p.team),sp=SPOTS[G.fmt][p.idx%SPOTS[G.fmt].length];p.sb=null;p.x=p.nx=-Math.sign(rx)*(1.6+sp[0]*.45);p.z=p.nz=sp[1]*.8;p.f=p.nf=Math.atan2(Math.sign(rx),0);p.y=p.ny=0;p.act=null;}}
+function lineUp(){for(const p of G.ps){const rx=rimX(p.team),sp=SPOTS[G.fmt][p.idx%SPOTS[G.fmt].length];p.sb=null;p.x=p.nx=-Math.sign(rx)*(1.6+sp[0]*.45);p.z=p.nz=sp[1]*.8;p.tpT=fNow();p.tpX=p.x;p.tpZ=p.z;p.f=p.nf=Math.atan2(Math.sign(rx),0);p.y=p.ny=0;p.act=null;}}
 function beginMatch(cfg){clearMatch();screen('');
   G=Object.assign({ps:[],score:[0,0],clock:240,shot:24,phase:'intro',introT:3.2,time:0,poss:0,ot:false,done:false,deadT:0,nextTeam:0,host:true,online:false},cfg);
   G.me=G.ps.find(p=>p.ctrl==='me');lineUp();const first=cfg.first!=null?cfg.first:(Math.random()<.5?0:1);
@@ -2036,18 +2036,20 @@ function tourAfter(win){const T0=SAVE.tour;if(!T0)return null;const C=SAVE.cups=
 /* jitter buffer: each update carries the sender's own clock (pt, ms). We map it onto our clock with the smallest offset seen
    (the fastest delivery), so a late or bunched network delivery no longer bunches the motion. The render delay adapts per
    remote: about one send interval plus the measured network jitter, eased so it never jumps. */
+/* the clock of the frame being drawn: positions are simulated for this moment, so stamp and sample with it (not the jittery time inside the frame) */
+function fNow(){return last||performance.now();}
 function snapTime(o,pt){const now=performance.now();if(!(pt>0))return now;const off=now-pt;
   if(o.off==null||off<o.off||off-o.off>2500)o.off=off;else o.off+=(off-o.off)*.002;
-  const late=now-(pt+o.off);o.jit=o.jit==null?late:o.jit+(late-o.jit)*(late>o.jit?.06:.015);return pt+o.off;}
-function snapPush(o,x,y,z,h,t){if(t==null)t=performance.now();const b=o.sb||(o.sb=[]);const l=b[b.length-1];
+  const late=now-(pt+o.off);o.jit=o.jit==null?late:o.jit+(late-o.jit)*(late>o.jit?.15:.015);return pt+o.off;}
+function snapPush(o,x,y,z,h,t){if(t==null)t=fNow();const b=o.sb||(o.sb=[]);const l=b[b.length-1];
   if(l){if(t<=l[0]+3){if(t>=l[0]-3){l[1]=x;l[2]=y;l[3]=z;l[4]=h;}return;}const g=t-l[0];if(g<500)o.gap=o.gap==null?g:o.gap+(g-o.gap)*.08;}
   b.push([t,x,y,z,h]);if(b.length>40)b.shift();}
-function snapAt(o,min){const b=o.sb;if(!b||!b.length)return null;const now=performance.now();
-  const tg=Math.min(320,Math.max(min,(o.gap||25)*1.3+(o.jit||0)*1.2+10));o.dl=o.dl==null?tg:o.dl+(tg-o.dl)*(tg>o.dl?.08:.01);
+function snapAt(o,min){const b=o.sb;if(!b||!b.length)return null;const now=fNow();
+  const tg=Math.min(320,Math.max(min,(o.gap||25)*1.3+(o.jit||0)*1.6+10));o.dl=o.dl==null?tg:o.dl+(tg-o.dl)*(tg>o.dl?.08:.01);
   const rt=now-o.dl;if(rt<=b[0][0])return b[0];
-  for(let i=b.length-1;i>0;i--){const a=b[i-1],c=b[i];if(rt>=a[0]){if(rt<=c[0]){const k=(rt-a[0])/Math.max(1,c[0]-a[0]);return[rt,a[1]+(c[1]-a[1])*k,a[2]+(c[2]-a[2])*k,a[3]+(c[3]-a[3])*k,lerpA(a[4],c[4],k)];}break;}}
+  for(let i=b.length-1;i>0;i--){const a=b[i-1],c=b[i];if(rt>=a[0]){if(rt<=c[0]){if(o.tp&&Math.hypot(c[1]-a[1],c[2]-a[2],c[3]-a[3])>o.tp)return a;/* a teleport (ball reset): jump, don't streak */const k=(rt-a[0])/Math.max(1,c[0]-a[0]);return[rt,a[1]+(c[1]-a[1])*k,a[2]+(c[2]-a[2])*k,a[3]+(c[3]-a[3])*k,lerpA(a[4],c[4],k)];}break;}}
   /* late: keep going the same way for a short while (less and less), then hold */
-  const c=b[b.length-1],a=b.length>1?b[b.length-2]:c,gap=Math.max(1,c[0]-a[0]);if(gap>600||a===c)return c;
+  const c=b[b.length-1],a=b.length>1?b[b.length-2]:c,gap=Math.max(1,c[0]-a[0]);if(gap>600||a===c||(o.tp&&Math.hypot(c[1]-a[1],c[2]-a[2],c[3]-a[3])>o.tp))return c;
   const e=Math.min(rt-c[0],200),k=(e-e*e/400)/gap;return[rt,c[1]+(c[1]-a[1])*k,c[2]+(c[2]-a[2])*k,c[3]+(c[3]-a[3])*k,lerpA(c[4],c[4]+angD(c[4],a[4]),k)];}
 const NET={db:null,off:0,uid:null,sid:null,name:'',offs:[],mid:null,sendT:0,g:null,lastG:0,flight:null,gn:0};
 const netNow=()=>Date.now()+NET.off;
@@ -2114,11 +2116,12 @@ async function joinMatch(mid){LOB.joining=true;try{NET.db.ref('lz/q/'+NET.sid).r
   for(const[sid,e]of ent)ps.push(newPlayer({hero:HMAP[e.h]?e.h:'curry',team:e.tm?1:0,ctrl:sid===NET.sid?'me':'net',idx:e.i|0,sid,name:String(e.n||'').slice(0,16),up:toArr(e.u,4),fit:sid===NET.sid?myLook():lookParse(e.lk)}));
   const du=!!m.duel;if(du&&ps.length!==2)return;beginMatch(Object.assign({ps,fmt:m.mode,online:true,host:m.host===NET.sid,first:m.first||0,names:[L('ĐỘI VÀNG','GOLD'),L('ĐỘI XANH','BLUE')]},du?{mode:'3pt',duel:{},clock:60,C:{k:'3pt',rack:0,ball:0,line:'',hits:''},host:ps[m.first?1:0].ctrl==='me',names:[0,1].map(t=>duelNm(ps.find(p=>p.team===t)).toUpperCase())}:{}));
   G.introT=clamp((m.t0-netNow())/1000,1.5,introLen(m.mode||1)+4);NET.lastG=netNow();const base='lz/m/'+mid;const joinT=netNow()-3000;
-  const onS=s=>{const p=G&&G.ps.find(q=>q.sid===s.key);const v=s.val();if(!p||p.ctrl==='me'||!v)return;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;if(!(v.pt>0)||v.pt!==p.lpt){p.lpt=v.pt;snapPush(p,v.x,v.y||0,v.z,v.f||0,snapTime(p,v.pt));}p.seen=netNow();p.gone=false;
-    p.act=v.a>=0&&ACODES[v.a]?{k:ACODES[v.a],t:(v.u||0)*ACTDUR[ACODES[v.a]],dur:ACTDUR[ACODES[v.a]],remote:true}:null;if(!G.host)p.stun=v.st||0;p.poster=!!v.pz;if(p.poster&&G.host){p.stun=Math.max(p.stun,v.st||0);}};
+  const onS=s=>{const p=G&&G.ps.find(q=>q.sid===s.key);const v=s.val();if(!p||p.ctrl==='me'||!v)return;p.tp=2;
+    /* just moved them (inbound, free throw): their screen has not caught up yet, so ignore the old spot for a moment */if(p.tpT&&fNow()-p.tpT<1500&&hyp(v.x-p.tpX,v.z-p.tpZ)>1.5){p.seen=netNow();return;}p.tpT=0;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;if(!(v.pt>0)||v.pt!==p.lpt){p.lpt=v.pt;const lt=snapTime(p,v.pt);snapPush(p,v.x,v.y||0,v.z,v.f||0,lt);if(v.pt>0){const ab=p.ab||(p.ab=[]);ab.push([lt,v.a,v.u||0]);if(ab.length>40)ab.shift();}}p.seen=netNow();p.gone=false;
+    if(!(v.pt>0))p.act=v.a>=0&&ACODES[v.a]?{k:ACODES[v.a],t:(v.u||0)*ACTDUR[ACODES[v.a]],dur:ACTDUR[ACODES[v.a]],remote:true}:null;if(!G.host)p.stun=v.st||0;p.poster=!!v.pz;if(p.poster&&G.host){p.stun=Math.max(p.stun,v.st||0);}};
   netOn(NET.db.ref(base+'/s'),'child_added',onS);netOn(NET.db.ref(base+'/s'),'child_changed',onS);
   if(du)duelInit(m,base);
-  else if(!G.host)netOn(NET.db.ref(base+'/gs'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();{const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}}G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
+  else if(!G.host)netOn(NET.db.ref(base+'/gs'),'value',s=>{const g=s.val();if(!g||!G)return;NET.g=g;NET.lastG=netNow();NET.gT=netNow();{const bs=NET.bs||(NET.bs={});bs.tp=1.5;if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;const lt=snapTime(bs,g.pt);snapPush(bs,g.x,g.y,g.z,0,lt);const ob=bs.ob||(bs.ob=[]);ob.push([lt,g.o||'']);if(ob.length>40)ob.shift();}}G.score=[g.a|0,g.b|0];G.clock=g.c;G.shot=g.k;G.ot=!!g.ot;if(G.phase!=='over'||g.p==='over')G.phase=g.p;
     if(g.bx)for(const p of G.ps)if(g.bx[p.sid])p.box=netBox(g.bx[p.sid]);});
   netOn(NET.db.ref(base+'/e'),'child_added',s=>{const e=s.val();if(!e||!G||e.s===NET.sid||(e.t||0)<joinT)return;netEvent(e);});}
 /* box scores and names come from another device: numbers and plain text only */
@@ -2139,14 +2142,23 @@ function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
   case'stun':if(e.w===NET.sid){G.me.stun=e.d;G.me.stunMax=e.d;G.me.act=null;if(e.pz){G.me.poster=true;if(e.f!=null)G.me.f=e.f;}}return;
   case'end':finish(e);return;}}
 function netTick(dt){if(!NET.mid||!G)return;NET.sendT-=dt;const now=netNow();
-  if(NET.sendT<=0){NET.sendT=Math.max(-.02,NET.sendT)+1/50;const pt=Math.round(performance.now());const me=G.me,a=me.act;NET.db.ref('lz/m/'+NET.mid+'/s/'+NET.sid).set({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt}).catch(()=>{});
+  if(NET.sendT<=0){NET.sendT=Math.max(-.02,NET.sendT)+1/50;const pt=Math.round(fNow());const me=G.me,a=me.act;NET.db.ref('lz/m/'+NET.mid+'/s/'+NET.sid).set({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt}).catch(()=>{});
     if(G.host){NET.gn++;const g={vx:+B.vx.toFixed(2),vy:+B.vy.toFixed(2),vz:+B.vz.toFixed(2),x:+B.x.toFixed(2),y:+B.y.toFixed(2),z:+B.z.toFixed(2),o:B.own?B.own.sid:'',p:G.phase,c:+G.clock.toFixed(1),k:+G.shot.toFixed(1),a:G.score[0],b:G.score[1],ot:G.ot?1:0,pt};
       if(G.duel){g.dn=G.duel.n;g.dr=G.C.rack;g.db=G.C.ball;g.dh=G.C.hits;}if(NET.gn%25===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}NET.db.ref('lz/m/'+NET.mid+'/gs').set(g).catch(()=>{});}}
   if(G.duel)return;/* duelTick watches for a missing player */
   if(G.host){for(const p of G.ps)if(p.ctrl==='net'){if(!p.seen)p.seen=now;if(now-p.seen>10000&&!p.gone){p.gone=true;p.M.R.visible=false;p.M.sh.visible=false;if(B.own===p)setOwner(null);note(p.name+L(' đã rời trận',' left the match'));}}}
   else if(G.phase!=='over'&&now-NET.lastG>9000&&!G.done){netLeave();G.done=true;screen(`<div class="sz-box" style="width:min(460px,100%);text-align:center"><div class="sz-h">${L('Mất kết nối với trận đấu','Lost connection to the match')}</div><div class="sz-row"><button class="sz-b" data-a="online">${L('Về sảnh','Lobby')}</button><button class="sz-b g" data-a="menu">Menu</button></div></div>`);}}
+/* a remote player's move (shot, dunk, crossover...) plays on the same delayed timeline as their position, advancing smoothly between updates */
+function netAct(p){const ab=p.ab;if(!ab||!ab.length)return;const rt=fNow()-(p.dl||0);let e=ab[0];for(let i=ab.length-1;i>=0;i--)if(ab[i][0]<=rt){e=ab[i];break;}
+  const k=e[1]>=0?ACODES[e[1]]:null;if(!k){if(p.act&&p.act.remote)p.act=null;return;}const dur=ACTDUR[k],t=Math.min(dur,e[2]*dur+Math.max(0,rt-e[0])/1000);
+  if(p.act&&p.act.remote&&p.act.k===k&&Math.abs(p.act.t-t)<.15)p.act.t=Math.max(p.act.t,t);else p.act={k,t,dur,remote:true};}
 /* clients that are not the host: ball comes from the host */
-function ballClient(dt){const g=NET.g,fl=NET.flight;
+function ballClient(dt){const g=NET.g,fl=NET.flight,bs=NET.bs;
+  /* the host's ball arrives 50 times a second: draw it on the same delayed timeline as the players (flights, rim rattles and bounces
+     included), so it never jumps between a predicted path and the real one. Only a ball in my own hands is drawn at once. */
+  if(g&&bs&&bs.lpt&&bs.ob&&bs.ob.length){const me=G.me,sn=snapAt(bs,35),rt=fNow()-(bs.dl||0);let od=bs.ob[0][1];for(let i=bs.ob.length-1;i>=0;i--)if(bs.ob[i][0]<=rt){od=bs.ob[i][1];break;}
+    const oid=g.o===me.sid?me.sid:(od===me.sid?'':od),o=oid?G.ps.find(p=>p.sid===oid):null;NET.flight=null;
+    if(o){B.own=o;B.st='hold';ballFollow(o,dt);return;}B.own=null;B.st='loose';if(sn){B.x=sn[1];B.y=Math.max(BR,sn[2]);B.z=sn[3];}return;}
   if(fl){if(fl.l0==null)fl.l0=SLOWLOST;fl.el=(netNow()-fl.t0)/1000-(SLOWLOST-fl.l0);const a=fl.a,u=fl.el/a[6];if(u<1){B.own=null;B.x=lerp(a[0],a[3],u);B.z=lerp(a[2],a[5],u);B.y=lerp(a[1],a[4],u)+4*a[7]*u*(1-u);return;}if(!g||!g.o||u>2.5)NET.flight=null;}
   if(!g)return;const o=g.o?G.ps.find(p=>p.sid===g.o):null;if(o&&!(fl&&fl.el<fl.a[6]+.3&&!fl.pass)){B.own=o;B.st='hold';ballFollow(o,dt);return;}
   if(o&&fl&&fl.pass){B.own=o;B.st='hold';ballFollow(o,dt);NET.flight=null;return;}
@@ -2274,7 +2286,7 @@ function duelInit(m,base){const D=G.duel;D.base=base;D.n=-1;D.res=[null,null];D.
   netOn(db.ref(base+'/x'),'value',s=>{D.x=s.val()||{};});
   for(const n of[0,1])netOn(db.ref(base+'/d/'+n),'value',s=>{const v=s.val();if(v&&G&&G.duel===D)duelResult(n,v);});
   netOn(db.ref(base+'/gs'),'value',s=>{const g=s.val();if(!g||!G||G.duel!==D||G.host||G.phase!=='live'||g.dn!==D.n)return;
-    NET.g=g;NET.gT=NET.lastG=netNow();const bs=NET.bs||(NET.bs={});if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;snapPush(bs,g.x,g.y,g.z,0,snapTime(bs,g.pt));}
+    NET.g=g;NET.gT=NET.lastG=netNow();if(!NET.bs||NET.bs.dn!==g.dn)NET.bs={dn:g.dn};const bs=NET.bs;bs.tp=1.5;if(g.pt>0&&g.pt!==bs.lpt){bs.lpt=g.pt;const lt=snapTime(bs,g.pt);snapPush(bs,g.x,g.y,g.z,0,lt);const ob=bs.ob||(bs.ob=[]);ob.push([lt,g.o||'']);if(ob.length>40)ob.shift();}
     const t=D.sh.team;G.score[t]=(t?g.b:g.a)|0;G.clock=+g.c||0;const C=G.C;C.hits=String(g.dh||'').slice(0,DNB);if(C.rack!==(g.dr|0)||C.ball!==(g.db|0)){C.rack=clamp(g.dr|0,0,4);C.ball=clamp(g.db|0,0,4);rackShow();}});
   /* the browser stops drawing a hidden tab: keep telling the shooter that the watcher is still there */
   D.hb=setInterval(()=>{if(document.hidden&&G&&G.duel===D&&!D.fin&&D.sh!==G.me&&G.phase==='live')db.ref(base+'/s/'+NET.sid+'/hb').set(netNow()).catch(()=>{});},2000);}
