@@ -7,7 +7,7 @@
 <title>Nexus</title>
 <script>/* phone and iPad get the app-style interface (touch.css, touch.js); computers keep the old one */
 if(matchMedia('(pointer:coarse)').matches||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))document.documentElement.classList.add('touch');</script>
-<link rel="stylesheet" href="touch.css?v=20261223t4">
+<link rel="stylesheet" href="touch.css?v=20261223t5">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2574,7 +2574,7 @@ renderChans=function(){const on=hubCloud()&&chatOK();const reqs=on?Object.values
 /* the people panel: everyone with a Nexus account, friend requests, pick people for a chat */
 let pplMode='people',pplPick=new Set(),pplQ='';
 function openPeople(mode){if(ND.mode!=='cloud'){toast('Cần kết nối máy chủ để nhắn riêng và tạo nhóm.');return;}if(!chatOK()){needSignIn('nhắn riêng và kết bạn');return;}
-  pplMode=mode;pplPick=new Set();pplQ='';$('#pplModal').hidden=false;$('#pplQ').value='';$('#pplGName').value='';renderPeople();setTimeout(()=>$('#pplQ').focus(),50);}
+  pplMode=mode;pplPick=new Set();pplQ='';$('#pplModal').hidden=false;$('#pplQ').value='';$('#pplGName').value='';renderPeople();if(!window.nexusTouch)setTimeout(()=>$('#pplQ').focus(),50);}
 function renderPeople(){const m=$('#pplModal');if(!m||m.hidden)return;const all=Object.entries(HUB.people).map(([uid,p])=>Object.assign({uid},p));
   const n=all.length;$('#pplCount').textContent=n;$('#pplCountW').textContent=n===1?'người đang dùng Nexus':'người đang dùng Nexus';
   $('#pplOnline').textContent=all.filter(p=>HUB.online.has(p.uid)).length+' đang online';
@@ -2582,13 +2582,27 @@ function renderPeople(){const m=$('#pplModal');if(!m||m.hidden)return;const all=
   $('#pplGroup').hidden=pplMode!=='group';$$('#pplModal [data-ptab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ptab===pplMode)));
   const q=pplQ.trim().toLowerCase();const rank=p=>p.uid===HUB.uid?0:friendState(p.uid)==='incoming'?1:friendState(p.uid)==='friend'?2:HUB.online.has(p.uid)?3:4;
   const list=all.filter(p=>!q||String(p.name||'').toLowerCase().includes(q)).sort((a,b)=>rank(a)-rank(b)||String(a.name).localeCompare(String(b.name)));
-  $('#pplList').innerHTML=list.length?list.map(p=>{const mine=p.uid===HUB.uid,st=mine?'me':friendState(p.uid),on=HUB.online.has(p.uid);
+  $('#pplList').innerHTML=list.length&&window.nexusTouch?pplTouch(list):list.length?list.map(p=>{const mine=p.uid===HUB.uid,st=mine?'me':friendState(p.uid),on=HUB.online.has(p.uid);
       let act='';if(!mine){if(pplMode==='group')act=`<label class="pick"><input type="checkbox" data-pick="${esc(p.uid)}" ${pplPick.has(p.uid)?'checked':''}><span>Chọn</span></label>`;
         else{act=(st==='none'?`<button class="btn btn-ghost btn-sm" data-fr="add" data-u="${esc(p.uid)}">Kết bạn</button>`:st==='sent'?`<button class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${esc(p.uid)}">Đã gửi · Huỷ</button>`:st==='incoming'?`<button class="btn btn-lime btn-sm" data-fr="accept" data-u="${esc(p.uid)}">Chấp nhận</button><button class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${esc(p.uid)}">Từ chối</button>`:`<span class="chip">Bạn bè</span><button class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${esc(p.uid)}" title="Huỷ kết bạn">✕</button>`)
           +`<button class="btn btn-lime btn-sm" data-dm="${esc(p.uid)}">${ic('send')}Nhắn tin</button>`;}}
       return `<div class="ppl-row"><span class="hub-mini big" data-pc="${esc(p.uid)}" style="cursor:pointer">${avHTML(p,p.name)}${on?'<i class="dot"></i>':''}</span><div class="ppl-nm" data-pc="${esc(p.uid)}" style="cursor:pointer"><b>${esc(p.name||'Ẩn danh')}</b>${p.guest?' <span class="guest-badge">Khách</span>':''}${mine?' <span class="chip chip-lime">Bạn</span>':''}<span class="muted small">${on?'Đang online':st==='friend'?'Bạn bè':st==='incoming'?'Muốn kết bạn với bạn':''}</span></div><div class="ppl-act">${act}</div></div>`;}).join('')
     :`<p class="muted" style="padding:20px;text-align:center">${n?'Không tìm thấy ai.':'Chưa có ai.'}</p>`;
   $('#pplMake').textContent=pplPick.size?`Tạo nhóm (${pplPick.size+1} người)`:'Chọn ít nhất 1 người';$('#pplMake').disabled=!pplPick.size;}
+/* phone and iPad: one line per person, grouped (requests, friends, everyone else); each tab shows only its own buttons */
+function pplTouch(list){const L=(v,e)=>window.NexusI18n&&window.NexusI18n.lang==='en'?e:v,G=[[L('Lời mời kết bạn','Friend requests'),[]],[L('Bạn bè','Friends'),[]],[L('Mọi người khác','Everyone else'),[]]];
+  for(const p of list){if(p.uid===HUB.uid)continue;const st=friendState(p.uid);G[st==='incoming'?0:st==='friend'?1:2][1].push([p,st]);}
+  const one=([p,st])=>{const u=esc(p.uid),on=HUB.online.has(p.uid),nm=esc(p.name||'Ẩn danh'),dm=`<button type="button" class="pt-i" data-dm="${u}" aria-label="${L('Nhắn tin cho','Message')} ${nm}">${ic('chat')}</button>`;
+    const sub=on?`<small class="on">${L('Đang online','Online now')}</small>`:st==='incoming'&&pplMode!=='people'?`<small>${L('Muốn kết bạn với bạn','Wants to be friends')}</small>`:'';
+    const who=`<span class="hub-mini big">${avHTML(p,p.name)}${on?'<i class="dot"></i>':''}</span><span class="pt-n"><span><b>${nm}</b>${p.guest?`<em>${L('Khách','Guest')}</em>`:''}</span>${sub}</span>`;
+    if(pplMode==='group')return `<label class="pt"><span class="pt-w">${who}</span><input type="checkbox" data-pick="${u}" ${pplPick.has(p.uid)?'checked':''}></label>`;
+    if(pplMode==='dm')return `<button type="button" class="pt" data-dm="${u}"><span class="pt-w">${who}</span><span class="pt-i">${ic('chat')}</span></button>`;
+    const act=st==='incoming'?`<button type="button" class="btn btn-lime btn-sm" data-fr="accept" data-u="${u}">${L('Đồng ý','Accept')}</button><button type="button" class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${u}">${L('Từ chối','Decline')}</button>`
+      :st==='friend'?dm+`<button type="button" class="pt-i pt-m" data-pmore="${u}" data-n="${nm}" aria-label="${L('Tuỳ chọn','Options')}">•••</button>`
+      :(st==='sent'?`<button type="button" class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${u}">${L('Huỷ lời mời','Cancel')}</button>`:`<button type="button" class="btn btn-ghost btn-sm pt-a" data-fr="add" data-u="${u}">${L('Kết bạn','Add')}</button>`)+dm;
+    return `<div class="pt"><span class="pt-w" data-pc="${u}">${who}</span>${act}</div>`;};
+  const out=G.filter(g=>g[1].length).map(g=>`<h4>${g[0]} <span class="num">${g[1].length}</span></h4>`+g[1].map(one).join('')).join('');
+  return out||`<p class="muted" style="padding:20px;text-align:center">${L('Không tìm thấy ai.','Nobody found.')}</p>`;}
 async function friendAct(kind,uid){const db=ND._db,FV=ND._FV,id=pairId(HUB.uid,uid),ref=db.collection('friends').doc(id);
   try{if(kind==='add'){await ref.set({users:[HUB.uid,uid].sort(),by:HUB.uid,status:'pending',at:FV.serverTimestamp()});toast('Đã gửi lời mời kết bạn');}
     else if(kind==='accept'){await ref.update({status:'ok'});toast('Đã thành bạn bè');}
@@ -2949,7 +2963,7 @@ Object.assign(window.NexusI18n.D,{'Gọi thoại':'Voice call','Gọi video':'Vi
 /* ===== one Nexus account everywhere: profile card (followers, following, videos), account editor, shared API for Loopy ===== */
 function friendToggle(uid){const st=friendState(uid);return friendAct(st==='none'?'add':st==='incoming'?'accept':'cancel',uid);}
 const friendLabel=uid=>({none:'Kết bạn',sent:'Đã gửi lời mời',incoming:'Chấp nhận kết bạn',friend:'Bạn bè ✓'})[friendState(uid)];
-window.NexusHub={leaveRoom:()=>{if(HUB.roomCur)openChannel('chung');},ready:()=>!!HUB.uid,dm:uid=>{location.hash='#commshub';setTimeout(()=>openDM(uid),150);},friendToggle,friendLabel,card:uid=>openCard(uid)};
+window.NexusHub={unfriend:uid=>friendAct('cancel',uid),leaveRoom:()=>{if(HUB.roomCur)openChannel('chung');},ready:()=>!!HUB.uid,dm:uid=>{location.hash='#commshub';setTimeout(()=>openDM(uid),150);},friendToggle,friendLabel,card:uid=>openCard(uid)};
 let pcUid=null;
 async function openCard(uid){if(!uid)return;pcUid=uid;$('#pcModal').hidden=false;$('#pplModal').hidden=true;renderCard({loading:true});
   let ud={},pf=HUB.people[uid]||null;if(hubCloud()){try{const [a,b]=await Promise.all([ND._db.collection('users').doc(uid).get(),pf?null:ND._db.collection('profiles').doc(uid).get()]);ud=a.exists?a.data():{};if(b&&b.exists)pf=b.data();}catch(_){}}
@@ -3887,6 +3901,6 @@ function show(j){shown=true;const d=document.createElement('div');d.className='u
 setTimeout(check,6000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});addEventListener('focus',check);
 window.NexusUpdate={check,get build(){return BUILD;}};})();
 </script>
-<script src="touch.js?v=20261223t4"></script>
+<script src="touch.js?v=20261223t5"></script>
 </body>
 </html>

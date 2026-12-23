@@ -150,6 +150,10 @@ const chat=window.nexusTouch={chatOpen(){if(!phone()||H.classList.contains('chat
 const cl=$('#chLeave'),cm=document.createElement('button');cm.type='button';cm.className='btn btn-ghost btn-sm ch-more';cm.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>';cl.after(cm);
 const more=()=>{cm.hidden=cl.hidden;};more();new MutationObserver(more).observe(cl,{attributes:true,attributeFilter:['hidden']});
 cm.addEventListener('click',()=>{let sure=false;sheet($('#chName').textContent,row('del',ui('x'),cl.textContent),()=>{const x=$('.ts .tr .x');if(!sure){sure=true;x.textContent=L('Bấm lần nữa để xác nhận','Tap again to confirm');return;}back();setTimeout(()=>{cl.dataset.sure='1';cl.click();},150);});});
+/* a friend's "..." in the people list */
+$('#pplList').addEventListener('click',e=>{const b=e.target.closest('[data-pmore]');if(!b)return;const u=b.dataset.pmore;let sure=false;
+  sheet(b.dataset.n,row('card',pi('user'),L('Xem trang cá nhân','View profile'))+row('un',ui('x'),L('Huỷ kết bạn','Remove friend')),k=>{
+    if(k==='card'){back();window.NexusHub.card(u);return;}if(!sure){sure=true;$('.ts [data-k=un] .x').textContent=L('Bấm lần nữa để huỷ kết bạn','Tap again to remove');return;}back();window.NexusHub.unfriend(u);});});
 $('#chans').addEventListener('click',e=>{if(e.target.closest('[data-ch]'))setTimeout(chat.chatOpen,0);});
 if(location.hash==='#commshub'&&$('#chName').textContent==='#courtdraft')chat.chatOpen();
 

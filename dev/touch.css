@@ -281,3 +281,27 @@ html.touch .compose .input{min-width:0}
 /* Altas in the top bar: logo with its small name beside it */
 html.touch .tt .t-al:not([hidden]){display:flex;align-items:center;gap:6px;width:auto;padding:0 6px 0 5px;border-radius:99px}
 .t-al b{font:700 14px var(--display);letter-spacing:-.01em;background:linear-gradient(90deg,#ff8fd8,#ad8dff 60%,#ffd36e);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* people panel (friends, new message, new group): one line per person */
+.ts{z-index:310}
+html.touch .ppl-box{display:flex;flex-direction:column;gap:12px;height:min(88dvh,900px);max-height:none;padding:16px 16px 0;overflow:hidden}
+html.touch .ppl-box>*{flex:none}html.touch .ppl-box>.ppl-list{flex:1;min-height:0}
+html.touch .ppl-hd{align-items:center}html.touch .ppl-hd>div{min-width:0}
+html.touch .ppl-total{font-size:13px;color:var(--mfg);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.touch .ppl-total b{font:700 13px var(--body);color:var(--fg)}
+html.touch #pplClose{width:40px;height:40px;padding:0;border-radius:50%;flex:none;font-size:0}html.touch #pplClose::before{content:"×";font:400 27px/1 var(--body)}
+html.touch .ppl-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%}html.touch .ppl-tabs button{padding:0 4px;white-space:nowrap}
+html.touch .ppl-list{display:block;margin:0 -6px;padding:0 6px calc(20px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+.ppl-list h4{margin:0;padding:12px 4px 4px;font:700 13px var(--body);color:var(--mfg)}.ppl-list h4:first-child{padding-top:2px}.ppl-list h4 .num{opacity:.7;font-weight:600}
+.pt{display:flex;align-items:center;gap:8px;width:100%;min-height:62px;padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.pt-w{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.pt-n{display:grid;gap:1px;min-width:0}.pt-n>span{display:flex;align-items:center;gap:7px;min-width:0}
+.pt-n b{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-n em{flex:none;font:600 11px/18px var(--body);padding:0 7px;border-radius:99px;background:var(--pro-soft);color:var(--pro)}
+.pt-n small{font-size:12.5px;color:var(--mfg)}.pt-n small.on{color:#4ade80}
+.pt-i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--lime-soft);color:var(--lime)}
+html.touch .pt-i svg.i{width:20px;height:20px}
+.pt-m{background:none;color:var(--mfg);font-size:11px;letter-spacing:1px;width:34px}
+html.touch .pt .btn{padding:0 13px;border-radius:99px;flex:none}
+.pt input[type=checkbox]{width:24px;height:24px;margin:0 8px;accent-color:var(--lime);flex:none}
+html.touch .ppl-tabs{display:flex}html.touch .ppl-tabs button{flex:1 1 auto;padding:0 3px;font-size:clamp(12px,3.5vw,14px)}
+html.touch .ppl-group{flex-wrap:wrap}html.touch .ppl-group .input{flex:1 1 170px;min-width:0}html.touch .ppl-group .btn{height:46px;flex:0 1 auto}
