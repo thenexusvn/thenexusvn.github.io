@@ -389,7 +389,7 @@ function open(cid,side){
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>cur&&cur.inp.focus(),50);
 }
 function grow(){const t=cur.inp;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px';}
-function save(){if(!cur)return;const d={prog:cur.data.prog,voice:cur.data.voice,clang:cur.data.clang,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,hide:m.hide?1:undefined,lim:m.lim?1:undefined,files:m.files,att:m.att,ctx:m.ctx,raw:m.raw,hz:m.hz,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);chatTouch(cur.cid,d);}
+function save(){if(!cur)return;const d={on:cur.data.on,prog:cur.data.prog,voice:cur.data.voice,clang:cur.data.clang,msgs:cur.data.msgs.slice(-60).map(m=>({r:m.r,t:m.t,img:m.img?1:0,src:m.src,hide:m.hide?1:undefined,lim:m.lim?1:undefined,files:m.files,att:m.att,ctx:m.ctx,raw:m.raw,hz:m.hz,media:m.media&&m.media.map(x=>({k:x.k,p:x.p,src:x.src||null,err:x.src?null:(x.err||(x.k==='vid'?T('Video đã hết hạn','The video has expired'):T('Ảnh đã hết hạn','The image has expired')))}))}))};store.set(cur.id,d);chatTouch(cur.cid,d);}
 /* ---------- attachments: pictures and files, read on this device ---------- */
 const SEE={w:null,state:'off',pct:0,id:0,wait:{}};
 function seeStart(){if(SEE.w)return;SEE.state='loading';SEE.w=new Worker(new URL('vault-see-worker.js?v=1',SCRIPT_SRC||location.href),{type:'module'});
@@ -433,14 +433,15 @@ function chatList(){let l=store.get('chats');if(Array.isArray(l))return l;l=[];c
 function chatTitle(d){const u=(d.msgs||[]).find(m=>m.r==='u'&&!m.hide&&m.t);return u?u.t.replace(/\s+/g,' ').slice(0,48):T('Cuộc trò chuyện mới','New chat');}
 function chatTouch(id,d){if(!id)return;const l=chatList();let e=l.find(x=>x.id===id);const real=(d.msgs||[]).some(m=>!m.hide);
   if(!e){if(!real)return;e={id};l.unshift(e);}e.t=chatTitle(d);e.at=Date.now();l.sort((a,b)=>b.at-a.at);store.set('chats',l.slice(0,40));
-  l.slice(40).forEach(x=>{try{localStorage.removeItem('nexus-ai-chat-'+x.id);}catch(_){}});if(cur&&cur.side)drawSide();}
+  l.slice(40).forEach(x=>{try{localStorage.removeItem('nexus-ai-chat-'+x.id);}catch(_){}});if(cur&&cur.side)drawSide();synSoon();}
 function newChatId(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
-function chatDel(id){const l=chatList().filter(x=>x.id!==id);store.set('chats',l);try{localStorage.removeItem('nexus-ai-chat-'+id);}catch(_){}
+function chatDel(id){if(synUid()){const S=synState(synUid());if(!S.del.includes(id))S.del.push(id);synRaw('sync',S);synSoon();}const l=chatList().filter(x=>x.id!==id);store.set('chats',l);try{localStorage.removeItem('nexus-ai-chat-'+id);}catch(_){}
   if(cur&&cur.cid===id){const keep=cur.side;open(l[0]?l[0].id:null,keep);}else drawSide();toast(T('Đã xoá cuộc trò chuyện','Chat deleted'));}
 function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return T('vừa xong','just now');if(m<60)return m+T(' phút',' min');const h=Math.round(m/60);if(h<24)return h+T(' giờ',' h');const d=Math.round(h/24);return d+T(' ngày',' d');}
 function drawSide(){if(!cur)return;const box=cur.el.querySelector('[data-r=side]');if(!box)return;const l=chatList();
   box.innerHTML=`<div class="vai-side-h"><b>${T('Các cuộc trò chuyện','Chats')}</b><button type="button" class="vai-side-new" data-a="snew">＋ ${T('Mới','New')}</button></div>
   <div class="vai-side-l">${l.length?l.map(x=>`<div class="vai-side-i${x.id===cur.cid?' on':''}" data-id="${esc(x.id)}"><button type="button" class="go"><span class="t">${esc(x.t)}</span><span class="a">${ago(x.at)}</span></button><button type="button" class="del" data-del="${esc(x.id)}" title="${T('Xoá','Delete')}" aria-label="${T('Xoá','Delete')}">🗑</button></div>`).join(''):`<p class="muted small" style="padding:8px">${T('Chưa có cuộc trò chuyện nào.','No chats yet.')}</p>`}</div>`;
+  synBar(box);
   box.querySelector('[data-a=snew]').onclick=()=>open(null,false);
   box.querySelectorAll('.vai-side-i').forEach(it=>{it.querySelector('.go').onclick=()=>{if(it.dataset.id!==cur.cid)open(it.dataset.id,false);else toggleSide(false);};
     it.querySelector('.del').onclick=e=>{e.stopPropagation();chatDel(it.dataset.id);};});}
@@ -733,7 +734,7 @@ function cloudFail(e){const st=e&&e.status;const w=st===429?cloudWait(e):st===20
 /* small brains sometimes get stuck repeating one line ("Đáp án: 8" forever): spot it, stop, keep one copy */
 function loopy(t){const L=t.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length<4)return false;const a=L[L.length-2];return a.length>2&&L[L.length-3]===a&&L[L.length-4]===a;}
 function unloop(t){const L=t.split('\n');const keep=[];let last='';for(const x of L){const y=x.trim();if(y){if(y===last)break;last=y;}keep.push(x);}return keep.join('\n').replace(/\s+$/,'');}
-async function ask(onText,voice,onStatus){
+async function ask(onText,voice,onStatus){synMark();
   const useCloud=cloudOn();CLOUD.used=useCloud;
   {const b=cur&&cur.el&&cur.el.querySelector('[data-a=brain]');if(b)b.textContent=brainLabel();}
   if(!useCloud&&!(await startEngine()))throw new Error('nogpu');
@@ -1106,12 +1107,61 @@ async function startCall(){
 function endCall(){if(!call)return;const c=call;clearTimeout(V.idleT);V.idleT=setTimeout(vFree,90000);if(c.barge){c.barge.off=true;try{c.barge.r.abort();}catch(_){}}call=null;c.offV&&c.offV();clearTimeout(c.tm);if(c.pt){clearInterval(c.pt.iv);try{c.pt.st&&c.pt.st.getTracks().forEach(t=>t.stop());c.pt.ac&&c.pt.ac.close();}catch(_){}}if(c.q)c.q.stop=true;stopSpeak();try{c.rec&&c.rec.abort();}catch(_){}c.ov.remove();if(cur)cur.busy=false;}
 function stopAll(){endCall();stopSpeak();if(cur){cur.abort=true;cur=null;}}
 
+/* ---------- chats follow the account (23 Dec 2026) ----------
+   Signed-in people: each chat is one private document aichats/{uid}/c/{chat id} = {t: last change, d: the chat as JSON, '' = deleted, at: server time}.
+   localStorage 'nexus-ai-sync' = {uid, cur: server time read so far, h: {chat id: t the account has}, del: [deleted here, not sent yet]}.
+   The newest version of a chat wins. Guests and rules not published yet: chats stay on this device as before.
+   Altas 1.0 promises that messages never leave the device, so only chats held with an online version are sent (d.on = 1, set by synMark).
+   Chats from before this change and 1.0 chats stay here until the person presses the button in the chat list (synAll). */
+const SYN={off:false,busy:null,again:false,tm:null,at:0,uid:null};
+const synUid=()=>{const D=window.NexusData,u=D&&D.user;return D&&D.mode==='cloud'&&D._db&&u&&!u.anon&&!u.local?u.uid:null;};
+const synState=uid=>{const s=store.get('sync');return s&&s.uid===uid?s:{uid,cur:0,h:{},del:[]};};
+const synRaw=(k,v)=>{try{v==null?localStorage.removeItem('nexus-ai-'+k):localStorage.setItem('nexus-ai-'+k,JSON.stringify(v));return true;}catch(_){return false;}};
+const synBytes=s=>new Blob([s]).size;
+/* a document holds at most 1 MB: when a chat is bigger, its oldest drawn pictures stay on the device that drew them */
+function synPack(d){let s=JSON.stringify(d);if(synBytes(s)<600000)return s;d=JSON.parse(s);
+  for(const m of d.msgs||[]){for(const x of m.media||[])if(x.src&&/^data:/.test(x.src)){x.src=null;x.err=T('Ảnh này nằm trên thiết bị đã vẽ nó','This picture is on the device that drew it');s=JSON.stringify(d);if(synBytes(s)<600000)return s;}
+    if(m.files){m.files=m.files.map(f=>f&&f.thumb?Object.assign({},f,{thumb:null}):f);s=JSON.stringify(d);if(synBytes(s)<600000)return s;}}
+  while(d.msgs&&d.msgs.length>2&&synBytes(s)>=600000){d.msgs.shift();s=JSON.stringify(d);}return synBytes(s)<600000?s:null;}
+function synKeepPics(d,old){if(!old||!old.msgs)return d;const P={};for(const m of old.msgs)for(const x of m.media||[])if(x.src)P[x.p]=x.src;for(const m of d.msgs||[])for(const x of m.media||[])if(!x.src&&P[x.p]){x.src=P[x.p];x.err=null;}return d;}
+/* called at the start of every answer */
+function synMark(){if(!cur)return;const d=cur.data;if(!cloudOn())d.on=0;else if(d.on==null&&(d.msgs||[]).length<=2)d.on=1;}
+const synLeft=()=>synUid()&&!SYN.off?chatList().filter(e=>{const d=store.get('chat-'+e.id);return d&&!d.on;}):[];
+function synAll(){for(const e of synLeft()){const d=store.get('chat-'+e.id);d.on=1;synRaw('chat-'+e.id,d);if(cur&&cur.cid===e.id)cur.data.on=1;}synNow().then(()=>{toast(SYN.off?T('Chưa lưu được. Thử lại sau nhé.','Could not save them. Try again later.'):T('Đã lưu vào tài khoản. Mở trên máy khác là có.','Saved to your account. They will be on your other devices.'));if(cur&&cur.side)drawSide();});}
+function synBar(box){const n=synLeft().length;if(!n)return;const b=h(`<div style="padding:10px 12px;margin:8px;border:1px solid rgba(127,127,127,.35);border-radius:12px;font-size:13px;line-height:1.4"><div>${T(n+' cuộc trò chuyện chỉ nằm trên máy này.',n+(n===1?' chat is':' chats are')+' only on this device.')}</div><button type="button" class="btn btn-lime btn-sm" style="margin-top:8px">☁ ${T('Lưu vào tài khoản','Save to my account')}</button></div>`);
+  b.querySelector('button').onclick=e=>{e.currentTarget.disabled=true;synAll();};box.querySelector('.vai-side-h').after(b);}
+async function synRun(uid){const D=window.NexusData,col=D._db.collection('aichats').doc(uid).collection('c');let S=synState(uid),touched=false,openNew=false;
+  for(let n=0;n<20;n++){const q=await col.orderBy('at').where('at','>',new Date(S.cur)).limit(50).get();if(synUid()!==uid)return;S=synState(uid);
+    for(const x of q.docs){const r=x.data(),id=x.id,at=r.at&&r.at.toMillis?r.at.toMillis():+r.at||0;S.cur=Math.max(S.cur,at);
+      if(S.del.includes(id)||S.h[id]===r.t)continue;const l=chatList(),e=l.find(y=>y.id===id);
+      if(e&&e.at>=r.t){S.h[id]=r.t;continue;}
+      if(!r.d){if(e){synRaw('chats',l.filter(y=>y.id!==id));synRaw('chat-'+id,null);touched=true;if(cur&&cur.cid===id)openNew=true;}}
+      else{let d=null;try{d=JSON.parse(r.d);}catch(_){}if(!d||!Array.isArray(d.msgs))continue;d=synKeepPics(d,store.get('chat-'+id));if(!synRaw('chat-'+id,d))continue;/* storage full: leave it on the account */
+        const k=l.filter(y=>y.id!==id);k.push({id,t:chatTitle(d),at:r.t});k.sort((a,b)=>b.at-a.at);k.slice(40).forEach(y=>synRaw('chat-'+y.id,null));synRaw('chats',k.slice(0,40));touched=true;if(cur&&cur.cid===id)openNew=true;}
+      S.h[id]=r.t;}
+    synRaw('sync',S);if(q.docs.length<50)break;}
+  const send=async(id,t,d)=>{await col.doc(id).set({t,d,at:D._FV.serverTimestamp()});if(synUid()!==uid)throw new Error('account changed');S=synState(uid);S.h[id]=t;if(!d){S.del=S.del.filter(x=>x!==id);delete S.h[id];}synRaw('sync',S);};
+  try{for(const id of S.del.slice())await send(id,Date.now(),'');
+    for(const e of chatList()){if(S.h[e.id]===e.at)continue;const d=store.get('chat-'+e.id);if(!d||!d.msgs||!d.on)continue;const s=synPack(d);if(s)await send(e.id,e.at,s);if(synUid()!==uid)return;}}
+  finally{if(touched)synShow(openNew);}}
+function synShow(openNew){if(!cur)return;if(openNew&&!cur.busy&&!call&&!cur.inp.value&&!cur.files.length){const id=cur.cid,side=cur.side;open(store.get('chat-'+id)?id:null,side);}else if(cur.side)drawSide();}
+function synNow(){const uid=synUid();if(!uid||SYN.off)return Promise.resolve();if(SYN.busy){SYN.again=true;return SYN.busy;}clearTimeout(SYN.tm);SYN.at=Date.now();
+  return SYN.busy=synRun(uid).catch(e=>{if(e&&e.code==='permission-denied')SYN.off=true;console.warn('chat sync',e);}).then(()=>{SYN.busy=null;if(SYN.again){SYN.again=false;synSoon();}});}
+function synSoon(){if(!synUid()||SYN.off)return;clearTimeout(SYN.tm);SYN.tm=setTimeout(()=>{if(cur&&cur.busy)synSoon();else synNow();},2500);}
+function synBack(){if(Date.now()-SYN.at>15000)synNow();}
+if(window.NexusData&&window.NexusData.on){
+  window.NexusData.on('user',()=>{const u=synUid();if(u!==SYN.uid){SYN.uid=u;SYN.off=false;if(u)setTimeout(synNow,1200);}});if(synUid()){SYN.uid=synUid();setTimeout(synNow,1200);}
+  /* signing out removes the chats that are safely on the account, like the games */
+  window.NexusData.on('sync',e=>{if(!e.signedOut)return;const S=store.get('sync');if(!S)return;const l=chatList(),gone=l.filter(x=>S.h[x.id]===x.at).map(x=>x.id);if(gone.length&&cur)home();
+    synRaw('chats',l.filter(x=>!gone.includes(x.id)));gone.forEach(id=>synRaw('chat-'+id,null));if(gone.includes(store.get('chat-cur')))synRaw('chat-cur',null);synRaw('sync',null);});
+  addEventListener('focus',synBack);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SYN.tm&&!(cur&&cur.busy))synNow();}else synBack();});}
+
 /* ---------- boot ---------- */
 function autoStart(){if(CLOUD_URL&&!autoStart.waited){autoStart.waited=1;return setTimeout(autoStart,3000);}if(cloudOn()||!store.get('on')||E.state!=='off')return;gpuInfo().then(g=>{if(!g.ok)return;isCached(tierOf()).then(c=>{if(c&&E.state==='off')startEngine().catch(()=>{});});});}
 
 window.addEventListener('nexus-lang',()=>{if(cur){open(cur.cid,cur.side);}else home();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,_dbg:{get cur(){return cur;},CLOUD,vParts,vSay,vTrim,get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
+window.NexusVaultAI={home,open,syncNow:synNow,_dbg:{get cur(){return cur;},CLOUD,vParts,vSay,vTrim,get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
 home();
 autoStart();
 })();

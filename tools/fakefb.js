@@ -19,7 +19,7 @@ function coll(path){let ob=null;const q={orderBy(f,dir){ob=[f,dir];return q;},li
 let cur=null;const al=[];const fire=()=>al.forEach(f=>f(cur));
 const auth={get currentUser(){return cur;},onAuthStateChanged(f){al.push(f);setTimeout(()=>f(cur),0);},
   async signInAnonymously(){cur={uid:'anon'+Math.random().toString(36).slice(2,6),isAnonymous:true,async linkWithPopup(p){return auth.signInWithPopup(p);},async getIdToken(){return 't';}};fire();},
-  async signInWithPopup(p){window.__lastProvider=p;cur={uid:'G1',isAnonymous:false,displayName:'Minh Khoa',email:'mk@gmail.com'};fire();return{user:cur};},
+  async signInWithPopup(p){window.__lastProvider=p;{const id=window.__FBuid||'G1';cur={uid:id,isAnonymous:false,displayName:'Minh Khoa',email:id+'@gmail.com'};};fire();return{user:cur};},
   async signInWithRedirect(){},async signOut(){cur=null;fire();},
   async signInWithEmailAndPassword(){},async createUserWithEmailAndPassword(){}};
 function GoogleAuthProvider(){this.params=null;}GoogleAuthProvider.prototype.setCustomParameters=function(p){this.params=p;};
