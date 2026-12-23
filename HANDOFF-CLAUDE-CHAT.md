@@ -1396,3 +1396,4 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Sign-out removes chats that are on the account from the device. Privacy policy text updated (vi + en).
 - **Needs `firestore.rules` with `/aichats`** published by the owner; until then chats stay on the device.
 - Test with several accounts: `node tools/test_accounts.js dev`.
+- `?v=20261223sy3`: `synBar` always shows a status box in the chat list (signed out, server refused = rules not published, only on this device, saving, saved, network error) with a retry button (`SYN.off`, `SYN.err`).

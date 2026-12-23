@@ -26,7 +26,7 @@ for(const uid of['admin','U2','U3']){
   await mac.evaluate(()=>{location.hash='#vault';NexusVaultAI.open(undefined,true);});await mac.waitForTimeout(200);
   if(process.argv[3]&&uid==='admin')await mac.screenshot({path:process.argv[3]});
   await mac.click('.vai-side button:has-text("☁")');await mac.waitForTimeout(400);s=await db(mac);
-  check(uid+': button saves the rest',Object.keys(s).filter(k=>k.startsWith('aichats/'+uid)).length===3&&!(await mac.$('.vai-side button:has-text("☁")')));
+  check(uid+': button saves the rest',Object.keys(s).filter(k=>k.startsWith('aichats/'+uid)).length===3&&(await mac.innerText('.vai-syn')).startsWith('✓'),await mac.innerText('.vai-syn'));
   const ph=await device(s,{});await login(ph,uid);
   check(uid+': phone gets every chat and game',await chats(ph)===[uid+'loc',uid+'new',uid+'old'].sort().join()&&await ph.evaluate(()=>JSON.parse(localStorage.getItem('slamzone-save')).dia===900),await chats(ph));
   // go on with a chat on the phone, delete another
@@ -39,6 +39,7 @@ for(const uid of['admin','U2','U3']){
   await login(mac,'other'+uid);check(uid+': the next person sees none of it',await chats(mac)===''&&await mac.evaluate(()=>!localStorage.getItem('slamzone-save')));
   check(uid+': no page errors',!mac.errs.length&&!ph.errs.length,mac.errs.concat(ph.errs));store=await db(ph);await mac.context().close();await ph.context().close();}
 // rules not published
-const d=await device({},Object.assign(seed([['a','x',5,1]])));await d.evaluate(()=>{window.__FBdeny=p=>p.startsWith('aichats/');});await login(d,'U9');await d.evaluate(()=>NexusData.signOut());await d.waitForTimeout(200);
+const d=await device({},Object.assign(seed([['a','x',5,1]])));await d.evaluate(()=>{window.__FBdeny=p=>p.startsWith('aichats/');});await login(d,'U9');await d.evaluate(()=>{location.hash='#vault';NexusVaultAI.open(undefined,true);});await d.waitForTimeout(200);check('rules not published: the list says so',(await d.innerText('.vai-syn')).includes('Máy chủ chưa cho lưu'));
+await d.evaluate(()=>{window.__FBdeny=null;});await d.click('.vai-syn button');await d.waitForTimeout(300);check('try again works once published',(await d.innerText('.vai-syn')).startsWith('✓'),await d.innerText('.vai-syn'));await d.evaluate(()=>{window.__FBdeny=p=>p.startsWith('aichats/');const l=JSON.parse(localStorage.getItem('nexus-ai-chats'));l[0].at++;localStorage.setItem('nexus-ai-chats',JSON.stringify(l));});await d.evaluate(()=>NexusData.signOut());await d.waitForTimeout(200);
 check('rules not published: chats stay on the device',await chats(d)==='a',await chats(d));
 console.log(ok?'ALL PASS':'SOME FAILED');await br.close();process.exit(ok?0:1);})();

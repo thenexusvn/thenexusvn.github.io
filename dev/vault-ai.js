@@ -1128,8 +1128,18 @@ function synKeepPics(d,old){if(!old||!old.msgs)return d;const P={};for(const m o
 function synMark(){if(!cur)return;const d=cur.data;if(!cloudOn())d.on=0;else if(d.on==null&&(d.msgs||[]).length<=2)d.on=1;}
 const synLeft=()=>synUid()&&!SYN.off?chatList().filter(e=>{const d=store.get('chat-'+e.id);return d&&!d.on;}):[];
 function synAll(){for(const e of synLeft()){const d=store.get('chat-'+e.id);d.on=1;synRaw('chat-'+e.id,d);if(cur&&cur.cid===e.id)cur.data.on=1;}synNow().then(()=>{toast(SYN.off?T('Chưa lưu được. Thử lại sau nhé.','Could not save them. Try again later.'):T('Đã lưu vào tài khoản. Mở trên máy khác là có.','Saved to your account. They will be on your other devices.'));if(cur&&cur.side)drawSide();});}
-function synBar(box){const n=synLeft().length;if(!n)return;const b=h(`<div style="padding:10px 12px;margin:8px;border:1px solid rgba(127,127,127,.35);border-radius:12px;font-size:13px;line-height:1.4"><div>${T(n+' cuộc trò chuyện chỉ nằm trên máy này.',n+(n===1?' chat is':' chats are')+' only on this device.')}</div><button type="button" class="btn btn-lime btn-sm" style="margin-top:8px">☁ ${T('Lưu vào tài khoản','Save to my account')}</button></div>`);
-  b.querySelector('button').onclick=e=>{e.currentTarget.disabled=true;synAll();};box.querySelector('.vai-side-h').after(b);}
+/* one box on top of the chat list that always says where the chats are */
+function synBar(box){const l=chatList();if(!l.length)return;const uid=synUid(),n=synLeft().length;let txt,btn='';
+  if(!uid)txt=T('Đăng nhập để mở các cuộc trò chuyện này trên máy khác.','Sign in to open these chats on your other devices.');
+  else if(SYN.off){txt='⚠️ '+T('Máy chủ chưa cho lưu cuộc trò chuyện. Chúng vẫn nằm an toàn trên máy này.','The server does not accept chats yet. They are still safe on this device.');btn=T('Thử lại','Try again');}
+  else if(n){txt=T(n+' cuộc trò chuyện chỉ nằm trên máy này.',n+(n===1?' chat is':' chats are')+' only on this device.');btn='☁ '+T('Lưu vào tài khoản','Save to my account');}
+  else{const S=synState(uid);if(l.every(e=>S.h[e.id]===e.at))txt='✓ '+T('Đã lưu vào tài khoản. Mở trên máy khác là có.','Saved to your account. They are on your other devices too.');
+    else if(SYN.err){txt='⚠️ '+T('Chưa lưu được lên tài khoản. Kiểm tra mạng rồi thử lại.','Could not save to your account. Check your connection and try again.');btn=T('Thử lại','Try again');}
+    else txt='☁ '+T('Đang lưu vào tài khoản...','Saving to your account...');}
+  const b=h(`<div class="vai-syn" style="padding:10px 12px;margin:8px;border:1px solid rgba(127,127,127,.35);border-radius:12px;font-size:13px;line-height:1.4"><div>${txt}</div>${btn?`<button type="button" class="btn btn-lime btn-sm" style="margin-top:8px">${btn}</button>`:''}</div>`);
+  if(btn)b.querySelector('button').onclick=e=>{e.currentTarget.disabled=true;if(SYN.off||SYN.err){SYN.off=false;SYN.err=false;synNow().then(synDraw);}else synAll();};
+  box.querySelector('.vai-side-h').after(b);}
+const synDraw=()=>{if(cur&&cur.side)drawSide();};
 async function synRun(uid){const D=window.NexusData,col=D._db.collection('aichats').doc(uid).collection('c');let S=synState(uid),touched=false,openNew=false;
   for(let n=0;n<20;n++){const q=await col.orderBy('at').where('at','>',new Date(S.cur)).limit(50).get();if(synUid()!==uid)return;S=synState(uid);
     for(const x of q.docs){const r=x.data(),id=x.id,at=r.at&&r.at.toMillis?r.at.toMillis():+r.at||0;S.cur=Math.max(S.cur,at);
@@ -1146,7 +1156,7 @@ async function synRun(uid){const D=window.NexusData,col=D._db.collection('aichat
   finally{if(touched)synShow(openNew);}}
 function synShow(openNew){if(!cur)return;if(openNew&&!cur.busy&&!call&&!cur.inp.value&&!cur.files.length){const id=cur.cid,side=cur.side;open(store.get('chat-'+id)?id:null,side);}else if(cur.side)drawSide();}
 function synNow(){const uid=synUid();if(!uid||SYN.off)return Promise.resolve();if(SYN.busy){SYN.again=true;return SYN.busy;}clearTimeout(SYN.tm);SYN.at=Date.now();
-  return SYN.busy=synRun(uid).catch(e=>{if(e&&e.code==='permission-denied')SYN.off=true;console.warn('chat sync',e);}).then(()=>{SYN.busy=null;if(SYN.again){SYN.again=false;synSoon();}});}
+  SYN.err=false;return SYN.busy=synRun(uid).catch(e=>{if(e&&e.code==='permission-denied')SYN.off=true;else SYN.err=true;console.warn('chat sync',e);}).then(()=>{SYN.busy=null;synDraw();if(SYN.again){SYN.again=false;synSoon();}});}
 function synSoon(){if(!synUid()||SYN.off)return;clearTimeout(SYN.tm);SYN.tm=setTimeout(()=>{if(cur&&cur.busy)synSoon();else synNow();},2500);}
 function synBack(){if(Date.now()-SYN.at>15000)synNow();}
 if(window.NexusData&&window.NexusData.on){
