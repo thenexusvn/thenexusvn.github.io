@@ -1442,3 +1442,13 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - index.html: `CH` has `{id:'courtdraft',ball:1}`; `chLabel(c)` draws the `i-trophy` ball and "#courtdraft"; messages live in `channels/courtdraft` (existing Firestore rule covers it).
 - The channel has two tabs, `#cdTabs` (`cdTab` 'chat' / 'match', `cdSync()` called at the end of `renderChat`). The match list and form (`#matches`, `#newMatch`, same ids and data) moved into `#cdPane`.
 - Old `#courtdraft` links still work: `route()` opens the channel and changes the address to `#commshub`.
+
+## 2026-12-23: App-style interface on phones and iPads (`touch.css` + `touch.js`, `?v=20261223t2`)
+- Owner asked for a TikTok / Facebook / Instagram style interface on every touch screen; computers keep the old layout. A script in `<head>` puts `touch` on `<html>` when the main pointer is coarse (or iPadOS). All CSS is under `html.touch`; touch.js returns at once without it.
+- Bottom tabs (`TABS`): Home, Loopy, Game, Music, Chat, Me. Top bar changes per area (`sync()`): menu, title, "+" (`create()` sheet), search (`search()`), Altas. `<html>` also gets `v-<view>`.
+- New view `#me` (`#meRoot`, `me()`), touch only; on a computer `#me` shows home. Home gets `.th` (shortcuts, ask Altas, game cards); the hero and area cards are hidden and the `.stats` node moves into `.th`.
+- `open(name,close)` / `back()`: every layer (menu, sheet, search, player, conversation) adds a history entry, so the phone's Back closes it. Use `go(hash,then)` to leave a layer.
+- Music: list first, full-screen player (`np-open`), small player `.mini` above the tabs (`song()` mirrors `#npTitle` and `#playBtn`). Under 1000 px only.
+- Chat under 700 px: list, then conversation (`chat-open`). index.html calls `window.nexusTouch.chatOpen/chatClose` from `openRoom`, `leaveRoom` and the `#courtdraft` route; `NexusHub.leaveRoom` stops a closed room from being marked read.
+- `#ltTabs` is moved into the top bar on touch. `kb` class hides the tabs while typing.
+- After changing touch.css or touch.js: copy both to `dev/` and bump their `?v=` in both index files.

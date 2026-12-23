@@ -11,6 +11,7 @@ Short map of the code, so a new chat does not have to read the 870 KB `city.js`.
   - Game launchers: `ensure()` loads `city.js?v=…`.
 - **`city.js`**: Nexus City. One IIFE, `window.NexusCity2={create}`. Everything lives inside `create(opts)`.
 - **`lastzone.js`**: Last Zone battle royale, `window.LastZone`. **`moba.js`**: Nexus Legends 5v5.
+- **`touch.css` + `touch.js`**: the phone and iPad interface (bottom tabs, Me page, search). Only active when `<html>` has class `touch`.
 - **`tools/bump.py "vi" "en"`**: writes a new build id plus `version.json`, which shows the "There's an update" card. Tests live in `tools/test_*.py`.
 - **`firebase-config.js`**: `NEXUS_FIREBASE_CONFIG` and `NEXUS_ADMIN_EMAILS`. Keep the admin list in sync with `isAdmin()` in `firestore.rules`.
 

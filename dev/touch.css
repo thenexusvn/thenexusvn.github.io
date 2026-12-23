@@ -23,7 +23,7 @@ html.touch .app>*{grid-column:1}
 html.touch .main{grid-row:2;-webkit-overflow-scrolling:touch}
 html.touch .wrap{padding:14px 14px 28px;gap:16px}
 html.touch .view:not([hidden]){animation:ttIn .2s ease-out}
-@keyframes ttIn{from{opacity:.25}}
+@keyframes ttIn{from{opacity:.6}}
 html.touch .topbar>.tt{display:flex;align-items:center;flex:none}
 html.touch .topbar>.tt[hidden]{display:none}
 .tt button,.tt a{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--fg)}
