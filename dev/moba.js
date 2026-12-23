@@ -69,7 +69,7 @@ const ITEMS=[
 const IMAP={};ITEMS.forEach(i=>IMAP[i.id]=i);
 const BUILD={fighter:['boots','sword','blood','gem','aegis','axe'],tank:['boots','gem','mail','aegis','frost','cloak'],assassin:['boots','sword','blood','axe','gale','mail'],
   mage:['boots','rod','void','hat','halo','cloak'],marksman:['boots','glove','gale','blood','axe','mail'],support:['boots','gem','halo','frost','aegis','cloak']};
-const BOTNAMES=['Bóng Ma','SấmSét99','Mèo Lười','ThầnGió','Rồng Nhỏ','KiếmKhách','Hoa Đào','Sói Bạc','Tia Chớp','Bánh Bao','Cú Đêm','Lửa Hồng','Mây Trắng','BeoĐen','Gấu Trúc','Sao Băng','Huyền Thoại','Ninja Rùa','Bé Bự','ZeroBug'];
+const BOTNAMES=[L('Bóng Ma','Phantom'),L('SấmSét99','Thunder99'),L('Mèo Lười','Lazy Cat'),L('ThầnGió','WindGod'),L('Rồng Nhỏ','Little Dragon'),L('KiếmKhách','Swordsman'),L('Hoa Đào','Peach Blossom'),L('Sói Bạc','Silver Wolf'),L('Tia Chớp','Lightning'),L('Bánh Bao','Dumpling'),L('Cú Đêm','Night Owl'),L('Lửa Hồng','Red Flame'),L('Mây Trắng','White Cloud'),L('BeoĐen','BlackPanther'),L('Gấu Trúc','Panda'),L('Sao Băng','Shooting Star'),L('Huyền Thoại','Legend'),L('Ninja Rùa','Turtle Ninja'),L('Bé Bự','Big Kid'),'ZeroBug'];
 
 /* ---------------- map layout ---------------- */
 const MH=96;                       // map half size
