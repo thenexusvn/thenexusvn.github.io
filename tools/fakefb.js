@@ -8,7 +8,7 @@ const TS=ms=>({toMillis:()=>ms,_ts:ms});
 const clean=v=>{if(v&&v.__st)return Date.now();if(v&&v.toMillis)return v.toMillis();return v;};
 function docRef(path){return{id:path.split('/').pop(),path,
   async get(){const d=store[path];return{exists:!!d,id:this.id,data:()=>revive(d)};},
-  async set(data,opt){if(window.__FBreject)throw Object.assign(new Error('denied'),{code:'permission-denied'});const o=opt&&opt.merge?Object.assign({},store[path]||{}):{};for(const k in data){const v=data[k];o[k]=v&&v.__inc!=null?((o[k]||0)+v.__inc):clean(v);}store[path]=o;if(window.__FBhold){pend[path]=1;notify();return new Promise(r=>held.push(()=>{delete pend[path];persist();notify();r();}));}persist();notify();},
+  async set(data,opt){if(window.__FBreject||(window.__FBdeny&&window.__FBdeny(path,data)))throw Object.assign(new Error('denied'),{code:'permission-denied'});const o=opt&&opt.merge?Object.assign({},store[path]||{}):{};for(const k in data){const v=data[k];o[k]=v&&v.__inc!=null?((o[k]||0)+v.__inc):clean(v);}store[path]=o;if(window.__FBhold){pend[path]=1;notify();return new Promise(r=>held.push(()=>{delete pend[path];persist();notify();r();}));}persist();notify();},
   async update(data){return this.set(data,{merge:true});},async delete(){delete store[path];persist();notify();},
   collection(c){return coll(path+'/'+c);},
   onSnapshot(cb,eb){const f=()=>{const d=store[path];cb({exists:!!d,data:()=>revive(d)});};subs.push(f);f();return()=>subs.splice(subs.indexOf(f),1);}};}
@@ -23,7 +23,7 @@ const auth={get currentUser(){return cur;},onAuthStateChanged(f){al.push(f);setT
   async signInWithRedirect(){},async signOut(){cur=null;fire();},
   async signInWithEmailAndPassword(){},async createUserWithEmailAndPassword(){}};
 function GoogleAuthProvider(){this.params=null;}GoogleAuthProvider.prototype.setCustomParameters=function(p){this.params=p;};
-const fs={collection:coll,batch(){const ops=[];return{set(r,d,o){ops.push(()=>r.set(d,o));},update(r,d){ops.push(()=>r.update(d));},delete(r){ops.push(()=>r.delete());},async commit(){for(const f of ops)await f();}};},async runTransaction(fn){return fn({get:r=>r.get(),update:(r,d)=>r.update(d)});}};
+const fs={collection:coll,batch(){const ops=[];return{set(r,d,o){ops.push(()=>r.set(d,o));},update(r,d){ops.push(()=>r.update(d));},delete(r){ops.push(()=>r.delete());},async commit(){for(const f of ops)await f();}};},async runTransaction(fn){return (async()=>{const ops=[],r=await fn({get:x=>x.get(),update:(x,d)=>{ops.push(()=>x.update(d));},set:(x,d,o)=>{ops.push(()=>x.set(d,o));},delete:x=>{ops.push(()=>x.delete());}});for(const f of ops)await f();return r;})();}};
 const rt={},rtl=[];const rtRef=path=>({child:c=>rtRef(path+'/'+c),async set(v){rt[path]=v&&v['.sv']?Date.now():v;rtl.forEach(f=>f());},async remove(){delete rt[path];rtl.forEach(f=>f());},
   on(ev,cb){const f=()=>{const o={};let any=false;for(const k in rt)if(k.startsWith(path+'/')){o[k.slice(path.length+1)]=rt[k];any=true;}cb({val:()=>rt[path]!==undefined?rt[path]:any?o:null});};rtl.push(f);f();return f;},off(ev,f){const i=rtl.indexOf(f);if(i>=0)rtl.splice(i,1);},onDisconnect:()=>({set(){return Promise.resolve();},remove(){return Promise.resolve();},cancel(){}})});
 window.__RT=rt;

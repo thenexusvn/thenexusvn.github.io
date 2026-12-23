@@ -1524,6 +1524,66 @@ function queueSave(k,obj){if(mode!=='cloud'||!syncedUid||!SAVEKEYS[k]||!obj)retu
   const m=rawGet(META)||{uid:syncedUid,t:{}};m.uid=syncedUid;m.t=m.t||{};m.t[k]=t;rawSet(META,m);clearTimeout(pendT);pendT=setTimeout(flushSaves,2500);}
 addEventListener('pagehide',()=>{flushSaves();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSaves();});
+/* ---------- progress that merges between devices (23 Dec 2026): Rim Rush, Nexus Legends, Solaria Story mode ----------
+   saves/{uid} also holds hoops, moba, story, legend, each a JSON string {t,v,d}: t = time, v = the device that wrote it, d = the save.
+   localStorage 'nexus-sync-base' keeps the last copy this device and the account agreed on. Comparing with it tells who changed:
+   only the account -> take it; only this device -> upload it; both -> merge, counting what each side earned or spent since then.
+   A device that never synced a game (no base) merges too, so a nearly empty phone can not wipe a full save on the MacBook, whichever goes first.
+   If firestore.rules does not allow these keys yet, nothing is uploaded and nothing local is removed. */
+const XKEYS={hoops:'slamzone-save',moba:'nexus-moba-save',story:'nexus-city2-story',legend:'nexus-city2-legend'},XBASE='nexus-sync-base',XMAX={hoops:50000,moba:20000,story:200000,legend:2000};
+const XDEV=(()=>{let v=rawGet('nexus-sync-dev');if(!v){v=Math.random().toString(36).slice(2,10);rawSet('nexus-sync-dev',v);}return v;})();
+const jstr=JSON.stringify,add3=(a,b,o)=>Math.max(0,(+a||0)+(+b||0)-(+o||0)),max2=(a,b)=>Math.max(+a||0,+b||0),uni=(a,b)=>[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])];
+/* Rim Rush 3-point records above 20 are from before the harder contest (same rule as loadSave in hoops.js) */
+const XNORM={hoops(s){if(s&&!s.r3v){s=Object.assign({},s,{r3v:1});if((s.best3|0)>20)s.best3=0;}return s;}};
+/* a = this device, b = the account, o = the last common copy (or null) */
+const XMERGE={
+  hoops(a,b,o){const g=x=>((x.st||{}).g|0);if(!o&&g(b)>g(a))[a,b]=[b,a];/* first time: settings come from the side that played more */o=o||{};const r=Object.assign({},b,a),A=a.st||{},B=b.st||{},O=o.st||{};r.dia=add3(a.dia,b.dia,o.dia);r.best3=max2(a.best3,b.best3);r.bestDk=max2(a.bestDk,b.bestDk);
+    r.st=Object.assign({},B,A);for(const k of['g','w','pts','mvp'])r.st[k]=add3(A[k],B[k],O[k]);r.st.hi=max2(A.hi,B.hi);
+    r.up={};for(const h of uni(Object.keys(a.up||{}),Object.keys(b.up||{}))){const x=(a.up||{})[h]||[],y=(b.up||{})[h]||[];r.up[h]=[0,1,2,3].map(i=>max2(x[i],y[i]));}
+    r.fits=uni(a.fits,b.fits);const ca=a.cl||{},cb=b.cl||{};if(a.cl||b.cl)r.cl={own:uni(ca.own,cb.own),w:ca.w||cb.w||{}};
+    const C=a.cups||{},D=b.cups||{},E=o.cups||{};if(a.cups||b.cups){r.cups={};for(const f of uni(Object.keys(C),Object.keys(D))){r.cups[f]={};for(const c of uni(Object.keys(C[f]||{}),Object.keys(D[f]||{})))r.cups[f][c]=add3((C[f]||{})[c],(D[f]||{})[c],(E[f]||{})[c]);}}
+    const da=a.day||{},db=b.day||{},dn=d=>{const p=String(d.d||'').split('-');return (+p[0]||0)*400+(+p[1]||0)*32+(+p[2]||0);},done=d=>(d.ms||[]).filter(m=>m.c).length;
+    if(dn(da)===dn(db))r.day=Object.assign({},done(db)>done(da)?db:da,{gift:!!(da.gift||db.gift)});else r.day=dn(da)>dn(db)?da:db;return r;},
+  moba(a,b,o){if(!o&&(b.matches|0)>(a.matches|0))[a,b]=[b,a];o=o||{};const r=Object.assign({},b,a),hi=(a.lv|0)!==(b.lv|0)?((a.lv|0)>(b.lv|0)?a:b):((+a.xp||0)>=(+b.xp||0)?a:b);r.lv=hi.lv;r.xp=hi.xp;for(const k of['gold','matches','wins','k','d','a','mvp'])r[k]=add3(a[k],b[k],o[k]);return r;},
+  /* one story run cannot be mixed with another: with a common copy the run on this device goes on, else the run that got further */
+  story(a,b,o){if(o)return a;const sc=x=>{const s=(x&&x.story)||{};return (s.done?100:0)+(s.keys||[]).filter(Boolean).length*10+(s.ch|0);};return sc(b)>sc(a)?b:a;},
+  legend(a,b,o){return{done:!!(a.done||b.done),claimed:!!(a.claimed||b.claimed),at:a.at||b.at||0,last:max2(a.last,b.last),wins:o?add3(a.wins,b.wins,o.wins):max2(a.wins,b.wins),pend:o?add3(a.pend,b.pend,o.pend):max2(a.pend,b.pend)};}};
+const xBase=uid=>{const B=rawGet(XBASE);return B&&B.uid===uid&&B.b?B.b:{};};
+const xLocal=k=>{const l=rawGet(XKEYS[k]);return XNORM[k]?XNORM[k](l):l;};
+let xT=null,xBusy=null,xAgain=false,xOff=false,pullAt=0;
+/* what to do with one game: d = the save both sides should have, push = upload it */
+function xPlan(k,raw,b){let q=null;try{q=raw?JSON.parse(raw):null;}catch(_){}const l=xLocal(k),r=q?q.d||null:null;
+  if(!q)return{l,d:l,push:!!l};
+  if(jstr(l)===jstr(r))return{l,d:l,t:q.t};
+  if(!l)return b&&b.d&&k==='story'&&(q.t===b.t||q.v===XDEV)?{l,d:null,push:true}:{l,d:r,t:q.t};/* story restarted on this device */
+  if(!b)return{l,d:r?XMERGE[k](l,r,null):l,push:true};
+  if(jstr(l)===jstr(b.d))return{l,d:r,t:q.t};
+  if(q.t===b.t||q.v===XDEV)return{l,d:l,push:true};
+  return{l,d:r?XMERGE[k](l,r,b.d):l,push:true};}
+async function xSync(uid){const ref=db.collection('saves').doc(uid),B=xBase(uid);let P={},data={};const t=Date.now();
+  const read=async()=>{const x=await ref.get();return x.exists?x.data():{};};
+  if(xOff)data=await read();
+  else try{await db.runTransaction(async tx=>{const x=await tx.get(ref);data=x.exists?x.data():{};P={};const up={};
+      for(const k in XKEYS){const p=xPlan(k,data[k],B[k]);if(p.push){const s=jstr({t,v:XDEV,d:p.d});if(s.length>XMAX[k]){console.warn('save too big',k);continue;}up[k]=s;p.t=t;}P[k]=p;}
+      if(Object.keys(up).length)tx.set(ref,Object.assign({at:FV.serverTimestamp()},up),{merge:true});});}
+    catch(e){if(!e||e.code!=='permission-denied')throw e;console.warn('game sync is off until firestore.rules is published',e);xOff=true;P={};data=await read();}
+  if(syncedUid!==uid)return{changed:[],data:{}};
+  const nb=Object.assign({},xBase(uid)),changed=[];
+  for(const k in P){const p=P[k];if(p.t==null)continue;const now=xLocal(k);let d=p.d;
+    if(jstr(now)!==jstr(p.l)){/* played while the request was running */d=jstr(p.d)===jstr(p.l)?now:now&&p.d?XMERGE[k](now,p.d,p.l):now||p.d;xAgain=true;}
+    nb[k]={t:p.t,d:p.d};if(jstr(d)!==jstr(rawGet(XKEYS[k])))rawSet(XKEYS[k],d);if(jstr(d)!==jstr(now))changed.push(k);}
+  rawSet(XBASE,{uid,b:nb});return{changed,data};}
+function xRun(){if(mode!=='cloud'||!syncedUid)return Promise.resolve({changed:[],data:{}});if(xBusy){xAgain=true;return xBusy;}clearTimeout(xT);xAgain=false;
+  xBusy=xSync(syncedUid).catch(e=>{console.warn('game sync',e);return{changed:[],data:{}};}).then(r=>{xBusy=null;if(r.changed.length)emit('sync',{changed:r.changed,quiet:true});if(xAgain)xQueue();return r;});return xBusy;}
+function xQueue(){if(mode!=='cloud'||!syncedUid||xOff)return;clearTimeout(xT);xT=setTimeout(xRun,800);}
+const xDirty=()=>{const B=syncedUid?xBase(syncedUid):{};return Object.keys(XKEYS).some(k=>jstr(xLocal(k))!==jstr(B[k]?B[k].d:null));};
+/* back on this tab, or opening a game: fetch what another device saved meanwhile. Solaria and Last Zone are left alone while they are being played. */
+async function pull(){if(mode!=='cloud'||!syncedUid||Date.now()-pullAt<15000)return;pullAt=Date.now();const uid=syncedUid,{data}=await xRun();if(syncedUid!==uid)return;
+  const busy={city:window.NexusCity&&window.NexusCity.busy,lastzone:window.NexusLastZone&&window.NexusLastZone.busy},m=rawGet(META)||{},changed=[];if(m.uid!==uid)return;m.t=m.t||{};
+  for(const k in SAVEKEYS){if(busy[k]||pend[k]||!data[k])continue;let q=null;try{q=JSON.parse(data[k]);}catch(_){}if(!q||!q.d||!(q.t>(m.t[k]||0)))continue;m.t[k]=q.t;if(jstr(q.d)!==jstr(rawGet(SAVEKEYS[k]))){rawSet(SAVEKEYS[k],q.d);changed.push(k);}}
+  rawSet(META,m);if(changed.length)emit('sync',{changed,quiet:true,pulled:true});}
+addEventListener('focus',()=>{pull();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(!xOff&&syncedUid&&xDirty())xRun();}else pull();});
 async function syncAccount(u){
   if(!u||u.isAnonymous){syncedUid=null;pend={};if(entUnsub){entUnsub();entUnsub=null;}state.ent={};emit('ent',state.ent);return;}
   if(syncedUid===u.uid)return;
@@ -1539,10 +1599,11 @@ async function syncAccount(u){
     else if(!r){out=l;up[k]=l;}
     else if(meta.uid===u.uid){if(lt>rt){out=l;up[k]=l;}else out=r;}
     else{out=MERGE[k](l,r);up[k]=out;}
+    if(out===r&&rt)mt[k]=rt;
     if(out&&JSON.stringify(out)!==JSON.stringify(l)){rawSet(lk,out);changed.push(k);}}
   syncedUid=u.uid;rawSet(META,{uid:u.uid,t:mt});
   for(const k in up)queueSave(k,up[k]);
-  emit('sync',{changed,uid:u.uid});}
+  emit('sync',{changed,uid:u.uid});pullAt=Date.now();xRun();}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});}
 async function loadSDK(){const V='10.12.2';for(const base of['https://www.gstatic.com/firebasejs/'+V+'/','https://cdn.jsdelivr.net/npm/firebase@'+V+'/']){try{for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(base+f);return true;}catch(_){}}return false;}
 /* ---------- local mode ---------- */
@@ -1610,7 +1671,7 @@ async function rtpStart(){try{if(!CFG.databaseURL)return;
 async function init(){if(CFG&&CFG.apiKey&&await cloudInit()){emit('mode','cloud');return;}mode='local';localInit();emit('mode','local');}
 const tsMs=t=>t?(t.toMillis?t.toMillis():+t):Date.now();
 return{
-  on,get mode(){return mode;},get user(){return user;},saveGame:queueSave,flushSaves,get synced(){return !!syncedUid;},planUntil(p){if(this.admin)return Date.now()+315e9;const e=state.ent||{};return Math.max(expMs(e.pro),expMs(e[p]));},get admin(){return mode==='cloud'&&this.isAdmin();},isBanned(uid){uid=uid||(user&&user.uid);return !!uid&&(state.bans||[]).some(b=>b.id===uid);},hasPlan(p){return this.planUntil(p)>Date.now();},state,tsMs,init,get _db(){return db;},get _FV(){return FV;},_emit:emit,
+  on,get mode(){return mode;},get user(){return user;},saveGame(k,o){if(XKEYS[k])xQueue();else queueSave(k,o);},flushSaves,pull,syncNow:xRun,get synced(){return !!syncedUid;},planUntil(p){if(this.admin)return Date.now()+315e9;const e=state.ent||{};return Math.max(expMs(e.pro),expMs(e[p]));},get admin(){return mode==='cloud'&&this.isAdmin();},isBanned(uid){uid=uid||(user&&user.uid);return !!uid&&(state.bans||[]).some(b=>b.id===uid);},hasPlan(p){return this.planUntil(p)>Date.now();},state,tsMs,init,get _db(){return db;},get _FV(){return FV;},_emit:emit,
   /* auth */
   async signInEmail(email,pass){if(mode!=='cloud')throw err('offline','Chưa kết nối máy chủ');const tok=await anonTok(auth.currentUser);await auth.signInWithEmailAndPassword(email,pass);dropAnon(tok);},
   async signUpEmail(name,email,pass){if(mode!=='cloud')throw err('offline','Chưa kết nối máy chủ');const cu=auth.currentUser;let nu;
@@ -1622,7 +1683,9 @@ return{
         if((c==='auth/credential-already-in-use'||c==='auth/email-already-in-use'||c==='auth/account-exists-with-different-credential')&&e.credential){const tok=await anonTok(cu);await auth.signInWithCredential(e.credential);dropAnon(tok);return;}
         throw e;}}
     try{await auth.signInWithPopup(gp);}catch(e){if(e&&e.code==='auth/popup-blocked'){await auth.signInWithRedirect(gp);return;}throw e;}},
-  async signOut(){if(mode==='cloud'){await flushSaves();const had=!!syncedUid;await auth.signOut();if(had){for(const lk of Object.values(SAVEKEYS))rawSet(lk,null);rawSet(META,null);emit('sync',{changed:Object.keys(SAVEKEYS),signedOut:true});}}else{LS.set('name','');user=Object.assign({},user,{name:'',anon:true});emit('user',user);}},
+  async signOut(){if(mode==='cloud'){await flushSaves();const had=syncedUid;if(had)await Promise.race([(async()=>{if(xBusy)await xBusy;await xRun();})(),new Promise(r=>setTimeout(r,4000))]);
+    /* only games that are safely on the account are removed from this device */
+    const B=had?xBase(had):{},gone=Object.keys(XKEYS).filter(k=>B[k]&&jstr(xLocal(k))===jstr(B[k].d));await auth.signOut();if(had){for(const lk of Object.values(SAVEKEYS))rawSet(lk,null);for(const k of gone){rawSet(XKEYS[k],null);delete B[k];}rawSet(XBASE,Object.keys(B).length?{uid:had,b:B}:null);rawSet(META,null);emit('sync',{changed:Object.keys(SAVEKEYS).concat(gone),signedOut:true});}}else{LS.set('name','');user=Object.assign({},user,{name:'',anon:true});emit('user',user);}},
   async continueAsGuest(){LS.set('guest',true);if(mode==='cloud'&&auth&&!auth.currentUser){try{await auth.signInAnonymously();}catch(_){}}if(user)user=Object.assign({},user,{guest:!!(user.anon)});emit('user',user);},
   get isGuest(){return !!(user&&user.anon&&user.guest);},
   setLocalName(n){LS.set('name',n);user=Object.assign({},user,{name:n,anon:!n});emit('user',user);},
@@ -2975,7 +3038,7 @@ let siMode='in';
 function planText(){const p=ND.packs?ND.packs():{},h=[p.rr&&'Rim Rush',p.lz&&'Last Zone',p.sol&&'Solaria'].filter(Boolean);return h.length?'Gói tổng đã mua: '+h.join(', '):'Mọi khu vực đều miễn phí';}
 function renderPlan(){}
 ND.on('ent',()=>{renderSignin();renderPlan();});ND.on('user',renderPlan);
-ND.on('sync',e=>{if(e.error)toast('Không tải được dữ liệu tài khoản. Kiểm tra mạng rồi tải lại trang.');else if(e.signedOut)toast('Đã đăng xuất. Dữ liệu game đã được xoá khỏi máy này.');else if(e.changed&&e.changed.length)toast('Đã tải dữ liệu từ tài khoản của bạn');});
+ND.on('sync',e=>{if(e.error)toast('Không tải được dữ liệu tài khoản. Kiểm tra mạng rồi tải lại trang.');else if(e.signedOut)toast('Đã đăng xuất. Dữ liệu game đã được xoá khỏi máy này.');else if(!e.quiet&&e.changed&&e.changed.length)toast('Đã tải dữ liệu từ tài khoản của bạn');});
 function renderSignin(){const u=me(),cloud=ND.mode==='cloud',inn=!!(u&&!u.anon);
   $('#siSignedIn').hidden=!inn;$('#siForm').hidden=inn;if(inn)$('#siWho').textContent=u.name||u.email||'Bạn';
   $('#siTabs').hidden=!cloud;$('#siGoogle').hidden=false;$('#siOr').textContent=cloud?'hoặc dùng email':'hoặc đặt tên để dùng trên máy này';$('#siPlan').textContent=planText();$('#siSyncNote').textContent=cloud?'Tiến độ game, skin súng và gói thành viên được lưu vào tài khoản này. Đăng nhập trên máy khác là có lại.':'';$('#siEmailF').hidden=!cloud;$('#siPassF').hidden=!cloud;
@@ -3280,14 +3343,14 @@ function storyLine(){const{st,beat}=storyInfo();const prog=!!(st&&!st.done&&(st.
   const go=$('#cStoryGo');if(go)go.textContent=prog?SL('Tiếp tục','Continue'):SL('Bắt đầu','Start');const nw=$('#cStoryNew');if(nw){nw.hidden=!(prog||(st&&st.done));nw.textContent=SL('Chơi lại từ đầu','Restart from the beginning');}const bk=$('#cStoryBack');if(bk)bk.textContent=SL('Quay lại','Back');}
 function showStart(mode){$('#cStart').hidden=false;$('#cNew').hidden=mode!=='new';$('#cResume').hidden=mode!=='resume';$('#cStoryP').hidden=mode!=='story';storyLine();const f=mode==='new'?$('#cStoryBtn'):mode==='story'?$('#cStoryGo'):$('#cResumeBtn');if(f)f.focus();}
 let langDirty=false;window.addEventListener('nexus-lang',()=>{if(game)langDirty=true;});
-async function begin(tutorial,mode){mode=mode||'free';if(game){if(curMode===mode&&!tutorial&&!gfxDirty&&!langDirty){resume();return;}try{game.stop();}catch(_){}try{sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial,mode}));}catch(_){}location.reload();return;}if(loading)return;curMode=mode;loading=true;$('#cGoTut').disabled=$('#cGo').disabled=true;$('#cStatus').textContent='Đang dựng thành phố, chờ vài giây...';
+async function begin(tutorial,mode){mode=mode||'free';if(game){if(curMode===mode&&!tutorial&&!gfxDirty&&!langDirty){resume();return;}try{game.stop();putFresh();}catch(_){}try{sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial,mode}));}catch(_){}location.reload();return;}if(loading)return;curMode=mode;loading=true;$('#cGoTut').disabled=$('#cGo').disabled=true;$('#cStatus').textContent='Đang dựng thành phố, chờ vài giây...';
   try{await ensure();}catch(_){$('#cStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;$('#cGoTut').disabled=$('#cGo').disabled=false;return;}
   await new Promise(r=>setTimeout(r,40));
   let mp=null;if(mode==='multi'){for(let i=0;i<50&&!(window.firebase&&window.NexusData.mode==='cloud'&&window.NexusData.user);i++)await new Promise(r=>setTimeout(r,200));const SL=(v,e)=>(window.NexusI18n&&window.NexusI18n.lang==='en')?e:v;const cfg=window.NEXUS_FIREBASE_CONFIG||{};
     if(!(window.firebase&&window.NexusData.mode==='cloud'&&window.NexusData.user&&cfg.databaseURL)){$('#cStatus').textContent=SL('Multiplayer cần kết nối máy chủ (Realtime Database). Thử lại sau.','Multiplayer needs the server (Realtime Database). Try again later.');loading=false;$('#cGoTut').disabled=$('#cGo').disabled=false;return;}
     try{if(!firebase.database)await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');mp={db:firebase.database(),uid:window.NexusData.user.uid,name:(window.NexusData.user.name||SL('Khách','Guest')).slice(0,18)};}catch(e){console.error(e);$('#cStatus').textContent=SL('Chưa kết nối được máy chủ multiplayer.','Could not reach the multiplayer server.');loading=false;$('#cGoTut').disabled=$('#cGo').disabled=false;return;}}
   gfxBuilt=gfx;
-  try{game=window.NexusCity2.create({view:$('#cityView'),hudRoot:$('#cityHud'),char,tutorial,gfx,mode,mp,mobile:matchMedia('(pointer:coarse)').matches,onStory:()=>storyLine(),onMenu:()=>{pause();showStart('new');},onSave:sv=>{recText(sv);if(window.NexusData)window.NexusData.saveGame('city',sv);}});}
+  try{game=window.NexusCity2.create({view:$('#cityView'),hudRoot:$('#cityHud'),char,tutorial,gfx,mode,mp,mobile:matchMedia('(pointer:coarse)').matches,onStory:()=>{storyLine();if(!fresh&&window.NexusData){window.NexusData.saveGame('story');window.NexusData.saveGame('legend');}},onMenu:()=>{pause();showStart('new');},onSave:sv=>{if(fresh)return;recText(sv);if(window.NexusData){window.NexusData.saveGame('city',sv);window.NexusData.saveGame('legend');}}});}
   catch(e){console.error(e);$('#cStatus').textContent='Trình duyệt này chưa chạy được đồ hoạ 3D (WebGL). Thử Chrome, Edge hoặc Safari bản mới.';loading=false;$('#cGoTut').disabled=$('#cGo').disabled=false;return;}
   loading=false;$('#cGoTut').disabled=$('#cGo').disabled=false;$('#cStatus').textContent='';$('#cStart').hidden=true;$('#cPause').textContent='Tạm dừng';game.start();}
 $('#cGoTut').addEventListener('click',()=>begin(true,'free'));$('#cGo').addEventListener('click',()=>begin(false,'free'));$('#cGoMp').addEventListener('click',()=>begin(false,'multi'));
@@ -3296,19 +3359,26 @@ $('#cStoryGo').addEventListener('click',()=>begin(false,'story'));
 $('#cStoryNew').addEventListener('click',()=>{if(!confirm((window.NexusI18n&&window.NexusI18n.lang==='en')?'Restart Story mode from the beginning? Your current story progress will be lost.':'Chơi lại Story mode từ đầu? Tiến độ story hiện tại sẽ mất.'))return;try{localStorage.removeItem('nexus-city2-story');}catch(_){}if(game){try{sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial:false,mode:'story'}));}catch(_){}location.reload();}else begin(false,'story');});
 $('#cModes').addEventListener('click',()=>showStart('new'));
 try{const b=JSON.parse(sessionStorage.getItem('nexus-city-boot')||'null');if(b){sessionStorage.removeItem('nexus-city-boot');setTimeout(()=>{location.hash='#city';setTimeout(()=>{open();begin(b.tutorial,b.mode);},200);},300);}}catch(_){}
-function pause(){if(!game)return;game.setPaused(true);$('#cPause').textContent='Tiếp tục';showStart('resume');}
-function resume(){if(!game)return;if(langDirty||gfxDirty){try{game.stop();sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial:false,mode:curMode||'free'}));}catch(_){}location.reload();return;}$('#cStart').hidden=true;$('#cPause').textContent='Tạm dừng';game.resume();}
+function pause(){if(!game)return;if($('#cStart').hidden)pausedAt=Date.now();game.setPaused(true);$('#cPause').textContent='Tiếp tục';showStart('resume');}
+async function resume(){if(!game)return;if(!fresh&&Date.now()-pausedAt>30000&&window.NexusData&&window.NexusData.pull){const b=$('#cResumeBtn');if(b.disabled)return;b.disabled=true;await Promise.race([window.NexusData.pull(),new Promise(r=>setTimeout(r,2500))]);b.disabled=false;pausedAt=Date.now();}
+  if(langDirty||gfxDirty||fresh){try{game.stop();putFresh();sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial:false,mode:curMode||'free'}));}catch(_){}location.reload();return;}$('#cStart').hidden=true;$('#cPause').textContent='Tạm dừng';game.resume();}
 $('#cResumeBtn').addEventListener('click',resume);
 $('#cPause').addEventListener('click',()=>{if(!game)return;$('#cStart').hidden?pause():resume();});
 $('#cClose').addEventListener('click',close);
 addEventListener('keydown',e=>{if(wrap.hidden||!game)return;if(e.key.toLowerCase()==='p'){e.preventDefault();$('#cStart').hidden?pause():resume();}});
 addEventListener('blur',()=>{if(game&&!wrap.hidden&&$('#cStart').hidden)pause();});
 let stale=false;
-if(window.NexusData)window.NexusData.on('sync',e=>{if(!(e.changed||[]).includes('city'))return;try{const sv=JSON.parse(localStorage.getItem('nexus-city2-save')||'null');if(sv){if(sv.char)setChar(sv.char);recText(sv);}else{const r=$('#cityRec');if(r)r.classList.add('none');}}catch(_){}if(game)stale=true;});
-function open(){if(stale){location.reload();return;}if(window.NexusLastZone)window.NexusLastZone.close();if(window.NexusSlam)window.NexusSlam.close();if(window.NexusMobaUI)window.NexusMobaUI.close();wrap.hidden=false;if(game)pause();else showStart('new');}
-function close(){if(wrap.hidden)return;wrap.hidden=true;if(game){game.stop();$('#cPause').textContent='Tiếp tục';}}
+/* fresh = the save another device made while this game was paused or closed: the running copy is old, so it is put back over it and the city reloads */
+let fresh=null,pausedAt=0;const myKey=()=>curMode==='story'?'nexus-city2-story':'nexus-city2-save';
+function putFresh(){if(fresh){try{localStorage.setItem(fresh.k,fresh.v);}catch(_){}}fresh=null;}
+if(window.NexusData)window.NexusData.on('sync',e=>{const ch=e.changed||[];if(ch.includes('story')||ch.includes('legend'))storyLine();
+  if(e.quiet&&game&&!isBusy()&&ch.includes(curMode==='story'?'story':'city')){const v=localStorage.getItem(myKey());if(v){fresh={k:myKey(),v};stale=true;}}
+  if(!ch.includes('city'))return;try{const sv=JSON.parse(localStorage.getItem('nexus-city2-save')||'null');if(sv){if(sv.char)setChar(sv.char);recText(sv);}else{const r=$('#cityRec');if(r)r.classList.add('none');}}catch(_){}if(game&&!e.quiet)stale=true;});
+const isBusy=()=>!!game&&!wrap.hidden&&$('#cStart').hidden;
+function open(){if(stale){if(fresh){putFresh();try{sessionStorage.setItem('nexus-city-boot',JSON.stringify({tutorial:false,mode:curMode||'free'}));}catch(_){}}location.reload();return;}if(window.NexusLastZone)window.NexusLastZone.close();if(window.NexusSlam)window.NexusSlam.close();if(window.NexusMobaUI)window.NexusMobaUI.close();wrap.hidden=false;if(game)pause();else showStart('new');}
+function close(){if(wrap.hidden)return;wrap.hidden=true;if(game){game.stop();putFresh();$('#cPause').textContent='Tiếp tục';}}
 window.addEventListener('hashchange',close);
-window.NexusCity={open,close,get game(){return game;}};
+window.NexusCity={open,close,get busy(){return isBusy();},get game(){return game;}};
 })();
 </script>
 <script>
@@ -3318,15 +3388,16 @@ const $=s=>document.querySelector(s);const wrap=$('#nlw');let game=null,loading=
 function recText(sv){const r=$('#nlRec');if(r&&sv&&sv.matches){r.textContent=`Cấp ${sv.lv} · ${sv.matches} trận · ${sv.wins} trận thắng · ${sv.mvp} MVP`;r.classList.remove('none');}}
 try{recText(JSON.parse(localStorage.getItem('nexus-moba-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusMoba)await load('moba.js?v=20261211xm1');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusMoba)await load('moba.js?v=20261223sy1');}
 async function open(){if(window.NexusCity)window.NexusCity.close();if(window.NexusLastZone)window.NexusLastZone.close();if(window.NexusSlam)window.NexusSlam.close();wrap.hidden=false;if(game){game.start();return;}if(loading)return;loading=true;$('#nlStatus').textContent='Đang dựng đấu trường, chờ vài giây...';
   try{await ensure();}catch(_){$('#nlStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;return;}
   await new Promise(r=>setTimeout(r,40));
-  try{const u=window.NexusData&&window.NexusData.user;game=window.NexusMoba.create({view:$('#nlView'),hudRoot:$('#nlHud'),mobile:matchMedia('(pointer:coarse)').matches,playerName:u&&!u.anon?u.name:'',onSave:recText,onExit:close});}
+  try{const u=window.NexusData&&window.NexusData.user;game=window.NexusMoba.create({view:$('#nlView'),hudRoot:$('#nlHud'),mobile:matchMedia('(pointer:coarse)').matches,playerName:u&&!u.anon?u.name:'',onSave:sv=>{recText(sv);if(window.NexusData)window.NexusData.saveGame('moba');},onExit:close});}
   catch(e){console.error(e);$('#nlStatus').textContent='Trình duyệt này chưa chạy được đồ hoạ 3D (WebGL). Thử Chrome, Edge hoặc Safari bản mới.';loading=false;return;}
   loading=false;$('#nlStatus').textContent='';game.start();}
 function close(){if(wrap.hidden)return;wrap.hidden=true;if(game)game.stop();}
-document.addEventListener('click',e=>{if(e.target.closest('[data-moba]'))open();});
+if(window.NexusData)window.NexusData.on('sync',e=>{if(!(e.changed||[]).includes('moba'))return;let sv=null;try{sv=JSON.parse(localStorage.getItem('nexus-moba-save')||'null');}catch(_){}const r=$('#nlRec');if(r)r.classList.add('none');recText(sv);if(game&&game.reload)game.reload();});
+document.addEventListener('click',e=>{if(e.target.closest('[data-moba]')){open();if(window.NexusData)window.NexusData.pull();}});
 window.addEventListener('hashchange',close);
 window.NexusMobaUI={open,close,get game(){return game;}};
 })();
@@ -3350,7 +3421,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-lastzone]'))ope
 $('#lzClose').addEventListener('click',close);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!wrap.hidden&&!document.pointerLockElement)close();});
 window.addEventListener('hashchange',close);
-window.NexusLastZone={open,close,get game(){return game;}};
+window.NexusLastZone={open,close,get busy(){return !!game&&!wrap.hidden;},get game(){return game;}};
 })();
 /* ===== RIM RUSH (basketball) launcher: loads three.js + hoops.js on demand ===== */
 (function(){
@@ -3358,15 +3429,16 @@ const $=s=>document.querySelector(s);const wrap=$('#sz');let game=null,loading=f
 function recText(sv){const r=$('#szRec');if(r&&sv&&sv.st&&sv.st.g){r.textContent=`${sv.st.g} trận · ${sv.st.w} trận thắng · ${sv.st.mvp} lần MVP`;r.classList.remove('none');}}
 try{recText(JSON.parse(localStorage.getItem('slamzone-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.SlamZone)await load('hoops.js?v=20261222tb1');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.SlamZone)await load('hoops.js?v=20261223sy1');}
 async function open(){if(window.NexusCity)window.NexusCity.close();if(window.NexusMobaUI)window.NexusMobaUI.close();if(window.NexusLastZone)window.NexusLastZone.close();if(window.NexusStrikerUI)window.NexusStrikerUI.close();wrap.hidden=false;if(game){game.start();return;}if(loading)return;loading=true;$('#szStatus').textContent='Đang dựng sân, chờ vài giây...';
   try{await ensure();}catch(_){$('#szStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;return;}
   await new Promise(r=>setTimeout(r,40));
-  try{const u=window.NexusData&&window.NexusData.user;game=window.SlamZone.create({view:$('#szView'),hudRoot:$('#szHud'),mobile:matchMedia('(pointer:coarse)').matches,playerName:u&&!u.anon?u.name:'',onSave:sv=>recText(sv)});}
+  try{const u=window.NexusData&&window.NexusData.user;game=window.SlamZone.create({view:$('#szView'),hudRoot:$('#szHud'),mobile:matchMedia('(pointer:coarse)').matches,playerName:u&&!u.anon?u.name:'',onSave:sv=>{recText(sv);if(window.NexusData)window.NexusData.saveGame('hoops');}});}
   catch(e){console.error(e);$('#szStatus').textContent='Trình duyệt này chưa chạy được đồ hoạ 3D (WebGL). Thử Chrome, Edge hoặc Safari bản mới.';loading=false;return;}
   loading=false;$('#szStatus').textContent='';game.start();}
 function close(){if(wrap.hidden)return;wrap.hidden=true;if(game)game.stop();}
-document.addEventListener('click',e=>{if(e.target.closest('[data-hoops]'))open();});
+if(window.NexusData)window.NexusData.on('sync',e=>{if(!(e.changed||[]).includes('hoops'))return;let sv=null;try{sv=JSON.parse(localStorage.getItem('slamzone-save')||'null');}catch(_){}const r=$('#szRec');if(r)r.classList.add('none');recText(sv);if(game&&game.reload)game.reload();});
+document.addEventListener('click',e=>{if(e.target.closest('[data-hoops]')){open();if(window.NexusData)window.NexusData.pull();}});
 $('#szClose').addEventListener('click',close);
 window.addEventListener('hashchange',close);
 window.NexusSlam={open,close,get game(){return game;}};

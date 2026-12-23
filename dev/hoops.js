@@ -2562,6 +2562,8 @@ return{
   start(){if(running)return;running=true;last=0;raf=requestAnimationFrame(frame);resize();},
   stop(){running=false;musStop();cwStop();cancelAnimationFrame(raf);for(const k in KEY)KEY[k]=false;if(G&&!G.online&&!G.done)showPause();},
   setPaused(b){if(b&&G&&!G.online&&!G.done)showPause();},
+  /* another device saved newer progress: take it from localStorage (safe during a match, rewards are added to the new copy) */
+  reload(){const cup=SAVE.tour;SAVE=loadSave();if(G&&cup)SAVE.tour=cup;VOL=SAVE.vol;dailyFix(SAVE);applyArena();if(!G&&$('.sz-menu'))showMenu();},
   destroy(){this.stop();if(paidOff)paidOff();if(lbOff)lbOff();leaveLobby();netLeave();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blurFn);document.removeEventListener('visibilitychange',visFn);removeEventListener('resize',resize);renderer.dispose();hud.remove();renderer.domElement.remove();},
   _dbg:{fx,CRD,cwFx,cwPlay,cwTick,CWI,MUS,musWant,get AC(){return AC;},get G(){return G;},CM,jbOdds,jbRoll,startJBlock,ftLine,startFT,get REF(){return REF;},cmFx,cmSay,renderer,B,KEY,step,doRel,shotPlan,setOwner,sim(dt){if(G)matchStep(dt);},startSingle,humanKey,SAVE:()=>SAVE,camera,render:()=>renderer.render(scene,camera),showMenu,enterLobby,LOB,NET,get UAU(){return UAU;},get TS(){return TS;},startContest,contestKey,duelGems,hoops,PRO,applyArena,skipIntro,CCAM}};
 }
