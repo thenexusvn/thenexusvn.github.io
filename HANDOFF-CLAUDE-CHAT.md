@@ -1408,3 +1408,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Owner supplied 5 clips, trimmed and levelled to about -14 LUFS as `sfx/green/1..5.mp3`. They are not CC0 (see `sfx/CREDITS.txt`).
 - Block `GREEN SOUNDS` in hoops.js: `grLoad` (match start, from `cwTick`), `grPlay` (random, never the same twice in a row), `grOn`, `grStop`. Played from `releaseGather` for the local player only, in every mode.
 - While it plays: crowd master gain goes to 0 (`cwTick`), clapping and synth cheers are skipped, the commentator is cut. `cmSay` queues results until the clip ends and drops small talk (priority under 1.6). Ball, rim, net and whistle sounds stay.
+
+## 2026-12-23 — Rim Rush online: ball and moves smooth again (owner: "người và banh giật giật, banh bay ra bay vô")
+- Measured with a 2-client harness (two SlamZone instances in iframes + in-memory fake RTDB with in-order jittery delivery, render stubbed): ball on the non-host jumped back and forth at the end of every flight (analytic `fly` path drawn live, then the buffered stream ~120 ms behind), remote move animations skipped (act progress set raw from each packet), and stamps used `performance.now()` mid-frame (alternating speed).
+- `fNow()` = frame clock `last`; used for `pt` stamps, `snapAt`, `netAct`.
+- `ballClient`: non-host draws the ball purely from the host stream `NET.bs` (snapAt, 50 Hz, includes flights, rim rattles, bounces). Owner history `NET.bs.ob` sampled on the same delayed timeline; a ball in my own hands is drawn at once (`g.o===me.sid`). `NET.flight` ignored when the stream is there. `bs.tp=1.5`: snapAt does not interpolate across a teleport (rack reset etc.).
+- Duel (/gs in `duelInit`) feeds the same buffer + owner history; `NET.bs` resets when the shooter (`g.dn`) changes.
+- Remote moves: `p.ab` history of [time, act code, progress]; `netAct(p)` in moveStep plays the move on the delayed timeline, progress never goes backwards.
+- Teleports (`teleport`, `lineUp`) mark `p.tpT/tpX/tpZ`; onS ignores that player's old-spot packets for up to 1.5 s. Players get `p.tp=2`.
+- Jitter buffer in hoops.js tuned to `late>o.jit?.15:.015` and `jit*1.6+10` (city.js/lastzone.js unchanged).
