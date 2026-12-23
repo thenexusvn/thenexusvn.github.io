@@ -5,7 +5,7 @@ Short map of the code, so a new chat does not have to read the 870 KB `city.js`.
 ## Site
 - Repo `thenexusvn/thenexusvn.github.io` serves https://thenexusvn.github.io (GitHub Pages, push to `main`, about 1 min). The preview copy is `/dev/`.
 - **`index.html`** (450 KB):
-  - The whole app: sections Home, The 7-Vault, CourtDraft, TheArena, SonicDeck, CommsHub, Loopy, Pro and sign-in.
+  - The whole app: sections Home, Altas (`#vault`), CourtDraft, TheArena, SonicDeck, CommsHub, Loopy, Pro and sign-in.
   - i18n: `NexusI18n`. Its dictionary `D` also translates every canvas `fillText`.
   - Data layer: `NexusData` (Firebase project `nexus-4012e`, with a localStorage fallback).
   - Game launchers: `ensure()` loads `city.js?v=…`.

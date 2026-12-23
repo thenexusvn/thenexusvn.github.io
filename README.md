@@ -2,7 +2,7 @@
 
 Siêu ứng dụng cho mọi người, gói trong một trang web tĩnh:
 
-- **The 7-Vault**: trợ lý AI Altas
+- **Altas**: trợ lý AI
 - **CourtDraft**: tạo trận, chia đội
 - **TheArena**: hai game 3D, Last Zone và Nexus City
 - **SonicDeck**: nhạc synth

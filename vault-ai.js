@@ -1,4 +1,4 @@
-/* The 7-Vault AI: one assistant, Altas (assistant + fun friend: pictures, voice calls, lookups). Internal key stays "lumi" so chats and settings carry over.
+/* Altas, the AI page (#vault): one assistant (assistant + fun friend: pictures, voice calls, lookups). Internal key stays "lumi" so chats and settings carry over.
    The AI runs entirely on the visitor's device: an open model (Qwen3.5, Apache 2.0) through WebLLM + WebGPU, in vault-ai-worker.js.
    No server, no key, messages never leave the device. Model files download once (cached by the browser).
    Entry: window.NexusVaultAI. Mounts into #vaiRoot inside the vault view. Chats are kept in localStorage 'nexus-ai-<bot>'. */
@@ -198,19 +198,6 @@ const speakable=t=>splitTags(t).clean.replace(/\$\$?([^$]+)\$\$?/g,'$1').replace
 /* ---------- styles ---------- */
 const css=`
 #vaiRoot,.vai-voice{--st1:#7ad7ff;--st2:#4d7cff;--fn1:#ff8fd8;--fn2:#9b6bff}
-.vai-home{max-width:1040px;margin:0 auto;padding:6px 0 30px}
-.vai-home .lede{max-width:640px}
-.vai-picks{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
-@media(max-width:760px){.vai-picks{grid-template-columns:1fr}}
-.vai-pick{position:relative;overflow:hidden;display:grid;gap:12px;align-content:start;padding:24px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:transform .18s,border-color .18s}
-.vai-pick:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.2)}
-.vai-pick::before{content:"";position:absolute;inset:-40% -20% auto auto;width:300px;height:300px;border-radius:50%;filter:blur(60px);opacity:.28;pointer-events:none}
-.vai-pick.study::before{background:radial-gradient(var(--st1),var(--st2))}
-.vai-pick.fun::before{background:radial-gradient(var(--fn1),var(--fn2))}
-.vai-pick h2{font-size:30px}.vai-pick .tag{font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.75}
-.vai-pick p{margin:0;color:var(--mfg)}
-.vai-feat{display:flex;flex-wrap:wrap;gap:6px}.vai-feat span{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
-.vai-pick .btn{justify-self:start;margin-top:6px}
 .vai-orb{width:58px;height:58px;border-radius:50%;flex:none;position:relative;box-shadow:0 0 30px -6px var(--g1)}
 .vai-orb::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,255,255,.15) 45%,transparent 70%)}
 .vai-orb.study{--g1:var(--st1);background:conic-gradient(from 200deg,var(--st1),var(--st2),#9ff3e0,var(--st1))}
@@ -312,23 +299,6 @@ const css=`
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 
-/* ---------- home ---------- */
-function home(){
-  stopAll();
-  root.innerHTML='';
-  root.appendChild(h(`<div class="vai-home">
-    <div class="head"><span class="eyebrow"><span>✦</span> Trợ lý AI</span><div class="head-row"><div style="display:grid;gap:8px"><h1>The 7-Vault</h1><p class="lede">Trợ lý AI của Nexus: hỏi gì cũng trả lời, tra cứu thông tin, và là bạn thân để tám chuyện, vẽ ảnh, gọi nói chuyện mỗi ngày.</p></div></div></div>
-    <div class="vai-picks">
-      <button type="button" class="card vai-pick fun" data-bot="lumi">
-        <div style="display:flex;gap:14px;align-items:center"><span class="vai-orb fun"></span><div><span class="tag">Trợ lý AI · Bạn thân</span><h2>Altas</h2></div></div>
-        <p>Trả lời câu hỏi, giải thích dễ hiểu, tra cứu thông tin. Tám chuyện, vẽ ảnh theo ý bạn, bấm gọi để nói chuyện bằng giọng thật.</p>
-        <div class="vai-feat"><span>Trả lời mọi câu hỏi</span><span>Tra cứu thông tin</span><span>Vẽ ảnh</span><span>Gọi bằng giọng nói</span><span>Hiểu từ viết tắt</span></div>
-        <span class="btn btn-lime">Bắt đầu</span>
-      </button>
-    </div></div>`));
-  root.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',()=>{location.hash='vault';open();}));
-}
-
 /* ---------- chat ---------- */
 let cur=null; // {id,bot,data,els,busy,abort}
 function open(cid,side){
@@ -344,7 +314,6 @@ function open(cid,side){
     <aside class="vai-side" data-r="side"></aside><div class="vai-scrim" data-a="scrim"></div>
     <div class="vai-top">
       <button class="vai-burger" type="button" data-a="side" title="Các cuộc trò chuyện" aria-label="Các cuộc trò chuyện">☰</button>
-      <button class="btn btn-ghost btn-sm" type="button" data-a="back"><span>‹</span> Quay lại</button>
       <span class="vai-orb sm ${bot.hue}"></span>
       <div class="who"><b>${bot.name}</b><small data-r="model">Trợ lý AI · Bạn thân</small></div>
       <button class="vai-call" type="button" data-a="call"><span>📞</span> Gọi Altas</button>
@@ -367,7 +336,6 @@ function open(cid,side){
   const q=s=>el.querySelector('[data-r="'+s+'"]');
   cur={id,cid,bot,data,el,side:!!side,files:[],msgs:q('msgs'),inp:q('in'),att:q('att'),send:el.querySelector('[data-a=send]'),busy:false,abort:false,img:null,mode:null};
   /* the natural voice is opened only for calls: loading it during text chat used ~1 GB and froze computers */
-  el.querySelector('[data-a=back]').onclick=home;
   el.querySelector('[data-a=new]').onclick=()=>open(null,false);
   {const fi=q('file');el.querySelector('[data-a=plus]').onclick=()=>fi.click();fi.onchange=()=>{addFiles([...fi.files]);fi.value='';};
    const comp=q('comp');let dz=0;
@@ -638,7 +606,7 @@ const KB=[
  [/\btok\b|theory of knowledge/i,'TOK = Theory of Knowledge, a DP core course about how we know what we know. Assessed by the TOK exhibition (internal) and a 1,600-word essay on a prescribed title (external).'],
  [/\bee\b|extended essay/i,'EE = Extended Essay, an independent research paper in the IB DP, up to 4,000 words, with a supervisor and reflection sessions (RPPF).'],
  [/\bcas\b/i,'CAS = Creativity, Activity, Service: a DP core requirement of experiences over about 18 months, including a CAS project, recorded with reflections.'],
- [/\bnexus\b|the 7-?vault|courtdraft|thearena|sonicdeck|commshub|loopy|nexus city|last zone|rim rush|solaria|nexus legends/i,'Nexus is a free super-app from Vietnam, open to everyone (website thenexusvn.github.io, can be installed like an app). Areas: The 7-Vault (Altas, the AI assistant who answers questions, chats and draws), CourtDraft (create basketball games, split teams, invite friends), TheArena (online browser games to play with friends and other players, including Nexus City open world, Last Zone battle royale and Nexus Legends 5v5), SonicDeck (music: cải lương, bolero, Vietnamese songs and international hits), CommsHub (public channels, group chats and private messages), Loopy (shorts and long videos from the community). One account for everything; only in-game items are paid (game shop, Nexus Infinity bundle).'],
+ [/\bnexus\b|the 7-?vault|courtdraft|thearena|sonicdeck|commshub|loopy|nexus city|last zone|rim rush|solaria|nexus legends/i,'Nexus is a free super-app from Vietnam, open to everyone (website thenexusvn.github.io, can be installed like an app). Areas: Altas (you, the AI assistant who answers questions, chats and draws), CourtDraft (create basketball games, split teams, invite friends), TheArena (online browser games to play with friends and other players, including Nexus City open world, Last Zone battle royale and Nexus Legends 5v5), SonicDeck (music: cải lương, bolero, Vietnamese songs and international hits), CommsHub (public channels, group chats and private messages), Loopy (shorts and long videos from the community). One account for everything; only in-game items are paid (game shop, Nexus Infinity bundle).'],
 ];
 function kbNote(text){const out=[];for(const [re,t] of KB)if(re.test(text)&&!out.includes(t))out.push(t);return out.length?'Reliable built-in knowledge for this question (trust it over your memory):\n'+out.slice(0,4).join('\n'):'';}
 function termOf(text){const t=String(text).trim();
@@ -1162,16 +1130,20 @@ function synBack(){if(Date.now()-SYN.at>15000)synNow();}
 if(window.NexusData&&window.NexusData.on){
   window.NexusData.on('user',()=>{const u=synUid();if(u!==SYN.uid){SYN.uid=u;SYN.off=false;if(u)setTimeout(synNow,1200);}});if(synUid()){SYN.uid=synUid();setTimeout(synNow,1200);}
   /* signing out removes the chats that are safely on the account, like the games */
-  window.NexusData.on('sync',e=>{if(!e.signedOut)return;const S=store.get('sync');if(!S)return;const l=chatList(),gone=l.filter(x=>S.h[x.id]===x.at).map(x=>x.id);if(gone.length&&cur)home();
-    synRaw('chats',l.filter(x=>!gone.includes(x.id)));gone.forEach(id=>synRaw('chat-'+id,null));if(gone.includes(store.get('chat-cur')))synRaw('chat-cur',null);synRaw('sync',null);});
+  window.NexusData.on('sync',e=>{if(!e.signedOut)return;const S=store.get('sync');if(!S)return;const l=chatList(),gone=l.filter(x=>S.h[x.id]===x.at).map(x=>x.id);if(gone.length)stopAll();
+    synRaw('chats',l.filter(x=>!gone.includes(x.id)));gone.forEach(id=>synRaw('chat-'+id,null));if(gone.includes(store.get('chat-cur')))synRaw('chat-cur',null);synRaw('sync',null);if(!cur)open();});
   addEventListener('focus',synBack);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SYN.tm&&!(cur&&cur.busy))synNow();}else synBack();});}
 
 /* ---------- boot ---------- */
 function autoStart(){if(CLOUD_URL&&!autoStart.waited){autoStart.waited=1;return setTimeout(autoStart,3000);}if(cloudOn()||!store.get('on')||E.state!=='off')return;gpuInfo().then(g=>{if(!g.ok)return;isCached(tierOf()).then(c=>{if(c&&E.state==='off')startEngine().catch(()=>{});});});}
 
-window.addEventListener('nexus-lang',()=>{if(cur){open(cur.cid,cur.side);}else home();});
-window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}});
-window.NexusVaultAI={home,open,syncNow:synNow,_dbg:{get cur(){return cur;},CLOUD,vParts,vSay,vTrim,get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
-home();
+window.addEventListener('nexus-lang',()=>{open(cur?cur.cid:undefined,!!(cur&&cur.side));});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall();stopSpeak();}else onShow();});
+/* the chat is built while its page is hidden, so scroll and focus again when the page is shown */
+function onShow(){if(!cur)return;if(cur.msgs.querySelector('.vai-setup'))cur.msgs.scrollTop=0;else scrollEnd(true);if(!matchMedia('(pointer:coarse)').matches)cur.inp.focus();}
+/* sign-in finishes after the chat is built: swap the setup card and the chat when that changes what can run */
+if(window.NexusData&&window.NexusData.on)window.NexusData.on('user',()=>{if(cur&&!cur.busy&&!cur.setup&&aiReady()===!!cur.msgs.querySelector('.vai-setup'))renderAll();});
+window.NexusVaultAI={open,syncNow:synNow,_dbg:{get cur(){return cur;},CLOUD,vParts,vSay,vTrim,get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
+open();
 autoStart();
 })();

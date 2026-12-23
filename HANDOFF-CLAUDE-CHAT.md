@@ -1431,3 +1431,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - hoops.js: `TB_DEF` (shot, pass, lay, drib, skill), `TB_DK` (18 contest dunks in 4 buttons), fields `a:{t,u,l,d,r}`; `tbDraw` (button plus drag bubbles `.p`), `tbLay`, `tbTick` (changes `a` by situation: steal / jump / call without the ball, hides what cannot be used), pointer code at the end of the touch block.
 - Match map: Layup (up dunk, left up-under), Cross (up spin, left behind the back, down step-back), Pass, without the ball Steal (up jump) or Call (up jump). Shoot has no drag, because a held shot must survive a sliding thumb.
 - A drag acts once it passes 20 px. Holding over 0.5 s (event time, so slow frames do not count) without dragging only shows the moves. Sprint = joystick pushed past its edge (the run button is gone).
+
+## 2026-12-23: The 7-Vault is now "Altas" and opens straight into the chat (`vault-ai.js?v=20261223al1`)
+- Owner asked to drop the name "The 7-Vault". Sidebar, home button and card, page title, feedback list, terms, Altas's own prompt and the Solaria billboard now say Altas. Internal ids keep "vault" (`#vault`, `data-nav="vault"`, file names, storage keys).
+- Logo: `.altas-ic` in index.html (colour ball plus the `i-spark` AI spark).
+- vault-ai.js: the intro page `home()` and the "Quay lại" button are gone; boot calls `open()`. `onShow()` scrolls and focuses when `#vault` is shown (the chat is built while hidden). A `NexusData` 'user' listener redraws when sign-in changes `aiReady()`. After sign-out the synced chats are removed first, then a new chat opens.
