@@ -1403,3 +1403,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `NexusReopen` (index.html, before the Legends launcher): Legends, Last Zone and Rim Rush keep the language they were built in. After a language change, reopening the game reloads the page and goes straight back into it (`mark`, `stale`, `boot`; sessionStorage `nexus-game-boot`). Solaria already did this with `langDirty`.
 - Legends bot names now have English versions (`BOTNAMES`).
 - Kept in Vietnamese on purpose: song titles and artists, the "Tiếng Việt" button, bánh mì, phở, Đà Nẵng, the name Vương.
+
+## Rim Rush: green shot sounds (23 Dec 2026, hoops `?v=20261223gr1`)
+- Owner supplied 5 clips, trimmed and levelled to about -14 LUFS as `sfx/green/1..5.mp3`. They are not CC0 (see `sfx/CREDITS.txt`).
+- Block `GREEN SOUNDS` in hoops.js: `grLoad` (match start, from `cwTick`), `grPlay` (random, never the same twice in a row), `grOn`, `grStop`. Played from `releaseGather` for the local player only, in every mode.
+- While it plays: crowd master gain goes to 0 (`cwTick`), clapping and synth cheers are skipped, the commentator is cut. `cmSay` queues results until the clip ends and drops small talk (priority under 1.6). Ball, rim, net and whistle sounds stay.
