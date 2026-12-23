@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261223005204">
+<meta name="nexus-build" content="20261223010526">
 <title>Nexus</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -1494,7 +1494,7 @@ window.NexusMod=(function(){
 <script src="loopyfx.js?v=2"></script>
 <script src="xmas.js?v=20261212rr"></script>
 <script src="pwa.js?v=20261212app3"></script>
-<script src="vault-ai.js?v=20261222b2" defer></script>
+<script src="vault-ai.js?v=20261223sy2" defer></script>
 <script>
 /* ===== NexusData: real shared data through Firebase (Auth + Firestore).
    Without a config it falls back to this browser only (localStorage), with the same API. ===== */
@@ -1683,7 +1683,7 @@ return{
         if((c==='auth/credential-already-in-use'||c==='auth/email-already-in-use'||c==='auth/account-exists-with-different-credential')&&e.credential){const tok=await anonTok(cu);await auth.signInWithCredential(e.credential);dropAnon(tok);return;}
         throw e;}}
     try{await auth.signInWithPopup(gp);}catch(e){if(e&&e.code==='auth/popup-blocked'){await auth.signInWithRedirect(gp);return;}throw e;}},
-  async signOut(){if(mode==='cloud'){await flushSaves();const had=syncedUid;if(had)await Promise.race([(async()=>{if(xBusy)await xBusy;await xRun();})(),new Promise(r=>setTimeout(r,4000))]);
+  async signOut(){if(mode==='cloud'){await flushSaves();const had=syncedUid;if(had)await Promise.race([(async()=>{if(xBusy)await xBusy;await xRun();if(window.NexusVaultAI&&window.NexusVaultAI.syncNow)await window.NexusVaultAI.syncNow();})(),new Promise(r=>setTimeout(r,4000))]);
     /* only games that are safely on the account are removed from this device */
     const B=had?xBase(had):{},gone=Object.keys(XKEYS).filter(k=>B[k]&&jstr(xLocal(k))===jstr(B[k].d));await auth.signOut();if(had){for(const lk of Object.values(SAVEKEYS))rawSet(lk,null);for(const k of gone){rawSet(XKEYS[k],null);delete B[k];}rawSet(XBASE,Object.keys(B).length?{uid:had,b:B}:null);rawSet(META,null);emit('sync',{changed:Object.keys(SAVEKEYS).concat(gone),signedOut:true});}}else{LS.set('name','');user=Object.assign({},user,{name:'',anon:true});emit('user',user);}},
   async continueAsGuest(){LS.set('guest',true);if(mode==='cloud'&&auth&&!auth.currentUser){try{await auth.signInAnonymously();}catch(_){}}if(user)user=Object.assign({},user,{guest:!!(user.anon)});emit('user',user);},
@@ -3730,7 +3730,7 @@ vi:`<h2>Điều khoản sử dụng</h2>
 <h2>Chính sách quyền riêng tư</h2>
 <p>Chính sách này giải thích Nexus thu thập dữ liệu nào, dùng để làm gì và quyền của bạn, phù hợp với Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</p>
 <h3>A. Dữ liệu chúng tôi thu thập</h3>
-<ul><li><b>Thông tin tài khoản:</b> email, tên hiển thị, ảnh đại diện bạn chọn và mã định danh tài khoản. Nếu đăng nhập bằng Google, chúng tôi nhận email và tên từ Google; chúng tôi không nhận mật khẩu Google của bạn.</li><li><b>Nội dung bạn tạo:</b> tài liệu tải lên, tin nhắn, bài đăng, nhạc, video, trận đấu, đánh giá và góp ý.</li><li><b>Dữ liệu sử dụng:</b> tiến độ game, gói thành viên, thời điểm bạn đang trực tuyến (để hiện số người online).</li><li><b>Lưu trữ trên trình duyệt:</b> ngôn ngữ, cài đặt đồ hoạ, trạng thái giới thiệu ban đầu và dữ liệu game được lưu trong bộ nhớ trình duyệt (localStorage) trên máy bạn.</li></ul>
+<ul><li><b>Thông tin tài khoản:</b> email, tên hiển thị, ảnh đại diện bạn chọn và mã định danh tài khoản. Nếu đăng nhập bằng Google, chúng tôi nhận email và tên từ Google; chúng tôi không nhận mật khẩu Google của bạn.</li><li><b>Nội dung bạn tạo:</b> tài liệu tải lên, các cuộc trò chuyện với Altas (khi bạn đăng nhập, để mở lại được trên máy khác; tin nhắn với Altas 1.0 chỉ nằm trên máy bạn), tin nhắn, bài đăng, nhạc, video, trận đấu, đánh giá và góp ý.</li><li><b>Dữ liệu sử dụng:</b> tiến độ game, gói thành viên, thời điểm bạn đang trực tuyến (để hiện số người online).</li><li><b>Lưu trữ trên trình duyệt:</b> ngôn ngữ, cài đặt đồ hoạ, trạng thái giới thiệu ban đầu và dữ liệu game được lưu trong bộ nhớ trình duyệt (localStorage) trên máy bạn.</li></ul>
 <h3>B. Mục đích sử dụng</h3>
 <p>Để tạo và duy trì tài khoản, hiển thị nội dung bạn đăng, đồng bộ tiến độ giữa các thiết bị, giữ an toàn cho cộng đồng (kiểm duyệt, chống spam, xử lý vi phạm), và cải thiện Nexus.</p>
 <h3>C. Chúng tôi không bán dữ liệu</h3>
@@ -3782,7 +3782,7 @@ en:`<h2>Terms of Use</h2>
 <h2>Privacy Policy</h2>
 <p>This policy explains what data Nexus collects, what it is used for and your rights, in line with Vietnam's Decree 13/2023/ND-CP on personal data protection.</p>
 <h3>A. Data we collect</h3>
-<ul><li><b>Account information:</b> email, display name, the avatar you choose and your account ID. If you sign in with Google, we receive your email and name from Google; we never receive your Google password.</li><li><b>Content you create:</b> uploaded documents, messages, posts, music, videos, matches, ratings and feedback.</li><li><b>Usage data:</b> game progress, membership plans, and when you are online (to show how many people are online).</li><li><b>Browser storage:</b> your language, graphics settings, whether you finished the welcome screens, and game data are stored in your browser (localStorage) on your device.</li></ul>
+<ul><li><b>Account information:</b> email, display name, the avatar you choose and your account ID. If you sign in with Google, we receive your email and name from Google; we never receive your Google password.</li><li><b>Content you create:</b> uploaded documents, your chats with Altas (when you are signed in, so you can open them on another device; messages with Altas 1.0 stay on your device), messages, posts, music, videos, matches, ratings and feedback.</li><li><b>Usage data:</b> game progress, membership plans, and when you are online (to show how many people are online).</li><li><b>Browser storage:</b> your language, graphics settings, whether you finished the welcome screens, and game data are stored in your browser (localStorage) on your device.</li></ul>
 <h3>B. How we use it</h3>
 <p>To create and keep your account, show what you post, sync your progress across devices, keep the community safe (moderation, anti-spam, handling violations), and improve Nexus.</p>
 <h3>C. We do not sell your data</h3>

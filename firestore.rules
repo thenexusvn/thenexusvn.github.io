@@ -234,6 +234,14 @@ service cloud.firestore {
         && (!('story' in request.resource.data) || str(request.resource.data.story, 200000))
         && (!('legend' in request.resource.data) || str(request.resource.data.legend, 2000));
     }
+    // The 7-Vault: các cuộc trò chuyện với Altas. Chỉ chủ tài khoản đọc và ghi được (d rỗng = đã xoá)
+    match /aichats/{uid}/c/{cid} {
+      allow read, delete: if member() && request.auth.uid == uid;
+      allow create, update: if member() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t', 'd', 'at'])
+        && request.resource.data.t is int && str(request.resource.data.d, 700000)
+        && request.resource.data.at == request.time;
+    }
     // gói thành viên: { pro, vaultPlus, premium } là thời điểm hết hạn (Timestamp).
     // Trình duyệt chỉ được đọc. Chỉ máy chủ thanh toán (Firebase Admin SDK) hoặc bạn trong Firebase console được ghi,
     // để không ai tự cấp gói cho mình.

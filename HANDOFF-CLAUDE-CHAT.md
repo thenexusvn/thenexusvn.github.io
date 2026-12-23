@@ -1389,3 +1389,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Sign-out removes a game from the device only when the account has the same copy.
 - Still per device on purpose: graphics and sound settings, Altas chats, SonicDeck files added from the device, read marks in CommsHub.
 - Tests: `node tools/test_sync2.js dev` and `node tools/test_sync2.js dev <three.min.js r128>`.
+
+## Altas chats follow the account (23 Dec 2026, vault-ai `?v=20261223sy2`)
+- vault-ai.js block `chats follow the account`: private docs `aichats/{uid}/c/{chat id}` {t,d,at}; `synRun` (reads only what is new by server time, then uploads), `synSoon` after each save, `synNow` on focus and sign-in. Local state `nexus-ai-sync`. Newest version of a chat wins, deletes travel as `d:''`.
+- Altas 1.0 promises that messages never leave the device: only chats held with an online version sync by themselves (`d.on=1`, `synMark`). Older chats and 1.0 chats go up only when the person presses "☁ Lưu vào tài khoản" in the chat list (`synBar`, `synAll`). Keep this rule.
+- Sign-out removes chats that are on the account from the device. Privacy policy text updated (vi + en).
+- **Needs `firestore.rules` with `/aichats`** published by the owner; until then chats stay on the device.
+- Test with several accounts: `node tools/test_accounts.js dev`.
