@@ -1495,3 +1495,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## TheArena: 2 games per row on phones (24 Dec 2026)
 - touch.css, after the `[data-view=arena] .feature .btn` rule: grid `minmax(150px,1fr)` with gap 12px, smaller chip/h2/text/button, `.sol-wm2` 110px, `.sol-slogan` 12px, description `align-self:start` so the 2-line clamp is not stretched by the grid row. touch.css `?v=20261224a`.
 - Follow-up: cards made a bit bigger (page side padding 10px, gap 10px, h2 21px, text 14px, button 46px). touch.css `?v=20261224b`.
+
+## Solaria: Lunara Tunnel + The Séraphine resort island (24 Dec 2026, `city.js?v=20261224isl1`)
+- Owner asked for a Thủ Thiêm style tunnel you really drive through, from Novaterra under the sea to a resort island. Names: Hầm / Đảo **Lam Nguyệt** (Lunara), resort **The Séraphine** (6 stars).
+- `TUN` = tunnel (path `pts`, `tnY` depth, `tnQ(x,z)` lookup, 962 m, 4 lanes, lowest road -14.3). `TUN.on` = the player is inside: `heightAt`, `resolve` (`tnRes`), `camUpdate` (`tnCam`) then use the tunnel, not the sea above. Traffic and other players inside are hidden while you are outside (`tnHid`). Mouths: (1732,-470) off the riverside boulevard, (1420,370) on the island. (`TN` was already the tennis object.)
+- Holes so nothing cuts through the tube: `tnHole` (land meshes), `RS.holes` in the water shader, a `discard` in `hillMat` (its ring passes there at y -2).
+- `RS` = island, centre (1420,600), ground grid `RS.G`/`rsH`, `rsBuild` (after `metroBuild`), `rsTick` per frame, `RS.near` group only under 760 m. Materials go through `rsMat`: fog is capped (`RS.fogU`) so the island shows from both cities. Colliders with `pw` keep NPCs and cars out of pools.
+- Stay: `save.rs` `{k:'v'|'h',t,i,f,no,left}`; 30 villas `RS.villas`, prices `RS.V` ($25k/40k/65k for 2/3/4 bedrooms), tower rooms `RS.T` ($7k/15k/28k/60k). `rsBook`, `rsVillaDoor`, `rsEnter`, `rsLobbyLift`; shops `rsdesk`, `rstour`; rooms `rslobby`, `rsv2-4`, `rsr1-4`. Lift and corridor are the Skyship ones with `HTL.rs=true` (`hS()` = the active stay).
+- Fun: `rsSlideGo(i)`/`rsSlide` (4 slides along curves, best speed in `save.rsBest`), `rsSwim` (pools, lazy river current), `rsRideGo('car'|'drop'|'ship')`, trampolines, bars, restaurant, spa: all in `RS.spots` and `rsOption`.
+- Map `NVMB.z1` is now 900 (island drawn by `rsMap`); GPS goes through the tunnel (`rsRoute`). Tests: `_dbg.rs`.
