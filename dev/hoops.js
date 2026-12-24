@@ -973,7 +973,7 @@ function startGather(p){if(!canAct(p)||!has(p))return false;p.sure=false;
 function shotWindow(p){const t3=isThree(p.x,p.z,p.team),s=t3?p.st.sh3:p.st.mid;let w=.03+s/1800;if(buffOn(p,'rain'))w*=2;if(buffOn(p,'fade')||buffOn(p,'snipe'))w*=1.3;return w;}
 const IDEAL=.62;
 const GZ=.8;/* green width: smaller from deep range and when a defender is close */
-function greenW(p){if(G.phase==='ft')return .075;let wf=shotWindow(p)/ACTDUR.gather*(hum(p)?.65:1);const d=hyp(p.x-rimX(p.team),p.z);if(d>7.2)wf*=clamp(1-(d-7.2)*.12,.45,1);let c=0;for(const o of opp(p)){if(o.stun>0)continue;const od=d2(o,p);if(od<2.3)c=Math.max(c,1-od/2.3);}if(G.mode==='3pt')wf*=.62*(1-.05*G.C.rack)*Math.max(.55,Math.pow(.88,p.g3||0));/* contest: narrower, shrinks each rack and with streaks */if(isThree(p.x,p.z,p.team)&&!G.mode)wf*=Math.max(.35,Math.pow(.72,p.g3||0));/* green 3s in a row shrink it */return wf*(1-.6*c);}
+function greenW(p){if(G.phase==='ft')return (.03+p.st.sh3/1800)/ACTDUR.gather*.6;let wf=shotWindow(p)/ACTDUR.gather*(hum(p)?.65:1);const d=hyp(p.x-rimX(p.team),p.z);if(d>7.2)wf*=clamp(1-(d-7.2)*.12,.45,1);let c=0;for(const o of opp(p)){if(o.stun>0)continue;const od=d2(o,p);if(od<2.3)c=Math.max(c,1-od/2.3);}if(G.mode==='3pt')wf*=.62*(1-.05*G.C.rack)*Math.max(.55,Math.pow(.88,p.g3||0));/* contest: narrower, shrinks each rack and with streaks */if(isThree(p.x,p.z,p.team)&&!G.mode)wf*=Math.max(.35,Math.pow(.72,p.g3||0));/* green 3s in a row shrink it */return wf*(1-.6*c);}
 function gatherFill(a){return clamp(a.t/a.dur,0,1);}
 function releaseGather(p){const a=p.act;if(!a||a.k!=='gather')return;const off=Math.abs(gatherFill(a)-a.gz),wf=greenW(p),q=1-clamp(off*ACTDUR.gather/.42,0,1),green=off<wf;
   const fade=p.H.id==='kobe'||p.H.id==='durant'||p.sbT>0;p.g3=green&&isThree(p.x,p.z,p.team)?(p.g3||0)+1:0;setAct(p,'shoot',{q,green,fade,rel:false});if(p===G.me){meterFlash(green,gatherFill(a)-a.gz,wf,p.g3);if(green&&grPlay()){cmStop(.04);CM.q=null;}}}
@@ -1283,17 +1283,19 @@ function ftLine(F){const p=F.p,rx=rimX(p.team),sg=Math.sign(rx)||1,fx0=sg*(CL-5.
   const lane=[[2.1,2.8],[2.1,-2.8],[3,2.8],[3,-2.8],[3.9,2.8],[3.9,-2.8]],rest=G.ps.filter(q=>q!==p&&!q.gone).sort((a,b)=>(a.team===p.team)-(b.team===p.team));let i=0,j=0;
   for(const q of rest){let x,z;if(i<lane.length&&(q.team!==p.team||i<4)){x=sg*(CL-lane[i][0]);z=lane[i][1];i++;}else{x=fx0-sg*2.6;z=(j%2?-1:1)*(2.4+(j>>1)*1.6);j++;}teleport(q,x,z);q.y=0;q.stun=0;face(q);}}
 function ftKey(p){const s=G.FT?G.FT.p:G.ftP;if(s!==p||p.act||!has(p))return;if(G.host&&(!G.FT||!(G.FT.st==='aim'||(G.FT.st==='set'&&G.FT.t>=.5))))return;
-  setAct(p,'gather',{spd:1,gz:GZ,ft:1});p.act.dur=ACTDUR.gather;}
+  setAct(p,'gather',{spd:FTSPD,gz:rnd(GZ-.08,GZ+.06),ft:1});p.act.dur=ACTDUR.gather/FTSPD;}
+/* free throws are as hard as a three: faster meter, three-point green (in-game shots near the line stay as they were) */
+const FTSPD=1.3;
 function ftTick(dt){const F=G.FT;if(!F){G.phase='live';return;}F.t+=dt;const p=F.p;
   if(p.gone){G.FT=null;G.phase='dead';G.deadT=.5;G.nextTeam=p.team;return;}
   if(F.st==='call'){if(B.own!==p&&B.st!=='fly')setOwner(p);if(F.t>1.6){F.st='set';F.t=0;ftLine(F);}return;}
   if(F.st==='fly'){if(F.t>2&&B.st!=='fly'&&B.st!=='net'){F.st='set';F.t=0;ftLine(F);}return;}
   if(F.st==='set'){if(B.own!==p&&!(p.act&&p.act.k==='shoot'))setOwner(p);if(F.t>1.3){F.st='aim';F.t=0;
-      if(p.ctrl==='ai'){setAct(p,'gather',{spd:1,gz:GZ});p.act.dur=ACTDUR.gather;p.act.rel=p.act.dur*clamp(GZ+gauss()*.05,.3,.99);}
+      if(p.ctrl==='ai'){setAct(p,'gather',{spd:FTSPD,gz:GZ});p.act.dur=ACTDUR.gather/FTSPD;p.act.rel=p.act.dur*clamp(GZ+gauss()*.05,.3,.99);}
       else if(p===G.me)note(L('Giữ J rồi thả ở ô xanh để ném phạt ('+(3-F.n)+'/2)','Hold J, release on green: free throw '+(3-F.n)+'/2'));}return;}
   if(F.st==='aim'&&!p.act&&F.t>(p.ctrl==='net'?8:10))ftRel(p,'j',.5,false);}
 function ftRel(p,type,q,green){const F=G.FT;if(!F||(F.st!=='set'&&F.st!=='aim')||F.p!==p)return;
-  const human=p.ctrl!=='ai';let pr=human?(green?.96:clamp(.25+.55*(q||0)+p.st.mid/500,.15,.85)):clamp(.58+p.st.mid/350,.35,.92);if(!human&&!G.online)pr*=diffOf(p).acc||1;
+  const human=p.ctrl!=='ai';const t3=.1+p.st.sh3/215;let pr=human?(green?.96:clamp(t3*(.25+.85*(q||0)),.05,.7)):clamp(t3,.25,.62);if(!human&&!G.online)pr*=diffOf(p).acc||1;
   const made=Math.random()<pr,rx=rimX(p.team),d=hyp(p.x-rx,p.z),pl=shotPlan(p,'j',made,d,q==null?.7:q,0,green,human);
   const sx=B.x,sy=B.y,sz=B.z,dur=.62+d*.055,arc=1.05+d*.08;
   B.own=null;B.st='fly';B.lt=p;B.fl={sx,sy,sz,tx:pl.t[0],ty:pl.t[1],tz:pl.t[2],dur,arc,t:0,made,p,pts:1,type:'ft',three:false,bank:false,hit:pl.k,seq:pl.seq,clockLeft:null};
