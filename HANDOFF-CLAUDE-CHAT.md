@@ -1504,3 +1504,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Stay: `save.rs` `{k:'v'|'h',t,i,f,no,left}`; 30 villas `RS.villas`, prices `RS.V` ($25k/40k/65k for 2/3/4 bedrooms), tower rooms `RS.T` ($7k/15k/28k/60k). `rsBook`, `rsVillaDoor`, `rsEnter`, `rsLobbyLift`; shops `rsdesk`, `rstour`; rooms `rslobby`, `rsv2-4`, `rsr1-4`. Lift and corridor are the Skyship ones with `HTL.rs=true` (`hS()` = the active stay).
 - Fun: `rsSlideGo(i)`/`rsSlide` (4 slides along curves, best speed in `save.rsBest`), `rsSwim` (pools, lazy river current), `rsRideGo('car'|'drop'|'ship')`, trampolines, bars, restaurant, spa: all in `RS.spots` and `rsOption`.
 - Map `NVMB.z1` is now 900 (island drawn by `rsMap`); GPS goes through the tunnel (`rsRoute`). Tests: `_dbg.rs`.
+
+## Solaria: no more white glare indoors (24 Dec 2026, `city.js?v=20261224lux1`)
+- Owner: rooms, the tunnel and lit places burned to plain white on all four graphics levels. Causes: night exposure (1.3) and the low night glow threshold also applied indoors, the outdoor sky photo lit the rooms, and 3 lamps overlapped on white floors.
+- `LUX` = `{ex: outdoor exposure, in: 0..1 indoors, env: dim indoor reflection, hold: the sky while indoors}`. `interiorLights` sets exposure .92 in closed rooms, `envIn(e)` swaps `scene.environment` (malls: none; `envIn()` puts the sky back), `lampK(R)` weakens a room's lamps when floor or walls would get too much light (cap .62 for `R.bright`, .72 others, .9 on phones). So a new room can use any `R.lights`.
+- Tunnel: `LUX.in=TUN.k`, weaker lamps. `portTick` draws the outside with the outdoor exposure and sky.
+- Final pass (`PP`): glow depends on `LUX.in`, is weaker on already bright pixels, and a soft shoulder rolls off highlights. Night exposure outdoors is 1.18.
+- Test: put `P` in each of `ROOMS` at 4:10 and 12:00 and count pixels over 240; it was up to 17%, now under 0.5%.

@@ -1862,6 +1862,9 @@ const TODK=[[0,...NIGHT_K],[5.3,'#1a2350','#6a5a8a','#e89a80','#6a5060','#a07a80
   [19.6,'#1c2658','#7a4a7a','#d86a5a','#6a4a5a','#8a5a6a','#ff8a5a',.9,'#a890b0','#3a3040',.68,.45,'#ff9a7a','#4a3050'],
   [21,...NIGHT_K],[24,...NIGHT_K]].map(k=>k.map(v=>typeof v==='string'?new T.Color(v):v));
 const _ca=new T.Color(),_cb=new T.Color(),SUN_AZ=new T.Vector2(.78,-.45).normalize();
+/* how bright the picture is: ex = outdoor exposure, in = 0 outdoors .. 1 fully indoors (rooms, the sea tunnel). The final pass uses it to
+   keep the glow of lamps small indoors, whatever the time outside. */
+const LUX={ex:1,in:0,env:null,hold:null};
 const tod={hour:+save.hour||17,day:1,lightDir:new T.Vector3()};
 function todApply(){const h=((tod.hour%24)+24)%24;let a=0;while(a<TODK.length-2&&TODK[a+1][0]<=h)a++;const A=TODK[a],B=TODK[a+1],k=(h-A[0])/(B[0]-A[0]||1);
   const C=(i,out)=>out.copy(A[i]).lerp(B[i],k),F=i=>A[i]+(B[i]-A[i])*k;const U=skyMat.uniforms;
@@ -1873,7 +1876,7 @@ function todApply(){const h=((tod.hour%24)+24)%24;let a=0;while(a<TODK.length-2&
   const day=clamp(el*4+.15,0,1);tod.day=day;U.sunI.value=day;
   if(day>.02){tod.lightDir.copy(sunDir);sun.intensity=F(7)*Math.max(.25,day);}else{tod.lightDir.copy(sunDir).negate();sun.color.set('#b0c0ff').convertSRGBToLinear();sun.intensity=.75;}
   if(tod.lightDir.y<.12){tod.lightDir.y=.12;tod.lightDir.normalize();}
-  const nk=1-day;renderer.toneMappingExposure=1+.3*nk;for(const m of NIGHTM){m.emissiveIntensity=m.userData.baseE*(.15+1.25*nk);if(m.userData.baseEnv!==undefined)m.envMapIntensity=m.userData.baseEnv*(.3+.7*day);}
+  const nk=1-day;LUX.ex=renderer.toneMappingExposure=1+.18*nk;LUX.in=0;for(const m of NIGHTM){m.emissiveIntensity=m.userData.baseE*(.15+1.25*nk);if(m.userData.baseEnv!==undefined)m.envMapIntensity=m.userData.baseEnv*(.3+.7*day);}
   LAMPM.emissiveIntensity=.2+2.4*nk;FW.bulbs.emissiveIntensity=.4+2.2*nk;glowMat.opacity=nk*.85;poolMat.opacity=Math.max(0,nk-.15)*.9;glowMat.visible=nk>.03;
   hillMat.uniforms.haze.value.copy(U.hor.value);hillMat.uniforms.lk.value=.22+.78*day;}
 /* ---------- weather: clear / cloudy / rain with wet roads, rain streaks, thunder ---------- */
@@ -6288,14 +6291,25 @@ function z1_(R){return R.z1;}
   for(const[src,x,y,z,w,h,ry,k]of IGLOW){if(!k)continue;const isTex=typeof src!=='string';const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial(isTex?{map:src,toneMapped:false,color:new T.Color(k,k,k)}:{color:lin(src).multiplyScalar(k),toneMapped:false}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);}
   const pg=new T.BoxGeometry(1.2,.05,1.2);inst(pg,emat('#fff6e0',1.4),IE,(p,d)=>d.position.set(p[0],p[1],p[2]),false);}
 /* indoor lights: a fixed number of point lights moved into the room the player is in */
-const ILIGHTS=[];for(let k=0;k<(MOBILE?1:3);k++){const l=new T.PointLight(0xffffff,0,14,2);scene.add(l);ILIGHTS.push(l);}
-let mallEnvHold=null;
-function interiorLights(){const R=P.inside&&ROOMS[P.inside];
-  if(R&&!R.open){sun.intensity*=.12;hemi.intensity=R.bright?.75:Math.min(hemi.intensity,MALLS[P.inside]?.26:.32);}
-  // malls: the outdoor sky (photo HDR on high graphics) lit the big white halls far too brightly, so it is switched off indoors
-  if(R&&MALLS[P.inside]){if(scene.environment){mallEnvHold=scene.environment;scene.environment=null;}}else if(mallEnvHold){if(!scene.environment)scene.environment=mallEnvHold;mallEnvHold=null;}
+const LUXW=lin('#fff3e2'),LUXG=lin('#8d8073'),ILIGHTS=[];for(let k=0;k<(MOBILE?1:3);k++){const l=new T.PointLight(0xffffff,0,14,2);scene.add(l);ILIGHTS.push(l);}
+/* rooms are lit by their own lamps: a dim, neutral indoor reflection replaces the outdoor sky (which is far too bright for white halls).
+   Malls use none at all. envIn(undefined) puts the sky back; the sky chosen meanwhile by hdrTick is kept in LUX.hold. */
+try{const pm=new T.PMREMGenerator(renderer),es=new T.Scene(),add=(c,k,w,h,y,x)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:lin(c).multiplyScalar(k),side:T.DoubleSide,toneMapped:false}));m.rotation.x=Math.PI/2;m.position.set(x,y,0);es.add(m);};
+  es.add(new T.Mesh(new T.SphereGeometry(50,24,12),new T.MeshBasicMaterial({color:lin('#736c62'),side:T.BackSide,toneMapped:false})));add('#5a5148',.8,80,80,-12,0);for(const x of[-16,0,16])add('#fff1dc',1.7,5,26,14,x);
+  LUX.env=pm.fromScene(es,.02).texture;pm.dispose();if(!envProbe(LUX.env,12))LUX.env=null;}catch(_){LUX.env=null;}
+function envIn(e){if(e===undefined){if(LUX.hold){scene.environment=LUX.hold;LUX.hold=null;}return;}const c=scene.environment;if(c===e||(!c&&!LUX.hold))return;if(c&&c!==LUX.env)LUX.hold=c;scene.environment=e;}
+/* lamp strength for a room: 1, or less when the lamps together would burn the floor or the nearest walls to plain white */
+const LUXN=[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
+function lampK(R){const n=ILIGHTS.length,Ls=R.lights;let mx=0;for(let i=0;i<n;i++){const a=Ls[i];if(!a)continue;const fy=a[1]>5&&a[1]-R.h>-9&&P.y>3?P.y:0;
+    for(let k=0;k<5;k++){const N=LUXN[k],x=k===1?R.x0:k===2?R.x1:a[0],z=k===3?R.z0:k===4?R.z1:a[2],y=k?a[1]:fy;let e=0;
+      for(let j=0;j<n;j++){const b=Ls[j];if(!b)continue;const dx=b[0]-x,dy=b[1]-y,dz=b[2]-z,d=hyp(dx,dy,dz)||.01,f=1-d/(b[5]||14);if(f>0)e+=b[3]*f*f*Math.max(0,(dx*N[0]+dy*N[1]+dz*N[2])/d);}
+      if(e>mx)mx=e;}}
+  if(MOBILE)mx*=1.6;const cap=MOBILE?.9:R.bright?.62:.72;return mx>cap?cap/mx:1;}
+function interiorLights(){const R=P.inside&&ROOMS[P.inside],inn=!!R&&!R.open,mall=inn&&!!MALLS[P.inside];
+  if(inn){sun.intensity=Math.min(sun.intensity*.12,.12);hemi.intensity=R.bright?.6:Math.min(hemi.intensity,mall?.26:.32);hemi.color.lerp(LUXW,.85);hemi.groundColor.lerp(LUXG,.85);LUX.in=1;renderer.toneMappingExposure=.92;}
+  envIn(inn?(mall?null:LUX.env):undefined);const lk=inn?lampK(R):1;
   rain.visible=!R||!!R.open;
-  ILIGHTS.forEach((l,i)=>{const s=R&&R.lights[i];if(s){l.position.set(s[0],s[1],s[2]);l.intensity=s[3]*(MOBILE?1.6:1);l.color.set(s[4]).convertSRGBToLinear();l.distance=s[5]||14;}else l.intensity=0;});}
+  ILIGHTS.forEach((l,i)=>{const s=R&&R.lights[i];if(s){l.position.set(s[0],s[1],s[2]);l.intensity=s[3]*(MOBILE?1.6:1)*lk;l.color.set(s[4]).convertSRGBToLinear();l.distance=s[5]||14;}else l.intensity=0;});}
 function fade(fn){const f=hud.fade;f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),120);},260);}
 function enterInterior(id,out,inst){if(P.car)return;const R=ROOMS[id];curDoor=out||null;fade(()=>{P.outside=out?{x:out.x-Math.sin(out.h)*1.2,z:out.z-Math.cos(out.h)*1.2,h:out.h}:{x:P.x,z:P.z,h:P.h+Math.PI};P.sit=null;if(hsRoom(id)){if(inst!==undefined)P.hinst=inst;else if(!hsRoom(P.inside))P.hinst='@me';}P.inside=id;P.x=R.door.x;P.z=R.door.z-.6;P.y=0;P.vy=0;P.h=Math.PI;cam.yaw=Math.PI;camera.position.set(P.x,2,P.z+3);sfx('door');if(id==='bank')tutEvent('bank');});}
 function exitInterior(){if(heist&&heist.stage==='vault'){heist=null;banner(L('Bỏ dở vụ cướp','Heist abandoned'),L('Bạn rời két quá sớm','You left the vault too early'));for(const n of npcs.filter(n=>n.kind==='guard'))removeNPC(n);}
@@ -7973,8 +7987,8 @@ function rsTick(dt){if(!RS.built)return;const t=P.inside&&P.outside?P.outside:(P
   {const q=out&&!P.plane&&!P.fall&&!P.boat&&!P.tour?tnQ(t.x,t.z):null,was=TUN.on;if(!q)TUN.on=false;else if(q.d<TUN.OP)TUN.on=q.d>1&&(P.car||P.y<RS.Y+2.5);
     if(q&&TUN.on&&q.d>TUN.OP+4&&!TUN.told){TUN.told=1;banner(L('HẦM LAM NGUYỆT','LUNARA TUNNEL'),L('Hầm xe vượt biển 4 làn · dài ','4-lane undersea tunnel · ')+(Math.round(TUN.len/10)/100)+' km',3);}if(!q)TUN.told=0;
     {const e=TUN.on?162:124,h=RS.holes.value;h[0].w=TUN.z0+e;h[1].z=TUN.z1-e;}TUN.g.visible=out&&(TUN.on||hyp(t.x-1580,t.z+50)<1150);
-    if(TUN.on&&q){const k=nvSm((q.d-TUN.OP*.55)/45);TUN.k=k;if(k>0){_ca.set('#2e1804').convertSRGBToLinear();scene.fog.color.lerp(_ca,k);scene.fog.near+=(50-scene.fog.near)*k;scene.fog.far+=(420-scene.fog.far)*k;sun.intensity*=1-.96*k;hemi.color.lerp(_cb.set('#ffb765').convertSRGBToLinear(),k);hemi.groundColor.lerp(_cb.set('#7a4a1c').convertSRGBToLinear(),k);hemi.intensity+=(1.05-hemi.intensity)*k;if(k>.3){rain.visible=false;}
-        ILIGHTS.forEach((l,i)=>{const j=Math.max(0,Math.min(TUN.pts.length-1,Math.round((q.s+[4,18,-12][i])/TUN.st))),p=TUN.pts[j];l.position.set(p.x,p.y+5,p.z);l.color.set('#ffb050').convertSRGBToLinear();l.intensity=1.3*k;l.distance=26;});}}}
+    if(TUN.on&&q){const k=nvSm((q.d-TUN.OP*.55)/45);TUN.k=k;if(k>0){_ca.set('#2e1804').convertSRGBToLinear();scene.fog.color.lerp(_ca,k);scene.fog.near+=(50-scene.fog.near)*k;scene.fog.far+=(420-scene.fog.far)*k;sun.intensity*=1-.96*k;hemi.color.lerp(_cb.set('#ffb765').convertSRGBToLinear(),k);hemi.groundColor.lerp(_cb.set('#7a4a1c').convertSRGBToLinear(),k);hemi.intensity+=(.92-hemi.intensity)*k;LUX.in=k;renderer.toneMappingExposure+=(.92-renderer.toneMappingExposure)*k;if(k>.3){rain.visible=false;}
+        ILIGHTS.forEach((l,i)=>{const j=Math.max(0,Math.min(TUN.pts.length-1,Math.round((q.s+[4,18,-12][i])/TUN.st))),p=TUN.pts[j];l.position.set(p.x,p.y+5,p.z);l.color.set('#ffb050').convertSRGBToLinear();l.intensity=.75*k;l.distance=26;});}}}
   RS.fogU.value=SEA.uw||TUN.on&&TUN.k>.5?1:.6+.25*weather.w;const d=hyp(t.x-RS.C.x,t.z-RS.C.z);RS.grp.visible=out&&!(TUN.on&&TUN.k>=1&&hyp(t.x-TUN.x1,t.z-TUN.z1)>330);RS.near.visible=RS.grp.visible&&d<760;
   if(!out)return;const here=t.z>200&&rsIn(t.x,t.z)&&(rsLand(t.x,t.z))&&!TUN.on;if(here!==RS.here){if(RS.here!==null&&here&&time-(RS.seen||-99)>40)banner(L('ĐẢO LAM NGUYỆT','LUNARA ISLAND'),L('The Séraphine ★★★★★★ · villa, 3 hồ bơi, công viên nước','The Séraphine ★★★★★★ · villas, 3 pools, a water park'),4);RS.here=here;}if(here)RS.seen=time;
   if(d>900)return;for(const j of RS.jets){const k=.75+.25*Math.sin(time*2.2+j.ph);j.m.scale.y=j.h*k;j.m.position.y=j.b+j.h*k/2;}RS.rip.offset.x=time*.02;RS.rip.offset.y=Math.sin(time*.3)*.05;RS.fall.offset.y=time*.9;
@@ -9457,7 +9471,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
   const LIN=`uniform float cNear,cFar;float viewZ(float d){return (cNear*cFar)/((cFar-cNear)*d-cFar);}`;
   const bright=pass(`uniform sampler2D tDiffuse;uniform vec2 px;uniform float thr;varying vec2 vUv;
     vec3 s(vec2 o){return texture2D(tDiffuse,vUv+o*px).rgb;}
-    void main(){vec3 c=(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.25;float l=max(c.r,max(c.g,c.b));float k=smoothstep(thr,thr+.25,l);gl_FragColor=vec4(c*k,1.);}`,{tDiffuse:{value:null},px:{value:new T.Vector2()},thr:{value:.72}});
+    void main(){vec3 c=(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.25;float l=max(c.r,max(c.g,c.b));float k=smoothstep(thr,thr+.22,l);gl_FragColor=vec4(c*k,1.);}`,{tDiffuse:{value:null},px:{value:new T.Vector2()},thr:{value:.72}});
   const blur=pass(`uniform sampler2D tDiffuse;uniform vec2 dir;varying vec2 vUv;
     void main(){vec4 c=texture2D(tDiffuse,vUv)*.227;c+=texture2D(tDiffuse,vUv+dir*1.385)*.316;c+=texture2D(tDiffuse,vUv-dir*1.385)*.316;c+=texture2D(tDiffuse,vUv+dir*3.23)*.07;c+=texture2D(tDiffuse,vUv-dir*3.23)*.07;gl_FragColor=c;}`,{tDiffuse:{value:null},dir:{value:new T.Vector2()}});
   const copy=pass(`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){gl_FragColor=texture2D(tDiffuse,vUv);}`,{tDiffuse:{value:null}});
@@ -9488,7 +9502,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
     void main(){vec3 c=fxaa(vUv);
       if(aoOn>.5){float a=texture2D(tAO,vUv).r;c*=mix(1.,a,.85);}
       if(dof>.01){float z=-viewZ(texture2D(tDepth,vUv).x);float coc=clamp(abs(z-focus)/max(2.,focus*.6),0.,1.)*dof;c=mix(c,texture2D(tDOF,vUv).rgb,coc);}
-      c+=(texture2D(tB1,vUv).rgb*.75+texture2D(tB2,vUv).rgb*.9)*bloom;
+      c+=(texture2D(tB1,vUv).rgb*.75+texture2D(tB2,vUv).rgb*.9)*bloom*(1.-.7*clamp(c,0.,1.));
       if(grI>.001)c+=texture2D(tGR,vUv).rgb*grI*vec3(1.,.86,.62);
       // Meltdown: city smog (aerial haze by distance) like a real hazy afternoon
       if(real>.5){float dd=texture2D(tDepth,vUv).x;if(dd<.99999){float z=-viewZ(dd);float hz=(1.-exp(-max(z-12.,0.)*hzK))*.74;c=mix(c,hzC,hz);}}
@@ -9498,6 +9512,8 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
       c=mix(c,g,grade);
       // Meltdown: photographic grade, less saturated, olive-grey shadows and warm yellow sunlight
       if(real>.5){float l3=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l3),c,.72);c*=mix(vec3(.94,.95,.97),vec3(1.08,1.01,.85),smoothstep(0.,.5,l3));}
+      // soft shoulder: bright surfaces roll off and keep their detail instead of clipping to white
+      {vec3 h=max(c-.6,0.);c=min(c,.6)+h/(1.+h*1.6);}
       c=toS(c);
       // filmic S-curve contrast in display space
       c=mix(c,c*c*(3.-2.*c),.26*grade);
@@ -9513,7 +9529,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
   const _sv=new T.Vector3();
   o.render=()=>{if(!o.on){renderer.setRenderTarget(null);renderer.render(scene,camera);return;}
     renderer.setRenderTarget(main);renderer.render(scene,camera);const u=fin.u,dt=main.depthTexture;
-    bright.u.px.value.set(1/o.w,1/o.h);const nk=1-tod.day;bright.u.thr.value=.78-nk*.22;run(bright,main,b1);blur2(b1,b2);
+    bright.u.px.value.set(1/o.w,1/o.h);const nk=1-tod.day;bright.u.thr.value=(.8-nk*.14)*(1-LUX.in)+.86*LUX.in;run(bright,main,b1);blur2(b1,b2);
     run(bright,b1,b3);bright.u.thr.value=0;blur2(b3,b4);
     u.cNear.value=ao.u.cNear.value=camera.near;u.cFar.value=ao.u.cFar.value=camera.far;
     // ambient occlusion (Ultra)
@@ -9525,7 +9541,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2;const o={on:GFX!=='low',
     // depth of field in film scenes
     u.dof.value=0;if(dt&&o.dof>.01){run(copy,main,dfA);blur2(dfA,dfB);blur2(dfA,dfB);u.tDOF.value=dfA.texture;u.tDepth.value=dt;u.dof.value=o.dof;u.focus.value=o.focus;}
     if(dt)u.tDepth.value=dt;
-    u.tDiffuse.value=main.texture;u.tB1.value=b1.texture;u.tB2.value=b3.texture;u.px.value.set(1/o.w,1/o.h);u.time.value=time;u.night.value=nk;u.bloom.value=.42+nk*.45+(INSANE?.14:0);u.real.value=INSANE&&dt?1:0;if(INSANE){u.hzK.value=P.inside?0:.0019*(1+weather.w*.8);u.hzC.value.copy(scene.fog.color).lerp(HZB,.5).multiplyScalar(.55+.45*tod.day);}
+    u.tDiffuse.value=main.texture;u.tB1.value=b1.texture;u.tB2.value=b3.texture;u.px.value.set(1/o.w,1/o.h);u.time.value=time;u.night.value=nk;u.bloom.value=(.4+nk*.24+(INSANE?.08:0))*(1-LUX.in)+.3*LUX.in;u.real.value=INSANE&&dt?1:0;if(INSANE){u.hzK.value=P.inside?0:.0019*(1+weather.w*.8);u.hzC.value.copy(scene.fog.color).lerp(HZB,.5).multiplyScalar(.55+.45*tod.day);}
     renderer.setRenderTarget(null);renderer.render(fin.sc,cam);};
   return o;})();
 /* ================= STORY MODE: "Lật đổ Ông Trùm" =================
@@ -10005,7 +10021,7 @@ function musicTick(){const m=MOV.music,a=sfxAC;if(!m||!a)return;while(m.next<a.c
     if(m.mood==='fire'&&a.nb){const s=a.createBufferSource();s.buffer=a.nb;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;const gg=a.createGain();gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(.35,t+.3);gg.gain.linearRampToValueAtTime(0,t+len+.2);s.connect(f);f.connect(gg);gg.connect(m.g);s.start(t);s.stop(t+len+.3);}
     m.i++;m.next+=len;}}
 /* ---- player ---- */
-function playFilm(shots,cb){if(MOV.on){cb&&cb();return;}try{sfxInit();}catch(_){}const el=movEl();MOV.on=true;MOV.film=shots;MOV.si=-1;MOV.cb=cb;MOV.skip=0;MOV.skipHeld=false;
+function playFilm(shots,cb){if(MOV.on){cb&&cb();return;}try{sfxInit();}catch(_){}const el=movEl();MOV.on=true;envIn();LUX.in=0;renderer.toneMappingExposure=LUX.ex;MOV.film=shots;MOV.si=-1;MOV.cb=cb;MOV.skip=0;MOV.skipHeld=false;
   MOV.keep={x:P.x,z:P.z,h:P.h,inside:P.inside,hour:tod.hour,fov:camera.fov,car:P.car};if(P.car)toggleCar&&toggleCar();
   el.className='mv';el.style.display='';el.querySelector('.mv-black').classList.remove('off');el.querySelector('.mv-skip span').textContent=L('Giữ Space để bỏ qua','Hold Space to skip');
   root.classList.add('mov-on');keys.clear();cinDuck(true);movNext();}
@@ -10755,9 +10771,9 @@ function portTick(){const A=PP.on&&!MOV.on?portAnchor():null;
   const vis=[];const show=o=>{if(o&&!o.visible){o.visible=true;vis.push(o);}};show(NVX.grp);show(NVX.brg);if(NAP.built){show(NAP.grp);show(NAP.wat);}if(RS.built){show(RS.grp);if(P.inside&&(ROOMS[P.inside].rsv||ROOMS[P.inside].rsr||HTL.rs))show(RS.near);}
   const hid=[];for(const e of PORT.list)if(e.m.visible){e.m.visible=false;hid.push(e.m);}
   const F=scene.fog,fn=F.near,ff=F.far,si=sun.intensity,hi=hemi.intensity,sp=sky.position.clone(),au=renderer.shadowMap.autoUpdate;
-  F.near=Math.max(fn,160);F.far=Math.min(2700,Math.max(1500,1100+A.wy*6));sun.intensity=PORT.si;hemi.intensity=PORT.hi;sky.position.copy(c.position);renderer.shadowMap.autoUpdate=false;
+  F.near=Math.max(fn,160);F.far=Math.min(2700,Math.max(1500,1100+A.wy*6));const ie=scene.environment,ix=renderer.toneMappingExposure;if(LUX.hold)scene.environment=LUX.hold;renderer.toneMappingExposure=LUX.ex;sun.intensity=PORT.si;hemi.intensity=PORT.hi;sky.position.copy(c.position);renderer.shadowMap.autoUpdate=false;
   renderer.setRenderTarget(PORT.rt);renderer.render(scene,c);renderer.setRenderTarget(null);
-  F.near=fn;F.far=ff;sun.intensity=si;hemi.intensity=hi;sky.position.copy(sp);renderer.shadowMap.autoUpdate=au;
+  scene.environment=ie;renderer.toneMappingExposure=ix;F.near=fn;F.far=ff;sun.intensity=si;hemi.intensity=hi;sky.position.copy(sp);renderer.shadowMap.autoUpdate=au;
   for(const o of vis)o.visible=false;for(const m of hid)m.visible=true;}
 function frame(now){raf=requestAnimationFrame(frame);if(paused&&!MP.on&&!MOV.on&&now-last<80)return;if(Q.cap&&!paused){if(now<capNext-2)return;capNext=Math.max(capNext+1000/Q.cap,now-50);}const raw=(now-last)/1000||0;let dt=Math.max(0,Math.min(.05,raw));last=now;fitView();if(hitStop>0){hitStop-=dt;dt*=.12;}if(raw>0&&raw<1)adapt(raw);cinTick(dt);if(MOV.on)movTick(dt);else{if(!paused&&!mapOpen&&!shopOpen&&CIN.ts>.003)step(dt*CIN.ts);camUpdate(dt);}hudUpdate(dt);hdrTick(dt);if(MP.on){mpTick(dt);if(mapOpen){mapT-=dt;if(mapT<=0){mapT=.25;drawBigMap();}}}audioUpdate(dt);if(GRASS&&!P.inside)GRASS.update(P.car?P.car.x:P.x,P.car?P.car.z:P.z);portTick();PP.render();}
 let fitW=0,fitH=0;
