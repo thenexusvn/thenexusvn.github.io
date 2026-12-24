@@ -1102,7 +1102,7 @@ function score(p,pts,type){if(G&&G.mode){const h=hoopOf(rimX(p.team));netKick(h,
 /* ---------- movement ---------- */
 function spdOf(p){let s=5.1*(.78+p.st.spd/350);if(buffOn(p,'stride'))s*=1.3;if(buffOn(p,'flash'))s*=1.4;if(buffOn(p,'tank'))s*=1.15;if(has(p))s*=.93;if(p.ctrl==='ai'&&G&&!G.online)s*=diffOf(p).spd;return s;}
 const POSACT={meteor:1,upd:1,tpat:1,tkick:1,ttoss:1,lay:1,dnk:1,hang:1,drop:1,spin:1,cross:1,btb:1,stepb:1};
-function moveStep(p,dt){if(p.ctrl==='net'){const k=1-Math.exp(-dt*14),sn=snapAt(p,35);if(sn){p.x=sn[1];p.y=sn[2];p.z=sn[3];p.f=sn[4];netAct(p);}else{p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;p.y+=(p.ny-p.y)*k;p.f=lerpA(p.f,p.nf,k);}{const cut=p.spd>3.4&&(p.nspd||0)<1.2;if(cut&&!p.cutOn&&p.y<=.05)squeakP(p,.85);p.cutOn=cut;}p.spd=lerp(p.spd,p.nspd||0,k);p.ph+=p.spd*dt*2.3;if(p.stun>0)p.stun-=dt;return;}
+function moveStep(p,dt){if(p.ctrl==='net'){const k=1-Math.exp(-dt*14),sn=snapAt(p,35);if(sn){/* after a network hiccup the newest spot can be far away: glide there instead of teleporting */if(hyp(sn[1]-p.x,sn[3]-p.z)>.6){const k2=1-Math.exp(-dt*12);p.x+=(sn[1]-p.x)*k2;p.z+=(sn[3]-p.z)*k2;p.y+=(sn[2]-p.y)*k2;p.f=lerpA(p.f,sn[4],k2);}else{p.x=sn[1];p.y=sn[2];p.z=sn[3];p.f=sn[4];}netAct(p);}else{p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;p.y+=(p.ny-p.y)*k;p.f=lerpA(p.f,p.nf,k);}{const cut=p.spd>3.4&&(p.nspd||0)<1.2;if(cut&&!p.cutOn&&p.y<=.05)squeakP(p,.85);p.cutOn=cut;}p.spd=lerp(p.spd,p.nspd||0,k);p.ph+=p.spd*dt*2.3;if(p.stun>0)p.stun-=dt;return;}
   for(const k in p.cd)if(p.cd[k]>0)p.cd[k]-=dt;if(p.buffT>0)p.buffT-=dt;if(p.sbT>0)p.sbT-=dt;
   if(p.stun>0){p.stun-=dt;p.vx=p.vz=0;p.spd=0;if(p.y>0)p.y=Math.max(0,p.y-dt*4);return;}
   const a=p.act&&p.act.k;
@@ -2072,7 +2072,7 @@ function snapAt(o,min){const b=o.sb;if(!b||!b.length)return null;const now=fNow(
 const NET={db:null,off:0,uid:null,sid:null,name:'',offs:[],mid:null,sendT:0,g:null,lastG:0,flight:null,gn:0};
 const netNow=()=>Date.now()+NET.off;
 const toArr=(v,n)=>{const o=[];for(let i=0;i<n;i++)o.push(v&&v[i]!=null?+v[i]:0);return o;};
-function netSend(ev){if(!G||!G.online||!NET.mid||!NET.db)return;ev.s=NET.sid;ev.t=netNow();NET.db.ref('lz/m/'+NET.mid+'/e').push(ev).catch(()=>{});}
+function netSend(ev){if(!G||!G.online||!NET.mid||!NET.db)return;ev.s=NET.sid;ev.t=netNow();ev.pt=Math.round(fNow());NET.db.ref('lz/m/'+NET.mid+'/e').push(ev).catch(()=>{});}
 function loadJS(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 async function netConnect(){const ND=window.NexusData,fb=window.firebase;if(!fb||!ND||ND.mode!=='cloud'||!ND.user)throw new Error('signin');
   if(!fb.database)await loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
@@ -2154,15 +2154,17 @@ function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
     case'ab':p.buff=p.H.ab.k;p.buffT=p.H.ab.dur;if(p.buff==='fly')p.flyArm=true;return;
     case'call':p.callT=G.time;return;}}
   switch(e.k){
-  case'fly':NET.flight={a:toArr(e.a,8),t0:e.t0||e.t,pass:e.m==='pa'};if(e.s)hitFx(e.s,NET.flight.a[0]);return;
+  case'fly':NET.flight={a:toArr(e.a,8),t0:e.t0||e.t,pass:e.m==='pa',pt:e.pt||0};if(e.s)hitFx(e.s,NET.flight.a[0]);return;
   case'fx':{const w=G.ps.find(q=>q.sid===e.w);fx(e.m,w,true);if(e.m==='dunk'||e.m==='make'||e.m==='three'){const t=w?w.team:0;const h=hoopOf(rimX(t));netKick(h,e.m==='dunk'?2.6:1.6);if(e.m==='dunk')h.shake=.6;}return;}
   case'tp':if(e.w===NET.sid){teleport(G.me,e.x,e.z);}return;
   case'stun':if(e.w===NET.sid){G.me.stun=e.d;G.me.stunMax=e.d;G.me.act=null;if(e.pz){G.me.poster=true;if(e.f!=null)G.me.f=e.f;}}return;
   case'end':finish(e);return;}}
 function netTick(dt){if(!NET.mid||!G)return;NET.sendT-=dt;const now=netNow();
-  if(NET.sendT<=0){NET.sendT=Math.max(-.02,NET.sendT)+1/50;const pt=Math.round(fNow());const me=G.me,a=me.act;NET.db.ref('lz/m/'+NET.mid+'/s/'+NET.sid).set({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt}).catch(()=>{});
+  if(NET.sendT<=0&&(NET.pend|0)>=3&&fNow()-(NET.pendT||0)>1500)NET.pend=0;/* lost acks: start over */
+  if(NET.sendT<=0&&(NET.pend|0)<3){NET.sendT=Math.max(-.02,NET.sendT)+1/50;const pt=Math.round(fNow());const me=G.me,a=me.act;const up={};up['s/'+NET.sid]=({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt});
     if(G.host){NET.gn++;const g={vx:+B.vx.toFixed(2),vy:+B.vy.toFixed(2),vz:+B.vz.toFixed(2),x:+B.x.toFixed(2),y:+B.y.toFixed(2),z:+B.z.toFixed(2),o:B.own?B.own.sid:'',p:G.phase,c:+G.clock.toFixed(1),k:+G.shot.toFixed(1),a:G.score[0],b:G.score[1],ot:G.ot?1:0,pt};
-      if(G.duel){g.dn=G.duel.n;g.dr=G.C.rack;g.db=G.C.ball;g.dh=G.C.hits;}if(NET.gn%25===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}NET.db.ref('lz/m/'+NET.mid+'/gs').set(g).catch(()=>{});}}
+      if(G.duel){g.dn=G.duel.n;g.dr=G.C.rack;g.db=G.C.ball;g.dh=G.C.hits;}if(NET.gn%25===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}up.gs=g;}
+    NET.pend=(NET.pend|0)+1;NET.pendT=fNow();const done=()=>{NET.pend=Math.max(0,(NET.pend|0)-1);};NET.db.ref('lz/m/'+NET.mid).update(up).then(done,done);}
   if(G.duel)return;/* duelTick watches for a missing player */
   if(G.host){for(const p of G.ps)if(p.ctrl==='net'){if(!p.seen)p.seen=now;if(now-p.seen>10000&&!p.gone){p.gone=true;p.M.R.visible=false;p.M.sh.visible=false;if(B.own===p)setOwner(null);note(p.name+L(' đã rời trận',' left the match'));}}}
   else if(G.phase!=='over'&&now-NET.lastG>9000&&!G.done){netLeave();G.done=true;screen(`<div class="sz-box" style="width:min(460px,100%);text-align:center"><div class="sz-h">${L('Mất kết nối với trận đấu','Lost connection to the match')}</div><div class="sz-row"><button class="sz-b" data-a="online">${L('Về sảnh','Lobby')}</button><button class="sz-b g" data-a="menu">Menu</button></div></div>`);}}
@@ -2175,8 +2177,16 @@ function ballClient(dt){const g=NET.g,fl=NET.flight,bs=NET.bs;
   /* the host's ball arrives 50 times a second: draw it on the same delayed timeline as the players (flights, rim rattles and bounces
      included), so it never jumps between a predicted path and the real one. Only a ball in my own hands is drawn at once. */
   if(g&&bs&&bs.lpt&&bs.ob&&bs.ob.length){const me=G.me,sn=snapAt(bs,35),rt=fNow()-(bs.dl||0);let od=bs.ob[0][1];for(let i=bs.ob.length-1;i>=0;i--)if(bs.ob[i][0]<=rt){od=bs.ob[i][1];break;}
-    const oid=g.o===me.sid?me.sid:(od===me.sid?'':od),o=oid?G.ps.find(p=>p.sid===oid):null;NET.flight=null;
-    if(o){B.own=o;B.st='hold';ballFollow(o,dt);return;}B.own=null;B.st='loose';if(sn){B.x=sn[1];B.y=Math.max(BR,sn[2]);B.z=sn[3];}return;}
+    const oid=g.o===me.sid?me.sid:(od===me.sid?'':od),o=oid?G.ps.find(p=>p.sid===oid):null;
+    if(o){B.own=o;B.st='hold';ballFollow(o,dt);return;}
+    const sb=bs.sb,lastS=sb[sb.length-1],late=rt-lastS[0],fl=NET.flight;let px,py,pz;
+    const flu=fl&&fl.pt>0&&bs.off!=null?(rt-(fl.pt+bs.off))/1000/fl.a[6]:-1;
+    if(late>30&&flu>=0&&flu<1){/* updates are late: the flight is known, keep drawing it */const a=fl.a;px=lerp(a[0],a[3],flu);pz=lerp(a[2],a[5],flu);py=lerp(a[1],a[4],flu)+4*a[7]*flu*(1-flu);}
+    else if(late>30&&sb.length>1){/* updates are late: keep the ball moving under gravity instead of freezing it in the air */const p2=sb[sb.length-2],gd=Math.max(.005,(lastS[0]-p2[0])/1000),e=Math.min(.8,late/1000);let vx=(lastS[1]-p2[1])/gd,vy=(lastS[2]-p2[2])/gd,vz=(lastS[3]-p2[3])/gd;if(hyp(vx,vy,vz)>25)vx=vy=vz=0;
+      px=clamp(lastS[1]+vx*e,-CL,CL);pz=clamp(lastS[3]+vz*e,-CW-1,CW+1);py=Math.max(BR,lastS[2]+vy*e-4.9*e*e);}
+    else if(sn){px=sn[1];py=sn[2];pz=sn[3];}else return;
+    const was=B.st;B.own=null;B.st='loose';py=Math.max(BR,py);
+    if(was==='loose'&&hyp(px-B.x,py-B.y,pz-B.z)>.8){const k2=1-Math.exp(-dt*16);B.x+=(px-B.x)*k2;B.y+=(py-B.y)*k2;B.z+=(pz-B.z)*k2;}else{B.x=px;B.y=py;B.z=pz;}return;}
   if(fl){if(fl.l0==null)fl.l0=SLOWLOST;fl.el=(netNow()-fl.t0)/1000-(SLOWLOST-fl.l0);const a=fl.a,u=fl.el/a[6];if(u<1){B.own=null;B.x=lerp(a[0],a[3],u);B.z=lerp(a[2],a[5],u);B.y=lerp(a[1],a[4],u)+4*a[7]*u*(1-u);return;}if(!g||!g.o||u>2.5)NET.flight=null;}
   if(!g)return;const o=g.o?G.ps.find(p=>p.sid===g.o):null;if(o&&!(fl&&fl.el<fl.a[6]+.3&&!fl.pass)){B.own=o;B.st='hold';ballFollow(o,dt);return;}
   if(o&&fl&&fl.pass){B.own=o;B.st='hold';ballFollow(o,dt);NET.flight=null;return;}

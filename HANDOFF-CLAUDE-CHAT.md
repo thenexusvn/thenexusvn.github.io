@@ -1511,3 +1511,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Tunnel: `LUX.in=TUN.k`, weaker lamps. `portTick` draws the outside with the outdoor exposure and sky.
 - Final pass (`PP`): glow depends on `LUX.in`, is weaker on already bright pixels, and a soft shoulder rolls off highlights. Night exposure outdoors is 1.18.
 - Test: put `P` in each of `ROOMS` at 4:10 and 12:00 and count pixels over 240; it was up to 17%, now under 0.5%.
+
+## 2026-12-24 — Rim Rush online: write backlog fix (owner: worse than ever, players teleport, ball hangs in the air)
+- Cause (reproduced in the 2-client harness once the fake RTDB got an uplink byte limit, write acks and random 0.3–0.9 s link stalls): the host made two `.set()` writes per tick at 50 Hz with no limit, so on a real link the queue grew; the other screen got old data in bursts (freeze → teleport) and the ball, drawn only from the stream since 23/12, froze in the air when updates stopped. Non-host saw 79 player teleports in 40 s; now about 10.
+- netTick: one `update()` on `lz/m/{mid}` per tick (`s/{sid}` + `gs` for the host), at most 3 unacknowledged (`NET.pend`, reset after 1.5 s). Slow links send fewer but fresh updates.
+- `netSend` stamps every event with `pt` (frame clock); `fly` keeps it (`NET.flight.pt`).
+- ballClient: if the stream is >30 ms late, draw the known flight on the stream timeline (`fl.pt+bs.off`), else keep the ball moving under gravity from its last two samples; after a gap the ball glides to the new spot (k 16/s) instead of jumping.
+- moveStep (net players): if the buffered spot is >0.6 m away, glide (k 12/s) instead of teleporting.
+- Harness lives only in /tmp (fakedb.js, run.js REAL=1); rebuild from this note if needed.
