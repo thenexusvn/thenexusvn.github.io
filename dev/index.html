@@ -74,6 +74,7 @@ body.is-admin .langsw button[aria-pressed=true]{background:rgba(255,200,61,.16);
 .ord>div{min-width:0;overflow-wrap:anywhere}.ord small{display:block;color:var(--dim);font-size:12px;margin-bottom:3px}.ord .who{padding:0;border:0;background:none;font-size:14px;color:var(--lime);font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .ord .pr{font-weight:700}.ord .code{font-weight:700;letter-spacing:.6px}.ord .st{font-weight:700}.ord .st.new{color:#ffb454}.ord .st.done{color:#6fdc8c}.ord .st.cancel{color:#ff7a7a}.ord .acts,.ord .more{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.ord .more{color:var(--mfg);font-size:13px}
 @media(max-width:1100px){.ord{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.ord-card{padding:16px}.ord{grid-template-columns:1fr 1fr}.ord-tabs button{flex:1 1 auto;justify-content:center;padding:0 8px;gap:6px;font-size:13px;white-space:nowrap}}
+.ord-x{margin-top:8px;height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,122,122,.45);background:none;color:#ff7a7a;font-size:12.5px;font-weight:600}.ord-x:hover{background:rgba(255,122,122,.12)}.ord-x:disabled{opacity:.5}.ord-how a{color:var(--lime);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .ord-two{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}.ord-two .ord-card{margin:0}.ord-how{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;color:var(--mfg);font-size:14px;line-height:1.5}
 .ord-adm{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--fg);text-align:left}.ord-adm:hover{background:var(--hover)}.ord-adm .crown{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffc83d;color:#1d1400;font-size:22px}
 .ord-adm b{display:block;font-size:15.5px}.ord-adm small{color:var(--mfg);font-size:12.5px}.ord-adm .go{margin-left:auto;color:var(--lime);font-weight:700;font-size:13.5px;white-space:nowrap}@media(max-width:860px){.ord-two{grid-template-columns:1fr}}
@@ -1800,9 +1801,10 @@ return{
   watchOrders(cb,onErr){if(mode!=='cloud'){cb([]);return()=>{};}return db.collection('orders').orderBy('at','desc').limit(2000).onSnapshot(x=>cb(x.docs.map(d=>Object.assign({id:d.id},d.data()))),e=>{if(onErr)onErr(e);});},
   /* admin: money received, turn the order on. up = fields to add to entitlements */
   async grantOrder(o,up){const eref=db.collection('entitlements').doc(o.uid),oref=db.collection('orders').doc(o.id);
-    await db.runTransaction(async tx=>{const os=await tx.get(oref);if(!os.exists||os.data().st==='done')throw err('done','Đơn này đã kích hoạt rồi');const es=await tx.get(eref),e=es.exists?es.data():{},w={};
+    await db.runTransaction(async tx=>{const os=await tx.get(oref);if(!os.exists||os.data().st==='done')throw err('done','Đơn này đã kích hoạt rồi');if(os.data().st==='cancel')throw err('cancel','Đơn này đã huỷ rồi');const es=await tx.get(eref),e=es.exists?es.data():{},w={};
       for(const k in up)w[k]=up[k]===true?true:(+e[k]||0)+up[k];tx.set(eref,w,{merge:true});tx.update(oref,{st:'done',doneAt:FV.serverTimestamp()});});},
-  async cancelOrder(id){await db.collection('orders').doc(id).update({st:'cancel'});},
+  /* cby = who cancelled: 'user' (the buyer, only a waiting order of their own, see firestore.rules) or 'admin' */
+  async cancelOrder(id,by){const ref=db.collection('orders').doc(id);await db.runTransaction(async tx=>{const s=await tx.get(ref),st=s.exists?s.data().st:'';if(st!=='new')throw err(st==='done'?'done':'cancel','Đơn này đã xử lý rồi');tx.update(ref,{st:'cancel',cby:by==='user'?'user':'admin',cat:FV.serverTimestamp()});});},
   /* a game takes what was bought for it. Returns {amt,pack,tot}: amt = diamonds or $ still owed, tot = everything bought so far.
      got = the total already inside the save (save.shopGot). The money and shopGot travel in the same save, so when an older save comes back
      (two devices, or the page closed before the upload) the missing part is paid again. A save without shopGot falls back to paidclaim. */
@@ -3731,12 +3733,16 @@ function myRender(){const el=document.getElementById('myOrders');if(!el)return;i
     :!mineReady?`<p class="muted small">${esc(L('Đang tải đơn hàng...','Loading orders...'))}</p>`
     :l.length?`<div class="ord-list">${l.map(o=>ordRow(o,false)).join('')}</div>`:`<p class="muted small" style="margin-bottom:12px">${esc(L('Bạn chưa có đơn hàng nào.','You have no orders yet.'))}</p><a class="btn btn-pro btn-sm" href="#pro">${esc(L('Xem cửa hàng','Open the shop'))}</a>`;
   const how=[['Vào Cửa hàng, chọn gói rồi bấm Mua. Đơn sẽ hiện ở trang này kèm mã đơn hàng.','Open the shop, pick a pack and press Buy. The order shows up here with its order code.'],['Chuyển khoản đúng số tiền, ghi mã đơn hàng vào nội dung chuyển khoản.','Transfer the exact amount and put the order code in the transfer message.'],['Nhắn cho Nexus Admin trong CommsHub, hoặc đợi admin nhắn cho bạn trong CommsHub.','Message the Nexus Admin in CommsHub, or wait for the admin to message you there.'],['Admin nhận được tiền thì đơn chuyển sang "Đã kích hoạt" và gói tự vào game của bạn.','Once the admin gets the money, the order turns to "Activated" and the pack goes into your game.']];
-  el.innerHTML=`<div class="card ord-card" data-noi18n>${list}</div><div class="ord-two" data-noi18n><div class="card ord-card"><h3>${esc(L('Đơn hàng hoạt động như thế nào?','How do orders work?'))}</h3><ol class="ord-how">${how.map(x=>`<li>${esc(L(x[0],x[1]))}</li>`).join('')}</ol></div>
+  el.innerHTML=`<div class="card ord-card" data-noi18n>${list}</div><div class="ord-two" data-noi18n><div class="card ord-card"><h3>${esc(L('Đơn hàng hoạt động như thế nào?','How do orders work?'))}</h3><ol class="ord-how">${how.map((x,i)=>`<li>${i?esc(L(x[0],x[1])):esc(L(x[0],x[1])).replace(L('Cửa hàng','the shop'),m=>`<a href="#pro">${m}</a>`)}</li>`).join('')}</ol></div>
     <div class="card ord-card"><h3>${esc(L('Liên hệ admin','Contact the admin'))}</h3><p class="muted small">${esc(L('Có thắc mắc về đơn hàng? Nhắn thẳng cho admin.','Questions about an order? Message the admin directly.'))}</p><button class="ord-adm" type="button" data-ord-chat><span class="crown">♛</span><span><b>Nexus Admin</b><small>${esc(L('Nhắn tin riêng trong CommsHub','Private chat in CommsHub'))}</small></span><span class="go">${esc(L('Nhắn tin','Message'))} ›</span></button></div></div>`;}
 function chatAdmin(){const H=window.NexusHub,to=ND.support,say=m=>window.NexusToast&&window.NexusToast(m);
   if(!signedIn()&&!(ND.user&&ND.user.guest)){say(L('Đăng nhập để nhắn cho admin','Sign in to message the admin'));location.hash='#sign-in';return;}
   if(!to||!H||!H.ready()){say(L('Chưa kết nối được với admin. Thử lại sau ít giây.','Could not reach the admin yet. Try again in a few seconds.'));return;}H.dm(to);}
-document.addEventListener('click',e=>{if(e.target.closest('[data-ord-chat]'))chatAdmin();});window.addEventListener('hashchange',()=>{if(location.hash==='#orders')myRender();});
+document.addEventListener('click',async e=>{if(e.target.closest('[data-ord-chat]')){chatAdmin();return;}
+  const x=e.target.closest('[data-ord-cancel]');if(!x)return;if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent=L('Bấm lần nữa để huỷ','Tap again to cancel');return;}
+  const say=m=>window.NexusToast&&window.NexusToast(m);x.disabled=true;
+  try{await ND.cancelOrder(x.dataset.ordCancel,'user');say(L('Đã huỷ đơn','Order cancelled'));}
+  catch(err){x.disabled=false;x.dataset.sure='';x.textContent=L('Huỷ đơn','Cancel order');const c=String(err&&err.code||'');say(c==='done'?L('Đơn này đã kích hoạt rồi nên không huỷ được','This order is already activated and cannot be cancelled'):c==='cancel'?L('Đơn này đã huỷ rồi','This order was already cancelled'):/permission/.test(c)?L('Chưa tự huỷ được. Nhắn Nexus Admin ở bên dưới để huỷ giúp.','You cannot cancel it yourself yet. Message the Nexus Admin below.'):L('Chưa huỷ được, thử lại.','Could not cancel, try again.'));}});window.addEventListener('hashchange',()=>{if(location.hash==='#orders')myRender();});
 
 /* one order: customer, pack + game, price, order code, time, status. adm: the name opens their CommsHub profile, OK / Cancel on waiting orders */
 const ordCell=(k,v)=>`<div><small>${esc(k)}</small>${v}</div>`;
@@ -3748,7 +3754,7 @@ function ordRow(o,adm){const I=ITEMS[o.item],g=I&&G[I.g],game=I?(g?g.ic+' '+g.n:
     ${ordCell(L('Giá tiền','Price'),`<span class="pr num">${vnd(I?I.price:o.price||0)}</span>${I&&o.price!==I.price?`<br><b style="color:#ff6b6b">⚠️ ${esc(L('đơn ghi sai giá: ','wrong price in order: '))}${vnd(o.price||0)}</b>`:''}`)}
     ${ordCell(L('Mã đơn hàng','Order code'),`<span class="code num">${esc(o.code||o.id)}</span>`)}
     ${ordCell(L('Thời gian','Time'),`<span class="num">${esc(t)}</span>`)}
-    ${ordCell(L('Trạng thái','Status'),`<span class="st ${o.st==='done'||o.st==='cancel'?o.st:'new'}">${esc(L(...(ST[o.st]||ST.new)))}</span>`)}${cash}
+    ${ordCell(L('Trạng thái','Status'),`<span class="st ${o.st==='done'||o.st==='cancel'?o.st:'new'}">${esc(L(...(o.st==='cancel'?(o.cby!=='user'?['Admin đã huỷ','Cancelled by admin']:adm?['Khách đã huỷ','Cancelled by customer']:['Bạn đã huỷ','Cancelled by you']):ST[o.st]||ST.new)))}</span>${!adm&&o.st==='new'?`<br><button class="ord-x" type="button" data-ord-cancel="${esc(o.id)}">${esc(L('Huỷ đơn','Cancel order'))}</button>`:''}`)}${cash}
     ${adm&&o.st==='new'?`<div class="acts"><button class="btn btn-lime btn-sm" type="button" data-ord-ok="${esc(o.id)}">OK · ${esc(L('Đã nhận tiền','Paid'))}</button><button class="btn btn-ghost btn-sm" type="button" data-ord-no="${esc(o.id)}">Cancel</button></div>`:''}</div>`;}
 /* ---- admin: orders ---- */
 let adOrders=[],adUnsub=null,adErr=null,adTab='new',adReady=false;
@@ -3766,8 +3772,8 @@ document.addEventListener('click',async e=>{const ok=e.target.closest('[data-ord
   const id=(ok||no).dataset[ok?'ordOk':'ordNo'],o=adOrders.find(x=>x.id===id);if(!o)return;const b=ok||no;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=L('Bấm lần nữa để xác nhận','Tap again to confirm');return;}b.disabled=true;
   try{if(ok){const I=ITEMS[o.item];if(!I)throw new Error('item');await ND.grantOrder(o,grantOf(I));window.NexusToast&&window.NexusToast(L('Đã kích hoạt cho ','Activated for ')+(o.name||''));}
-    else{await ND.cancelOrder(o.id);window.NexusToast&&window.NexusToast(L('Đã huỷ đơn','Order cancelled'));}}
-  catch(err){b.disabled=false;window.NexusToast&&window.NexusToast(err&&err.code==='done'?L('Đơn này đã kích hoạt rồi','Already activated'):L('Không làm được. Kiểm tra luật bảo mật Firestore.','That failed. Check the Firestore rules.'));}});
+    else{await ND.cancelOrder(o.id,'admin');window.NexusToast&&window.NexusToast(L('Đã huỷ đơn','Order cancelled'));}}
+  catch(err){b.disabled=false;window.NexusToast&&window.NexusToast(err&&err.code==='done'?L('Đơn này đã kích hoạt rồi','Already activated'):err&&err.code==='cancel'?L('Đơn này đã huỷ rồi','This order was already cancelled'):L('Không làm được. Kiểm tra luật bảo mật Firestore.','That failed. Check the Firestore rules.'));}});
 
 if(ND&&ND.on){ND.on('user',()=>{watchMine();adWatch();});ND.on('ent',()=>{renderPage();if(!box.hidden)draw();});}
 window.addEventListener('nexus-lang',()=>{renderPage();adRender();myRender();if(!box.hidden)draw();});
