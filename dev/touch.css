@@ -126,6 +126,19 @@ html.touch [data-view=arena] .feature .info>p.muted{font-size:14px;line-height:1
 html.touch [data-view=arena] .feature .sol-slogan{font-size:13px}
 html.touch [data-view=arena] .feature .rec{font-size:13px;line-height:1.35}
 html.touch [data-view=arena] .feature .btn{height:46px;font-size:16px;border-radius:13px;padding:0 8px}
+/* iPad: fill the whole width (owner, 24 Dec): 2 columns upright, 4 across sideways */
+@media (min-width:700px){
+html.touch [data-view=arena] .wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-left:16px;padding-right:16px;max-width:none}
+html.touch [data-view=arena] .feature .info{padding:16px 16px 18px;gap:9px}
+html.touch [data-view=arena] .feature .chip{font-size:13px}
+html.touch [data-view=arena] .feature h2{font-size:25px}
+html.touch [data-view=arena] .feature .sol-wm2{width:160px}
+html.touch [data-view=arena] .feature .info>p.muted{font-size:15.5px}
+html.touch [data-view=arena] .feature .sol-slogan{font-size:14.5px}
+html.touch [data-view=arena] .feature .rec{font-size:14px}
+html.touch [data-view=arena] .feature .btn{height:52px;font-size:17px;border-radius:14px}
+}
+@media (min-width:1000px){html.touch [data-view=arena] .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* music: list first, player opens full screen, small player stays above the tabs */
 .mini{display:none}

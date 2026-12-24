@@ -1535,3 +1535,4 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Rim Rush: bigger, higher touch controls on iPad only (24 Dec 2026, `?v=20261224tab1`)
 - Owner: on iPad the stick and buttons were too small and too close to the bottom; iPhone and laptop are fine, do not change them.
 - hoops.js: `tbTab()` = short side of the view 600 px or more. Then `tbS()` is 1.5 to 1.8 (phones .88 to 1.15) and `tbLay` lifts everything by `--up` (15% of the height, 90 to 170 px) and in by `--sd` (12 px). Sprint starts at 80% of the bigger stick. Tune the iPad there.
+- iPad fix (24 Dec): auto-fill left empty tracks so cards filled half the iPad. touch.css now has `@media (min-width:700px)` 2 columns and `(min-width:1000px)` 4 columns with bigger text; phones (<700px) unchanged. touch.css `?v=20261224i`.
