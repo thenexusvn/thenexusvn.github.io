@@ -873,6 +873,7 @@ function JS(o,ax,tg,dt,st,pos){const r=pos?o.position:o.rotation,key=pos?'_p'+ax
 const DNKA={dnk:1,hang:1,drop:1,land:1};
 function pose(p,dt){const M=p.M,a=p.act,u=a?clamp(a.t/a.dur,0,1):0,k=1-Math.exp(-dt*(a&&a.cine?24:16)),DK=!!(a&&DNKA[a.k]),run=DK?0:Math.min(1,p.spd/5.5);
   if(DK)p.dsm=.35;else if(p.dsm>0)p.dsm-=dt;const spr=p.dsm>0;if(spr&&!p.sprOn)for(const o of[M.hips,M.torso,M.aL.sh,M.aL.el,M.aR.sh,M.aR.el,M.lL.hp,M.lL.kn,M.lR.hp,M.lR.kn])o.userData={};p.sprOn=spr;
+  if(!(a&&a.k==='dnk')&&M.aR.sh.rotation.x<-4.5)M.aR.sh.rotation.x+=Math.PI*2;/* windmill arm: drop the full turn instead of unwinding it */
   const st=G&&G.mode==='dunk'?.075:.06,JJ=spr?(o,ax,v)=>JS(o,ax,v,dt,st):(o,ax,v)=>J(o,ax,v,k);
   let hipY=M.legL,lean=.08*run,tRy=0,sLx=0,sLz=-.08,eL=-.15,sRx=0,sRz=.08,eR=-.15,hL=0,hR=0,kL=.08,kR=.08,pitch=0,spinY=0;
   const ph=p.ph;
@@ -933,9 +934,15 @@ function pose(p,dt){const M=p.M,a=p.act,u=a?clamp(a.t/a.dur,0,1):0,k=1-Math.exp(
 /* ---------- ball helpers ---------- */
 function vAt(x,z){return clamp(1.25-hyp(camera.position.x-x,camera.position.z-z)/30,.25,1);}
 function squeakP(p,k){if(!G||(p.sqT||0)>G.time)return;p.sqT=G.time+.3;sbPlay('squeak',.2*k*vAt(p.x,p.z),.9+Math.random()*.25);}
-function ballFollow(p,dt){const M=p.M;M.R.updateMatrixWorld(true);const a=p.act&&p.act.k;
+/* match dunks: the ball glides from the dribble into the hands, and between the hands and the pass under the leg, instead of jumping */
+function ballFollow(p,dt){const A=p.act;if(!A||A.k!=='dnk'||!p.dsty||A.cine||!A.ld){ballFollow0(p,dt);return;}
+  const uu=clamp(A.t/A.dur,0,1),v=dnkV(A);if(uu<A.ld&&!A.b0)A.b0=[B.x-p.x,B.y-p.y,B.z-p.z];ballFollow0(p,dt);
+  const mix=(x,y,z,k)=>{B.x=lerp(x,B.x,k);B.y=lerp(y,B.y,k);B.z=lerp(z,B.z,k);};
+  if(p.dsty==='btl'&&uu>=A.ld&&v<.8){const h=handPos(p.M,true,new T.Vector3());if(v<.15)mix(h.x,h.y+.08,h.z,ease(v/.15));else if(v>=.6){const f=p.f+(p.spinY||0);mix(p.x+Math.sin(f)*.12-Math.cos(f)*.28,p.y+p.M.legL*.6,p.z+Math.cos(f)*.12+Math.sin(f)*.28,ease((v-.6)/.2));}}
+  if(A.b0&&uu<A.ld)mix(p.x+A.b0[0],p.y+A.b0[1],p.z+A.b0[2],ease(uu/A.ld));}
+function ballFollow0(p,dt){const M=p.M;M.R.updateMatrixWorld(true);const a=p.act&&p.act.k;
   if(a==='dnk'&&p.dsty){const A=p.act,uu=A.t/A.dur,u=dnkV(A),s=p.dsty,ang=p.f+(p.spinY||0);
-    if(s==='self'&&uu<.55){const r=handPos(M,true,new T.Vector3()),w=Math.sin(Math.PI*uu/.55),sg=Math.sign(rimX(p.team));if(uu>.27&&!A.bh){A.bh=1;SFX.bounce();}B.x=lerp(r.x,sg*(BBX-BR-.05),w);B.y=lerp(r.y,RIMY+.75,w)+Math.sin(Math.PI*w)*.25;B.z=lerp(r.z,0,w);return;}
+    const t0=A.cine?0:A.ld||0,t1=A.cine?.55:.6;/* match: the toss starts after the crouch */if(s==='self'&&uu>=t0&&uu<t1){const r=handPos(M,true,new T.Vector3()),tu=(uu-t0)/(t1-t0),w=Math.sin(Math.PI*tu),sg=Math.sign(rimX(p.team));if(!A.cine&&tu<.25)r.lerp(handPos(M,false,new T.Vector3()),.5*(1-tu*4));if(tu>.49&&!A.bh){A.bh=1;SFX.bounce();}B.x=lerp(r.x,sg*(BBX-BR-.05),w);B.y=lerp(r.y,RIMY+.75,w)+Math.sin(Math.PI*w)*.25;B.z=lerp(r.z,0,w);return;}
     if(!(A.ld&&uu<A.ld)){if((s==='btl'||s==='g360')&&u<.6){const v=u/.6,sd=.28-.56*v;B.x=p.x+Math.sin(ang)*.12+Math.cos(ang)*sd;B.z=p.z+Math.cos(ang)*.12-Math.sin(ang)*sd;B.y=p.y+M.legL*.6-Math.sin(v*Math.PI)*.12;return;}
     if(s==='back'&&u<.6){const sd=.3-.6*(u/.6);B.x=p.x-Math.sin(ang)*.22+Math.cos(ang)*sd;B.z=p.z-Math.cos(ang)*.22-Math.sin(ang)*sd;B.y=p.y+M.legL+.3;return;}
     if(s==='back'){const l=handPos(M,false,new T.Vector3());B.x=l.x;B.y=l.y+.08;B.z=l.z;return;}}
@@ -973,6 +980,7 @@ function releaseGather(p){const a=p.act;if(!a||a.k!=='gather')return;const off=M
 function startDrive(p,type){if(!canAct(p)||!has(p))return false;p.sure=false;const d=rimD(p);
   let max=type==='dnk'?(3.6+p.st.dnk/45):7.8;if(type==='dnk'&&buffOn(p,'fly'))max=8.2;if(type==='dnk'&&buffOn(p,'stride'))max=Math.max(max,7);if(type==='dnk'&&p.st.dnk<50)max=2.6;
   if(G.mode==='dunk')max=13;if(d>max){if(p===G.me)note(type==='dnk'?L('Xa quá, lại gần rổ hơn để úp','Too far, get closer to dunk'):L('Xa quá để lên rổ','Too far for a layup'));return false;}
+  if(G.mode!=='dunk'){p.dsty=type==='dnk'&&p.ctrl==='me'?gdPick(p):null;if(p.dsty)note(LL(DST[p.dsty].n)+'!');}
   setAct(p,'drive',{type,dur:3});contestCue(p,.6);if(!G.online||G.host)fx('drv',p);else cmFx('drv',p);return true;}
 /* Kobe only: signature fadeaway on K, always goes in */
 function startFade(p){if(!canAct(p)||!has(p))return false;p.f=Math.atan2(rimX(p.team)-p.x,-p.z);p.vx=p.vz=0;p.sure=true;setAct(p,'shoot',{q:1,green:true,fade:true,rel:false});if(p===G.me)pop(L('FADEAWAY!','FADEAWAY!'),'#c9a6ff');return true;}
@@ -1001,7 +1009,10 @@ function meteorRel(p){const rx=rimX(p.team),sg=Math.sign(rx),sx=B.x,sy=B.y,sz=B.
   fx('fireball',p);netSend({k:'fly',m:'sh',a:[sx,sy,sz,tx,ty,tz,dur,arc],t0:netNow()});}
 /* AI defenders see a shot or drive coming and decide whether to jump */
 /* dunk timing: a short crouch (ld) then the flight; contest dunks fly longer and get the slow-mo camera (cine) */
-function dnkPlan(p,d){if(G.mode==='dunk'&&p.dsty)return{dur:(.8+d*.1)*(DST[p.dsty].air||1),ld:.2,cine:1};return{dur:Math.max(.5,.32+d*.09),ld:.12};}
+function dnkPlan(p,d){if(G.mode==='dunk'&&p.dsty)return{dur:(.8+d*.1)*(DST[p.dsty].air||1),ld:.2,cine:1};const base=Math.max(.5,.32+d*.09);return{dur:Math.max(base,GDK[p.dsty]||0),ld:.12,base};}
+/* match dunks: the dunk button plays one of these at random, never the same one twice in a row (style: shortest flight in s) */
+const GDK={self:1,s360:.85,btl:.92,wind:.85,tom:.74};
+function gdPick(p){const l=Object.keys(GDK).filter(s=>s!==p.gdLast);return p.gdLast=pick(l);}
 function dnkV(a){const u=clamp(a.t/a.dur,0,1);return a.ld?clamp((u-a.ld)/(1-a.ld),0,1):u;}
 function contestCue(p,delay){for(const o of opp(p)){if(o.ctrl!=='ai')continue;const D=diffOf(o);if(d2(o,p)<2.6&&Math.random()<D.cont)o.jumpAt=G.time+delay+D.react*(.6+Math.random()*.6);}}
 
@@ -1011,10 +1022,10 @@ function actStep(p,dt){const a=p.act;if(!a)return;if(a.remote){a.t=Math.min(a.du
   case'shoot':{const jh=jumpH(p)*.85;p.y=jh*Math.sin(Math.PI*u);if(a.fade){const bx=p.x-rx,bz=p.z,bl=hyp(bx,bz)||1;p.x+=bx/bl*dt*.9;p.z+=bz/bl*dt*.9;}
     if(u>=.42&&!a.rel){a.rel=true;release(p,'j',a.q,a.green);}break;}
   case'drive':{if(!has(p)){p.act=null;return;}const tx=rx-Math.sign(rx)*.1,dx=tx-p.x,dz=-p.z,d=hyp(dx,dz);
-    const sp0=hyp(p.vx,p.vz);let take=a.type==='dnk'?2.3:a.type==='upd'?1.6:1.75;if(a.type==='dnk'&&p.flyArm&&buffOn(p,'fly'))take=Math.min(5.2,Math.max(2.3,d));if(a.type==='dnk'&&buffOn(p,'stride'))take=Math.max(take,Math.min(4.2,d));if(a.type==='dnk'&&p.dsty==='ft')take=4.6;
+    const sp0=hyp(p.vx,p.vz);let take=a.type==='dnk'?2.3:a.type==='upd'?1.6:1.75;if(a.type==='dnk'&&p.flyArm&&buffOn(p,'fly'))take=Math.min(5.2,Math.max(2.3,d));if(a.type==='dnk'&&buffOn(p,'stride'))take=Math.max(take,Math.min(4.2,d));if(a.type==='dnk'&&p.dsty==='ft')take=4.6;else if(a.type==='dnk'&&p.dsty&&G.mode!=='dunk')take=Math.max(take,2.9);
     if(d<=take+.05){const lx=rx-Math.sign(rx)*(a.type==='dnk'?.42:.55),lz=-p.z/(d||1)*.0+p.z*.12;
       if(a.type==='upd'){const sd=Math.abs(p.z)>.2?-Math.sign(p.z):(Math.random()<.5?1:-1);setAct(p,'upd',{sx:p.x,sz:p.z,ex:rx-Math.sign(rx)*.5,ez:sd*.75,rel:false});p.f=Math.atan2(dx,dz);return;}
-      setAct(p,a.type,Object.assign({sx:p.x,sz:p.z,ex:lx,ez:lz,rel:false,dur:ACTDUR.lay},a.type==='dnk'?dnkPlan(p,d):{}));p.f=Math.atan2(dx,dz);if(a.type==='dnk'){const A=p.act;A.m0=clamp(sp0*A.dur/Math.max(.3,hyp(A.ex-A.sx,A.ez-A.sz)),.6,2.9);contestCue(p,.05);actStep(p,dt);/* no frozen frame at take-off */}return;}
+      setAct(p,a.type,Object.assign({sx:p.x,sz:p.z,ex:lx,ez:lz,rel:false,dur:ACTDUR.lay},a.type==='dnk'?dnkPlan(p,d):{}));p.f=Math.atan2(dx,dz);if(a.type==='dnk'){const A=p.act;A.m0=clamp(sp0*A.dur/Math.max(.3,hyp(A.ex-A.sx,A.ez-A.sz)),.6,2.9);contestCue(p,.05+(A.base?A.dur-A.base:0));/* a longer flight must not make defenders jump early */actStep(p,dt);/* no frozen frame at take-off */}return;}
     const sp=Math.max(6.6,spdOf(p)*1.12);p.vx=dx/d*sp;p.vz=dz/d*sp;p.f=lerpA(p.f,Math.atan2(dx,dz),1-Math.exp(-dt*12));if(a.t>2.6)p.act=null;break;}
   case'lay':p.x=lerp(a.sx,a.ex,ease(u));p.z=lerp(a.sz,a.ez,ease(u));p.vx=p.vz=0;p.y=(jumpH(p)+.25)*Math.sin(Math.PI*u);if(u>=.5&&!a.rel){a.rel=true;release(p,'l');}break;
   case'dnk':{const ld=a.ld||0,v=dnkV(a),top=Math.max(.7,RIMY+.12-p.H.h*1.27);a.top=top;
@@ -2138,7 +2149,7 @@ async function joinMatch(mid){LOB.joining=true;try{NET.db.ref('lz/q/'+NET.sid).r
   const du=!!m.duel;if(du&&ps.length!==2)return;beginMatch(Object.assign({ps,fmt:m.mode,online:true,host:m.host===NET.sid,first:m.first||0,names:[L('ĐỘI VÀNG','GOLD'),L('ĐỘI XANH','BLUE')]},du?{mode:'3pt',duel:{},clock:60,C:{k:'3pt',rack:0,ball:0,line:'',hits:''},host:ps[m.first?1:0].ctrl==='me',names:[0,1].map(t=>duelNm(ps.find(p=>p.team===t)).toUpperCase())}:{}));
   G.introT=clamp((m.t0-netNow())/1000,1.5,introLen(m.mode||1)+4);NET.lastG=netNow();const base='lz/m/'+mid;const joinT=netNow()-3000;
   const onS=s=>{const p=G&&G.ps.find(q=>q.sid===s.key);const v=s.val();if(!p||p.ctrl==='me'||!v)return;p.tp=2;
-    /* just moved them (inbound, free throw): their screen has not caught up yet, so ignore the old spot for a moment */if(p.tpT&&fNow()-p.tpT<1500&&hyp(v.x-p.tpX,v.z-p.tpZ)>1.5){p.seen=netNow();return;}p.tpT=0;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;if(!(v.pt>0)||v.pt!==p.lpt){p.lpt=v.pt;const lt=snapTime(p,v.pt);snapPush(p,v.x,v.y||0,v.z,v.f||0,lt);if(v.pt>0){const ab=p.ab||(p.ab=[]);ab.push([lt,v.a,v.u||0]);if(ab.length>40)ab.shift();}}p.seen=netNow();p.gone=false;
+    /* just moved them (inbound, free throw): their screen has not caught up yet, so ignore the old spot for a moment */if(p.tpT&&fNow()-p.tpT<1500&&hyp(v.x-p.tpX,v.z-p.tpZ)>1.5){p.seen=netNow();return;}p.tpT=0;p.nx=v.x;p.nz=v.z;p.ny=v.y||0;p.nf=v.f||0;p.nspd=v.v||0;if(!(v.pt>0)||v.pt!==p.lpt){p.lpt=v.pt;const lt=snapTime(p,v.pt);snapPush(p,v.x,v.y||0,v.z,v.f||0,lt);if(v.pt>0){const ab=p.ab||(p.ab=[]);ab.push([lt,v.a,v.u||0,GDK[v.d]?v.d:null,clamp(+v.du||0,.3,2)]);if(ab.length>40)ab.shift();}}p.seen=netNow();p.gone=false;
     if(!(v.pt>0))p.act=v.a>=0&&ACODES[v.a]?{k:ACODES[v.a],t:(v.u||0)*ACTDUR[ACODES[v.a]],dur:ACTDUR[ACODES[v.a]],remote:true}:null;if(!G.host)p.stun=v.st||0;p.poster=!!v.pz;if(p.poster&&G.host){p.stun=Math.max(p.stun,v.st||0);}};
   netOn(NET.db.ref(base+'/s'),'child_added',onS);netOn(NET.db.ref(base+'/s'),'child_changed',onS);
   if(du)duelInit(m,base);
@@ -2164,7 +2175,7 @@ function netEvent(e){const p=G.ps.find(q=>q.sid===e.s);
   case'end':finish(e);return;}}
 function netTick(dt){if(!NET.mid||!G)return;NET.sendT-=dt;const now=netNow();
   if(NET.sendT<=0&&(NET.pend|0)>=3&&fNow()-(NET.pendT||0)>1500)NET.pend=0;/* lost acks: start over */
-  if(NET.sendT<=0&&(NET.pend|0)<3){NET.sendT=Math.max(-.02,NET.sendT)+1/50;const pt=Math.round(fNow());const me=G.me,a=me.act;const up={};up['s/'+NET.sid]=({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt});
+  if(NET.sendT<=0&&(NET.pend|0)<3){NET.sendT=Math.max(-.02,NET.sendT)+1/50;const pt=Math.round(fNow());const me=G.me,a=me.act;const up={};up['s/'+NET.sid]=({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),f:+me.f.toFixed(2),v:+me.spd.toFixed(1),a:a?ACODES.indexOf(a.k):-1,u:a?+(a.t/a.dur).toFixed(2):0,st:+(me.stun>0?me.stun:0).toFixed(2),pz:me.poster?1:0,pt});if(a&&a.k==='dnk'&&GDK[me.dsty]){const o=up['s/'+NET.sid];o.d=me.dsty;o.du=+a.dur.toFixed(2);}
     if(G.host){NET.gn++;const g={vx:+B.vx.toFixed(2),vy:+B.vy.toFixed(2),vz:+B.vz.toFixed(2),x:+B.x.toFixed(2),y:+B.y.toFixed(2),z:+B.z.toFixed(2),o:B.own?B.own.sid:'',p:G.phase,c:+G.clock.toFixed(1),k:+G.shot.toFixed(1),a:G.score[0],b:G.score[1],ot:G.ot?1:0,pt};
       if(G.duel){g.dn=G.duel.n;g.dr=G.C.rack;g.db=G.C.ball;g.dh=G.C.hits;}if(NET.gn%25===0){g.bx={};G.ps.forEach(p=>g.bx[p.sid]=p.box);}up.gs=g;}
     NET.pend=(NET.pend|0)+1;NET.pendT=fNow();const done=()=>{NET.pend=Math.max(0,(NET.pend|0)-1);};NET.db.ref('lz/m/'+NET.mid).update(up).then(done,done);}
@@ -2173,8 +2184,8 @@ function netTick(dt){if(!NET.mid||!G)return;NET.sendT-=dt;const now=netNow();
   else if(G.phase!=='over'&&now-NET.lastG>9000&&!G.done){netLeave();G.done=true;screen(`<div class="sz-box" style="width:min(460px,100%);text-align:center"><div class="sz-h">${L('Mất kết nối với trận đấu','Lost connection to the match')}</div><div class="sz-row"><button class="sz-b" data-a="online">${L('Về sảnh','Lobby')}</button><button class="sz-b g" data-a="menu">Menu</button></div></div>`);}}
 /* a remote player's move (shot, dunk, crossover...) plays on the same delayed timeline as their position, advancing smoothly between updates */
 function netAct(p){const ab=p.ab;if(!ab||!ab.length)return;const rt=fNow()-(p.dl||0);let e=ab[0];for(let i=ab.length-1;i>=0;i--)if(ab[i][0]<=rt){e=ab[i];break;}
-  const k=e[1]>=0?ACODES[e[1]]:null;if(!k){if(p.act&&p.act.remote)p.act=null;return;}const dur=ACTDUR[k],t=Math.min(dur,e[2]*dur+Math.max(0,rt-e[0])/1000);
-  if(p.act&&p.act.remote&&p.act.k===k&&Math.abs(p.act.t-t)<.15)p.act.t=Math.max(p.act.t,t);else p.act={k,t,dur,remote:true};}
+  const k=e[1]>=0?ACODES[e[1]]:null;if(!k){if(p.act&&p.act.remote)p.act=null;return;}const ds=k==='dnk'?e[3]:null,dur=ds?e[4]:ACTDUR[k],t=Math.min(dur,e[2]*dur+Math.max(0,rt-e[0])/1000);
+  if(p.act&&p.act.remote&&p.act.k===k&&Math.abs(p.act.t-t)<.15)p.act.t=Math.max(p.act.t,t);else{p.act={k,t,dur,remote:true};if(k==='dnk'){p.dsty=ds||null;if(ds)p.act.ld=.12;}}}
 /* clients that are not the host: ball comes from the host */
 function ballClient(dt){const g=NET.g,fl=NET.flight,bs=NET.bs;
   /* the host's ball arrives 50 times a second: draw it on the same delayed timeline as the players (flights, rim rattles and bounces

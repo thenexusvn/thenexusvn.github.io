@@ -1549,3 +1549,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Strips = notch safe areas: `viewport-fit=cover` is set only while one of these games is open. `--gf` keeps buttons off the notch (same on both sides, so the crosshair stays centred); full-screen layers are listed there and stretch back out. A new full-screen layer inside a game HUD must be added to that list.
 - Android: full screen + `screen.orientation.lock('landscape')`. iPhone has no lock, so while the phone is upright the game layer gets a CSS turn (`gf-rot`); it goes away when the browser itself turns. While turned: pointer positions and `getBoundingClientRect` inside the game are converted, vw/vh are swapped and width/orientation media rules are re-evaluated (all undone afterwards). Boxes added to `body` (shop, gifts) stay upright.
 - Rim Rush phones: hud class `ph` = smaller scoreboard, smaller announcement text.
+
+## Rim Rush: the dunk button plays 5 random dunks (24 Dec 2026, hoops `?v=20261224dk5`)
+- Owner: in matches the dunk button only had one basic dunk. Now it picks one of 5 at random, never the same twice in a row: off the backboard, 360, between the legs, windmill, tomahawk. `GDK` (style: shortest flight in seconds), `gdPick(p)`, set in `startDrive`. Only for the human player; bots keep the basic dunk. Make and block chances are unchanged (`contestCue` waits for the longer flight). Take-off from 2.9 m so the move happens in the air. The contest is unchanged.
+- `ballFollow` now wraps `ballFollow0`: in match dunks the ball glides from the dribble into the hands and between the hands and the leg pass. In matches the backboard toss starts after the crouch.
+- Online: during `dnk` the pose packet also carries `d` (style) and `du` (duration); `onS` checks them, `netAct` plays them, so both screens show the same dunk. Old clients just see the basic dunk.
+- `pose` drops the windmill arm's extra full turn once the dunk ends (also for remote players).
+- Checked with single-player frames of all 5 and a 2-client harness with an in-memory database (host and guest).
