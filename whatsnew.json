@@ -1,10 +1,5 @@
 [
  {
-  "at": 1797929927938,
-  "vi": "Rim Rush: thi ném 3 điểm online 1v1, vào vòng tròn hồng ở sảnh online",
-  "en": "Rim Rush: online 3-point duel for two players, step into the pink ring in the online lobby"
- },
- {
   "at": 1797948219316,
   "vi": "Rim Rush có nhạc nền Giáng sinh ở trang chủ, bấm nút 🎵 để tắt hoặc bật",
   "en": "Rim Rush has Christmas music on its home screen, press 🎵 to turn it on or off"
@@ -131,5 +126,10 @@
   "at": 1798098136801,
   "vi": "Rim Rush trên iPad: cần di chuyển và các nút chiêu to hơn, nằm cao hơn cho dễ bấm",
   "en": "Rim Rush on iPad: the move stick and buttons are bigger and sit higher, easier to reach"
+ },
+ {
+  "at": 1798105617763,
+  "vi": "Trên điện thoại, Rim Rush, Solaria và Last Zone tự xoay ngang và tràn kín màn hình. Bảng tỷ số Rim Rush gọn hơn",
+  "en": "On phones, Rim Rush, Solaria and Last Zone now turn sideways by themselves and fill the whole screen. Rim Rush has a smaller scoreboard"
  }
 ]

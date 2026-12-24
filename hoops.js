@@ -347,6 +347,8 @@ const CSS=`
 .sz.mob .sz-me{bottom:auto;top:58px;left:14px;padding:5px 10px}.sz.mob .sz-ab{display:none}.sz.mob .sz-me b{font-size:13px}
 .sz.mob .sz-lobby{bottom:auto;top:108px;width:min(420px,92vw);font-size:13px}
 .sz.mob .sz-bug .c b{white-space:nowrap}.sz.mob.pt .sz-bug .c b{font-size:18px}
+.sz.ph .sz-bug{top:8px;border-radius:9px}.sz.ph .sz-bug .t{gap:6px;padding:3px 9px;font-size:11.5px}.sz.ph .sz-bug .t em{font-size:19px;min-width:26px}.sz.ph .sz-bug .t i{width:4px;margin:-3px 0}.sz.ph .sz-bug .c{padding:2px 10px;min-width:62px}.sz.ph .sz-bug .c b{font-size:16px;line-height:1.15}.sz.ph .sz-bug .c small{font-size:10px;line-height:1.1}
+.sz.ph .sz-pop{font-size:clamp(22px,3.6vw,30px);top:33%}.sz.ph .sz-note{top:56px;font-size:13px}
 .sz.mob.pt .sz-sys button,.sz.mob.pt .sz-snd,.sz.mob.pt .sz-cmb{top:62px}.sz.mob.pt .sz-me{top:106px;left:8px}.sz.mob.pt .sz-note{top:158px}
 .sz-lobby{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(8,10,18,.8);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;text-align:center;pointer-events:auto}
 .sz-x{position:absolute;left:14px;top:60px;pointer-events:auto}
@@ -1345,7 +1347,7 @@ function camStep(dt){if(!G)return;const me=G.me,k=1-Math.exp(-dt*3.2);const hp=$
   camera.position.copy(camP);if(shake>0){shake-=dt;camera.position.x+=Math.sin(shake*90)*shake*.25;camera.position.y+=Math.cos(shake*70)*shake*.2;}camera.lookAt(camT);}
 
 /* ---------- HUD ---------- */
-const hud=document.createElement('div');hud.className='sz';root.appendChild(hud);
+const hud=document.createElement('div');hud.className=PHONE?'sz ph':'sz';root.appendChild(hud);
 hud.innerHTML=`<div class="sz-bug" hidden><div class="t"><i style="background:${COLS[0][0]}"></i><span class="na"></span><em class="sa">0</em></div><div class="c"><b class="clk">6:00</b><small class="shc">24</small></div><div class="t"><em class="sb">0</em><span class="nb"></span><i style="background:${COLS[1][0]}"></i></div></div>
 <div class="sz-help" hidden></div><div class="sz-me" hidden><div class="sz-ab"></div><div><b class="mn"></b><div class="ml" style="font-size:12px;opacity:.85"></div></div></div>
 <div class="sz-meter"><s></s><i></i></div><div class="sz-bzr"></div><button class="sz-snd" data-a="mute" hidden></button><button class="sz-cmb" data-a="cm" hidden></button><div class="sz-cine"></div><div class="sz-pop"></div><div class="sz-note"></div><div class="sz-top"></div><div class="sz-scrw"></div><div class="sz-touch" hidden></div><div class="sz-lob" hidden></div>`;
@@ -1371,7 +1373,7 @@ function hudStep(dt){if(popT>0){popT-=dt;if(popT<=0)$('.sz-pop').classList.remov
   const me=G.me;if(me){const ab=me.H.ab,p=me.cd.ab>0?(1-me.cd.ab/ab.cd)*100:100,el=$('.sz-ab');el.style.setProperty('--p',p+'%');el.classList.toggle('live',me.buffT>0);
     $('.mn').textContent=me.H.n+' · '+LL(ab.n);$('.ml').textContent=`${me.box.pts} ${L('điểm','pts')} · ${me.box.reb} ${L('bắt bóng','reb')} · ${me.box.ast} ${L('kiến tạo','ast')}`;
     const m=$('.sz-meter');if(me.act&&me.act.k==='gather'){_pv.set(me.x,me.y+me.H.h+.2,me.z).project(camera);const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;
-      m.style.display='block';m.style.left=((_pv.x+1)/2*w+38)+'px';m.style.top=((1-_pv.y)/2*h-50)+'px';const wf=greenW(me);m.querySelector('i').style.height=gatherFill(me.act)*100+'%';
+      m.style.display='block';m.style.left=((_pv.x+1)/2*w+38-root.offsetLeft)+'px';m.style.top=((1-_pv.y)/2*h-50)+'px';const wf=greenW(me);m.querySelector('i').style.height=gatherFill(me.act)*100+'%';
       const s=m.querySelector('s');s.style.bottom=((me.act.gz-wf)*100)+'%';s.style.height=(wf*2*100)+'%';}else m.style.display='none';}
   if(G.mode)$('.ml').textContent=G.C.line;
   jumbo.draw(G.score[0],G.score[1],G.mode==='dunk'?clkT:G.ot?'OT':fmtClock(G.clock),G.names[0],G.names[1]);}

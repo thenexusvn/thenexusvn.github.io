@@ -1542,3 +1542,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - index.html and dev/index.html heads: longer `<title>`, description, canonical to the root (also on dev, so dev is not listed as a copy), `og:` tags, WebSite JSON-LD (site name Nexus). The home title is also in `titles.home` in `route()` and in the dictionary `D`: change all of them together.
 - Home has a `.gamelinks` row linking to the four pages (Google needs real links).
 - Google Search Console: verified with the root file `googlea8024af386d65834.html`. Never delete or change it, or the site loses verification.
+
+## Phones: games fill the screen and play sideways by themselves (24 Dec 2026, `gamefit.js?v=20261224a`, hoops `?v=20261224fit1`)
+- Owner: Rim Rush had dark strips left and right on iPhone, the scoreboard was too big, and Rim Rush, Solaria and Last Zone should turn sideways on opening and back upright on leaving. Desky stays upright, iPad and computers are untouched.
+- New `gamefit.js` (phones only, short side under 600 px) watches the `hidden` attribute of `#city`, `#lz`, `#sz`; the launchers and games were not changed for it.
+- Strips = notch safe areas: `viewport-fit=cover` is set only while one of these games is open. `--gf` keeps buttons off the notch (same on both sides, so the crosshair stays centred); full-screen layers are listed there and stretch back out. A new full-screen layer inside a game HUD must be added to that list.
+- Android: full screen + `screen.orientation.lock('landscape')`. iPhone has no lock, so while the phone is upright the game layer gets a CSS turn (`gf-rot`); it goes away when the browser itself turns. While turned: pointer positions and `getBoundingClientRect` inside the game are converted, vw/vh are swapped and width/orientation media rules are re-evaluated (all undone afterwards). Boxes added to `body` (shop, gifts) stay upright.
+- Rim Rush phones: hud class `ph` = smaller scoreboard, smaller announcement text.
