@@ -904,7 +904,7 @@ $('.lzl-panel').addEventListener('click',e=>{const t=e.target;if(t.classList.con
 /* game shop (14 Dec 2026): Warrior Pack = 1,700 diamonds + every gun skin; diamonds bought are taken once per account */
 function paidGift(){const ND=window.NexusData;if(paidGift.busy||!ND||!ND.buyClaim)return;
   const pk=ND.packs&&ND.packs();if(pk&&pk.lz){const miss=SKINS.filter(x=>!save.owned.includes(x.id));if(miss.length){miss.forEach(x=>save.owned.push(x.id));writeSave();}}
-  paidGift.busy=1;ND.buyClaim('lastzone').then(r=>{paidGift.busy=0;if(!r||!r.amt)return;save.diamonds+=r.amt;writeSave();sfx('pick');
+  paidGift.busy=1;ND.buyClaim('lastzone',save.shopGot).then(r=>{paidGift.busy=0;if(!r)return;const nw=save.shopGot!==r.tot;save.shopGot=r.tot;if(!r.amt){if(nw)writeSave();return;}save.diamonds+=r.amt;writeSave();sfx('pick');
     toastLobby((r.pack?'Gói Chiến Binh đã về: ':'Kim cương đã về: ')+'+'+fmtD(r.amt)+' kim cương'+(r.pack?', mở khoá toàn bộ skin súng':''));if(phase==='lobby'&&$('.lzl-panel').hidden)renderLobby();}).catch(()=>{paidGift.busy=0;});}
 const paidOff=window.NexusData&&window.NexusData.on?window.NexusData.on('ent',paidGift):null;setTimeout(paidGift,3000);
 function toastLobby(t){let el=$('.lzl-toast');if(!el){el=document.createElement('div');el.className='lzl-toast';el.style.cssText='position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(10,12,16,.9);border:1px solid rgba(255,255,255,.15);padding:10px 16px;border-radius:10px;font:600 14px Inter,sans-serif;pointer-events:none;z-index:5';hud.appendChild(el);}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2600);}

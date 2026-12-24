@@ -10713,7 +10713,7 @@ addEventListener('nexus-ref',refGift);setTimeout(refGift,4000);
 function paidGift(){const ND=window.NexusData;if(STORY||paidGift.busy||!ND||!ND.buyClaim)return;const pk=ND.packs&&ND.packs();
   if(pk&&pk.sol&&!save.solPack){save.solPack=1;for(const k of['p_aero','p_neon'])if(!save.garage.some(o=>o.type===k))save.garage.push({type:k,color:PREM[k].cols[0]});writeSave();
     banner(L('🏎️ GÓI TỶ PHÚ','🏎️ TYCOON PACK'),L('Aero Hyper One và Neon Wedge đã vào garage của bạn','Aero Hyper One and Neon Wedge are in your garage'),6);}
-  paidGift.busy=1;ND.buyClaim('city').then(r=>{paidGift.busy=0;if(!r||!r.amt)return;save.money+=r.amt;writeSave();sfx('cash');
+  paidGift.busy=1;ND.buyClaim('city',save.shopGot).then(r=>{paidGift.busy=0;if(!r)return;const nw=save.shopGot!==r.tot;save.shopGot=r.tot;if(!r.amt){if(nw)writeSave();return;}save.money+=r.amt;writeSave();sfx('cash');
     setTimeout(()=>banner(L('💵 TIỀN ĐÃ VỀ','💵 CASH ARRIVED'),'+$'+r.amt.toLocaleString(L('vi-VN','en-US'))+(r.pack?L(' · Gói Tỷ Phú',' · Tycoon Pack'):''),7),pk&&pk.sol?6500:0);}).catch(()=>{paidGift.busy=0;});}
 if(window.NexusData&&window.NexusData.on)window.NexusData.on('ent',()=>paidGift());setTimeout(paidGift,4500);
 /* DAILY LOGIN REWARD: day 1 $1k, doubling each consecutive day; day 7 $100k plus (first cycle only) a mid-speed car in the garage; a missed day restarts at day 1 */
