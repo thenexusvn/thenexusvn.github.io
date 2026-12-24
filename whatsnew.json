@@ -1,15 +1,5 @@
 [
  {
-  "at": 1797948219316,
-  "vi": "Rim Rush có nhạc nền Giáng sinh ở trang chủ, bấm nút 🎵 để tắt hoặc bật",
-  "en": "Rim Rush has Christmas music on its home screen, press 🎵 to turn it on or off"
- },
- {
-  "at": 1797948763692,
-  "vi": "Rim Rush: xoá các kỷ lục ném 3 cũ trên 20 điểm, vì có từ trước khi phần thi khó hơn",
-  "en": "Rim Rush: old 3-point records above 20 are cleared, they came from before the contest got harder"
- },
- {
   "at": 1797951277094,
   "vi": "Rim Rush: khán giả biết hò reo khi ghi bàn, la ó khi có lỗi, im lặng lúc ném phạt. Bình luận viên có thêm 50 câu mới.",
   "en": "Rim Rush: the crowd now cheers baskets, boos fouls and goes quiet for free throws. The commentator has 50 new lines."
@@ -146,5 +136,10 @@
   "at": 1798120691020,
   "vi": "Rim Rush: ném phạt khó như ném 3 điểm",
   "en": "Rim Rush: free throws are as hard as a three"
+ },
+ {
+  "at": 1798122960438,
+  "vi": "Có trang Đơn hàng: xem đơn của bạn và nhắn thẳng cho Nexus Admin",
+  "en": "New Orders page: see your orders and message the Nexus Admin"
  }
 ]
