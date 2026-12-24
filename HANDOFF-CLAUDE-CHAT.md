@@ -1494,3 +1494,4 @@ The owner decided the football game was not a good fit and asked to remove it fr
 
 ## TheArena: 2 games per row on phones (24 Dec 2026)
 - touch.css, after the `[data-view=arena] .feature .btn` rule: grid `minmax(150px,1fr)` with gap 12px, smaller chip/h2/text/button, `.sol-wm2` 110px, `.sol-slogan` 12px, description `align-self:start` so the 2-line clamp is not stretched by the grid row. touch.css `?v=20261224a`.
+- Follow-up: cards made a bit bigger (page side padding 10px, gap 10px, h2 21px, text 14px, button 46px). touch.css `?v=20261224b`.
