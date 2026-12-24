@@ -312,7 +312,7 @@ const CSS=`
 .sz-up{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}
 .sz-pips{display:flex;gap:4px}.sz-pips i{width:22px;height:8px;border-radius:3px;background:rgba(255,255,255,.15)}.sz-pips i.on{background:#ffd23f}
 .sz-touch{position:absolute;inset:0;pointer-events:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.sz-joy{position:absolute;left:calc(18px*var(--s,1));bottom:calc(20px*var(--s,1));width:calc(104px*var(--s,1));height:calc(104px*var(--s,1));border-radius:50%;background:radial-gradient(circle,rgba(20,34,66,.25) 40%,rgba(40,90,170,.35));border:2px solid rgba(150,200,255,.45);pointer-events:auto;touch-action:none}
+.sz-joy{position:absolute;left:calc(18px*var(--s,1) + var(--sd,0px));bottom:calc(20px*var(--s,1) + var(--up,0px));width:calc(104px*var(--s,1));height:calc(104px*var(--s,1));border-radius:50%;background:radial-gradient(circle,rgba(20,34,66,.25) 40%,rgba(40,90,170,.35));border:2px solid rgba(150,200,255,.45);pointer-events:auto;touch-action:none}
 .sz-joy i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff,#9cc4ff 60%,#4f83d8);box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.85}
 .sz-tb{position:absolute;right:0;bottom:0;width:0;height:0}
 .sz-tb button,.sz-sys button{position:absolute;padding:0;border:0;border-radius:50%;color:#fff;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;--a:#7cc0ff;--m:#2465c8;--z:#0b1f4d;background:radial-gradient(circle at 50% 28%,var(--a),var(--m) 48%,var(--z) 100%);box-shadow:0 0 0 2px rgba(214,232,255,.85),0 0 0 4px rgba(24,58,120,.75),0 3px 10px rgba(0,0,0,.45);opacity:.94;transition:opacity .15s,filter .15s,transform .06s}
@@ -1875,10 +1875,11 @@ function tbDraw(el,a){const s=Object.keys(a).map(d=>d+a[d][2]).join();if(el.data
 function tbSet(mode){const tb=$('.sz-tb');if(!tb)return;TBL=mode==='dunk'?TB_DK():mode==='3pt'?TB_DEF().slice(0,1):TB_DEF();
   tb.innerHTML=TBL.map(b=>`<button type="button" data-b="${b.id}" class="c-${b.c}${b.id==='shot'?' big':''}"></button>`).join('');tb.querySelectorAll('button').forEach((el,q)=>tbDraw(el,TBL[q].a));tb.classList.remove('open');
   $('.sz-touch').dataset.mode=mode||'';tbKey='';tbW=0;}
-const tbS=()=>clamp(Math.min(tbW,tbH)/390,.88,1.15);
+/* tablets (short side 600 px or more) get bigger controls, lifted off the bottom edge to where the thumbs are; phones keep their size */
+const tbTab=()=>Math.min(tbW,tbH)>=600,tbS=()=>tbTab()?clamp(Math.min(tbW,tbH)/470,1.5,1.8):clamp(Math.min(tbW,tbH)/390,.88,1.15);
 function tbLay(){const w=tbW=view.clientWidth||innerWidth;tbH=view.clientHeight||innerHeight;const s=tbS();
-  hud.classList.toggle('mob',mobile);hud.classList.toggle('pt',w<620);hud.style.setProperty('--s',s);
-  $('.sz-tb').querySelectorAll('button').forEach((el,q)=>{const b=TBL[q],z=b.z*s;el.style.cssText=`width:${z}px;height:${z}px;right:${b.x*s-z/2}px;bottom:${b.y*s-z/2}px`;});}
+  hud.classList.toggle('mob',mobile);hud.classList.toggle('pt',w<620);const up=tbTab()?clamp(tbH*.15,90,170):0,sd=tbTab()?12:0;hud.style.setProperty('--s',s);hud.style.setProperty('--up',up+'px');hud.style.setProperty('--sd',sd+'px');
+  $('.sz-tb').querySelectorAll('button').forEach((el,q)=>{const b=TBL[q],z=b.z*s;el.style.cssText=`width:${z}px;height:${z}px;right:${b.x*s-z/2+sd}px;bottom:${b.y*s-z/2+up}px`;});}
 function tbTick(){const tc=$('.sz-touch'),lob=LOB.on,on=lob||!!G&&!G.done&&!$('.sz-scr');tc.hidden=!on;tc.classList.toggle('lob',lob);if(!on){if(joy.x||joy.y)joy.x=joy.y=0;return;}
   if((view.clientWidth||innerWidth)!==tbW||(view.clientHeight||innerHeight)!==tbH)tbLay();
   if(!lob&&!tbTip&&G.phase==='live'&&G.mode!=='3pt'&&popT<=0&&noteT<=0){tbTip=1;note(L('Giữ nút để xem chiêu, kéo 4 hướng để ra chiêu','Hold a button to see its moves, drag to use one'));noteT=5;}
@@ -2604,7 +2605,7 @@ hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.clo
 /* touch controls */
 (function(){const tc=$('.sz-touch');tc.innerHTML=`<div class="sz-joy"><i></i></div><div class="sz-tb"></div><div class="sz-sys"><button type="button" data-a="pause" aria-label="${L('Tạm dừng','Pause')}"><svg viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button><button type="button" data-a="cam" aria-label="${L('Đổi góc nhìn','Change camera')}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div>`;tbSet(null);tc.addEventListener('contextmenu',e=>e.preventDefault());
   const jz=tc.querySelector('.sz-joy'),kn=jz.querySelector('i');let jid=null;
-  const jm=e=>{const r=jz.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=hyp(x,y);KEY.shift=l>1.02;if(l>1){x/=l;y/=l;}joy.x=x;joy.y=y;kn.style.transform=`translate(${x*r.width*.3}px,${y*r.width*.3}px)`;};
+  const jm=e=>{const r=jz.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=hyp(x,y);KEY.shift=l>(tbTab()?.8:1.02);if(l>1){x/=l;y/=l;}joy.x=x;joy.y=y;kn.style.transform=`translate(${x*r.width*.3}px,${y*r.width*.3}px)`;};
   jz.addEventListener('pointerdown',e=>{e.preventDefault();ac();jid=e.pointerId;jz.setPointerCapture(jid);jm(e);});jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e);});
   const je=e=>{if(e.pointerId!==jid)return;jid=null;KEY.shift=false;joy.x=joy.y=0;kn.style.transform='';};jz.addEventListener('pointerup',je);jz.addEventListener('pointercancel',je);jz.addEventListener('lostpointercapture',je);
   /* sprint = stick pushed to the edge. Buttons: tap acts on release, a drag acts as soon as it is long enough, the shot button acts while held */
@@ -2612,11 +2613,11 @@ hud.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.clo
   tbx.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-b]');if(!b)return;const T=TBL.find(t=>t.id===b.dataset.b);if(!T)return;e.preventDefault();ac();try{b.setPointerCapture(e.pointerId);}catch(_){}
     const h={b,a:T.a,hold:T.hold,x:e.clientX,y:e.clientY,t:e.timeStamp};HB.set(e.pointerId,h);b.classList.add('on');
     if(h.hold){if(G&&!G.done&&!paused)humanKey(h.a.t[0],true);}else if(Object.keys(h.a).length>1)tbx.classList.add('open');});
-  tbx.addEventListener('pointermove',e=>{const h=HB.get(e.pointerId);if(!h||h.hold||h.done)return;const x=e.clientX-h.x,y=e.clientY-h.y;if(hyp(x,y)<20*(tbS()))return;
+  tbx.addEventListener('pointermove',e=>{const h=HB.get(e.pointerId);if(!h||h.hold||h.done)return;const x=e.clientX-h.x,y=e.clientY-h.y;if(hyp(x,y)<Math.min(26,20*tbS()))return;
     const d=Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');if(!h.a[d])return;h.done=1;const p=h.b.querySelector('.p.'+d);if(p){p.classList.add('go');h.b.classList.add('show');setTimeout(()=>{p.classList.remove('go');h.b.classList.remove('show');},320);}hit(h.a[d][0]);});
   /* a short press without a drag is a tap; a long press only shows the moves */
   const up=e=>{const h=HB.get(e.pointerId);if(!h)return;HB.delete(e.pointerId);h.b.classList.remove('on');if(!HB.size||![...HB.values()].some(o=>!o.hold))tbx.classList.remove('open');
-    if(h.hold){if(G&&!G.done)humanKey(h.a.t[0],false);}else if(!h.done&&e.type==='pointerup'&&hyp(e.clientX-h.x,e.clientY-h.y)<20*tbS()&&(e.timeStamp-h.t<500||Object.keys(h.a).length<2))hit(h.a.t[0]);};
+    if(h.hold){if(G&&!G.done)humanKey(h.a.t[0],false);}else if(!h.done&&e.type==='pointerup'&&hyp(e.clientX-h.x,e.clientY-h.y)<Math.min(26,20*tbS())&&(e.timeStamp-h.t<500||Object.keys(h.a).length<2))hit(h.a.t[0]);};
   for(const v of['pointerup','pointercancel','lostpointercapture'])tbx.addEventListener(v,up);})();
 $('.sz-help').innerHTML=helpHTML();
 showMenu();

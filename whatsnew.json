@@ -1,30 +1,5 @@
 [
  {
-  "at": 1797913346046,
-  "vi": "Altas: chọn phiên bản Altas 1.0 đến 5.0, mỗi bản có lượt riêng",
-  "en": "Altas: pick Altas 1.0 to 5.0, each with its own allowance"
- },
- {
-  "at": 1797921241425,
-  "vi": "Golazo: lưới khung thành co giãn thật, sân mới đẹp hơn, nút bấm dễ hơn, ăn mừng bàn thắng, 344 thẻ cầu thủ và gói miễn phí mỗi ngày",
-  "en": "Golazo: a real stretchy goal net, a better stadium, easier buttons, goal celebrations, 344 player cards and a daily free pack"
- },
- {
-  "at": 1797922488390,
-  "vi": "Golazo đẹp hơn: camera kiểu truyền hình, cầu thủ có mặt và áo in số, chạy mượt hơn, tháp đèn sân vận động",
-  "en": "Golazo looks better: TV-style camera, players with faces and printed kits, smoother running, stadium light towers"
- },
- {
-  "at": 1797924203230,
-  "vi": "Golazo: 8 sân vận động mới, cảnh ra sân từ đường hầm và bắt tay trước trận, tên in sau lưng áo",
-  "en": "Golazo: 8 new stadiums, a tunnel walk-out and handshake before kick-off, names on the back of shirts"
- },
- {
-  "at": 1797924644522,
-  "vi": "Đã gỡ game bóng đá Golazo khỏi TheArena",
-  "en": "Removed the Golazo football game from TheArena"
- },
- {
   "at": 1797929927938,
   "vi": "Rim Rush: thi ném 3 điểm online 1v1, vào vòng tròn hồng ở sảnh online",
   "en": "Rim Rush: online 3-point duel for two players, step into the pink ring in the online lobby"
@@ -151,5 +126,10 @@
   "at": 1798084038149,
   "vi": "Desky: kiếm ngọc khi chơi, mua skin và map, 5 nhiệm vụ mỗi ngày",
   "en": "Desky: earn gems by playing, buy skins and maps, 5 daily missions"
+ },
+ {
+  "at": 1798098136801,
+  "vi": "Rim Rush trên iPad: cần di chuyển và các nút chiêu to hơn, nằm cao hơn cho dễ bấm",
+  "en": "Rim Rush on iPad: the move stick and buttons are bigger and sit higher, easier to reach"
  }
 ]

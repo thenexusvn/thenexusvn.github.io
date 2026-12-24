@@ -1531,3 +1531,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `PRICE.a` (skins, 0-1500) and `PRICE.b` (maps, 0-1200), by position in the list; item 0 is free. `owns`, `buy`, `purchase`; `skinOf` falls back to item 0 when the pick is not owned. Games without skins stay without them (owner's choice, same day).
 - 11th tile = Missions (`missions(day)`, `missionsView`, `claim`): visit gift plus 4 that change daily, chosen from the date, never the same two days in a row. Progress in `save.day`.
 - Account sync: Firestore `dksave/{uid}` `{d,w,at}` (own rules block, must be published by the owner). `mergeSave(a,b,base)` counts what each side earned or spent. If it is refused, everything stays on the device and Rim Rush / Solaria saves are untouched. `account()` keeps a separate save per account on one device (`desky-save:<uid>`).
+
+## Rim Rush: bigger, higher touch controls on iPad only (24 Dec 2026, `?v=20261224tab1`)
+- Owner: on iPad the stick and buttons were too small and too close to the bottom; iPhone and laptop are fine, do not change them.
+- hoops.js: `tbTab()` = short side of the view 600 px or more. Then `tbS()` is 1.5 to 1.8 (phones .88 to 1.15) and `tbLay` lifts everything by `--up` (15% of the height, 90 to 170 px) and in by `--sd` (12 px). Sprint starts at 80% of the bigger stick. Tune the iPad there.
