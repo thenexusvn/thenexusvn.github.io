@@ -1,15 +1,5 @@
 [
  {
-  "at": 1797909467020,
-  "vi": "Altas Online tìm trên cả mạng, không chỉ Wikipedia, và nói rõ khi không chắc",
-  "en": "Altas Online searches the whole web, not only Wikipedia, and says when it is not sure"
- },
- {
-  "at": 1797910017715,
-  "vi": "Altas luôn tìm thông tin mới nhất trên mạng trước khi trả lời",
-  "en": "Altas always checks the latest info on the web before answering"
- },
- {
   "at": 1797910497172,
   "vi": "Giọng tiếng Việt của Altas đọc đúng tên quán, tên đường nước ngoài, giờ và giá",
   "en": "Altas's Vietnamese voice reads foreign names, times and prices correctly"
@@ -161,5 +151,10 @@
   "at": 1798081804567,
   "vi": "Rim Rush online: hết cảnh người chơi đứng im rồi nhảy sang chỗ khác, bóng không còn treo lơ lửng",
   "en": "Rim Rush online: players no longer freeze and teleport, the ball no longer hangs in the air"
+ },
+ {
+  "at": 1798083172845,
+  "vi": "Desky: bảng xếp hạng top 10 người chơi thật và 110 skin mới",
+  "en": "Desky: top 10 leaderboards with real players and 110 new skins"
  }
 ]

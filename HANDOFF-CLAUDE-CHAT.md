@@ -1519,3 +1519,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - ballClient: if the stream is >30 ms late, draw the known flight on the stream timeline (`fl.pt+bs.off`), else keep the ball moving under gravity from its last two samples; after a gap the ball glides to the new spot (k 16/s) instead of jumping.
 - moveStep (net players): if the buffered spot is >0.6 m away, glide (k 12/s) instead of teleporting.
 - Harness lives only in /tmp (fakedb.js, run.js REAL=1); rebuild from this note if needed.
+
+## Desky: leaderboards and skins (24 Dec 2026, `desky.js` + new `desky-art.js`, both `?v=20261224a`)
+- Every Desky game has a Leaderboard button (top 10). Bee, dino, race, snake, space also have a Skin button with two tabs (character / map, 10 each); tower has 10 stacks only. Marble, drop, brick and num have no skins (owner's choice). All skins are free.
+- `desky-art.js` (`window.DeskyArt`) must load before `desky.js`: drawing helpers, `BEES`, `DINOS`, `WD` worlds (`BMAP`, `DMAP`, `PIPE`), `CARS`, `ROADS`, `SNAKES`, `FIELDS`, `STACKS`, `SHIPS`, `SKY`, and `SKINS[game].a/.b` with 120x120 previews. Skins never change hit boxes. In a game the picks are `E.skin.a` and `E.skin.b`; saved in `desky-save.skin`.
+- Leaderboard: Firestore `dklb/{uid}` `{name,at,<game id>:best}`, rules in `firestore.rules` (the owner must publish them in the Firebase console; until then the board says it could not load). `lbNote` counts only rounds that end while a real account is signed in, never guests; `lbPush` sends in a transaction and keeps unsent scores in `save.lb` / `save.sent`. Older bests made before this release are not posted, because nobody knows which account made them.
+- Rules were tested with the Firestore emulator (member yes; guest, other account, banned, too-high or non-number scores no).
