@@ -286,6 +286,10 @@ service cloud.firestore {
         && request.resource.data.item is string && request.resource.data.item.size() <= 16
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.price == priceOf(request.resource.data.item); // đúng bảng giá, không tự sửa giá được
+      // khách chỉ được tự huỷ đơn của chính mình khi đơn còn chờ thanh toán, không sửa được gì khác trên đơn
+      allow update: if member() && resource.data.uid == request.auth.uid && resource.data.st == 'new'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'cby', 'cat'])
+        && request.resource.data.st == 'cancel' && request.resource.data.cby == 'user' && request.resource.data.cat == request.time;
       allow update, delete: if isAdmin() || isBot();
     }
 

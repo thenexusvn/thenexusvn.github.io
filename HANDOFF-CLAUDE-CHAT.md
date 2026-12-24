@@ -1570,3 +1570,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Not for the admin account: the entry is hidden, `#orders` goes to `#admin`, the admin cannot buy, and the admin's own old test orders are left out of the admin list.
 - Shop page: "Mua thế nào?" keeps only the text, no order rows.
 - Which account is the admin: `config/support {uid}`, written once by the admin's browser the first time it opens the site after this release (`NexusData.support`). Only the uid, never the email. Until then the chat button says the admin cannot be reached yet. If the admin account ever changes, delete that document in the Firebase console. In chats the other side shows as "Nexus Admin" (`roomTitle`).
+
+## Customers cancel their own waiting order (24 Dec 2026)
+- `#orders`: small "Huỷ đơn" button (`data-ord-cancel`, two taps) on orders with st 'new' only. `NexusData.cancelOrder(id,by)` is a transaction and writes `st:'cancel'`, `cby` ('user' or 'admin') and `cat`. Labels: admin sees "Khách đã huỷ" / "Admin đã huỷ", the customer sees "Bạn đã huỷ" / "Admin đã huỷ". Older cancelled orders have no `cby` and count as admin (only the admin could cancel then).
+- `grantOrder` refuses a cancelled order.
+- `firestore.rules` changed (`/orders/{id}` update): OWNER MUST PUBLISH. Until then the button says to message the Nexus Admin and nothing changes. Tested on the emulator with old and new rules.
+- "Cửa hàng" in step 1 of the how-to links to `#pro`.
