@@ -1491,3 +1491,6 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Phone Back goes game, Desky menu, TheArena (`push`/`popstate`, state `{dk:n}`). Leaving the tab pauses.
 - Save: localStorage `desky-save` `{best,plays,mute}`, on this device only. To sync it with the account, add `desky` to `XKEYS`/`XMAX`/`XMERGE` and to `/saves/{uid}` in firestore.rules (the owner must publish the rules).
 - Test hooks: `NexusDesky.game._dbg` (`openGame(id)`, `start()`, `tick(dt)`, `paint()`, `E`, `G.dbg`).
+
+## TheArena: 2 games per row on phones (24 Dec 2026)
+- touch.css, after the `[data-view=arena] .feature .btn` rule: grid `minmax(150px,1fr)` with gap 12px, smaller chip/h2/text/button, `.sol-wm2` 110px, `.sol-slogan` 12px, description `align-self:start` so the 2-line clamp is not stretched by the grid row. touch.css `?v=20261224a`.

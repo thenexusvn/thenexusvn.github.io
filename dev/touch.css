@@ -115,6 +115,17 @@ html.touch [data-view=arena] .feature h2{font-size:25px}
 html.touch [data-view=arena] .feature .info>p.muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html.touch [data-view=arena] .feature .info>p.muted.more{-webkit-line-clamp:99}
 html.touch [data-view=arena] .feature .btn{width:100%;height:50px;font-size:17px;border-radius:14px}
+/* two games per row on phones (owner, 24 Dec) */
+html.touch [data-view=arena] .wrap{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+html.touch [data-view=arena] .feature{border-radius:16px}
+html.touch [data-view=arena] .feature .info{padding:10px 10px 12px;gap:6px}
+html.touch [data-view=arena] .feature .chip{font-size:10.5px;padding:3px 8px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.touch [data-view=arena] .feature h2{font-size:18px;line-height:1.15}
+html.touch [data-view=arena] .feature .sol-wm2{width:110px}
+html.touch [data-view=arena] .feature .info>p.muted{font-size:12.5px;line-height:1.4;align-self:start}
+html.touch [data-view=arena] .feature .sol-slogan{font-size:12px}
+html.touch [data-view=arena] .feature .rec{font-size:11.5px;line-height:1.35}
+html.touch [data-view=arena] .feature .btn{height:40px;font-size:14.5px;border-radius:11px;padding:0 8px}
 
 /* music: list first, player opens full screen, small player stays above the tabs */
 .mini{display:none}
