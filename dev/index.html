@@ -3531,7 +3531,7 @@ function recText(sv){const r=$('#dkRec');let n=0;if(sv&&sv.plays)for(const k in 
 try{recText(JSON.parse(localStorage.getItem('desky-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
 async function open(){for(const k of['NexusCity','NexusMobaUI','NexusLastZone','NexusSlam'])if(window[k])window[k].close();wrap.hidden=false;if(game){game.open();return;}if(loading)return;loading=true;$('#dkStatus').textContent='Đang mở Desky...';
-  try{if(!window.Desky)await load('desky.js?v=20261223a');}catch(_){$('#dkStatus').textContent='Chưa tải được Desky. Kiểm tra mạng rồi thử lại.';loading=false;setTimeout(()=>{if(!game)wrap.hidden=true;},2500);return;}
+  try{if(!window.DeskyArt)await load('desky-art.js?v=20261224a');if(!window.Desky)await load('desky.js?v=20261224a');}catch(_){$('#dkStatus').textContent='Chưa tải được Desky. Kiểm tra mạng rồi thử lại.';loading=false;setTimeout(()=>{if(!game)wrap.hidden=true;},2500);return;}
   loading=false;$('#dkStatus').textContent='';game=window.Desky.create({root:wrap,onSave:recText,onExit:()=>{wrap.hidden=true;}});if(!wrap.hidden)game.open();}
 function close(){if(wrap.hidden)return;if(game)game.close();wrap.hidden=true;}
 document.addEventListener('click',e=>{if(e.target.closest('[data-desky]'))open();});
