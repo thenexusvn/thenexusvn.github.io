@@ -231,6 +231,14 @@ service cloud.firestore {
         && pts('snake', 1000000) && pts('brick', 10000000) && pts('tower', 100000) && pts('num', 10000000) && pts('space', 10000000);
       allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
     }
+    // Desky: ngọc, skin đã mua, nhiệm vụ và kỷ lục của từng tài khoản (d = JSON, w = mã lần ghi). Chỉ chủ tài khoản đọc và ghi được.
+    match /dksave/{uid} {
+      allow read: if member() && request.auth.uid == uid;
+      allow create, update: if member() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['d', 'w', 'at'])
+        && str(request.resource.data.d, 20000) && str(request.resource.data.w, 24) && request.resource.data.at == request.time;
+      allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
+    }
     // dữ liệu game của từng tài khoản (Last Zone: kim cương, skin súng, thành tích; Nexus City: tiền, xe, đồ)
     // chỉ chủ tài khoản đọc và ghi được
     match /saves/{uid} {

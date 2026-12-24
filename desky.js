@@ -1,5 +1,6 @@
 /* DESKY: 10 small 2D games in one window (canvas 2D, no libraries, works offline once loaded).
-   window.Desky.create({root,onExit,onSave}) -> {open,close,setPaused,_dbg}. Save: localStorage 'desky-save' {best:{id:n},plays:{id:n},mute,skin:{id:{a,b}},lb:{uid:{id:n}},sent:{uid:{id:n}}}.
+   window.Desky.create({root,onExit,onSave}) -> {open,close,setPaused,_dbg}. Save: localStorage 'desky-save' {best:{id:n},plays:{id:n},mute,skin:{id:{a,b}},lb:{uid:{id:n}},sent:{uid:{id:n}},
+   gem,own:{'id.a':[n]},day (missions), uid + base + pend (account sync, see GEMS)}.
    Every game is an entry in GAMES: {id,n,s,how,wide,icon(c),make(E)}; make returns {update(dt),draw(c),down,move,up,swipe,key}.
    Coordinates are logical: 400 wide and 560-820 tall (or 720x400 for `wide` games on a landscape screen). */
 (function(){
@@ -40,8 +41,8 @@ const TILE={2:['#e8e4ff','#4a4468'],4:['#cfc6ff','#4a4468'],8:['#9ad7ff','#17405
 function drawTile(c,v,s){const t=TILE[v]||['#1f1a33','#ffd43b'];box(c,-s/2,-s/2+s*.04,s,s,s*.16,'rgba(0,0,0,.2)');box(c,-s/2,-s/2,s,s,s*.16,t[0]);const n=String(v);text(c,n,0,s*.02,s*(n.length>4?.28:n.length>3?.34:n.length>2?.41:.5),t[1]);}
 
 /* ---- save and sound ---- */
-let save={best:{},plays:{},mute:false,skin:{},lb:{},sent:{}};
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)save={best:s.best||{},plays:s.plays||{},mute:!!s.mute,skin:s.skin||{},lb:s.lb||{},sent:s.sent||{}};}catch(_){}}
+const fresh=()=>({best:{},plays:{},mute:false,skin:{},lb:{},sent:{},gem:0,own:{},day:{d:0}});let save=fresh();
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)save=Object.assign(fresh(),s);}catch(_){}}
 function putSave(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(_){}}
 loadSave();
 let AC=null;
@@ -309,6 +310,50 @@ function lbPush(){if(lbBusy)return lbBusy.then(lbPush,lbPush);const u=lbUser();i
 async function lbLoad(id){if(LB.top[id]&&Date.now()-(LB.at[id]||0)<20000)return LB.top[id];const s=await lbDb().collection('dklb').orderBy(id,'desc').limit(10).get();LB.at[id]=Date.now();return LB.top[id]=s.docs.map(d=>({uid:d.id,n:String(d.data().name||'?'),v:d.data()[id]|0})).filter(r=>r.v>0);}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
+/* ================= GEMS, PRICES AND DAILY MISSIONS (24 Dec 2026) =================
+   Gems ("ngọc") exist only inside Desky and come only from playing and missions. Item 0 of every list is free. */
+const PRICE={a:[0,50,100,180,280,400,550,750,1000,1500],b:[0,40,80,150,240,350,480,650,850,1200]};
+const owns=(id,k,i)=>i===0||(save.own[id+'.'+k]||[]).includes(i);
+function buy(id,k,i){const p=PRICE[k][i];if(owns(id,k,i)||save.gem<p)return false;save.gem-=p;const q=id+'.'+k;save.own[q]=[...(save.own[q]||[]),i];return true;}
+const GOOD={bee:20,dino:800,race:800,marble:1500,drop:3000,snake:200,brick:800,tower:30,num:3000,space:1500};/* a good score in each game: worth 15 gems */
+/* seconds only count while the player is touching the game, so leaving it open earns nothing */
+function reward(id,score,sec,prev){const t=Math.min(60,Math.floor(sec/10)),p=score>0?Math.min(60,Math.floor(15*Math.sqrt(score/GOOD[id]))):0,k=score>prev&&sec>=5?(prev>0?25:10):0;return{t,p,k,n:t+p+k};}
+const dayNo=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);};
+function today(){const d=dayNo();if(save.day.d!==d)save.day={d,t:0,r:0,g:{},rec:{},hi:{},c:[]};return save.day;}
+const gName=id=>{const g=GAMES.find(x=>x.id===id);return L(...g.n);};
+/* the 5 missions of a day: one visit gift and four that change every day. They depend only on the date, so everybody gets the same ones. */
+const ANY=[['t',10],['r',5],['v',4],['t',20],['r',8],['v',6],['t',30],['r',10],['v',3],['t',15]];
+function missions(d){const id=k=>GAMES[(d+k)%10].id,[q,n]=ANY[d%10],a=id(0),b=id(5),c=id(2),lv=Math.floor(d/10)%3,goal=Math.round(GOOD[b]*[.5,.75,1][lv]/5)*5||5;
+  return[{ic:'📅',n:L('Vào Desky hôm nay','Visit Desky today'),max:1,at:()=>1,gem:20+d%7*5},
+    q==='t'?{ic:'⏱️',n:L(`Chơi đủ ${n} phút`,`Play for ${n} minutes`),max:n,at:s=>Math.floor(s.t/60),gem:20+n*2}:q==='r'?{ic:'🎮',n:L(`Chơi ${n} lượt, game nào cũng được`,`Play ${n} rounds of any game`),max:n,at:s=>s.r,gem:15+n*4}:{ic:'🎲',n:L(`Chơi ${n} game khác nhau`,`Play ${n} different games`),max:n,at:s=>Object.keys(s.g).length,gem:15+n*6},
+    {ic:'🏆',n:L('Phá kỷ lục ','Beat your record in ')+gName(a),max:1,at:s=>s.rec[a]?1:0,gem:60,g:a},
+    {ic:'🎯',n:L(`Đạt ${goal} điểm trong `,`Score ${goal} in `)+gName(b),max:goal,at:s=>s.hi[b]||0,gem:[30,40,50][lv],g:b},
+    {ic:'🔥',n:L('Chơi 3 lượt ','Play 3 rounds of ')+gName(c),max:3,at:s=>s.g[c]||0,gem:30,g:c}];}
+const canClaim=()=>{const s=today();return missions(s.d).filter((m,i)=>m.at(s)>=m.max&&!s.c.includes(i)).length;};
+function claim(i){const s=today(),m=missions(s.d)[i];if(!m||s.c.includes(i)||m.at(s)<m.max)return 0;s.c.push(i);save.gem+=m.gem;return m.gem;}
+
+/* ---- the same gems, skins, records and missions on every device of an account: Firestore dksave/{uid} {d:JSON,w,at} ----
+   base = what this device and the account last agreed on. Merging counts what each side earned or spent since then, so nothing is lost or doubled.
+   pend = the write being sent; if the answer gets lost, its id `w` on the server tells that it arrived. Its own collection, so a refused write cannot disturb the other games' saves. */
+const PK=['gem','own','skin','best','plays','day'],pickSave=()=>JSON.parse(JSON.stringify(PK.reduce((o,k)=>(o[k]=save[k],o),{})));
+const add3=(a,b,o)=>Math.max(0,(+a||0)+(+b||0)-(+o||0)),keysOf=(a,b)=>[...new Set([...Object.keys(a||{}),...Object.keys(b||{})])].sort(),mapM=(a,b,f)=>{const r={};a=a||{};b=b||{};for(const k of keysOf(a,b))r[k]=f(a[k],b[k],k);return r;},uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])].sort((x,y)=>x-y);
+function mergeSave(a,b,o){o=o||{};const mx=(x,y)=>Math.max(x||0,y||0),r={gem:add3(a.gem,b.gem,o.gem),own:mapM(a.own,b.own,uni),best:mapM(a.best,b.best,mx),plays:mapM(a.plays,b.plays,(x,y,k)=>add3(x,y,(o.plays||{})[k]))};
+  r.skin=mapM(a.skin,b.skin,(x,y,k)=>!x?y:!y?x:JSON.stringify(x)===JSON.stringify((o.skin||{})[k])?y:x);const p=a.day||{d:0},q=b.day||{d:0};
+  if(p.d!==q.d)r.day=p.d>q.d?p:q;else if(!p.d)r.day=p;else{const z=(o.day||{}).d===p.d?o.day:{};r.day={d:p.d,t:add3(p.t,q.t,z.t),r:add3(p.r,q.r,z.r),g:mapM(p.g,q.g,(x,y,k)=>add3(x,y,(z.g||{})[k])),rec:mapM(p.rec,q.rec,()=>1),hi:mapM(p.hi,q.hi,mx),c:uni(p.c,q.c)};}return r;}
+/* another account on this device gets its own save; what a guest earned goes to the first account that signs in */
+function account(){const u=lbUser();if(!u||save.uid===u.uid)return false;if(save.uid){const old=save;try{localStorage.setItem(KEY+':'+old.uid,JSON.stringify(old));}catch(_){}let n=null;try{n=JSON.parse(localStorage.getItem(KEY+':'+u.uid)||'null');}catch(_){}
+    save=Object.assign(fresh(),n||{},{mute:old.mute,lb:old.lb,sent:old.sent});}
+  save.uid=u.uid;putSave();return true;}
+let syBusy=false,syAgain=false,syT=0;
+async function sync(){const u=lbUser();if(!u||save.uid!==u.uid)return false;if(syBusy){syAgain=true;return false;}syBusy=true;clearTimeout(syT);const snap=pickSave(),w=Date.now().toString(36)+Math.random().toString(36).slice(2,8),pend=save.pend;let res=null,ok=false;
+  try{const ref=lbDb().collection('dksave').doc(u.uid);await lbDb().runTransaction(async tx=>{const x=await tx.get(ref),q=x.exists?x.data():null;let sv=null;try{sv=q&&JSON.parse(q.d);}catch(_){}
+      res=sv?mergeSave(snap,sv,pend&&q.w===pend.w?pend.d:save.base):snap;const t=JSON.stringify(res);if(q&&q.d===t)return;save.pend={w,d:snap};putSave();tx.set(ref,{d:t,w,at:window.firebase.firestore.FieldValue.serverTimestamp()});});ok=true;}
+  catch(e){console.warn('desky save',e);}
+  if(ok&&save.uid===u.uid){Object.assign(save,mergeSave(pickSave(),res,snap));save.base=JSON.parse(JSON.stringify(res));delete save.pend;putSave();}
+  syBusy=false;if(syAgain){syAgain=false;syncSoon();}return ok;}
+const syncSoon=()=>{clearTimeout(syT);syT=setTimeout(sync,4000);};
+const GEM='<svg class="gm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l5 6.500L12 22 1 9.500z" fill="#22c7e8"/><path d="M6 3h12l5 6.500H1z" fill="#8df0ff"/><path d="M8 9.500h8L12 22z" fill="#5fe0f7"/><path d="M12 3l4 6.500H8z" fill="#d9fbff"/></svg>';
+
 /* ================= WINDOW, MENU AND ENGINE ================= */
 const CSS=`.dk{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;font-family:Inter,system-ui,sans-serif;background:radial-gradient(120% 80% at 12% 0,#5a48d6 0,transparent 60%),radial-gradient(110% 80% at 100% 100%,#0f8f8a 0,transparent 58%),#1b1b4b;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .dk *{box-sizing:border-box}.dk button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}.dk [hidden]{display:none!important}.dk button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -327,14 +372,23 @@ const CSS=`.dk{position:absolute;inset:0;display:flex;flex-direction:column;colo
 .dk .dk-b{width:100%;height:52px;border-radius:15px;font:700 17px Inter,sans-serif;background:#5b45e0;color:#fff}.dk .dk-b.g{background:#eceaf8;color:#38346b;height:46px;font-size:15.5px}
 .dk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.dk-row>:only-child{grid-column:1/-1}
 .dk-card.w{width:min(100%,560px);max-height:100%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.dk-card.w>.dk-b:last-child{position:sticky;bottom:0;box-shadow:0 0 0 8px #fff}
+.gm{width:1.150em;height:1.150em;vertical-align:-.2em;flex:none}.dk-gem{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:13px;background:rgba(255,255,255,.12);font:700 18px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.dk-card .bal{display:inline-flex;align-items:center;gap:6px;font:700 17px "Space Grotesk",Inter,sans-serif;color:#1d1b3a}.dk-card .gain{display:grid;gap:3px;justify-items:center;background:#e3f9fd;color:#0b5566;border-radius:16px;padding:9px 18px;font-size:13px;line-height:1.350}.dk-card .gain b{font:700 21px "Space Grotesk",Inter,sans-serif;display:inline-flex;gap:6px;align-items:center}
+.dk-foot{position:sticky;bottom:0;width:100%;display:grid;gap:8px;background:#fff;box-shadow:0 16px 0 14px #fff}.dk .dk-b.buy{background:#0c8ba6;display:flex;align-items:center;justify-content:center;gap:7px}.dk .dk-b.buy:disabled{background:#eceaf8;color:#5a567e;cursor:default}
+.dk-sk button{position:relative}.dk-sk small{display:inline-flex;align-items:center;gap:3px;font:700 13px "Space Grotesk",Inter,sans-serif;color:#0b6d83}.dk-sk small.ok{color:#767299;font:600 12px Inter,sans-serif}.dk-sk .lock canvas{opacity:.72}.dk-sk .try canvas{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 6px #0c8ba6}
+.dk-mt{grid-column:1/-1;display:flex;align-items:center;gap:16px;text-align:left;padding:14px 18px 14px 14px!important;border-radius:26px;background:rgba(255,255,255,.12)!important}.dk-mt canvas{width:84px;height:84px;border-radius:20px;flex:none}.dk-mt>span{flex:1;display:grid;gap:4px;min-width:0}.dk-mt b{font:700 20px "Space Grotesk",Inter,sans-serif}.dk-mt small{font-size:14.500px;opacity:.9}.dk-mt em{flex:none;font:700 14px Inter,sans-serif;background:#ffe27a;color:#4a3800;border-radius:99px;padding:7px 13px}
+.dk-ms{display:grid;gap:10px;max-width:640px;margin:0 auto;padding:0;list-style:none}.dk-ms li{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;background:#fff;color:#1d1b3a;border-radius:18px;padding:13px 14px}.dk-ms i{font-style:normal;font-size:27px;text-align:center;grid-row:span 2}.dk-ms b{font:600 16px/1.300 Inter,sans-serif}
+.dk-ms .p{grid-column:2;display:flex;align-items:center;gap:9px;font:600 13px Inter,sans-serif;color:#5a567e;font-variant-numeric:tabular-nums}.dk-ms .p u{flex:1;height:7px;border-radius:9px;background:#e8e6f4;overflow:hidden}.dk-ms .p u s{display:block;height:100%;border-radius:9px;background:#22c7e8}
+.dk-ms .a{grid-column:3;grid-row:1/span 2;display:grid;gap:5px;justify-items:center}.dk-ms .a span{display:inline-flex;gap:4px;align-items:center;font:700 16px "Space Grotesk",Inter,sans-serif}.dk .dk-ms button{height:40px;min-width:76px;padding:0 14px;border-radius:12px;font:700 14.500px Inter,sans-serif;background:#eceaf8;color:#38346b}.dk .dk-ms button.go{background:#5b45e0;color:#fff}.dk-ms .dn{color:#1c7a45;font:700 13.500px Inter,sans-serif}
+.dk-mh{max-width:640px;margin:0 auto 16px;display:grid;gap:4px}.dk-mh h2{margin:0;font:700 34px/1.100 "Space Grotesk",Inter,sans-serif}.dk-mh p{margin:0;opacity:.9;font-size:15px}
+.dk-card.w>.dk-b:last-child{position:sticky;bottom:0;box-shadow:0 16px 0 14px #fff}
 .dk-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#eceaf8}.dk .dk-seg button{height:40px;padding:0 20px;border-radius:11px;font:700 15px Inter,sans-serif;color:#5a567e}.dk .dk-seg button[aria-pressed=true]{background:#fff;color:#1d1b3a;box-shadow:0 1px 4px rgba(29,27,58,.2)}
 .dk-sk{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 10px;width:100%}.dk-sk button{display:grid;gap:5px;justify-items:center;align-content:start;min-width:0}.dk-sk canvas{width:100%;aspect-ratio:1;border-radius:16px;box-shadow:0 0 0 1px rgba(29,27,58,.12)}.dk-sk span{font:600 12.5px/1.25 Inter,sans-serif;color:#4b4870}
 .dk-sk button[aria-pressed=true] canvas{box-shadow:0 0 0 3px #fff,0 0 0 6px #5b45e0}.dk-sk button[aria-pressed=true] span{color:#5b45e0;font-weight:700}
 .dk-lb{width:100%;list-style:none;margin:0;padding:0;display:grid;gap:4px;text-align:left}.dk-lb li{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 12px 4px 6px;border-radius:12px;background:#f5f4fb;font:600 15px Inter,sans-serif;color:#1d1b3a}.dk-lb li.me{background:#dcd6ff}
 .dk-lb i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13.5px "Space Grotesk",sans-serif;color:#5a567e}.dk-lb li:nth-child(1) i{background:#ffc93a;color:#5a3a00}.dk-lb li:nth-child(2) i{background:#cfd6e4;color:#38405a}.dk-lb li:nth-child(3) i{background:#e8a878;color:#4f2508}
 .dk-lb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dk-lb b{font:700 17px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
-@media(max-width:480px){.dk-sk{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.dk-mt{gap:12px}.dk-mt canvas{width:70px;height:70px}.dk-sk{grid-template-columns:repeat(3,1fr)}}
 @media(max-height:460px){.dk-top{min-height:0;padding-top:4px;padding-bottom:4px}.dk-ib{width:38px;height:38px}.dk-card{padding:14px 18px;gap:8px}.dk-card .n{font-size:36px}.dk .dk-b{height:42px}.dk .dk-b.g{height:38px}}
 @media(min-width:900px){.dk-g{grid-template-columns:repeat(5,1fr)}}@media(max-width:480px){.dk-t{font-size:17px}.dk.in [data-d=mute]{display:none}}
 @media(prefers-reduced-motion:reduce){.dk-a canvas{transition:none}}`;
@@ -343,9 +397,9 @@ const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
 function create(o){
   if(!document.getElementById('dkCss')){const s=document.createElement('style');s.id='dkCss';s.textContent=CSS;document.head.appendChild(s);}
-  const el=document.createElement('div');el.className='dk';el.setAttribute('data-noi18n','');el.innerHTML=`<div class="dk-top"><button type="button" class="dk-ib" data-d="back"></button><span class="dk-t"></span><span class="dk-sc" hidden><span data-s="now">0</span><small data-s="best"></small></span><button type="button" class="dk-ib" data-d="pause" hidden>${svg('pause')}</button><button type="button" class="dk-ib" data-d="mute"></button></div><div class="dk-menu"></div><div class="dk-play" hidden><canvas></canvas><div class="dk-ov" hidden></div></div>`;
+  const el=document.createElement('div');el.className='dk';el.setAttribute('data-noi18n','');el.innerHTML=`<div class="dk-top"><button type="button" class="dk-ib" data-d="back"></button><span class="dk-t"></span><span class="dk-sc" hidden><span data-s="now">0</span><small data-s="best"></small></span><span class="dk-gem"></span><button type="button" class="dk-ib" data-d="pause" hidden>${svg('pause')}</button><button type="button" class="dk-ib" data-d="mute"></button></div><div class="dk-menu"></div><div class="dk-play" hidden><canvas></canvas><div class="dk-ov" hidden></div></div>`;
   o.root.appendChild(el);const $=s=>el.querySelector(s),menu=$('.dk-menu'),play=$('.dk-play'),cv=$('.dk-play>canvas'),ctx=cv.getContext('2d',{alpha:false}),ov=$('.dk-ov'),sNow=$('[data-s=now]'),sBest=$('[data-s=best]');
-  let isOpen=false,def=null,G=null,raf=0,last=0,score=0,scale=1,parts=[],floats=[],overAt=0,cardAt=0,record=false,depth=0;
+  let isOpen=false,def=null,G=null,raf=0,last=0,score=0,scale=1,parts=[],floats=[],overAt=0,cardAt=0,record=false,depth=0,active=0,touched=0,gain=null;
   const E={W:400,H:640,state:'idle',skin:{a:0,b:0},
     layer(w,h,f){const c=document.createElement('canvas'),s=scale;c.width=Math.max(1,Math.ceil(w*s));c.height=Math.max(1,Math.ceil(h*s));c._s=s;c._w=w;c._h=h;const x=c.getContext('2d');x.scale(s,s);f(x);return c;},
     sprite(w,h,f){return E.layer(w,h,c=>{c.translate(w/2,h/2);f(c);});},S:c=>c._s,put(c,l,x,y){c.drawImage(l,x,y,l.width/l._s,l.height/l._s);},spr(c,l,x,y,k){k=k||1;const w=l.width/l._s*k,h=l.height/l._s*k;c.drawImage(l,x-w/2,y-h/2,w,h);},
@@ -353,7 +407,9 @@ function create(o){
     puff(x,y,col,n){for(let i=0;i<n&&parts.length<160;i++){const a=rand(0,TAU),v=rand(40,190);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,l:rand(.3,.6),r:rand(2,5),col});}},
     float(s,x,y,col){if(floats.length>12)floats.shift();floats.push({s,x:clamp(x,30,E.W-30),y:Math.max(24,y),t:0,col});},
     over(){if(E.state!=='play')return;E.state='over';overAt=performance.now();SFX.over();keep();}};
-  function keep(){record=score>0&&score>(save.best[def.id]||0);if(record)save.best[def.id]=score;putSave();lbNote(def.id,score);best();if(o.onSave)o.onSave(save);}
+  /* a round has ended (or was left): record, gems, mission progress, leaderboard */
+  function keep(){const prev=save.best[def.id]||0,s=today(),id=def.id;gain=reward(id,score,active,prev);save.gem+=gain.n;s.t+=active;if(active>=3||score>0){s.r++;s.g[id]=(s.g[id]||0)+1;}s.hi[id]=Math.max(s.hi[id]||0,score);if(score>prev)s.rec[id]=1;active=0;syncSoon();
+    record=score>0&&score>(save.best[def.id]||0);if(record)save.best[def.id]=score;putSave();lbNote(def.id,score);best();if(o.onSave)o.onSave(save);}
   function best(){const b=save.best[def.id]||0;sBest.textContent=b?L('Kỷ lục ','Best ')+b:'';}
   /* logical size from the screen shape; only taken when a round starts, so turning the phone mid-round just rescales */
   function shape(){const w=play.clientWidth||400,h=play.clientHeight||640;if(def.wide&&w>h){E.H=400;E.W=Math.round(clamp(400*w/h,560,800));}else{E.W=400;E.H=Math.round(clamp(400*h/w,560,820));}}
@@ -364,23 +420,28 @@ function create(o){
   function tick(dt){/* one frame of game time, cut into steps of at most 1/60 s */let n=Math.max(1,Math.ceil(dt*60-.01));const h=dt/n;
     while(n--){if(E.state==='play')G.update(h);if(G.anim)G.anim(h);for(const p of parts){p.t+=h;p.vy+=420*h;p.x+=p.vx*h;p.y+=p.vy*h;}for(const f of floats)f.t+=h;}
     if(parts.length)parts=parts.filter(p=>p.t<p.l);if(floats.length)floats=floats.filter(f=>f.t<.9);}
-  function frame(now){raf=0;if(!isOpen||!G)return;const dt=clamp((now-last)/1000,0,.1);last=now;tick(dt);paint();
+  function frame(now){raf=0;if(!isOpen||!G)return;const dt=clamp((now-last)/1000,0,.1);last=now;if(E.state==='play'&&now-touched<15000)active+=dt;tick(dt);paint();
     if(E.state==='over'&&performance.now()-overAt>650){showOver();return;}if(E.state==='play'||E.state==='over')go();}
   function go(){if(!raf)raf=requestAnimationFrame(frame);}
   function card(html,wide){ov.innerHTML=`<div class="dk-card${wide?' w':''}">${html}</div>`;ov.hidden=false;cardAt=performance.now();}
-  function build(){shape();fit();parts=[];floats=[];score=0;record=false;sNow.textContent='0';best();E.state='ready';E.skin=skinOf(def.id);G=def.make(E);paint();}
-  function skinOf(id){const s=save.skin[id]||{},f=k=>A.SKINS[id]&&A.SKINS[id][k]&&s[k]>0&&s[k]<A.SKINS[id][k].l.length?s[k]|0:0;return{a:f('a'),b:f('b')};}
-  function openGame(id,quiet){def=GAMES.find(g=>g.id===id);if(!def)return;menu.hidden=true;play.hidden=false;$('.dk-sc').hidden=false;$('.dk-t').textContent=L(...def.n);bar();if(!quiet)push(2);build();
+  function build(){shape();fit();parts=[];floats=[];score=0;active=0;record=false;sNow.textContent='0';best();E.state='ready';E.skin=skinOf(def.id);G=def.make(E);paint();}
+  function skinOf(id){const s=save.skin[id]||{},f=k=>A.SKINS[id]&&A.SKINS[id][k]&&s[k]>0&&s[k]<A.SKINS[id][k].l.length&&owns(id,k,s[k]|0)?s[k]|0:0;return{a:f('a'),b:f('b')};}
+  function openGame(id,quiet){def=GAMES.find(g=>g.id===id);if(!def)return;sub='';menu.hidden=true;play.hidden=false;$('.dk-sc').hidden=false;$('.dk-t').textContent=L(...def.n);bar();gems();if(!quiet)push(2);build();
     ready();}
   const row=()=>`<div class="dk-row"><button type="button" class="dk-b g" data-d="board">🏆 ${L('Bảng xếp hạng','Leaderboard')}</button>${A.SKINS[def.id]?`<button type="button" class="dk-b g" data-d="skin">🎨 Skin</button>`:''}</div>`;
   function ready(){$('[data-d=pause]').hidden=true;card(`<h3>${L(...def.n)}</h3><p>${L(...def.how)}</p>${matchMedia('(pointer:fine)').matches?`<p class="k">${L('Trên máy tính: dùng chuột, phím mũi tên hoặc phím cách.','On a computer: mouse, arrow keys or space bar.')}</p>`:''}<button type="button" class="dk-b" data-d="go">${L('Chơi','Play')}</button>${row()}`);}
   /* back from the leaderboard or the skins: the finished round is still there unless a skin was picked */
   function home(){sub='';if(E.state==='over')showOver();else ready();}
   let sub='';
-  function skins(k){const S=A.SKINS[def.id];if(!S)return;k=S[k]?k:'a';sub='skin';const cur=skinOf(def.id)[k];
-    card(`<h3>Skin</h3>${S.b?`<div class="dk-seg" role="group">${['a','b'].map(x=>`<button type="button" data-tab="${x}" aria-pressed="${x===k}">${L(...S[x].t)}</button>`).join('')}</div>`:''}<div class="dk-sk">${S[k].l.map((s,i)=>`<button type="button" data-sk="${k}${i}" aria-pressed="${i===cur}"><canvas width="240" height="240"></canvas><span>${L(...s.n)}</span></button>`).join('')}</div><button type="button" class="dk-b" data-d="home">${L('Xong','Done')}</button>`,true);
-    ov.querySelectorAll('.dk-sk canvas').forEach((c,i)=>{const x=c.getContext('2d');x.scale(2,2);S[k].l[i].pv(x);});}
-  function wear(v){const k=v[0],i=+v.slice(1);save.skin[def.id]=Object.assign(skinOf(def.id),{[k]:i});putSave();ov.querySelectorAll('[data-sk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sk===v)));SFX.tap();build();}
+  let tryOn=-1;
+  function skins(k){const S=A.SKINS[def.id];if(!S)return;k=S[k]?k:'a';sub='skin';tryOn=-1;
+    card(`<h3>Skin</h3><span class="bal"></span>${S.b?`<div class="dk-seg" role="group">${['a','b'].map(x=>`<button type="button" data-tab="${x}" aria-pressed="${x===k}">${L(...S[x].t)}</button>`).join('')}</div>`:''}<div class="dk-sk" data-k="${k}">${S[k].l.map((s,i)=>`<button type="button" data-sk="${k}${i}"><canvas width="240" height="240"></canvas><span>${L(...s.n)}</span><small></small></button>`).join('')}</div><div class="dk-foot"><button type="button" class="dk-b buy" data-d="buy" hidden></button><button type="button" class="dk-b" data-d="home">${L('Xong','Done')}</button></div>`,true);
+    ov.querySelectorAll('.dk-sk canvas').forEach((c,i)=>{const x=c.getContext('2d');x.scale(2,2);S[k].l[i].pv(x);});tags();}
+  function tags(){const g=ov.querySelector('.dk-sk');if(!g)return;const k=g.dataset.k,cur=skinOf(def.id)[k];ov.querySelector('.bal').innerHTML=GEM+save.gem;
+    g.querySelectorAll('[data-sk]').forEach((b,i)=>{const o=owns(def.id,k,i),t=b.querySelector('small');b.setAttribute('aria-pressed',String(i===cur));b.classList.toggle('lock',!o);b.classList.toggle('try',i===tryOn);t.className=o?'ok':'';t.innerHTML=i===cur?L('Đang dùng','In use'):o?L('Đã có','Owned'):GEM+PRICE[k][i];});
+    const b=ov.querySelector('[data-d=buy]'),p=PRICE[k][tryOn];b.hidden=tryOn<0;if(tryOn>=0){b.disabled=save.gem<p;b.innerHTML=save.gem<p?`${L('Còn thiếu','You need')} ${GEM}${p-save.gem}${L('',' more')}`:`${L('Mua','Buy')} ${GEM}${p}`;}}
+  function wear(v){const k=v[0],i=+v.slice(1);SFX.tap();if(!owns(def.id,k,i)){tryOn=i;tags();return;}tryOn=-1;save.skin[def.id]=Object.assign(skinOf(def.id),{[k]:i});putSave();syncSoon();build();tags();}
+  function purchase(){const g=ov.querySelector('.dk-sk');if(!g||tryOn<0)return;const k=g.dataset.k,i=tryOn;if(!buy(def.id,k,i))return;SFX.win();wear(k+i);}
   async function board(){const id=def.id;sub='board';const show=(html,extra)=>{if(sub==='board'&&def&&def.id===id)card(`<h3>${L('Bảng xếp hạng','Leaderboard')}</h3><p>${L(...def.n)} · Top 10</p>${html}${extra||''}<button type="button" class="dk-b" data-d="home">${L('Quay lại','Back')}</button>`,true);};
     const guest=()=>lbUser()?'':`<p class="k">${L('Đăng nhập rồi chơi để có tên trên bảng. Điểm chơi khi là khách không được tính.','Sign in and play to get on the board. Scores made as a guest do not count.')}</p><button type="button" class="dk-b g" data-d="signin">${L('Đăng nhập','Sign in')}</button>`;
     if(!lbDb()){show(`<p>${L('Bảng xếp hạng cần có mạng. Thử lại sau nhé.','The leaderboard needs a connection. Try again later.')}</p>`);return;}
@@ -389,28 +450,37 @@ function create(o){
     const u=lbUser(),me=u&&(save.lb[u.uid]||{})[id]||0,on=u&&rows.some(r=>r.uid===u.uid);
     show(rows.length?`<ol class="dk-lb">${rows.map((r,i)=>`<li${u&&r.uid===u.uid?' class="me"':''}><i>${i+1}</i><span>${esc(r.n)}${u&&r.uid===u.uid?` (${L('bạn','you')})`:''}</span><b>${r.v}</b></li>`).join('')}</ol>`:`<p>${L('Chưa có ai trên bảng. Hãy là người đầu tiên!','No one is on the board yet. Be the first!')}</p>`,
       guest()+(u&&!on&&rows.length?`<p class="k">${me?L('Điểm cao nhất của bạn: ','Your best: ')+me+L('. Cố thêm để vào top 10 nhé!','. Keep going to reach the top 10!'):L('Chơi một lượt để có tên trên bảng nhé!','Play a round to get on the board!')}</p>`:''));}
-  function start(){sub='';ov.hidden=true;if(E.state!=='ready')build();E.state='play';save.plays[def.id]=(save.plays[def.id]||0)+1;$('[data-d=pause]').hidden=false;last=performance.now();go();}
-  function showOver(){$('[data-d=pause]').hidden=true;const b=save.best[def.id]||0;card(`<h3>${record?L('Kỷ lục mới!','New record!'):L('Hết lượt','Game over')}</h3><div class="n">${score}</div>${record?`<span class="r">${L('Giỏi quá!','Well done!')}</span>`:`<p>${L('Kỷ lục của bạn: ','Your best: ')}${b}</p>`}<button type="button" class="dk-b" data-d="go">${L('Chơi lại','Play again')}</button>${row()}<button type="button" class="dk-b g" data-d="menu">${L('Chọn game khác','Other games')}</button>`);}
+  function start(){sub='';ov.hidden=true;if(E.state!=='ready')build();E.state='play';save.plays[def.id]=(save.plays[def.id]||0)+1;touched=performance.now();gain=null;$('[data-d=pause]').hidden=false;last=performance.now();go();}
+  function showOver(){$('[data-d=pause]').hidden=true;const b=save.best[def.id]||0;card(`<h3>${record?L('Kỷ lục mới!','New record!'):L('Hết lượt','Game over')}</h3><div class="n">${score}</div>${gain&&gain.n?`<div class="gain"><b>${GEM}+${gain.n}</b><span>${[gain.t&&L('Chơi lâu +','Time +')+gain.t,gain.p&&L('Điểm +','Score +')+gain.p,gain.k&&L('Kỷ lục +','Record +')+gain.k].filter(Boolean).join(' · ')}</span></div>`:''}${record?`<span class="r">${L('Giỏi quá!','Well done!')}</span>`:`<p>${L('Kỷ lục của bạn: ','Your best: ')}${b}</p>`}<button type="button" class="dk-b" data-d="go">${L('Chơi lại','Play again')}</button>${row()}<button type="button" class="dk-b g" data-d="menu">${L('Chọn game khác','Other games')}</button>`);}
   function pause(){if(E.state!=='play')return;E.state='pause';cancelAnimationFrame(raf);raf=0;drop();$('[data-d=pause]').hidden=true;card(`<h3>${L('Tạm dừng','Paused')}</h3><button type="button" class="dk-b" data-d="resume">${L('Chơi tiếp','Resume')}</button><button type="button" class="dk-b g" data-d="again">${L('Chơi lại từ đầu','Restart')}</button><button type="button" class="dk-b g" data-d="menu">${L('Chọn game khác','Other games')}</button>`);}
   function resume(){if(E.state!=='pause')return;ov.hidden=true;$('[data-d=pause]').hidden=false;E.state='play';last=performance.now();go();}
   function leave(){sub='';if(def&&(E.state==='play'||E.state==='pause'))keep();cancelAnimationFrame(raf);raf=0;E.state='idle';G=null;def=null;drop();}
-  function showMenu(){leave();play.hidden=true;ov.hidden=true;$('.dk-sc').hidden=$('[data-d=pause]').hidden=true;menu.hidden=false;$('.dk-t').textContent='';bar();
-    menu.innerHTML=`<div class="dk-in"><div class="dk-hi"><h2>Desky</h2><p>${L('10 game nhỏ, nhẹ máy, chơi lúc nào cũng được.','10 little games, light and quick, any time you like.')}</p></div><div class="dk-g">${GAMES.map(g=>`<button type="button" class="dk-a" data-g="${g.id}"><canvas width="300" height="300"></canvas><b>${L(...g.n)}</b>${save.best[g.id]?`<small class="b">${L('Kỷ lục ','Best ')}${save.best[g.id]}</small>`:`<small>${L(...g.s)}</small>`}</button>`).join('')}</div></div>`;
-    menu.querySelectorAll('canvas').forEach((c,i)=>{const x=c.getContext('2d');x.scale(1.5,1.5);GAMES[i].icon(x);});}
-  function bar(){const b=$('[data-d=back]'),m=$('[data-d=mute]');el.classList.toggle('in',!!def);b.innerHTML=svg(def?'back':'x');b.setAttribute('aria-label',def?L('Quay lại Desky','Back to Desky'):L('Thoát','Exit'));m.innerHTML=svg(save.mute?'off':'on');m.setAttribute('aria-label',save.mute?L('Bật tiếng','Sound on'):L('Tắt tiếng','Sound off'));$('[data-d=pause]').setAttribute('aria-label',L('Tạm dừng','Pause'));}
+  function gems(){$('.dk-gem').innerHTML=GEM+save.gem;$('.dk-gem').hidden=!!def;}
+  function showMenu(){leave();if(account())sync().then(fresher);gems();play.hidden=true;ov.hidden=true;$('.dk-sc').hidden=$('[data-d=pause]').hidden=true;menu.hidden=false;$('.dk-t').textContent='';bar();
+    menu.innerHTML=`<div class="dk-in"><div class="dk-hi"><h2>Desky</h2><p>${L('10 game nhỏ, nhẹ máy, chơi lúc nào cũng được.','10 little games, light and quick, any time you like.')}</p></div><div class="dk-g">${GAMES.map(g=>`<button type="button" class="dk-a" data-g="${g.id}"><canvas width="300" height="300"></canvas><b>${L(...g.n)}</b>${save.best[g.id]?`<small class="b">${L('Kỷ lục ','Best ')}${save.best[g.id]}</small>`:`<small>${L(...g.s)}</small>`}</button>`).join('')}${tile()}</div></div>`;
+    menu.querySelectorAll('canvas').forEach((c,i)=>{const x=c.getContext('2d');x.scale(1.5,1.5);(GAMES[i]?GAMES[i].icon:misIcon)(x);});}
+  /* the 11th tile: daily missions */
+  function misIcon(c){c.fillStyle=vgrad(c,0,200,'#ffd76a','#ff8f4d');c.fillRect(0,0,200,200);box(c,38,26,110,150,14,'#fff');box(c,66,16,54,24,9,'#5b45e0');for(let i=0;i<3;i++){const y=62+i*36;dot(c,62,y+8,11,i<2?'#3ddc84':'#e0def0');if(i<2){c.strokeStyle='#fff';c.lineWidth=4;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(57,y+8);c.lineTo(61,y+12);c.lineTo(68,y+4);c.stroke();}box(c,82,y+3,50,10,5,'#d3d0ea');}
+    poly(c,[122,118,170,118,188,142,146,190,104,142],'#22c7e8');poly(c,[122,118,170,118,188,142,104,142],'#8df0ff');poly(c,[132,142,160,142,146,190],'#5fe0f7');poly(c,[146,118,160,142,132,142],'#d9fbff');}
+  function tile(){const s=today(),n=canClaim();return`<button type="button" class="dk-mt" data-d="mis"><canvas width="300" height="300"></canvas><span><b>${L('Nhiệm vụ','Missions')}</b><small>${L(`Đã nhận ngọc ${s.c.length}/5`,`${s.c.length}/5 claimed`)}</small></span>${n?`<em>${L('Nhận','Claim')} (${n})</em>`:''}</button>`;}
+  function missionsView(){if(sub!=='mis')push(2);sub='mis';putSave();bar();gems();const s=today(),m=missions(s.d);menu.innerHTML=`<div class="dk-mh"><h2>${L('Nhiệm vụ hôm nay','Today\'s missions')}</h2><p>${L('Qua 12 giờ đêm sẽ có nhiệm vụ mới. Nhớ bấm Nhận trước khi hết ngày.','New missions arrive at midnight. Claim your gems before the day ends.')}</p></div><ul class="dk-ms">${m.map((q,i)=>{const v=Math.min(q.max,q.at(s)),ok=v>=q.max,c=s.c.includes(i);
+      return`<li><i>${q.ic}</i><b>${q.n}</b><div class="p"><u><s style="width:${v/q.max*100}%"></s></u>${v}/${q.max}</div><div class="a"><span>${GEM}${q.gem}</span>${c?`<span class="dn">${L('Đã nhận','Claimed')} ✓</span>`:ok?`<button type="button" class="go" data-cl="${i}">${L('Nhận','Claim')}</button>`:`<button type="button" ${q.g?`data-g="${q.g}"`:'data-d="menu"'}>${L('Chơi','Play')}</button>`}</div></li>`;}).join('')}</ul>`;}
+  /* another device's gems or skins arrived */
+  function fresher(){if(!isOpen)return;gems();if(sub==='mis')missionsView();else if(!def){const y=menu.scrollTop;showMenu();menu.scrollTop=y;}else if(sub==='skin')tags();}
+  function bar(){const b=$('[data-d=back]'),m=$('[data-d=mute]'),i=def||sub==='mis';el.classList.toggle('in',!!def);b.innerHTML=svg(i?'back':'x');b.setAttribute('aria-label',i?L('Quay lại Desky','Back to Desky'):L('Thoát','Exit'));m.innerHTML=svg(save.mute?'off':'on');m.setAttribute('aria-label',save.mute?L('Bật tiếng','Sound on'):L('Tắt tiếng','Sound off'));$('[data-d=pause]').setAttribute('aria-label',L('Tạm dừng','Pause'));}
   /* the phone's Back goes game -> Desky -> TheArena */
   function push(n){if(depth>=n)return;depth=n;try{history.pushState({dk:n},'');}catch(_){}}
   function up(){if(depth)history.back();else if(def)showMenu();else shut();}
-  addEventListener('popstate',e=>{if(!isOpen)return;const n=e.state&&e.state.dk||0;if(n>=depth)return;depth=n;if(n===0)shut();else if(def)showMenu();});
-  el.addEventListener('click',e=>{const g=e.target.closest('[data-g]'),b=e.target.closest('[data-d]');unlock();if(g){SFX.tap();openGame(g.dataset.g);return;}const tb=e.target.closest('[data-tab]'),sk=e.target.closest('[data-sk]');if(tb){skins(tb.dataset.tab);return;}if(sk){wear(sk.dataset.sk);return;}if(!b)return;const k=b.dataset.d;
-    if(k==='back'&&sub)home();else if(k==='back'||k==='menu')up();else if(k==='board')board();else if(k==='skin')skins('a');else if(k==='home')home();else if(k==='signin'){location.hash='#sign-in';}else if(k==='go')start();else if(k==='resume')resume();else if(k==='again'){keep();E.state='idle';start();}else if(k==='pause')pause();else if(k==='mute'){save.mute=!save.mute;putSave();unlock();bar();}});
+  addEventListener('popstate',e=>{if(!isOpen)return;const n=e.state&&e.state.dk||0;if(n>=depth)return;depth=n;if(n===0)shut();else if(def||sub==='mis')showMenu();});
+  el.addEventListener('click',e=>{const g=e.target.closest('[data-g]'),b=e.target.closest('[data-d]');unlock();if(g){SFX.tap();openGame(g.dataset.g);return;}const cl=e.target.closest('[data-cl]');if(cl){const n=claim(+cl.dataset.cl);if(n){SFX.coin();putSave();syncSoon();missionsView();}return;}const tb=e.target.closest('[data-tab]'),sk=e.target.closest('[data-sk]');if(tb){skins(tb.dataset.tab);return;}if(sk){wear(sk.dataset.sk);return;}if(!b)return;const k=b.dataset.d;
+    if(k==='mis')missionsView();else if(k==='buy')purchase();else if(k==='back'&&sub&&def)home();else if(k==='back'||k==='menu')up();else if(k==='board')board();else if(k==='skin')skins('a');else if(k==='home')home();else if(k==='signin'){location.hash='#sign-in';}else if(k==='go')start();else if(k==='resume')resume();else if(k==='again'){keep();E.state='idle';start();}else if(k==='pause')pause();else if(k==='mute'){save.mute=!save.mute;putSave();unlock();bar();}});
 
   /* ---- input ---- */
   let ptr=null;
   const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*E.W,(e.clientY-r.top)/r.height*E.H];};
   function drop(){ptr=null;}
-  play.addEventListener('pointerdown',e=>{if(e.target.closest('.dk-ov')||E.state!=='play'||ptr||e.button>0)return;e.preventDefault();unlock();const[x,y]=xy(e);ptr={id:e.pointerId,x,y,ax:x,ay:y,sw:false};try{play.setPointerCapture(e.pointerId);}catch(_){}if(G.down)G.down(x,y);});
-  play.addEventListener('pointermove',e=>{if(E.state!=='play'||!G)return;const[x,y]=xy(e),touch=e.pointerType!=='mouse';if(ptr&&ptr.id!==e.pointerId)return;
+  play.addEventListener('pointerdown',e=>{if(e.target.closest('.dk-ov')||E.state!=='play'||ptr||e.button>0)return;e.preventDefault();unlock();touched=performance.now();const[x,y]=xy(e);ptr={id:e.pointerId,x,y,ax:x,ay:y,sw:false};try{play.setPointerCapture(e.pointerId);}catch(_){}if(G.down)G.down(x,y);});
+  play.addEventListener('pointermove',e=>{if(E.state!=='play'||!G)return;touched=performance.now();const[x,y]=xy(e),touch=e.pointerType!=='mouse';if(ptr&&ptr.id!==e.pointerId)return;
     if(G.move)G.move(x,y,{down:!!ptr,touch,dx:ptr?x-ptr.x:0,dy:ptr?y-ptr.y:0});if(!ptr)return;ptr.x=x;ptr.y=y;
     if(G.swipe&&!(ptr.sw&&!def.many)){const dx=x-ptr.ax,dy=y-ptr.ay,A=Math.abs(dx),B=Math.abs(dy);if(Math.max(A,B)>(def.many?20:26)){G.swipe(A>B?(dx>0?'right':'left'):(dy>0?'down':'up'));ptr.sw=true;ptr.ax=x;ptr.ay=y;}}});
   const end=e=>{if(!ptr||ptr.id!==e.pointerId)return;const p=ptr;ptr=null;if(G&&G.up&&E.state==='play')G.up(p.x,p.y);};
@@ -418,16 +488,17 @@ function create(o){
   const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',Space:'a',Enter:'a'};
   addEventListener('keydown',e=>{if(!isOpen||e.ctrlKey||e.metaKey||e.altKey||e.target.closest&&e.target.closest('input,textarea,.upd'))return;
     if(e.code==='Escape'){e.preventDefault();e.stopPropagation();if(E.state==='play')pause();else if(E.state==='pause')resume();else if(sub)home();else up();return;}
-    const k=KM[e.code];if(!k||!def)return;e.stopPropagation();if(E.state!=='play'&&e.target.closest&&e.target.closest('.dk button'))return;e.preventDefault();unlock();
+    const k=KM[e.code];if(!k||!def)return;e.stopPropagation();if(E.state!=='play'&&e.target.closest&&e.target.closest('.dk button'))return;e.preventDefault();unlock();touched=performance.now();
     if(E.state==='play'){if(G.key&&(!e.repeat||k==='left'||k==='right'))G.key(k,true);}else if(k==='a'&&!e.repeat&&performance.now()-cardAt>350){if(E.state==='pause')resume();else if(!ov.hidden&&!sub)start();}},true);
   addEventListener('keyup',e=>{const k=KM[e.code];if(isOpen&&k&&G&&G.key)G.key(k,false);},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});addEventListener('blur',()=>{if(isOpen)pause();});
   function re(){if(!isOpen||!def||!G)return;fit();if(E.state==='ready'&&!sub){build();}else paint();}
   if(window.ResizeObserver)new ResizeObserver(re).observe(play);else addEventListener('resize',re);
 
-  function open(){if(isOpen)return;isOpen=true;loadSave();el.hidden=false;depth=0;push(1);showMenu();menu.scrollTop=0;lbPush().catch(()=>{});}
-  function shut(){if(!isOpen)return;leave();isOpen=false;depth=0;if(o.onSave)o.onSave(save);if(o.onExit)o.onExit();}
-  return{open,close(){shut();},setPaused(v){if(v)pause();},_dbg:{E,GAMES,openGame,start,tick,paint,get G(){return G;},get score(){return score;},get save(){return save;}}};
+  if(window.NexusData&&window.NexusData.on)window.NexusData.on('user',()=>{if(isOpen&&!def)fresher();});
+  function open(){if(isOpen)return;isOpen=true;loadSave();el.hidden=false;depth=0;push(1);showMenu();menu.scrollTop=0;lbPush().catch(()=>{});sync().then(ok=>ok&&fresher());}
+  function shut(){if(!isOpen)return;leave();isOpen=false;sync();depth=0;if(o.onSave)o.onSave(save);if(o.onExit)o.onExit();}
+  return{open,close(){shut();},setPaused(v){if(v)pause();},_dbg:{missions,today,mergeSave,reward,sync,get active(){return active;},set active(v){active=v;},E,GAMES,openGame,start,tick,paint,get G(){return G;},get score(){return score;},get save(){return save;}}};
 }
 window.Desky={create,icons:GAMES.map(g=>g.icon),names:GAMES.map(g=>g.n)};
 })();
