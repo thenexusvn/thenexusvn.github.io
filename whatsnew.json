@@ -136,5 +136,10 @@
   "at": 1798106807886,
   "vi": "Rim Rush: nút úp rổ giờ ra ngẫu nhiên 5 kiểu: tự tung bảng, xoay 360, qua háng, cối xay gió, tomahawk",
   "en": "Rim Rush: the dunk button now plays 5 random dunks: off the backboard, 360, between the legs, windmill, tomahawk"
+ },
+ {
+  "at": 1798120487693,
+  "vi": "Rim Rush online: người chơi khác chặn bạn giờ cũng bị thổi phạt đúng",
+  "en": "Rim Rush online: fouls by other players now count properly"
  }
 ]

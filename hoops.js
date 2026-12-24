@@ -1268,10 +1268,10 @@ function jbOdds(o){const lv=Math.min(UMAX,jbLvl(o))/UMAX,b=.15+.2*lv,fl=.22-.07*
 function jbRoll(o){const w=jbOdds(o),r=Math.random();return r<w.blk?'blk':r<w.blk+w.miss?'miss':r<w.blk+w.miss+w.foul?'foul':'hezi';}
 function startJBlock(p){if(G.mode||!canAct(p)||has(p))return false;const h=B.own;if(!h||h.team===p.team||h.gone||d2(p,h)>4.8)return false;setAct(p,'jrun',{tgt:h});return true;}
 function jbArrive(o,h){if(d2(o,h)>1.6){setAct(o,'jump');if(o===G.me)note(L('Xa quá, không với tới','Too far to reach'));return;}if(G.host){const out=G.jbForce||jbRoll(o);if(out==='hezi'){jbHezi(o,h);return;}setAct(o,'jump',{jb:out,tgt:h});}
-  else{setAct(o,'jump');netSend({k:'jb',w:h.sid});}}
-function jbNet(o,e){const h=G.ps.find(q=>q.sid===e.w);if(!h||B.own!==h||G.phase!=='live'||o.stun>0)return;const out=G.jbForce||jbRoll(o);if(out==='hezi')jbHezi(o,h);else jbHit(o,h,out);}
+  else{setAct(o,'jump');netSend({k:'jb',w:h.sid,x:+o.x.toFixed(2),z:+o.z.toFixed(2)});}}
+function jbNet(o,e){const h=G.ps.find(q=>q.sid===e.w);if(!h||B.own!==h||G.phase!=='live'||o.stun>0)return;const out=G.jbForce||jbRoll(o);if(out==='hezi')jbHezi(o,h);else jbHit(o,h,out,e.x==null?null:hyp(e.x-h.x,e.z-h.z)-.25);}/* online: judge contact from where the guest saw itself land (their screen runs ahead of ours) */
 function jbHezi(o,h){if(h.ctrl!=='net'&&canAct(h))startMove(h,'cross',0,0);stunP(o,1.9);h.box.ank++;fx('hezi',h);}
-function jbHit(o,h,out){if(B.own!==h||G.phase!=='live'||o.stun>0)return;const dd=d2(o,h);if((out==='foul'&&dd>1.05)||(out==='blk'&&dd>1.6))out='miss';
+function jbHit(o,h,out,dn){if(B.own!==h||G.phase!=='live'||o.stun>0)return;const dd=dn!=null?Math.min(dn,d2(o,h)):d2(o,h);if((out==='foul'&&dd>1.05)||(out==='blk'&&dd>1.6))out='miss';
   if(out==='foul'){const dx=o.x-h.x,dz=o.z-h.z,l=hyp(dx,dz)||1;o.x=h.x+dx/l*.62;o.z=h.z+dz/l*.62;noise(.12,.18,400,1);}
   if(out==='blk'){o.box.blk++;const rx=rimX(h.team);if(h.act&&(h.act.k==='gather'||h.act.k==='drive'))h.act=null;setOwner(null);h.cd.grab=.7;B.lt=o;B.reb=true;
     const bx=h.x-rx,bz=h.z,bl=hyp(bx,bz)||1;B.vx=bx/bl*rnd(3.5,6)+rnd(-1.5,1.5);B.vz=bz/bl*rnd(3.5,6)+rnd(-2,2);B.vy=rnd(1.5,3.2);B.y=Math.max(B.y,1.5);G.shot=24;fx('block',o);}
