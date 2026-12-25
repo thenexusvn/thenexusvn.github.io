@@ -1,15 +1,5 @@
 [
  {
-  "at": 1797951277094,
-  "vi": "Rim Rush: khán giả biết hò reo khi ghi bàn, la ó khi có lỗi, im lặng lúc ném phạt. Bình luận viên có thêm 50 câu mới.",
-  "en": "Rim Rush: the crowd now cheers baskets, boos fouls and goes quiet for free throws. The commentator has 50 new lines."
- },
- {
-  "at": 1797952342438,
-  "vi": "Rim Rush trên điện thoại và iPad có bộ nút bấm mới: nút Ném to ở góc, các chiêu xếp vòng quanh, mỗi nút một hình riêng",
-  "en": "Rim Rush on phones and iPad has new touch buttons: a big Shoot button in the corner, every move around it, each with its own picture"
- },
- {
   "at": 1797993795806,
   "vi": "Chế độ tiếng Anh: sửa những chữ tiếng Việt còn sót trên web và trong game",
   "en": "English mode: fixed leftover Vietnamese text on the site and in the games"
@@ -141,5 +131,10 @@
   "at": 1798122960438,
   "vi": "Có trang Đơn hàng: xem đơn của bạn và nhắn thẳng cho Nexus Admin",
   "en": "New Orders page: see your orders and message the Nexus Admin"
+ },
+ {
+  "at": 1798165408679,
+  "vi": "Rim Rush: mỗi cầu thủ có một chiêu F riêng, Kobe fadeaway cả trận bằng K, cầu thủ Bí Mật canh vạch xanh để ném bóng lửa 10 điểm",
+  "en": "Rim Rush: every player has their own F skill, Kobe can fadeaway all match with K, and the Secret player times a green line for the 10-point fireball"
  }
 ]
