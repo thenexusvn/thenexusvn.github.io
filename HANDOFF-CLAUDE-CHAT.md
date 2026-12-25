@@ -1612,3 +1612,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Owner: Google Images showed too few Nexus pictures. `tools/seo_pages.py`: `SHOTS` (gallery per page, English and Vietnamese caption, file `seo/nexus-<name>.jpg`), `PHONE`, `pics(p)`; new pages `/altas/`, `/sonicdeck/`, `/commshub/` (`app=1`, `go` = where the button leads). `sitemap.xml` now lists every picture (`image:image`). Needs Pillow for the sizes.
 - Links to the new pages: `.gamelinks` on the home page and the footer of `#intro`.
 - Real screenshots only, taken as a guest with no players' data. Rim Rush shots were taken with the names on the jerseys switched off, so no real person's name is in the pictures. No Loopy page yet: it would need videos whose owners agree to be shown.
+
+## Account page spilled out of its card (25 Dec 2026)
+- Owner's iPad: name box, avatars and Sign out ran past the right edge. Cause: the nine avatar buttons in `.acct-grid` could not shrink below emoji + padding (394 px in a 354 px column), which widened the whole card's grid. Computers had it too; phones (6 per row) mostly did not.
+- Fix in index.html CSS: `minmax(0,1fr)` columns on `.signin`, `.si-box`, `.acct`, `.acct-grid`, and no padding on the avatar buttons. `.signin .logo` is `justify-self:center`, so the Christmas hat sits on the logo again.

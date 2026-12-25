@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261225141055">
+<meta name="nexus-build" content="20261225143509">
 <title>Nexus - Free 3D online games, music and chat with friends</title>
 <meta name="description" content="Nexus is a free website with 3D browser games: Solaria, Rim Rush, Last Zone and Desky. Listen to music, watch videos, ask an AI assistant and chat with friends.">
 <link rel="canonical" href="https://thenexusvn.github.io/">
@@ -387,10 +387,10 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .pc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--muted);border-radius:14px;padding:12px}
 .pc-stats div{display:grid;gap:2px}.pc-stats b{font:800 22px var(--display)}.pc-stats span{font-size:12px;color:var(--mfg)}
 .pc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.acct{display:grid;gap:14px;margin:14px 0}.acct-me{display:grid;justify-items:center}
-.acct-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}.acct-grid button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;font-size:18px;cursor:pointer}
+.acct{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:14px 0}.acct-me{display:grid;justify-items:center}
+.acct-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}.acct-grid button{aspect-ratio:1;min-width:0;padding:0;display:grid;place-items:center;line-height:1;border-radius:50%;border:2px solid transparent;font-size:18px;cursor:pointer}
 .acct-grid button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--lime)}
-@media (max-width:560px){.acct-grid{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:560px){.acct-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .msg[data-u] .av,.msg[data-u] .who{cursor:pointer}#chName{cursor:pointer}
 .ppl-box{padding:20px;width:min(620px,100%);max-height:calc(100vh - 32px);display:grid;grid-template-rows:auto auto auto auto 1fr;gap:12px;overflow:hidden}
 .ppl-hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.ppl-hd h3{font:700 20px var(--display);margin:0}
@@ -434,8 +434,8 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .addons{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .addon{padding:18px;display:grid;gap:6px}
 .addon strong{font:600 18px var(--display)}
-.signin{max-width:420px;margin:6vh auto 0;padding:32px;display:grid;gap:16px}
-.signin .logo{justify-content:center}
+.signin{max-width:420px;margin:6vh auto 0;padding:32px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.signin .logo{justify-self:center}
 .signin h1{font-size:26px;text-align:center}
 .si-g{gap:10px;width:100%}.si-g .i{width:20px;height:20px;stroke:none}
 .si-or{text-align:center;margin:0}
@@ -658,7 +658,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 textarea.input{resize:vertical;font:inherit}
 @media (prefers-reduced-motion:reduce){.sh-heart.pop,.st-recbtn.on{animation:none}}
 
-.si-box{display:grid;gap:14px}.si-box[hidden]{display:none}.mdbody{min-height:200px;max-height:65vh;overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);display:grid;place-items:center}.mdbody img{max-width:100%;height:auto;display:block}.mdbody iframe{width:100%;height:62vh;border:0;background:#fff}.mdact{display:flex;gap:8px;flex-wrap:wrap}
+.si-box{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.si-box[hidden]{display:none}.mdbody{min-height:200px;max-height:65vh;overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);display:grid;place-items:center}.mdbody img{max-width:100%;height:auto;display:block}.mdbody iframe{width:100%;height:62vh;border:0;background:#fff}.mdact{display:flex;gap:8px;flex-wrap:wrap}
 .upform{width:min(560px,94vw);max-height:92vh;overflow:auto;display:grid;gap:12px}.upgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .userbox{display:grid;gap:6px;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;font-size:13px;margin:6px 0}.userbox b{font-weight:600}.userbox .row{display:flex;justify-content:space-between;align-items:center;gap:8px}.userbox .note{color:#ffd166;font-size:12px;line-height:1.4}
 .dot.on{background:#4ade80}.msg .del{margin-left:8px;background:none;border:0;color:inherit;opacity:.5;cursor:pointer;font-size:12px}.msg .del:hover{opacity:1}
