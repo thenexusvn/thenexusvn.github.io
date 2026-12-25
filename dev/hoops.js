@@ -297,9 +297,9 @@ const CSS=`
 .sz-ab:after{content:'F';position:absolute;inset:5px;border-radius:50%;display:grid;place-items:center;background:#1a1d2b;color:#ffd23f}
 .sz-ab.live:after{background:#ffd23f;color:#141414}
 .sz-meter{position:absolute;width:12px;height:70px;border-radius:6px;background:rgba(0,0,0,.6);border:2px solid #fff;overflow:hidden;display:none}
-.sz-meter.met{width:14px;height:120px}
 .sz-meter i{position:absolute;left:0;right:0;bottom:0;background:#fff}
 .sz-meter s{position:absolute;left:0;right:0;background:#3dff7a;opacity:.85}
+.sz-meter.met i{background:#ff2b2b}.sz-meter.met s{z-index:1;opacity:1}
 .sz-pop{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);font:900 clamp(28px,5vw,54px) Inter;letter-spacing:-1px;text-shadow:0 4px 20px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap}
 .sz-pop.on{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
 .sz-note{position:absolute;left:50%;top:72px;transform:translateX(-50%);font-weight:800;font-size:14px;background:rgba(8,10,18,.75);padding:6px 14px;border-radius:999px;opacity:0;transition:opacity .25s;white-space:nowrap}
@@ -1013,15 +1013,15 @@ const ARMK={fly:1,lift:1,show:1};/* skills that load the next dunk */
 function buffSet(p){const ab=p.H.ab;p.buff=ab.k;p.buffT=ab.dur+(p.ctrl==='net'?.3:0);p.flyArm=!!ARMK[ab.k];}
 function useAbility(p){if(p.H.ab.k==='meteor')return startMeteor(p);if(p.cd.ab>0||p.stun>0)return false;const ab=p.H.ab;buffSet(p);p.cd.ab=ab.cd;
   if(p===G.me){pop(LL(ab.n)+'!','#7df9ff');SFX.coin();if(G.online)netSend({k:'ab'});}return true;}
-/* Secret player's F (25 Dec 2026): hold F for a white meter with a tiny green line, the same size from anywhere on the court.
+/* Secret player's F (25 Dec 2026): hold F for a red meter with a tiny green line, the same size from anywhere on the court.
    Green = the old Fire Meteor (leap, spin 360, flaming ball, shattered backboard, 10 points). Anything else is a miss. 1 minute cooldown either way.
    METW = half the green width (free throw is about .044 on a faster bar, a max-level three about .048), METD = seconds to fill the bar */
-const METW=.02,METD=1;
+const METW=.016,METD=.8;
 function startMeteor(p){if(p.ctrl==='ai'||p.stun>0||G.phase!=='live'||buzzed())return false;const me=p===G.me;
   if(p.cd.ab>0){if(me&&!(p.act&&(p.act.met||p.act.k==='meteor')))note(L('Thiên Thạch Lửa hồi chiêu: còn ','Fire Meteor ready in ')+Math.ceil(p.cd.ab)+L(' giây',' s'));return false;}
   if(!has(p)||p.y>.05||(p.act&&p.act.k!=='drive')){if(me)note(L('Cầm bóng rồi giữ F','Hold the ball, then hold F'));return false;}
   p.cd.ab=p.H.ab.cd;p.sure=false;setAct(p,'gather',{met:1,spd:ACTDUR.gather/METD,gz:rnd(.72,.9),dur:METD});p.vx*=.3;p.vz*=.3;contestCue(p,.35);return true;}
-function releaseMeteor(p,a){const me=p===G.me,off=gatherFill(a)-a.gz;if(!has(p)||G.phase!=='live'){p.act=null;return;}
+function releaseMeteor(p,a){const me=p===G.me,fr=running&&last&&!paused?clamp((performance.now()-last)/1000,0,.034)*TS:0,/* time since the last frame: the window is about one frame wide, so judge the real moment of release */off=clamp((a.t+(a.t<a.dur?fr:0))/a.dur,0,1)-a.gz;if(!has(p)||G.phase!=='live'){p.act=null;return;}
   if(Math.abs(off)<METW){p.act=null;setAct(p,'meteor',{rel:false});p.f=Math.atan2(rimX(p.team)-p.x,-p.z);fireT=Math.max(fireT,1.6);if(me){pop(L('THIÊN THẠCH LỬA!','FIRE METEOR!'),'#ff6a00');SFX.fire();}return;}
   p.f=Math.atan2(rimX(p.team)-p.x,-p.z);setAct(p,'shoot',{q:clamp(1-Math.abs(off)*1.6,.1,.9),green:false,fade:false,rel:false,mm:1});
   if(me)note((off<0?L('Thả hơi sớm! ','Too early! '):L('Thả hơi trễ! ','Too late! '))+L('Chờ 1 phút để thử lại','Try again in 1 minute'));}
@@ -1421,7 +1421,7 @@ function hudStep(dt){if(popT>0){popT-=dt;if(popT<=0)$('.sz-pop').classList.remov
   const me=G.me;if(me){const ab=me.H.ab,p=me.cd.ab>0?(1-me.cd.ab/ab.cd)*100:100,el=$('.sz-ab');el.style.setProperty('--p',p+'%');el.classList.toggle('live',me.buffT>0);
     $('.mn').textContent=me.H.n+' · '+LL(ab.n);$('.ml').textContent=`${me.box.pts} ${L('điểm','pts')} · ${me.box.reb} ${L('bắt bóng','reb')} · ${me.box.ast} ${L('kiến tạo','ast')}`;
     const m=$('.sz-meter');if(me.act&&me.act.k==='gather'){_pv.set(me.x,me.y+me.H.h+.2,me.z).project(camera);const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;
-      m.style.display='block';m.style.left=((_pv.x+1)/2*w+38-root.offsetLeft)+'px';m.style.top=((1-_pv.y)/2*h-(me.act.met?100:50))+'px';m.classList.toggle('met',!!me.act.met);const wf=greenW(me);m.querySelector('i').style.height=gatherFill(me.act)*100+'%';
+      m.style.display='block';m.style.left=((_pv.x+1)/2*w+38-root.offsetLeft)+'px';m.style.top=((1-_pv.y)/2*h-50)+'px';m.classList.toggle('met',!!me.act.met);const wf=greenW(me);m.querySelector('i').style.height=gatherFill(me.act)*100+'%';
       const s=m.querySelector('s');s.style.bottom=((me.act.gz-wf)*100)+'%';s.style.height=(wf*2*100)+'%';}else m.style.display='none';}
   if(G.mode)$('.ml').textContent=G.C.line;
   jumbo.draw(G.score[0],G.score[1],G.mode==='dunk'?clkT:G.ot?'OT':fmtClock(G.clock),G.names[0],G.names[1]);}
