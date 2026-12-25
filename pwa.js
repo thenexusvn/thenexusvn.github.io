@@ -113,7 +113,7 @@ function toast(msg){if(window.NexusToast)window.NexusToast(msg);}
 /* ---- small banner on phones (once; again after 14 days if closed) ---- */
 let banner=null;
 function hideBanner(){if(banner){banner.remove();banner=null;}}
-function busy(){const h=location.hash.slice(1);return h==='arena'||h==='sign-in'||h==='admin'||document.fullscreenElement||document.querySelector('.onb,.upd,.xm-hi,.modal:not([hidden]),.pwa-m')||(document.getElementById("fbPop")&&!document.getElementById("fbPop").hidden);}
+function busy(){const h=location.hash.slice(1);return h==='arena'||h==='sign-in'||h==='admin'||document.fullscreenElement||document.documentElement.classList.contains('intro')||document.querySelector('.onb,.upd,.xm-hi,.modal:not([hidden]),.pwa-m')||(document.getElementById("fbPop")&&!document.getElementById("fbPop").hidden);}
 function maybeBanner(){
   if(!PHONE||STANDALONE()||banner)return;
   try{const v=+localStorage.getItem(HIDE_KEY)||0;if(Date.now()-v<14*864e5)return;}catch(_){}

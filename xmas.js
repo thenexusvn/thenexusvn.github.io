@@ -111,7 +111,7 @@ function card(icon,title,text,btn,game){const w=document.createElement('div');w.
 
 /* welcome card once per day, after the sign-up screen is gone */
 function welcome(tries){tries=tries||0;let k='';try{k=new Date().toDateString();if(localStorage.getItem('nexus-xmas-hi')===k)return;}catch(_){}
-  const onb=document.querySelector('.onb,.onb-terms');const busy=(onb&&onb.isConnected&&!onb.hidden&&getComputedStyle(onb).display!=='none')||document.querySelector('.upd');
+  const onb=document.querySelector('.onb,.onb-terms');const busy=(onb&&onb.isConnected&&!onb.hidden&&getComputedStyle(onb).display!=='none')||document.querySelector('.upd')||document.documentElement.classList.contains('intro');
   if(busy){if(tries<200)setTimeout(()=>welcome(tries+1),1500);return;}
   try{localStorage.setItem('nexus-xmas-hi',k);}catch(_){}
   const u=window.NexusData&&window.NexusData.user;const nm=u&&!u.anon&&u.name?u.name.split(' ').slice(-1)[0]:'';
