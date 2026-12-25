@@ -1,4 +1,5 @@
-"""Writes the pages Google can find: /solaria/, /rim-rush/, /last-zone/, /desky/ and sitemap.xml.
+"""Writes the pages Google can find: /solaria/, /rim-rush/, /last-zone/, /desky/, /altas/, /sonicdeck/, /commshub/ and sitemap.xml (with every picture, for Google Images).
+Pictures: SHOTS, one line each = file seo/nexus-<name>.jpg, English caption, Vietnamese caption. Real screenshots only, no real players' data.
 The app itself is one page (#hash views), which Google sees as a single address, so each game has its own small page here.
 Edit PAGES, then run: python3 tools/seo_pages.py"""
 import os,json,html,datetime
@@ -26,26 +27,59 @@ PAGES=[
   desc=('Desky is a set of 10 light 2D games by Nexus: flying, running, racing, bubble shooter, snake, brick breaker, tower stacking, number merge and more. Free, no download.','Desky là bộ 10 game 2D nhẹ của Nexus: ong bay, khủng long, đua xe, bắn bi, rắn săn mồi, phá gạch, xếp tháp, ghép số... Máy yếu vẫn chơi được, không cần tải.'),
   lede=('10 light, smooth 2D games for a few spare minutes. Older computers can run them too.','10 game 2D nhẹ và mượt để giải trí vài phút. Máy yếu vẫn chơi được.'),
   li=[('Buzzy Bee, Baby Dino, Lane Racer, Marble Pop and Bubble Drop.','Ong Bay, Khủng Long Con, Đua Xe 2D, Bắn Bi và Thả Bóng.'),('Snack Snake, Brick Smash, Tower Stack, Number Merge and Star Blaster.','Rắn Săn Mồi, Phá Gạch, Xếp Tháp, Ghép Số và Bắn Thiên Thạch.'),('A leaderboard of real players for every game.','Bảng xếp hạng người chơi thật cho từng game.'),('Daily missions and lots of skins.','Có nhiệm vụ mỗi ngày và nhiều skin.')]),
+
+ # the parts of Nexus that are not games: go = where the button leads
+ dict(slug='altas',name='Altas',color='#d79bff',app=1,go='/#vault',img='nexus-altas-ai-assistant.jpg',size=(1280,720),alt=('The Altas AI assistant in Nexus','Trợ lý AI Altas trong Nexus'),
+  title=('Nexus Altas - Free AI assistant in your browser','Nexus Altas - Trợ lý AI miễn phí trên web'),
+  desc=('Altas is the free AI assistant of Nexus: ask questions, search the web, have it draw a picture, or call it and talk out loud.','Altas là trợ lý AI miễn phí của Nexus: hỏi bài, tìm trên mạng, nhờ vẽ ảnh hoặc gọi để nói chuyện bằng giọng nói.'),
+  lede=('The AI assistant of Nexus, for questions, pictures and a good chat.','Trợ lý AI của Nexus: hỏi bài, vẽ ảnh và trò chuyện.'),
+  li=[('Ask about homework or anything else.','Hỏi bài hoặc bất cứ điều gì khác.'),('It can search the web when a question needs it.','Tự tìm trên mạng khi câu hỏi cần.'),('Ask it to draw a picture.','Nhờ vẽ ảnh.'),('Press Call Altas to talk out loud.','Bấm Gọi Altas để nói chuyện bằng giọng nói.'),('Pick from several versions, including one that runs on your own device.','Chọn giữa nhiều phiên bản, có bản chạy ngay trên máy của bạn.')]),
+ dict(slug='sonicdeck',name='SonicDeck',color='#c1f354',app=1,go='/#sonicdeck',img='nexus-sonicdeck-music-player.jpg',size=(1280,720),alt=('The SonicDeck music player in Nexus','Trình phát nhạc SonicDeck trong Nexus'),
+  title=('Nexus SonicDeck - Free music in your browser','Nexus SonicDeck - Nghe nhạc miễn phí trên web'),
+  desc=('SonicDeck is the music area of Nexus: cai luong opera, bolero, V-Pop, rap and international hits. Listen free and post songs of your own.','SonicDeck là khu nghe nhạc của Nexus: cải lương, bolero, V-Pop, rap và nhạc quốc tế. Nghe miễn phí và đăng nhạc tự làm.'),
+  lede=('Vietnamese music, world hits and songs made by the Nexus community.','Nhạc Việt, hit quốc tế và nhạc do cộng đồng Nexus tự làm.'),
+  li=[('Cai luong opera, bolero, ballads, V-Pop, Vietnamese rap and phonk.','Cải lương, bolero, trữ tình, V-Pop, rap Việt và phonk.'),('International hits.','Các hit quốc tế.'),('Nexus Originals, music made for Nexus.','Nexus Originals, nhạc làm riêng cho Nexus.'),('Post up to 100 songs of your own for free.','Đăng miễn phí tới 100 bài nhạc tự làm.')]),
+ dict(slug='commshub',name='CommsHub',color='#7fd0ff',app=1,go='/#commshub',img='nexus-commshub-chat.jpg',size=(1280,720),alt=('Chat channels in CommsHub','Các kênh chat trong CommsHub'),
+  title=('Nexus CommsHub - Free chat, groups and video calls','Nexus CommsHub - Chat, nhóm và gọi video miễn phí'),
+  desc=('CommsHub is the free chat area of Nexus: public channels, private groups, direct messages, voice and video calls with friends.','CommsHub là khu trò chuyện miễn phí của Nexus: kênh chung, nhóm riêng, nhắn tin, gọi thoại và gọi video với bạn bè.'),
+  lede=('Talk with friends while you play.','Trò chuyện cùng bạn bè trong lúc chơi.'),
+  li=[('Public channels for the community and for games.','Kênh chung cho cộng đồng và cho game.'),('Private groups and direct messages.','Nhóm riêng và nhắn tin trực tiếp.'),('Voice and video calls.','Gọi thoại và gọi video.'),('The #courtdraft channel for setting up real basketball games.','Kênh #courtdraft để hẹn kèo bóng rổ ngoài đời.')]),
 ]
+SHOTS={
+ 'solaria':[('solaria-night-skyline','Solaria at night: the Ferris wheel and the Skyship Hotel','Solaria về đêm: vòng quay và khách sạn Skyship'),('solaria-lunara-island','Lunara Island, the resort island in Solaria','Đảo Lam Nguyệt, đảo nghỉ dưỡng trong Solaria'),('solaria-water-park','The water park on Lunara Island','Công viên nước trên đảo Lam Nguyệt'),('solaria-undersea-tunnel','Driving through the tunnel to the island','Lái xe qua hầm ra đảo'),('solaria-rooftop-pool','Swimming in the rooftop pool of the Skyship Hotel','Bơi ở hồ bơi trên nóc khách sạn Skyship'),('solaria-skyship-hotel-lobby','The lobby of the Skyship Hotel','Sảnh khách sạn Skyship'),('solaria-seraphine-hotel','The Séraphine hotel in the evening','Khách sạn The Séraphine buổi tối'),('solaria-beach-villas','Villas by the beach','Biệt thự bên bãi biển'),('solaria-apartment-view','An apartment with a view of the whole city','Căn hộ nhìn ra cả thành phố'),('solaria-dragon-bridge','The golden dragon bridge','Cầu rồng vàng')],
+ 'rim-rush':[('rim-rush-layup','Going up for a basket in the Nexus Arena','Bật lên ghi điểm ở Nexus Arena'),('rim-rush-shot-at-the-rim','A shot over two defenders','Ném bóng trước hai người phòng thủ'),('rim-rush-jump-shot','A jump shot in a 3v3 match','Nhảy ném trong trận 3v3'),('rim-rush-under-the-basket','Waiting for the rebound under the basket','Chờ bắt bóng bật bảng dưới rổ'),('rim-rush-menu','Rim Rush menu: single player, tournament, contests and online','Menu Rim Rush: chơi đơn, giải đấu, thi tài và chơi online')],
+ 'last-zone':[('last-zone-parachute','Parachuting down to Jade Island','Nhảy dù xuống đảo'),('last-zone-plane','The plane flies over the island at the start of a match','Máy bay bay qua đảo lúc đầu trận'),('last-zone-fishing-village','A village at the edge of the forest','Ngôi làng bên bìa rừng'),('last-zone-pine-hill','Warehouses and houses to search for gear','Nhà kho và nhà dân để tìm đồ'),('last-zone-lobby','The Last Zone lobby, where you choose the mode','Sảnh chờ Last Zone, nơi chọn chế độ')],
+ 'desky':[('desky-buzzy-bee','Buzzy Bee: fly through the gaps','Ong Bay: bay qua khe'),('desky-baby-dino','Baby Dino: run and jump','Khủng Long Con: chạy và nhảy'),('desky-lane-racer','Lane Racer: dodge the traffic','Đua Xe 2D: lách qua xe'),('desky-marble-pop','Marble Pop: match 3 colours','Bắn Bi: 3 viên cùng màu'),('desky-bubble-drop','Bubble Drop: merge up to 2048','Thả Bóng: ghép tới 2048'),('desky-brick-smash','Brick Smash: bounce the ball and break bricks','Phá Gạch: đỡ bóng, vỡ gạch'),('desky-number-merge','Number Merge: swipe to add numbers','Ghép Số: vuốt để cộng'),('desky-star-blaster','Star Blaster: protect the ship','Bắn Thiên Thạch: bảo vệ phi thuyền'),('desky-bee-dino-car-skins','Bee, dino and car skins','Skin ong, khủng long và xe'),('desky-snake-tower-rocket-skins','Snake, tower and rocket skins','Skin rắn, tháp và phi thuyền')],
+ 'altas':[],'sonicdeck':[],'commshub':[],
+}
+PHONE={'altas':('app-altas.jpg','Altas on a phone','Altas trên điện thoại'),'sonicdeck':('app-sonicdeck.jpg','SonicDeck on a phone','SonicDeck trên điện thoại'),'commshub':('app-commshub.jpg','CommsHub on a phone','CommsHub trên điện thoại')}
+def pics(p):
+    "every picture of a page after the first: (file, English, Vietnamese, width, height)"
+    from PIL import Image
+    L=[('nexus-'+n+'.jpg',a,b) for n,a,b in SHOTS[p['slug']]]+([PHONE[p['slug']]] if p['slug'] in PHONE else [])
+    return [(f,a,b)+Image.open(os.path.join(root,'seo',f)).size for f,a,b in L]
 e=html.escape
 CSS='''*{box-sizing:border-box}body{margin:0;background:#08090c;color:#f4f5f9;font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .w{max-width:860px;margin:0 auto;padding:22px 20px 48px}a{color:#c1f354}header{display:flex;align-items:center;justify-content:space-between;gap:12px}header img{border-radius:9px}header a{display:inline-flex;align-items:center;gap:10px;color:#f4f5f9;font-weight:700;font-size:20px;text-decoration:none}
 h1{font-size:clamp(30px,6vw,46px);line-height:1.15;margin:26px 0 10px;text-wrap:balance}h2{font-size:22px;margin:34px 0 8px}.lede{color:#b9bcc6;font-size:19px;margin:0 0 22px}
-.pic{display:block;width:100%;height:auto;border-radius:18px}.go{display:inline-block;margin:22px 0 0;padding:14px 30px;border-radius:12px;background:#c1f354;color:#0f1405;font-weight:700;text-decoration:none}
-a:focus-visible{outline:3px solid #ad8dff;outline-offset:3px}li{margin:6px 0}ul{padding-left:22px}.more{display:flex;flex-wrap:wrap;gap:8px 20px}.more a{padding:6px 0}.lang{display:flex;border:1px solid #33353f;border-radius:10px;padding:3px}.lang button{border:0;border-radius:7px;background:none;color:#b9bcc6;font:600 14px/1 inherit;font-family:inherit;padding:10px 12px;cursor:pointer}.lang button[aria-pressed=true]{background:#24262f;color:#fff}.lang button:focus-visible{outline:3px solid #ad8dff;outline-offset:2px}'''
+.pic,figure img{outline:1px solid #24262f;outline-offset:-1px}.pic{display:block;width:100%;height:auto;border-radius:18px}.go{display:inline-block;margin:22px 0 0;padding:14px 30px;border-radius:12px;background:#c1f354;color:#0f1405;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #ad8dff;outline-offset:3px}li{margin:6px 0}ul{padding-left:22px}.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px 18px;margin-top:14px}figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:14px}figure.ph{max-width:340px}figcaption{color:#b9bcc6;font-size:15px;margin-top:8px}.more{display:flex;flex-wrap:wrap;gap:8px 20px}.more a{padding:6px 0}.lang{display:flex;border:1px solid #33353f;border-radius:10px;padding:3px}.lang button{border:0;border-radius:7px;background:none;color:#b9bcc6;font:600 14px/1 inherit;font-family:inherit;padding:10px 12px;cursor:pointer}.lang button[aria-pressed=true]{background:#24262f;color:#fff}.lang button:focus-visible{outline:3px solid #ad8dff;outline-offset:2px}'''
 # English unless the visitor chose Vietnamese (same localStorage key as the app; people from before the switch keep Vietnamese)
 JS='''(function(){var n=document.querySelectorAll('[data-vi]'),en=[],t=document.title,im=document.querySelector('.pic'),ims=im.getAttribute('src'),alt=im.alt,l='en';n.forEach(function(x){en.push(x.textContent)});
 function set(v){document.documentElement.lang=v;n.forEach(function(x,i){x.textContent=v==='vi'?x.getAttribute('data-vi'):en[i]});document.title=v==='vi'?im.dataset.title:t;im.alt=v==='vi'?im.dataset.alt:alt;var s=v==='vi'&&im.dataset.src||ims;if(im.getAttribute('src')!==s)im.setAttribute('src',s);
+document.querySelectorAll('figure img').forEach(function(x){if(!x.dataset.en)x.dataset.en=x.alt;x.alt=v==='vi'?x.dataset.alt:x.dataset.en});
 document.querySelectorAll('[data-lang]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===v))})}
 try{l=localStorage.getItem('nexus-lang')||(localStorage.getItem('nexus-onb-v1')?'vi':'en')}catch(_){}if(l==='vi')set('vi');
 document.querySelector('.lang').onclick=function(e){var b=e.target.closest('[data-lang]');if(!b)return;try{localStorage.setItem('nexus-lang',b.dataset.lang)}catch(_){}set(b.dataset.lang)};})();'''
 def tx(tag,p,attr=''):
     return f'<{tag}{attr} data-vi="{e(p[1])}">{e(p[0])}</{tag}>'
 def page(p):
-    u=S+p['slug']+'/';img=S+'seo/'+p['img'];n=p['name'];T=p['title'][0];D=p['desc'][0]
-    ld={'@context':'https://schema.org','@type':'VideoGame','name':p['name'],'alternateName':'Nexus '+p['name'],'url':u,'image':img,'description':D,
-        'inLanguage':['en','vi'],'gamePlatform':'Web browser','applicationCategory':'Game','operatingSystem':'Any','isAccessibleForFree':True,'publisher':{'@type':'Organization','name':'Nexus','url':S}}
+    u=S+p['slug']+'/';img=S+'seo/'+p['img'];n=p['name'];T=p['title'][0];D=p['desc'][0];A=p.get('app');W,H=p.get('size',(1200,630));P=pics(p)
+    ld={'@context':'https://schema.org','@type':'WebApplication' if A else 'VideoGame','name':p['name'],'alternateName':'Nexus '+p['name'],'url':u,'image':[img]+[S+'seo/'+x[0] for x in P],'description':D,
+        'inLanguage':['en','vi'],**({'applicationCategory':'MultimediaApplication'} if A else {'gamePlatform':'Web browser','applicationCategory':'Game'}),'operatingSystem':'Any','isAccessibleForFree':True,'publisher':{'@type':'Organization','name':'Nexus','url':S}}
     more=''.join('<a href="/%s/">%s</a>'%(q['slug'],q['name']) for q in PAGES if q is not p)
+    shots=''.join(f'<figure{" class=ph" if h>w else ""}><img src="/seo/{f}" width="{w}" height="{h}" loading="lazy" alt="{e(n+": "+a if n not in a else a)}" data-alt="{e(n+": "+b if n not in b else b)}">'+tx('figcaption',(a,b))+'</figure>' for f,a,b,w,h in P)
+    where=('Open Nexus on a computer, phone or iPad and choose '+n+'. There is nothing to download or install.','Mở Nexus trên máy tính, điện thoại hoặc iPad rồi chọn '+n+'. Không cần tải hay cài đặt.') if A else ('Open Nexus on a computer, phone or iPad, go to TheArena and choose '+n+'. There is nothing to download or install.','Mở Nexus trên máy tính, điện thoại hoặc iPad, vào mục TheArena rồi chọn '+n+'. Không cần tải hay cài đặt.')
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -60,8 +94,8 @@ def page(p):
 <meta property="og:description" content="{e(D)}">
 <meta property="og:url" content="{u}">
 <meta property="og:image" content="{img}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="{W}">
+<meta property="og:image:height" content="{H}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#08090c">
 <link rel="icon" type="image/svg+xml" href="/icons/nexus.svg"><link rel="alternate icon" type="image/png" href="/icons/nexus-192.png">
@@ -73,13 +107,15 @@ def page(p):
 <main>
 <h1>Nexus <span>{p['name']}</span></h1>
 {tx('p',p['lede'],' class="lede"')}
-<img class="pic" src="/seo/{p['img']}" width="1200" height="630" alt="{e(p['alt'][0])}" data-alt="{e(p['alt'][1])}" data-title="{e(p['title'][1])}"{' data-src="/seo/'+p['img_vi']+'"' if 'img_vi' in p else ''}>
-{tx('a',('Play '+n+' for free','Chơi '+n+' miễn phí'),' class="go" href="/#arena"')}
-{tx('h2',('What’s in the game?','Trong game có gì?'))}
+<img class="pic" src="/seo/{p['img']}" width="{W}" height="{H}" alt="{e(p['alt'][0])}" data-alt="{e(p['alt'][1])}" data-title="{e(p['title'][1])}"{' data-src="/seo/'+p['img_vi']+'"' if 'img_vi' in p else ''}>
+{tx('a',('Open '+n,'Mở '+n) if A else ('Play '+n+' for free','Chơi '+n+' miễn phí'),' class="go" href="'+p.get('go','/#arena')+'"')}
+{tx('h2',('What can it do?','Có gì ở đây?') if A else ('What’s in the game?','Trong game có gì?'))}
 <ul>{''.join(tx('li',x) for x in p['li'])}</ul>
-{tx('h2',('Where can I play?','Chơi ở đâu?'))}
-{tx('p',('Open Nexus on a computer, phone or iPad, go to TheArena and choose '+n+'. There is nothing to download or install.','Mở Nexus trên máy tính, điện thoại hoặc iPad, vào mục TheArena rồi chọn '+n+'. Không cần tải hay cài đặt.'))}
-{tx('h2',('More from Nexus','Game khác của Nexus'))}
+{tx('h2',('Where do I find it?','Tìm ở đâu?') if A else ('Where can I play?','Chơi ở đâu?'))}
+{tx('p',where)}
+{tx('h2',('Pictures of '+n,'Hình ảnh '+n))}
+<div class="shots">{shots}</div>
+{tx('h2',('More from Nexus','Thêm về Nexus'))}
 <nav class="more">{more}{tx('a',('Nexus home','Trang chủ Nexus'),' href="/"')}</nav>
 </main>
 </div><script>{JS}</script></body>
@@ -89,4 +125,6 @@ for p in PAGES:
     os.makedirs(os.path.join(root,p['slug']),exist_ok=True)
     open(os.path.join(root,p['slug'],'index.html'),'w').write(page(p))
 d=datetime.date.today().isoformat()
-open(os.path.join(root,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{S}{x}</loc><lastmod>{d}</lastmod></url>\n' for x in ['']+[p['slug']+'/' for p in PAGES])+'</urlset>\n')
+def url(x,im):return f'<url><loc>{S}{x}</loc><lastmod>{d}</lastmod>'+''.join(f'<image:image><image:loc>{S}seo/{f}</image:loc></image:image>' for f in im)+'</url>\n'
+HOME=['nexus.jpg']+[p['img'] for p in PAGES if not p.get('app')]+[x[0] for x in PHONE.values()]
+open(os.path.join(root,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+url('',HOME)+''.join(url(p['slug']+'/',[p['img']]+[x[0] for x in pics(p)]) for p in PAGES)+'</urlset>\n')
