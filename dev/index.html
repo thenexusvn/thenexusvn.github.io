@@ -1,26 +1,31 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="nexus-build" content="20261225062708">
-<title>Nexus - Chơi game 3D online miễn phí, nghe nhạc, chat cùng bạn bè</title>
-<meta name="description" content="Nexus là trang web chơi game 3D miễn phí ngay trên trình duyệt: Solaria, Rim Rush, Last Zone, Desky. Có nghe nhạc, xem video, trợ lý AI và chat cùng bạn bè.">
+<title>Nexus - Free 3D online games, music and chat with friends</title>
+<meta name="description" content="Nexus is a free website with 3D browser games: Solaria, Rim Rush, Last Zone and Desky. Listen to music, watch videos, ask an AI assistant and chat with friends.">
 <link rel="canonical" href="https://thenexusvn.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nexus">
-<meta property="og:title" content="Nexus - Chơi game 3D online miễn phí, nghe nhạc, chat cùng bạn bè">
-<meta property="og:description" content="Nexus là trang web chơi game 3D miễn phí ngay trên trình duyệt: Solaria, Rim Rush, Last Zone, Desky. Có nghe nhạc, xem video, trợ lý AI và chat cùng bạn bè.">
+<meta property="og:title" content="Nexus - Free 3D online games, music and chat with friends">
+<meta property="og:description" content="Nexus is a free website with 3D browser games: Solaria, Rim Rush, Last Zone and Desky. Listen to music, watch videos, ask an AI assistant and chat with friends.">
 <meta property="og:url" content="https://thenexusvn.github.io/">
 <meta property="og:image" content="https://thenexusvn.github.io/seo/nexus.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Nexus", "alternateName": ["The Nexus", "The Nexus VN", "thenexusvn", "Nexus Việt Nam"], "url": "https://thenexusvn.github.io/", "description": "Nexus là trang web chơi game 3D miễn phí ngay trên trình duyệt: Solaria, Rim Rush, Last Zone, Desky. Có nghe nhạc, xem video, trợ lý AI và chat cùng bạn bè.", "inLanguage": ["vi", "en"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Nexus", "alternateName": ["The Nexus", "The Nexus VN", "thenexusvn", "Nexus Việt Nam"], "url": "https://thenexusvn.github.io/", "description": "Nexus is a free website with 3D browser games: Solaria, Rim Rush, Last Zone and Desky. Listen to music, watch videos, ask an AI assistant and chat with friends.", "inLanguage": ["en", "vi"]}</script>
 <script>/* phone and iPad get the app-style interface (touch.css, touch.js); computers keep the old one */
 if(matchMedia('(pointer:coarse)').matches||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))document.documentElement.classList.add('touch');
 /* light or dark look before the first paint; the rest is in settings.js */
-try{const t=localStorage.getItem('nexus-theme');if(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme:light)').matches))document.documentElement.classList.add('light');}catch(_){}</script>
+try{const t=localStorage.getItem('nexus-theme');if(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme:light)').matches))document.documentElement.classList.add('light');}catch(_){}
+/* language: new visitors start in English; people who used Nexus before the switch keep Vietnamese */
+try{if(!localStorage.getItem('nexus-lang'))localStorage.setItem('nexus-lang',localStorage.getItem('nexus-onb-v1')||localStorage.getItem('nexus-terms')?'vi':'en');}catch(_){}
+/* introduction page: only the first visit to the main address (a reload in the same tab still shows it until a button is pressed) */
+try{const again=sessionStorage.getItem('nexus-intro');if(!localStorage.getItem('nexus-onb-v1')&&(!location.hash||location.hash==='#home')&&!/[?&]welcome=1/.test(location.search)&&!matchMedia('(display-mode:standalone)').matches&&(again==='1'||!localStorage.getItem('nexus-intro'))){
+  sessionStorage.setItem('nexus-intro','1');localStorage.setItem('nexus-intro',String(Date.now()));document.documentElement.classList.add('intro');}}catch(_){}</script>
 <link rel="stylesheet" href="touch.css?v=20261224i">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -914,11 +919,193 @@ const mo=new MutationObserver(list=>{if(busy)return;busy=true;for(const m of lis
 function start(){applyAll();mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
   new MutationObserver(()=>{if(busy)return;const tl=document.title;if(lang==='en'&&t(tl)!==tl){busy=true;titleO=tl;document.title=t(tl);busy=false;}else if(lang==='vi')titleO=tl;}).observe(document.querySelector('title'),{childList:true});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;setLang(b.dataset.lang);});}
-function setLang(l){lang=l==='en'?'en':'vi';localStorage.setItem('nexus-lang',lang);applyAll();window.dispatchEvent(new CustomEvent('nexus-lang',{detail:lang}));}
+function setLang(l){if(lang==='en'&&document.title===t(titleO))document.title=titleO;lang=l==='en'?'en':'vi';localStorage.setItem('nexus-lang',lang);applyAll();window.dispatchEvent(new CustomEvent('nexus-lang',{detail:lang}));}
 // canvas text (game HUDs, map labels, signs drawn after the switch) goes through the same dictionary
 for(const fn of['fillText','strokeText']){const o=CanvasRenderingContext2D.prototype[fn];CanvasRenderingContext2D.prototype[fn]=function(s,...a){return o.call(this,lang==='en'?t(String(s)):s,...a);};}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 return{t,setLang,get lang(){return lang;},D};
+})();
+</script>
+<!-- INTRO: first visit only (html.intro is set in the head). Text is English in the file so Google reads English; data-vi holds the Vietnamese. -->
+<div id="intro">
+<style>
+#intro{display:none}
+html.intro #intro{display:block}html.intro .app{display:none}html.intro,html.intro body{height:auto}
+#intro{--ink:#08090c;--fg:#f4f5f9;--soft:#b9bcc6;--lime:#c1f354;--vio:#ad8dff;background:var(--ink);color:var(--fg);font:17px/1.6 var(--body);position:relative;overflow-x:clip}
+#intro *{box-sizing:border-box}
+#intro .in-w{width:min(1120px,100% - 40px);margin-inline:auto}
+#intro h1,#intro h2,#intro h3{font-family:var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance}
+#intro p{margin:0;text-wrap:pretty}
+#intro button{font:inherit;cursor:pointer}
+#intro :is(a,button):focus-visible{outline:3px solid var(--vio);outline-offset:3px}
+#intro .in-top{position:sticky;top:0;z-index:5;background:var(--ink);border-bottom:1px solid rgba(255,255,255,.08);padding-top:env(safe-area-inset-top,0px)}
+body.xmas #intro .in-top{padding-top:max(18px,env(safe-area-inset-top,0px))}
+#intro .in-top .in-w{display:flex;align-items:center;gap:10px;min-height:64px}
+#intro .in-brand{display:flex;align-items:center;gap:10px;font-size:24px;margin-right:auto}
+#intro .in-brand img{width:36px;height:36px;display:block}
+#intro .in-lang{display:flex;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:3px}
+#intro .in-lang button{border:0;border-radius:7px;background:none;color:var(--soft);font-size:14px;font-weight:600;line-height:1;padding:9px 11px;white-space:nowrap}
+#intro .in-lang button[aria-pressed=true]{background:#24262f;color:#fff}
+#intro .in-btn{border:1px solid transparent;border-radius:11px;background:var(--lime);color:#0f1405;font-size:15px;font-weight:700;line-height:1;padding:12px 17px;white-space:nowrap}
+#intro .in-btn:hover{background:#d3ff6b}
+#intro .in-btn.line{background:none;border-color:rgba(255,255,255,.22);color:#fff}#intro .in-btn.line:hover{background:rgba(255,255,255,.1)}
+#intro .in-btn.big{font-size:18px;padding:17px 28px;border-radius:14px}
+#intro .in-s{display:none}
+#intro .in-burst{background:radial-gradient(circle at var(--bx,76%) 50%,rgba(170,130,255,.55),transparent 46%),repeating-conic-gradient(from 6deg at var(--bx,76%) 50%,#6a35e4 0 13deg,#7a49ee 13deg 26deg)}
+#intro .in-hero .in-w{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:40px;min-height:min(620px,calc(100svh - 64px));padding-block:56px}
+#intro .in-hero h1{font-size:clamp(40px,6.1vw,76px);line-height:1.02;font-weight:700}
+#intro .in-hero p{font-size:clamp(18px,1.7vw,21px);line-height:1.5;margin-top:22px;max-width:33em}
+#intro .in-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+#intro .in-hero .in-btn.line{border-color:rgba(255,255,255,.55)}
+#intro .in-mark{width:min(380px,100%);height:auto;justify-self:center;border-radius:24%;filter:drop-shadow(0 24px 40px rgba(22,4,70,.55));animation:inPop .7s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes inPop{from{transform:scale(.8) rotate(-7deg);opacity:0}}
+#intro section{padding-block:clamp(64px,9vw,112px)}
+#intro .in-hero,#intro .in-end{padding-block:0}
+#intro .in-what .in-w{display:grid;grid-template-columns:1fr 1.15fr;gap:32px 72px;align-items:start}
+#intro h2{font-size:clamp(32px,4.4vw,52px);line-height:1.08;font-weight:700}
+#intro .in-lead{font-size:clamp(18px,1.6vw,20px);color:var(--soft);margin-top:18px;max-width:60ch}
+#intro .in-dir{list-style:none;margin:0;padding:0}
+#intro .in-dir button{width:100%;display:grid;grid-template-columns:150px 1fr;gap:4px 20px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);color:var(--soft);padding:17px 0}
+#intro .in-dir b{font:700 22px/1.2 var(--display);letter-spacing:-.02em;color:#fff}
+#intro .in-dir button:hover b{color:var(--lime)}
+#intro .in-games{padding-top:0}
+#intro .in-g{display:grid;grid-template-columns:1.25fr 1fr;gap:24px 56px;align-items:center;margin-top:clamp(48px,7vw,88px)}
+#intro .in-g:nth-of-type(even){grid-template-columns:1fr 1.25fr}#intro .in-g:nth-of-type(even) .in-pic{order:2}
+#intro .in-g.wide{grid-template-columns:1fr 1.25fr;align-items:start}#intro .in-g.wide .in-pic{grid-column:1/-1}
+#intro .in-pic{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:18px}
+#intro .in-g.wide .in-pic{aspect-ratio:2.2}
+#intro h3{font-size:clamp(28px,3.2vw,40px);line-height:1.1;font-weight:700}
+#intro .in-kind{color:#fff;font-weight:600;margin-top:8px}
+#intro ul.in-li{margin:16px 0 0;padding-left:20px;color:var(--soft)}#intro ul.in-li li{margin:7px 0}#intro ul.in-li li::marker{color:var(--c,var(--lime))}
+#intro .in-g.wide ul.in-li{margin-top:4px}
+#intro .in-g h3{color:var(--c)}
+#intro .in-more{display:inline-block;margin-top:16px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#intro .in-apps{background:#101116}
+#intro .in-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+#intro .in-ph article{display:flex;flex-direction:column;background:#1a1c24;border-radius:20px;padding:26px 26px 0;overflow:hidden}
+#intro .in-ph h3,#intro .in-loopy h3{font-size:28px}
+#intro .in-ph p{color:var(--soft);margin:10px 0 26px}
+#intro .in-ph img{display:block;width:100%;height:auto;aspect-ratio:640/620;object-fit:cover;object-position:top;margin-top:auto;border-radius:18px 18px 0 0;border:1px solid rgba(255,255,255,.14);border-bottom:0}
+#intro .in-loopy{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin-top:24px;background:var(--lime);color:#0f1405;border-radius:20px;padding:30px}
+#intro .in-loopy svg{width:84px;height:84px;display:block}
+#intro .in-loopy p{margin-top:8px;max-width:66ch}
+#intro dl{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;margin:36px 0 0}
+#intro dl div{border-top:1px solid rgba(255,255,255,.14);padding:20px 0 26px}
+#intro dt{font:700 20px/1.3 var(--display);letter-spacing:-.01em}#intro dd{margin:6px 0 0;color:var(--soft)}
+#intro .in-end{--bx:50%;text-align:center}
+#intro .in-end .in-w{padding-block:clamp(72px,10vw,128px);display:grid;justify-items:center}
+#intro .in-end img{width:112px;height:112px;margin-bottom:24px;border-radius:24%;filter:drop-shadow(0 12px 24px rgba(22,4,70,.6))}
+#intro .in-end p{font-size:19px;margin-top:14px}#intro .in-end .in-cta{justify-content:center}
+#intro .in-end .in-btn.line{border-color:rgba(255,255,255,.55)}
+#intro footer .in-w{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding-block:26px calc(26px + env(safe-area-inset-bottom,0px));font-size:15px;color:var(--soft)}
+#intro footer a,#intro footer button{color:var(--soft);background:none;border:0;padding:8px 0;text-decoration:none}#intro footer :is(a,button):hover{color:#fff;text-decoration:underline}
+@media(max-width:820px){
+ #intro .in-hero .in-w{grid-template-columns:1fr;gap:28px;min-height:0;padding-block:40px 52px}#intro .in-hero{--bx:50%}
+ #intro .in-mark{width:148px;order:-1;justify-self:start}
+ #intro .in-what .in-w,#intro .in-g:nth-of-type(n),#intro .in-ph,#intro dl{grid-template-columns:1fr}
+ #intro .in-g:nth-of-type(even) .in-pic{order:0}#intro .in-g.wide .in-pic{aspect-ratio:1200/630}
+ #intro .in-dir button{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ #intro .in-top .in-w{gap:7px;width:calc(100% - 24px)}#intro .in-l{display:none}#intro .in-s{display:inline}#intro .in-brand .wm{display:none}
+ #intro .in-top .in-btn{padding:12px;font-size:14px}#intro .in-lang button{padding:10px 9px}
+ #intro .in-cta .in-btn{width:100%}#intro .in-loopy{grid-template-columns:1fr;gap:16px}#intro .in-loopy svg{width:60px;height:60px}
+}
+@media(prefers-reduced-motion:reduce){#intro .in-mark{animation:none}}
+</style>
+<header class="in-top"><div class="in-w">
+  <span class="in-brand"><img src="/icons/nexus.svg?v=20261223logo" alt="Nexus" width="36" height="36"><span class="wm" aria-hidden="true">ne<span class="wm-x"></span>us</span></span>
+  <div class="in-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-label="English"><span class="in-l">English</span><span class="in-s">EN</span></button><button type="button" data-lang="vi" aria-label="Tiếng Việt"><span class="in-l">Tiếng Việt</span><span class="in-s">VI</span></button></div>
+  <button class="in-btn line" type="button" data-intro="in" data-vi="Đăng nhập">Sign in</button>
+  <button class="in-btn" type="button" data-intro="up" data-vi="Đăng ký">Sign up</button>
+</div></header>
+
+<div class="in-hero in-burst"><div class="in-w">
+  <div>
+    <h1 data-vi="Chơi game, nghe nhạc, xem video và tán gẫu trên Nexus">Play, listen, watch and chat on Nexus</h1>
+    <p data-vi="Nexus là trang web miễn phí có game 3D, nhạc, video ngắn, nhóm chat và trợ lý AI. Mở ngay trên trình duyệt, không cần tải gì cả.">Nexus is a free website with 3D games, music, short videos, group chat and an AI assistant. It opens in your browser, so there is nothing to download.</p>
+    <div class="in-cta"><button class="in-btn big" type="button" data-intro="up" data-vi="Bắt đầu">Get started</button><button class="in-btn big line" type="button" data-to="in-what" data-vi="Xem Nexus có gì">See what’s inside</button></div>
+  </div>
+  <img class="in-mark" src="/icons/nexus.svg?v=20261223logo" alt="Nexus logo" width="380" height="380">
+</div></div>
+
+<section class="in-what" id="in-what"><div class="in-w">
+  <div>
+    <h2 data-vi="Nexus là gì?">What is Nexus?</h2>
+    <p class="in-lead" data-vi="Nexus gom những thứ bạn hay mở nhiều trang để làm vào một chỗ: chơi game, nghe nhạc, xem video, nhắn tin cho bạn bè và hỏi AI. Bạn chỉ cần một tài khoản cho tất cả.">Nexus puts the things you usually open five sites for in one place: playing games, listening to music, watching videos, messaging friends and asking an AI. One account covers all of it.</p>
+    <p class="in-lead" data-vi="Nexus được làm tại Việt Nam, dành cho tất cả mọi người, có tiếng Việt và tiếng Anh.">It is made in Vietnam for everyone, in English and Vietnamese.</p>
+  </div>
+  <ul class="in-dir">
+    <li><button type="button" data-to="in-games"><b>TheArena</b><span data-vi="Bốn game chơi ngay trên trình duyệt">Four games that run in your browser</span></button></li>
+    <li><button type="button" data-to="in-apps"><b>Altas</b><span data-vi="Trợ lý AI để hỏi, vẽ ảnh và trò chuyện">An AI assistant that answers, draws and talks</span></button></li>
+    <li><button type="button" data-to="in-apps"><b>SonicDeck</b><span data-vi="Nhạc Việt và nhạc quốc tế">Vietnamese and international music</span></button></li>
+    <li><button type="button" data-to="in-loopy"><b>Loopy</b><span data-vi="Video ngắn và video dài của mọi người">Short and long videos from everyone</span></button></li>
+    <li><button type="button" data-to="in-apps"><b>CommsHub</b><span data-vi="Kênh chat, nhóm riêng và gọi điện">Channels, private groups and calls</span></button></li>
+  </ul>
+</div></section>
+
+<section class="in-games" id="in-games"><div class="in-w">
+  <h2 data-vi="Bốn game, chơi được ngay">Four games, ready to play</h2>
+  <p class="in-lead" data-vi="Tất cả nằm trong TheArena và chạy trên máy tính, điện thoại và iPad.">They all live in TheArena and run on computers, phones and iPads.</p>
+  <article class="in-g wide" style="--c:#ff9d3c">
+    <img class="in-pic" src="/seo/solaria.jpg" width="1200" height="630" loading="lazy" alt="The seaside city in Solaria, with a Ferris wheel and a hotel">
+    <div><h3>Solaria</h3><p class="in-kind" data-vi="Thế giới mở 3D">3D open world</p><a class="in-more" href="/solaria/" data-vi="Xem thêm về Solaria">More about Solaria</a></div>
+    <ul class="in-li"><li data-vi="Lái xe quanh thành phố biển có ngày và đêm.">Drive around a seaside city that turns from day to night.</li><li data-vi="Chơi cốt truyện: Joseph trở về Solaria và đi tìm sự thật về garage của bố.">Follow the story: Joseph comes back to Solaria to find out the truth about his father’s garage.</li><li data-vi="Vào chung một thành phố với người chơi khác.">Share the same city with other players online.</li><li data-vi="Mua nhà, mua xe, ghé đảo nghỉ dưỡng, sân bay và khách sạn.">Buy houses and cars, and visit the resort island, the airport and the hotel.</li></ul>
+  </article>
+  <article class="in-g" style="--c:#ff8a3c">
+    <img class="in-pic" src="/seo/rim-rush.jpg" width="1200" height="630" loading="lazy" alt="A 3D basketball match in Rim Rush">
+    <div><h3>Rim Rush</h3><p class="in-kind" data-vi="Bóng rổ 3D">3D basketball</p><ul class="in-li"><li data-vi="Mỗi trận 6 phút, từ 1v1 tới 5v5 với máy.">Six-minute matches, from 1v1 to 5v5 against bots.</li><li data-vi="Chơi online 1v1, 2v2 hoặc 3v3 với bạn bè.">Play 1v1, 2v2 or 3v3 online with friends.</li><li data-vi="10 cầu thủ miễn phí, nhiều kiểu úp rổ và chiêu riêng.">10 free players, with different dunks and special moves.</li></ul><a class="in-more" href="/rim-rush/" data-vi="Xem thêm về Rim Rush">More about Rim Rush</a></div>
+  </article>
+  <article class="in-g" style="--c:#7fd0ff">
+    <img class="in-pic" src="/seo/last-zone-2.jpg" width="1200" height="630" loading="lazy" alt="Houses and trees on the island in Last Zone">
+    <div><h3>Last Zone</h3><p class="in-kind" data-vi="Sinh tồn 3D">3D battle royale</p><ul class="in-li"><li data-vi="Nhảy dù xuống đảo, nhặt đồ, lái xe và chạy bo.">Parachute onto an island, gear up, drive and stay in the zone.</li><li data-vi="4 chế độ từ Dễ tới Ác mộng.">Four modes, from Easy to Nightmare.</li><li data-vi="Trúng đạn chỉ bị ngất, không có máu.">A hit knocks people out. There is no blood.</li></ul><a class="in-more" href="/last-zone/" data-vi="Xem thêm về Last Zone">More about Last Zone</a></div>
+  </article>
+  <article class="in-g" style="--c:#a08fff">
+    <img class="in-pic" src="/seo/desky-en.jpg" data-src-vi="/seo/desky.jpg" width="1200" height="630" loading="lazy" alt="The 10 mini games in Desky">
+    <div><h3>Desky</h3><p class="in-kind" data-vi="10 game nhỏ">10 mini games</p><ul class="in-li"><li data-vi="Ong bay, khủng long, đua xe, bắn bi, rắn săn mồi, xếp tháp và nhiều game khác.">Buzzy Bee, Baby Dino, Lane Racer, Marble Pop, Snack Snake, Tower Stack and more.</li><li data-vi="Nhẹ, máy yếu vẫn chơi được.">Light enough for older computers.</li><li data-vi="Có bảng xếp hạng, nhiệm vụ mỗi ngày và skin.">Leaderboards, daily missions and skins.</li></ul><a class="in-more" href="/desky/" data-vi="Xem thêm về Desky">More about Desky</a></div>
+  </article>
+</div></section>
+
+<section class="in-apps" id="in-apps"><div class="in-w">
+  <h2 data-vi="Không chỉ có game">More than games</h2>
+  <div class="in-ph">
+    <article><h3>Altas</h3><p data-vi="Trợ lý AI của Nexus. Hỏi bài, tìm trên mạng, nhờ vẽ ảnh, hoặc bấm gọi để nói chuyện bằng giọng nói.">The Nexus AI assistant. Ask a question, search the web, have it draw a picture, or call it and talk out loud.</p><img src="/seo/app-altas.jpg" width="640" height="820" loading="lazy" alt="Altas on a phone"></article>
+    <article><h3>SonicDeck</h3><p data-vi="Cải lương, bolero, V-Pop, rap và nhạc quốc tế. Bạn cũng đăng được tới 100 bài nhạc tự làm.">Cai luong opera, bolero, V-Pop, rap and international hits. You can also post up to 100 songs of your own.</p><img src="/seo/app-sonicdeck.jpg" width="640" height="820" loading="lazy" alt="SonicDeck on a phone"></article>
+    <article><h3>CommsHub</h3><p data-vi="Kênh chat chung, nhóm riêng, nhắn tin, gọi thoại và gọi video. Có kênh hẹn kèo bóng rổ ngoài đời.">Public channels, private groups, direct messages, voice and video calls. One channel is just for setting up real basketball games.</p><img src="/seo/app-commshub.jpg" width="640" height="820" loading="lazy" alt="CommsHub on a phone"></article>
+  </div>
+  <div class="in-loopy" id="in-loopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg><div><h3>Loopy</h3><p data-vi="Lướt video ngắn hoặc xem video dài từ mọi người. Quay ngay trên web với bộ lọc, rồi đăng, bình luận và theo dõi người bạn thích.">Scroll short videos or watch long ones from other people. Record right on the site with filters, then post, comment and follow the people you like.</p></div></div>
+</div></section>
+
+<section><div class="in-w">
+  <h2 data-vi="Trước khi bắt đầu">Before you start</h2>
+  <dl>
+    <div><dt data-vi="Có tốn tiền không?">Does it cost anything?</dt><dd data-vi="Không. Mọi khu vực và cả bốn game đều miễn phí. Chỉ một số vật phẩm trong game là có bán, mua một lần dùng mãi.">No. Every area and all four games are free. Only some in-game items are sold, and you pay for them once.</dd></div>
+    <div><dt data-vi="Dùng trên máy nào?">Which devices work?</dt><dd data-vi="Máy tính, điện thoại và iPad. Bạn có thể cài Nexus ra màn hình chính để mở như một ứng dụng.">Computers, phones and iPads. You can add Nexus to your home screen and open it like an app.</dd></div>
+    <div><dt data-vi="Có cần tài khoản không?">Do I need an account?</dt><dd data-vi="Bạn có thể vào với tư cách khách. Đăng nhập bằng Google hoặc email để giữ hồ sơ, tiến độ game và đồ đã mua trên mọi máy.">You can come in as a guest. Sign in with Google or email to keep your profile, game progress and purchases on every device.</dd></div>
+    <div><dt data-vi="Ai dùng được Nexus?">Who can use Nexus?</dt><dd data-vi="Bạn cần từ 13 tuổi trở lên. Nếu dưới 18 tuổi, hãy xin phép cha mẹ hoặc người giám hộ trước.">You need to be 13 or older. If you are under 18, ask a parent or guardian first.</dd></div>
+  </dl>
+</div></section>
+
+<div class="in-end in-burst"><div class="in-w">
+  <img src="/icons/nexus.svg?v=20261223logo" alt="" width="112" height="112" loading="lazy">
+  <h2 data-vi="Vào Nexus chơi thôi">Come and play</h2>
+  <p data-vi="Tạo tài khoản miễn phí, hoặc đăng nhập nếu bạn đã có.">Create a free account, or sign in if you already have one.</p>
+  <div class="in-cta"><button class="in-btn big" type="button" data-intro="up" data-vi="Bắt đầu">Get started</button><button class="in-btn big line" type="button" data-intro="in" data-vi="Đăng nhập">Sign in</button></div>
+</div></div>
+<footer><div class="in-w"><a href="/solaria/">Solaria</a><a href="/rim-rush/">Rim Rush</a><a href="/last-zone/">Last Zone</a><a href="/desky/">Desky</a><button type="button" data-intro="terms" data-vi="Điều khoản và quyền riêng tư">Terms and privacy</button></div></footer>
+</div>
+<script>
+/* first-visit introduction: language, scrolling, and handing over to the welcome screens (NexusIntro is set by the first-visit block near the end) */
+(function(){const el=document.getElementById('intro'),H=document.documentElement;if(!H.classList.contains('intro')){el.remove();return;}
+const en=new Map();el.querySelectorAll('[data-vi]').forEach(n=>en.set(n,n.textContent));
+const pic=el.querySelector('[data-src-vi]'),picEn=pic.getAttribute('src');
+function draw(){const vi=window.NexusI18n.lang==='vi';en.forEach((t,n)=>{const v=vi?n.dataset.vi:t;if(n.textContent!==v)n.textContent=v;});const s=vi?pic.dataset.srcVi:picEn;if(pic.getAttribute('src')!==s)pic.setAttribute('src',s);}
+draw();window.addEventListener('nexus-lang',draw);
+let want='';const X=window.NexusIntro={ready(fn){X.run=fn;if(want)go(want);}};
+function go(k){if(!X.run){want=k;return;}want='';if(k==='terms'){X.run(k);return;}
+  try{sessionStorage.setItem('nexus-intro','0');}catch(_){}window.removeEventListener('nexus-lang',draw);H.classList.remove('intro');el.remove();window.scrollTo(0,0);X.run(k);}
+el.addEventListener('click',e=>{const b=e.target.closest('[data-intro]'),t=e.target.closest('[data-to]');if(b)go(b.dataset.intro);
+  else if(t){const d=document.getElementById(t.dataset.to);window.scrollTo({top:d.getBoundingClientRect().top+scrollY-64,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}});
 })();
 </script>
 <div class="app">
@@ -1553,8 +1740,8 @@ window.NexusMod=(function(){
 </script>
 <script src="firebase-config.js?v=20261220ai"></script>
 <script src="loopyfx.js?v=20261223pub1"></script>
-<script src="xmas.js?v=20261225set1"></script>
-<script src="pwa.js?v=20261223logo"></script>
+<script src="xmas.js?v=20261225in1"></script>
+<script src="pwa.js?v=20261225in1"></script>
 <script src="vault-ai.js?v=20261223dk" defer></script>
 <script>
 /* ===== NexusData: real shared data through Firebase (Auth + Firestore).
@@ -3966,13 +4153,16 @@ if(localStorage.getItem(KEY)&&!/[?&]welcome=1/.test(location.search))return;
 const L=(vi,en)=>I&&I.lang==='en'?en:vi;
 const LOGO='<img class="onb-logo onb-glow" src="/icons/nexus.svg?v=20261223logo" alt="" width="116" height="116">';
 const root=document.createElement('div');root.className='onb';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Nexus');
-document.body.appendChild(root);document.documentElement.style.overflow='hidden';
+let cloudKnown=!!(ND&&ND.mode==='cloud'),first='welcome',authed=false;if(ND&&ND.on)ND.on('mode',()=>{cloudKnown=true;});
 let authHooked=false,step='splash',avatar='a'+Math.floor(Math.random()*12),mode='up',busy=false;
 const dots=n=>'<div class="onb-dots" aria-hidden="true">'+[1,2,3,4].map(i=>'<i class="'+(i===n?'on':'')+'"></i>').join('')+'</div>';
 const langBar=()=>'<div class="onb-lang"><button type="button" data-ol="vi" aria-pressed="'+(L(1,0)?'true':'false')+'">VI</button><button type="button" data-ol="en" aria-pressed="'+(L(0,1)?'true':'false')+'">EN</button></div>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const user=()=>ND&&ND.user,signed=()=>{const u=user();return !!(u&&!u.anon);};
-function go(s){step=s;render();}
+function go(s){if(s==='final'&&step==='final')return;step=s;render();}
+const settle=async()=>{for(let i=0;i<25&&step==='auth'&&!signed();i++)await new Promise(r=>setTimeout(r,80));};
+/* after signing in: the terms first if they were not accepted yet, then the profile (skipped when the account already has a name and avatar) */
+function next(){authed=true;const u=user();if(!localStorage.getItem('nexus-terms'))return 'terms';return signed()&&u.name&&/av=a\d/.test(u.photo||'')?'final':'profile';}
 function render(){const h=VIEW[step]();root.innerHTML=(step==='final'?'':langBar())+h;BIND[step]&&BIND[step]();}
 root.addEventListener('click',e=>{const b=e.target.closest('[data-ol]');if(!b)return;I&&I.setLang(b.dataset.ol);render();});
 const VIEW={
@@ -4002,22 +4192,22 @@ const VIEW={
   final:()=>'<div class="onb-final"><div class="l1">'+L('Chào mừng bạn đến với <span>Nexus</span> 🎉','Welcome to <span>Nexus</span> 🎉')+'</div><div class="l2">Enjoy!</div></div>'
 };
 const BIND={
-  splash:()=>{let p=0,ready=false;const t0=Date.now();if(ND){if(ND.mode)ready=true;ND.on&&ND.on('mode',()=>{ready=true;});}
-    const iv=setInterval(()=>{const el=document.getElementById('onbBar');p=Math.min(ready?100:88,p+(ready?9:4));if(el)el.style.width=p+'%';if(p>=100&&Date.now()-t0>2300){clearInterval(iv);setTimeout(()=>go(sessionStorage.getItem('onbAuth')&&localStorage.getItem('nexus-terms')?'auth':'welcome'),250);}},90);setTimeout(()=>{ready=true;},6000);},
+  splash:()=>{let p=0,ready=false;const t0=Date.now();if(ND){if(ND.mode&&(first==='welcome'||cloudKnown))ready=true;ND.on&&ND.on('mode',()=>{ready=true;});}
+    const iv=setInterval(()=>{const el=document.getElementById('onbBar');p=Math.min(ready?100:88,p+(ready?9:4));if(el)el.style.width=p+'%';if(p>=100&&Date.now()-t0>2300){clearInterval(iv);setTimeout(()=>go(sessionStorage.getItem('onbAuth')?'auth':first),250);}},90);setTimeout(()=>{ready=true;},6000);},
   welcome:()=>{document.getElementById('onbStart').onclick=()=>go('terms');},
   terms:()=>{const bx=document.getElementById('onbAgreeBox'),ag=document.getElementById('onbAgree');bx.onchange=()=>{ag.disabled=!bx.checked;};
-    ag.onclick=()=>{localStorage.setItem('nexus-terms',JSON.stringify({v:T&&T.version,at:Date.now()}));go(signed()?'profile':'auth');};
+    ag.onclick=()=>{localStorage.setItem('nexus-terms',JSON.stringify({v:T&&T.version,at:Date.now()}));go(signed()||authed?next():'auth');};
     document.getElementById('onbRead').onclick=openTerms;},
-  auth:()=>{if(signed()){setTimeout(()=>go('profile'),0);return;}if(!authHooked&&ND&&ND.on){authHooked=true;ND.on('user',()=>{if(step==='auth'&&signed())go('profile');});}
+  auth:()=>{if(signed()){setTimeout(()=>go(next()),0);return;}if(!authHooked&&ND&&ND.on){authHooked=true;ND.on('user',()=>{if(step==='auth'&&signed())go(next());});}
     root.querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>{mode=b.dataset.om;render();});
     const err=m=>{const e=document.getElementById('onbErr');if(e){e.textContent=m;e.hidden=false;}};
     const MSG={'auth/invalid-email':L('Email không hợp lệ.','Invalid email.'),'auth/missing-password':L('Nhập mật khẩu.','Enter a password.'),'auth/weak-password':L('Mật khẩu cần ít nhất 6 ký tự.','Password needs at least 6 characters.'),'auth/email-already-in-use':L('Email này đã có tài khoản. Chuyển sang Đăng nhập.','This email already has an account. Switch to Sign in.'),'auth/invalid-credential':L('Sai email hoặc mật khẩu.','Wrong email or password.'),'auth/wrong-password':L('Sai email hoặc mật khẩu.','Wrong email or password.'),'auth/user-not-found':L('Không tìm thấy tài khoản.','No account found.'),'auth/popup-closed-by-user':L('Bạn đã đóng cửa sổ đăng nhập.','You closed the sign-in window.')};
     const fail=e=>{busy=false;err(MSG[e&&e.code]||(e&&e.message)||L('Không đăng nhập được.','Could not sign in.'));};
-    const g=document.getElementById('onbGoogle');if(g)g.onclick=async()=>{if(busy)return;busy=true;try{sessionStorage.setItem('onbAuth','1');await ND.signInGoogle();busy=false;go('profile');}catch(e){fail(e);}};
+    const g=document.getElementById('onbGoogle');if(g)g.onclick=async()=>{if(busy)return;busy=true;try{sessionStorage.setItem('onbAuth','1');await ND.signInGoogle();await settle();busy=false;if(step==='auth')go(next());}catch(e){fail(e);}};
     const eg=document.getElementById('onbEmailGo');if(eg)eg.onclick=async()=>{if(busy)return;const em=document.getElementById('onbEmail').value.trim(),pw=document.getElementById('onbPass').value;busy=true;
-      try{if(mode==='up')await ND.signUpEmail(em.split('@')[0].slice(0,40)||'Nexus',em,pw);else await ND.signInEmail(em,pw);busy=false;go('profile');}catch(e){fail(e);}};
-    const lc=document.getElementById('onbLocal');if(lc)lc.onclick=()=>go('profile');
-    const gu=document.getElementById('onbGuest');if(gu)gu.onclick=async()=>{if(busy)return;busy=true;try{await ND.continueAsGuest();}catch(_){}busy=false;go('profile');};},
+      try{if(mode==='up')await ND.signUpEmail(em.split('@')[0].slice(0,40)||'Nexus',em,pw);else await ND.signInEmail(em,pw);await settle();busy=false;if(step==='auth')go(next());}catch(e){fail(e);}};
+    const lc=document.getElementById('onbLocal');if(lc)lc.onclick=()=>go(next());
+    const gu=document.getElementById('onbGuest');if(gu)gu.onclick=async()=>{if(busy)return;busy=true;try{await ND.continueAsGuest();}catch(_){}busy=false;go(next());};},
   profile:()=>{const u=user();if(u&&u.photo){const m=/av=(a\d+)/.exec(u.photo);if(m){avatar=m[1];root.querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.av===avatar)));document.getElementById('onbMe').innerHTML=window.nexusAvatarHTML(avatar,'onb-me');}}
     document.getElementById('onbAv').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;avatar=b.dataset.av;root.querySelectorAll('[data-av]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.getElementById('onbMe').innerHTML=window.nexusAvatarHTML(avatar,'onb-me');};
     document.getElementById('onbSave').onclick=async()=>{const n=document.getElementById('onbName').value.trim().slice(0,40);const e=document.getElementById('onbErr');if(!n){e.textContent=L('Nhập tên hiển thị.','Enter a display name.');e.hidden=false;return;}
@@ -4027,7 +4217,9 @@ const BIND={
 };
 function openTerms(){const m=document.createElement('div');m.className='onb-terms';m.innerHTML='<div class="box"><div class="hd"><b>'+L('Điều khoản & Quyền riêng tư','Terms & Privacy')+'</b><button class="onb-link" data-x>'+L('Đóng','Close')+'</button></div><div class="bd terms-doc">'+(T?(L(1,0)?T.vi:T.en):'')+'</div><div class="ft"><button class="onb-btn" data-ok>'+L('Tôi đã đọc','I have read it')+'</button></div></div>';
   document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove();if(e.target.closest('[data-ok]')){m.remove();const b=document.getElementById('onbAgreeBox');if(b){b.checked=true;b.onchange();}}};}
-render();
+/* start: at once, or when Sign in / Sign up is pressed on the introduction page */
+function begin(k){document.body.appendChild(root);document.documentElement.style.overflow='hidden';if(k==='in'){mode='in';first='auth';}if(k&&cloudKnown)step=first;render();}
+if(document.documentElement.classList.contains('intro')&&window.NexusIntro)window.NexusIntro.ready(k=>{if(k==='terms')openTerms();else begin(k);});else begin();
 })();
 </script>
 
