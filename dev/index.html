@@ -18,7 +18,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Nexus", "alternateName": ["The Nexus", "The Nexus VN", "thenexusvn", "Nexus Việt Nam"], "url": "https://thenexusvn.github.io/", "description": "Nexus là trang web chơi game 3D miễn phí ngay trên trình duyệt: Solaria, Rim Rush, Last Zone, Desky. Có nghe nhạc, xem video, trợ lý AI và chat cùng bạn bè.", "inLanguage": ["vi", "en"]}</script>
 <script>/* phone and iPad get the app-style interface (touch.css, touch.js); computers keep the old one */
-if(matchMedia('(pointer:coarse)').matches||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))document.documentElement.classList.add('touch');</script>
+if(matchMedia('(pointer:coarse)').matches||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))document.documentElement.classList.add('touch');
+/* light or dark look before the first paint; the rest is in settings.js */
+try{const t=localStorage.getItem('nexus-theme');if(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme:light)').matches))document.documentElement.classList.add('light');}catch(_){}</script>
 <link rel="stylesheet" href="touch.css?v=20261224i">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -727,7 +729,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;font:inherit;line-h
 <script>
 /* ===== i18n: Vietnamese (source) / English. Text nodes, attributes, document title and canvas text are translated on the fly. ===== */
 window.NexusI18n=(function(){
-const D={"Nexus - Chơi game 3D online miễn phí, nghe nhạc, chat cùng bạn bè":"Nexus - Free 3D online games, music and chat with friends","Giới thiệu từng game":"About each game",
+const D={"Nexus - Chơi game 3D online miễn phí, nghe nhạc, chat cùng bạn bè":"Nexus - Free 3D online games, music and chat with friends","Giới thiệu từng game":"About each game","Cài đặt":"Settings","Cài đặt · Nexus":"Settings · Nexus","Thời gian sử dụng · Nexus":"Time used · Nexus",
 "+10 máu":"+10 HP","+15 máu, chạy nhanh hơn 60 giây":"+15 HP, run faster for 60 seconds","+25 máu":"+25 HP","+60 máu":"+60 HP","/tháng":"/month","0đ":"0 VND","10.000đ":"10,000 VND","12.000đ":"12,000 VND","49.000đ/tháng":"49,000 VND/month","35.000đ/tháng":"35,000 VND/month","20.000đ":"20,000 VND","25.000đ":"25,000 VND","25.000đ · Mùa 1":"25,000 VND · Season 1","79.000đ":"79,000 VND","5.000đ":"5,000 VND",
 "100 bài kinh điển và hit toàn cầu":"100 classics and global hits","100 bài thế giới":"100 world songs","2 điểm →":"2 points →","2.051 lượt xem tuần này":"2,051 views this week","3v3 giờ ra chơi":"3v3 at break time",
 "5v5 chiều nay sân chính, còn 3 chỗ":"5v5 this afternoon on the main court, 3 spots left","5v5 sau giờ học":"5v5 after school",
@@ -936,6 +938,7 @@ return{t,setLang,get lang(){return lang;},D};
       <a href="#sonicdeck" data-nav="sonicdeck"><svg class="i"><use href="#i-head"/></svg>SonicDeck</a>
       <a href="#commshub" data-nav="commshub"><svg class="i"><use href="#i-chat"/></svg>CommsHub</a>
       <a href="#loopy" data-nav="loopy"><svg class="i"><use href="#i-reel"/></svg>Loopy</a>
+      <a href="#settings" data-nav="settings"><svg class="i"><use href="#i-gear"/></svg>Cài đặt</a>
     </nav>
     <div class="langsw" role="group" aria-label="Ngôn ngữ"><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div>
     <div class="userbox" id="userbox"></div>
@@ -1199,6 +1202,10 @@ return{t,setLang,get lang(){return lang;},D};
 
   <!-- ME: phone and iPad only, filled by touch.js -->
   <section class="view" data-view="me" hidden><div class="wrap" id="meRoot"></div></section>
+
+  <!-- SETTINGS and TIME USED: phones and computers, filled by settings.js -->
+  <section class="view" data-view="settings" hidden><div class="wrap" id="setRoot"></div></section>
+  <section class="view" data-view="time" hidden><div class="wrap" id="timeRoot"></div></section>
 
   <!-- SHOP (was Nexus Pro; 14 Dec 2026 every app is free, only game items are sold) -->
   <section class="view" data-view="pro" hidden><div class="wrap">
@@ -1476,6 +1483,10 @@ return{t,setLang,get lang(){return lang;},D};
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.200 3h3.600l.6 2.500 1.900 1.100 2.500-.7 1.800 3.100-1.900 1.800v2.400l1.900 1.800-1.800 3.100-2.500-.7-1.900 1.100-.6 2.500h-3.600l-.6-2.500-1.900-1.100-2.500.7-1.800-3.100 1.900-1.800v-2.400L3.400 9l1.800-3.100 2.500.7 1.900-1.100z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M19.100 4.900l-1.800 1.800M6.700 17.300l-1.800 1.800"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M3 19 8.500 5 14 19M5 14.500h7M15.500 19l3-8 3 8M16.500 16.500h4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></symbol>
@@ -1542,7 +1553,7 @@ window.NexusMod=(function(){
 </script>
 <script src="firebase-config.js?v=20261220ai"></script>
 <script src="loopyfx.js?v=20261223pub1"></script>
-<script src="xmas.js?v=20261223dk"></script>
+<script src="xmas.js?v=20261225set1"></script>
 <script src="pwa.js?v=20261223logo"></script>
 <script src="vault-ai.js?v=20261223dk" defer></script>
 <script>
@@ -1854,7 +1865,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
 /* home-screen icon: static PNGs in /icons + manifest.webmanifest (see pwa.js) */
 
 /* router */
-const VIEWS=['home','vault','arena','sonicdeck','commshub','loopy','pro','orders','sign-in','admin','terms','me'];
+const VIEWS=['home','vault','arena','sonicdeck','commshub','loopy','pro','orders','sign-in','admin','terms','me','settings','time'];
 function route(){
   if(location.hash==='#courtdraft'){history.replaceState(history.state,'','#commshub');openChannel('courtdraft');if(window.nexusTouch)setTimeout(window.nexusTouch.chatOpen,0);}
   const hh=location.hash.slice(1),v=hh.startsWith('loopy-')?'loopy':VIEWS.includes(hh)&&(hh!=='me'||document.documentElement.classList.contains('touch'))?hh:'home';
@@ -1862,7 +1873,7 @@ function route(){
   $$('[data-nav]').forEach(a=>a.dataset.nav===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('#main').classList.toggle('flush',v==='commshub'||v==='loopy');
   $('#main').scrollTop=0;
-  const titles={home:'Nexus - Chơi game 3D online miễn phí, nghe nhạc, chat cùng bạn bè',vault:'Altas · Nexus',arena:'TheArena · Nexus',sonicdeck:'SonicDeck · Nexus',commshub:'CommsHub · Nexus',loopy:'Loopy · Nexus',pro:'Cửa hàng · Nexus',orders:'Đơn hàng · Nexus','sign-in':'Đăng nhập · Nexus',admin:'Quản trị · Nexus',terms:'Điều khoản · Nexus',me:'Nexus'};
+  const titles={home:'Nexus - Chơi game 3D online miễn phí, nghe nhạc, chat cùng bạn bè',vault:'Altas · Nexus',arena:'TheArena · Nexus',sonicdeck:'SonicDeck · Nexus',commshub:'CommsHub · Nexus',loopy:'Loopy · Nexus',pro:'Cửa hàng · Nexus',orders:'Đơn hàng · Nexus','sign-in':'Đăng nhập · Nexus',admin:'Quản trị · Nexus',terms:'Điều khoản · Nexus',me:'Nexus',settings:'Cài đặt · Nexus',time:'Thời gian sử dụng · Nexus'};
   document.title=titles[v];
   closeMenu();
   if(v==='commshub') setTimeout(()=>{const m=$('#msgs');m.scrollTop=m.scrollHeight},0);
@@ -3877,7 +3888,7 @@ vi:`<h2>Điều khoản sử dụng</h2>
 <h2>Chính sách quyền riêng tư</h2>
 <p>Chính sách này giải thích Nexus thu thập dữ liệu nào, dùng để làm gì và quyền của bạn, phù hợp với Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</p>
 <h3>A. Dữ liệu chúng tôi thu thập</h3>
-<ul><li><b>Thông tin tài khoản:</b> email, tên hiển thị, ảnh đại diện bạn chọn và mã định danh tài khoản. Nếu đăng nhập bằng Google, chúng tôi nhận email và tên từ Google; chúng tôi không nhận mật khẩu Google của bạn.</li><li><b>Nội dung bạn tạo:</b> tài liệu tải lên, các cuộc trò chuyện với Altas (khi bạn đăng nhập, để mở lại được trên máy khác; tin nhắn với Altas 1.0 chỉ nằm trên máy bạn), tin nhắn, bài đăng, nhạc, video, trận đấu, đánh giá và góp ý.</li><li><b>Dữ liệu sử dụng:</b> tiến độ game, gói thành viên, thời điểm bạn đang trực tuyến (để hiện số người online).</li><li><b>Lưu trữ trên trình duyệt:</b> ngôn ngữ, cài đặt đồ hoạ, trạng thái giới thiệu ban đầu và dữ liệu game được lưu trong bộ nhớ trình duyệt (localStorage) trên máy bạn.</li></ul>
+<ul><li><b>Thông tin tài khoản:</b> email, tên hiển thị, ảnh đại diện bạn chọn và mã định danh tài khoản. Nếu đăng nhập bằng Google, chúng tôi nhận email và tên từ Google; chúng tôi không nhận mật khẩu Google của bạn.</li><li><b>Nội dung bạn tạo:</b> tài liệu tải lên, các cuộc trò chuyện với Altas (khi bạn đăng nhập, để mở lại được trên máy khác; tin nhắn với Altas 1.0 chỉ nằm trên máy bạn), tin nhắn, bài đăng, nhạc, video, trận đấu, đánh giá và góp ý.</li><li><b>Dữ liệu sử dụng:</b> tiến độ game, gói thành viên, thời điểm bạn đang trực tuyến (để hiện số người online), thời gian bạn dùng từng mục của Nexus (chỉ mình bạn xem được, trong Cài đặt).</li><li><b>Lưu trữ trên trình duyệt:</b> ngôn ngữ, cài đặt đồ hoạ, trạng thái giới thiệu ban đầu và dữ liệu game được lưu trong bộ nhớ trình duyệt (localStorage) trên máy bạn.</li></ul>
 <h3>B. Mục đích sử dụng</h3>
 <p>Để tạo và duy trì tài khoản, hiển thị nội dung bạn đăng, đồng bộ tiến độ giữa các thiết bị, giữ an toàn cho cộng đồng (kiểm duyệt, chống spam, xử lý vi phạm), và cải thiện Nexus.</p>
 <h3>C. Chúng tôi không bán dữ liệu</h3>
@@ -3929,7 +3940,7 @@ en:`<h2>Terms of Use</h2>
 <h2>Privacy Policy</h2>
 <p>This policy explains what data Nexus collects, what it is used for and your rights, in line with Vietnam's Decree 13/2023/ND-CP on personal data protection.</p>
 <h3>A. Data we collect</h3>
-<ul><li><b>Account information:</b> email, display name, the avatar you choose and your account ID. If you sign in with Google, we receive your email and name from Google; we never receive your Google password.</li><li><b>Content you create:</b> uploaded documents, your chats with Altas (when you are signed in, so you can open them on another device; messages with Altas 1.0 stay on your device), messages, posts, music, videos, matches, ratings and feedback.</li><li><b>Usage data:</b> game progress, membership plans, and when you are online (to show how many people are online).</li><li><b>Browser storage:</b> your language, graphics settings, whether you finished the welcome screens, and game data are stored in your browser (localStorage) on your device.</li></ul>
+<ul><li><b>Account information:</b> email, display name, the avatar you choose and your account ID. If you sign in with Google, we receive your email and name from Google; we never receive your Google password.</li><li><b>Content you create:</b> uploaded documents, your chats with Altas (when you are signed in, so you can open them on another device; messages with Altas 1.0 stay on your device), messages, posts, music, videos, matches, ratings and feedback.</li><li><b>Usage data:</b> game progress, membership plans, when you are online (to show how many people are online), and how long you use each area of Nexus (only you can see it, in Settings).</li><li><b>Browser storage:</b> your language, graphics settings, whether you finished the welcome screens, and game data are stored in your browser (localStorage) on your device.</li></ul>
 <h3>B. How we use it</h3>
 <p>To create and keep your account, show what you post, sync your progress across devices, keep the community safe (moderation, anti-spam, handling violations), and improve Nexus.</p>
 <h3>C. We do not sell your data</h3>
@@ -4034,6 +4045,7 @@ setTimeout(check,6000);setInterval(check,60000);document.addEventListener('visib
 window.NexusUpdate={check,get build(){return BUILD;}};})();
 </script>
 <script src="gamefit.js?v=20261224a"></script>
-<script src="touch.js?v=20261224ord1"></script>
+<script src="settings.js?v=20261225set1"></script>
+<script src="touch.js?v=20261225set1"></script>
 </body>
 </html>

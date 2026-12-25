@@ -41,13 +41,13 @@ const top=$('.topbar'),mk=(c,h)=>{const d=document.createElement('div');d.classN
 const tl=mk('tt-l',`<button type="button" data-t="back">${pi('back')}</button>`),ttl=document.createElement('div');ttl.className='tt-t';
 const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><button type="button" data-t="add">${pi('plus')}</button><button type="button" data-t="find">${pi('find')}</button><a class="t-al" href="#vault" aria-label="Altas">${ALTAS}<b>Altas</b></a>`);
 top.prepend(tl);top.append(ttl,$('#ltTabs'),tr);
-const TT={arena:['TheArena','TheArena'],sonicdeck:['SonicDeck','SonicDeck'],commshub:['CommsHub','CommsHub'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],orders:['Đơn hàng','Orders'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms']};
+const TT={arena:['TheArena','TheArena'],sonicdeck:['SonicDeck','SonicDeck'],commshub:['CommsHub','CommsHub'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],orders:['Đơn hàng','Orders'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms'],settings:['Cài đặt','Settings'],time:['Thời gian sử dụng','Time used']};
 top.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
   if(k==='back'){if(cur0)history.back();else go('#me');}
   else if(k==='find')search();else if(k==='mine')press('#ltTabs [data-lt="me"]');
   else if(k==='add'){if(view()==='loopy')press('#ltPost');else create();}});
 
-function sync(){const v=view(),sub=['pro','orders','sign-in','admin','terms'].includes(v);[...H.classList].forEach(c=>{if(c.startsWith('v-'))H.classList.remove(c);});H.classList.add('v-'+v);
+function sync(){const v=view(),sub=['pro','orders','sign-in','admin','terms','settings','time'].includes(v);[...H.classList].forEach(c=>{if(c.startsWith('v-'))H.classList.remove(c);});H.classList.add('v-'+v);
   const on=sub?'me':v;let i=-1;$$('a',tabs).forEach((a,n)=>{const c=a.dataset.nav===on;if(c)i=n;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
   const ln=$('.ln',tabs);ln.hidden=i<0;if(i>=0)ln.style.transform=`translateX(${i*100}%)`;
   tl.hidden=!sub;$('[data-t=back]').hidden=!sub;$('[data-t=mine]').hidden=v!=='loopy';
@@ -83,7 +83,7 @@ function act(k){
 const flat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
 const PLACES=()=>[['g-hoops','🏀','Rim Rush',L('Game bóng rổ','Basketball game')],['g-lastzone','🪂','Last Zone',L('Game sinh tồn','Survival game')],['g-city','🌇','Solaria',L('Game thế giới mở','Open world game')],['g-desky','🕹️','Desky',L('10 game nhỏ: rắn, bắn bi, đua xe','10 mini games: snake, marbles, racing')],
   ['#vault',ALTAS,'Altas',L('Trợ lý AI','AI assistant')],['#loopy',ui('reel'),'Loopy',L('Video ngắn và dài','Short and long videos')],['#sonicdeck',ui('head'),'SonicDeck',L('Nghe nhạc','Music')],['#commshub',ui('chat'),'CommsHub',L('Nhắn tin, nhóm chat','Messages, group chats')],
-  ['people',pi('user'),L('Bạn bè và mọi người','Friends and people'),''],['match',ui('trophy'),L('Trận bóng rổ','Basketball matches'),'courtdraft'],['#pro',pi('bag'),L('Cửa hàng','Shop'),L('Gói và kim cương trong game','Game packs and diamonds')],['#sign-in',pi('user'),L('Tài khoản','Account'),L('Đăng nhập, đổi tên, ảnh','Sign in, name, picture')]];
+  ['people',pi('user'),L('Bạn bè và mọi người','Friends and people'),''],['match',ui('trophy'),L('Trận bóng rổ','Basketball matches'),'courtdraft'],['#pro',pi('bag'),L('Cửa hàng','Shop'),L('Gói và kim cương trong game','Game packs and diamonds')],['#sign-in',pi('user'),L('Tài khoản','Account'),L('Đăng nhập, đổi tên, ảnh','Sign in, name, picture')],['#settings',ui('gear'),L('Cài đặt','Settings'),L('Màu nền, cỡ chữ, ngôn ngữ','Background, text size, language')],['#time',ui('clock'),L('Thời gian sử dụng','Time used'),'']];
 function search(){const d=document.createElement('div');d.className='tq';d.innerHTML=`<div class="tq-h"><span class="tt"><button type="button" data-x aria-label="${L('Quay lại','Back')}">${pi('back')}</button></span><input class="input" type="search" enterkeyhint="search" placeholder="${L('Tìm trong Nexus','Search Nexus')}"></div><div class="tq-l"></div>`;
   const inp=$('input',d),list=$('.tq-l',d);
   const draw=()=>{const q=inp.value.trim(),f=flat(q),hit=PLACES().filter(p=>!f||flat(p[2]+' '+p[3]).includes(f));
@@ -125,7 +125,7 @@ const mw=$('#meRoot');
 function avatar(){const u=ND&&ND.user,m=/av=(a\d+)/.exec(u&&u.photo||'');return m&&window.nexusAvatarHTML?window.nexusAvatarHTML(m[1],'t-av'):`<span class="t-av n">${pi('user')}</span>`;}
 function me(){const u=ND&&ND.user,named=u&&(!u.anon||u.guest),tile=(k,e,t)=>`<button type="button" data-k="${k}"><span class="e">${e}</span>${t}</button>`;
   mw.innerHTML=`<div class="tm"><button type="button" class="card tm-h" data-k="#sign-in"><span class="a">${avatar()}</span><span class="x"><b>${named?esc(u.name||L('Bạn','You')):L('Chưa đăng nhập','Not signed in')}</b><small>${named?(u.guest?L('Khách · bấm để tạo tài khoản','Guest · tap to create an account'):L('Bấm để đổi tên, ảnh hoặc đăng xuất','Tap to change name, picture or sign out')):L('Bấm để đăng nhập, giữ tiến trình trên mọi máy','Tap to sign in and keep progress on every device')}</small></span>${pi('right','go')}</button>
-  <div class="tm-g">${tile('people','👋',L('Bạn bè','Friends'))}${tile('mine','🎬',L('Video của tôi','My videos'))}${tile('#vault',ALTAS,'Altas')}${tile('#pro','🛍️',L('Cửa hàng','Shop'))}<button type="button" data-share=""><span class="e">💌</span>${L('Rủ bạn bè','Invite friends')}</button><button type="button" data-pwa-open data-pwa-install><span class="e">📲</span>${L('Cài app','Install app')}</button></div>
+  <div class="tm-g">${tile('people','👋',L('Bạn bè','Friends'))}${tile('mine','🎬',L('Video của tôi','My videos'))}${tile('#pro','🛍️',L('Cửa hàng','Shop'))}${tile('#settings','⚙️',L('Cài đặt','Settings'))}<button type="button" data-pwa-open data-pwa-install><span class="e">📲</span>${L('Cài app','Install app')}</button></div>
   <div class="card tm-l"><div class="tr"><span class="ic">${pi('globe')}</span><span class="x">${L('Ngôn ngữ','Language')}</span><span class="seg lime"><button type="button" data-lang="vi" aria-pressed="${!EN()}">VI</button><button type="button" data-lang="en" aria-pressed="${EN()}">EN</button></span></div>
   ${row('fb',ui('star'),L('Góp ý','Feedback'))}${row('#terms',ui('check'),L('Điều khoản','Terms'))}${ND&&ND.admin?'':row('#orders',ui('file'),L('Đơn hàng','Orders'))}${ND&&ND.admin?row('#admin',ui('spark'),L('Quản trị','Admin')):''}</div></div>`;}
 mw.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)act(b.dataset.k);});
