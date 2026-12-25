@@ -1,20 +1,5 @@
 [
  {
-  "at": 1798014023636,
-  "vi": "Điện thoại và iPad có giao diện mới: thanh nút ở dưới, thanh tìm kiếm, bấm là tới ngay, dễ xài hơn nhiều",
-  "en": "Phones and iPads have a new look: tabs at the bottom, search at the top, everything one tap away"
- },
- {
-  "at": 1798015065016,
-  "vi": "Điện thoại: khung chat vừa khít màn hình, What's New gom vào một nút, thanh dưới dùng tên từng khu vực",
-  "en": "Phones: chats fit the screen, What's New is one button, the bottom bar uses each area's name"
- },
- {
-  "at": 1798016484671,
-  "vi": "Chơi game trên điện thoại: Solaria, Last Zone và Rim Rush hình rõ nét, không còn bị nhòe hay kéo giãn. Nút Solaria và Last Zone xếp lại gọn hơn",
-  "en": "Games on phones: Solaria, Last Zone and Rim Rush are sharp again, no more blur or stretching. Solaria and Last Zone buttons are tidier"
- },
- {
   "at": 1798027279393,
   "vi": "Nexus có logo mới: chữ N xanh nổi khối trên nền tím",
   "en": "Nexus has a new logo: a chunky green N on purple"
@@ -116,5 +101,10 @@
   "at": 1798183405380,
   "vi": "Trang giới thiệu Nexus cho người mới, có nút Tiếng Việt và English ở cả trang giới thiệu từng game",
   "en": "New introduction page for first-time visitors, with an English and Tiếng Việt button there and on every game page"
+ },
+ {
+  "at": 1798197402370,
+  "vi": "Rim Rush: thanh canh bóng lửa của cầu thủ Bí Mật nhỏ lại, màu đỏ, chạy nhanh hơn và khó hơn",
+  "en": "Rim Rush: the Secret player's fireball meter is smaller, red, faster and harder"
  }
 ]

@@ -1606,3 +1606,4 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Titles and descriptions in the head are English; `titles.home` stays Vietnamese and is translated by `D`. Keep the English title in the head equal to the one in `D`.
 - Game pages: `tools/seo_pages.py` now has (English, Vietnamese) pairs. Pictures `seo/desky-en.jpg`, `seo/last-zone-2.jpg`, `seo/app-*.jpg` are real screenshots.
 - `html.intro` also holds back the Christmas card (xmas.js) and the install banner (pwa.js).
+- Follow-up (`?v=20261225ab2`, owner: the F meter looked bigger than the 3-point one, wants it harder): `.sz-meter.met` has the normal meter size, red fill, green line drawn on top. `METW=.016`, `METD=.8` s (about 26 ms to hit; a three is about 95 ms). `releaseMeteor` adds the time since the last frame, so slow screens can still hit it.
