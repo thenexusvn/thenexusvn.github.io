@@ -95,7 +95,7 @@ function snowCanvas(){const rm=matchMedia('(prefers-reduced-motion:reduce)').mat
   const games=['city','lz','nlw','dk'].map(id=>document.getElementById(id)).filter(Boolean);
   let last=performance.now();
   function fr(t){requestAnimationFrame(fr);const dt=Math.min(.05,(t-last)/1000);last=t;
-    const hide=document.hidden||games.some(e=>!e.hidden);cv.style.display=hide?'none':'';const lt=document.querySelector('.xm-lights');if(lt)lt.style.display=hide?'none':'';if(hide)return;
+    const hide=document.hidden||document.documentElement.classList.contains('no-snow')||games.some(e=>!e.hidden);cv.style.display=hide?'none':'';const lt=document.querySelector('.xm-lights');if(lt)lt.style.display=hide?'none':'';if(hide)return;
     g.clearRect(0,0,W,H);g.fillStyle='#fff';
     for(const f of F){if(!rm){f.y+=f.s*dt;f.p+=dt*.8;f.x+=Math.sin(f.p)*12*dt+6*dt;}if(f.y>H+6||f.x>W+6){Object.assign(f,mk(false));if(Math.random()<.3){f.x=-6;f.y=Math.random()*H;}}
       g.globalAlpha=f.a;g.beginPath();g.arc(f.x,f.y,f.r,0,6.283);g.fill();}

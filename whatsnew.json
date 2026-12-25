@@ -1,40 +1,5 @@
 [
  {
-  "at": 1797993795806,
-  "vi": "Chế độ tiếng Anh: sửa những chữ tiếng Việt còn sót trên web và trong game",
-  "en": "English mode: fixed leftover Vietnamese text on the site and in the games"
- },
- {
-  "at": 1797995276418,
-  "vi": "Rim Rush: ném trúng ô xanh sẽ nghe 1 trong 5 âm thanh mới",
-  "en": "Rim Rush: a green shot now plays one of 5 new sounds"
- },
- {
-  "at": 1797997048922,
-  "vi": "Rim Rush online siêu mượt: đối thủ và quả bóng không còn giật, bóng không còn nhảy ra nhảy vào",
-  "en": "Rim Rush online is much smoother: opponents and the ball no longer stutter or jump back and forth"
- },
- {
-  "at": 1797998032376,
-  "vi": "Nexus giờ dành cho tất cả mọi người. Mua gói trong cửa hàng bằng chuyển khoản.",
-  "en": "Nexus is now for everyone. Shop packs are paid by bank transfer."
- },
- {
-  "at": 1798003505839,
-  "vi": "Rim Rush trên điện thoại: nút nhỏ lại, chỉ còn 5 nút. Bấm hoặc kéo nút lên, xuống, trái, phải để ra chiêu khác nhau",
-  "en": "Rim Rush on phones: smaller buttons, only 5 left. Tap, or drag a button up, down, left or right for different moves"
- },
- {
-  "at": 1798004018434,
-  "vi": "The 7-Vault giờ tên là Altas, bấm vào là trò chuyện với AI ngay",
-  "en": "The 7-Vault is now called Altas: one tap and you are chatting with the AI"
- },
- {
-  "at": 1798004487348,
-  "vi": "CourtDraft giờ nằm trong CommsHub: vào kênh #courtdraft để rủ nhau chơi bóng rổ và đăng trận",
-  "en": "CourtDraft now lives in CommsHub: open #courtdraft to find players and post matches"
- },
- {
   "at": 1798014023636,
   "vi": "Điện thoại và iPad có giao diện mới: thanh nút ở dưới, thanh tìm kiếm, bấm là tới ngay, dễ xài hơn nhiều",
   "en": "Phones and iPads have a new look: tabs at the bottom, search at the top, everything one tap away"
@@ -141,5 +106,10 @@
   "at": 1798166353986,
   "vi": "Solaria: đảo Lam Nguyệt có quảng trường Leaderboard, màn hình LED lớn xếp hạng trực tiếp top 20 người chơi lâu nhất và nhiều tiền nhất",
   "en": "Solaria: Lunara Island has a Leaderboard plaza, a big LED screen with the live top 20 for time played and money"
+ },
+ {
+  "at": 1798180028322,
+  "vi": "Có mục Cài đặt mới: đổi nền trắng hoặc đen, xem thời gian dùng Nexus, chỉnh cỡ chữ",
+  "en": "New Settings page: light or dark background, time used on Nexus, text size"
  }
 ]

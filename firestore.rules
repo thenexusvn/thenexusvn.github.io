@@ -254,6 +254,14 @@ service cloud.firestore {
         && str(request.resource.data.d, 20000) && str(request.resource.data.w, 24) && request.resource.data.at == request.time;
       allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
     }
+    // Thời gian sử dụng Nexus: mỗi máy ghi một dòng riêng, chỉ chủ tài khoản đọc và ghi được
+    match /usage/{uid}/d/{dev} {
+      allow read: if member() && request.auth.uid == uid;
+      allow create, update: if member() && request.auth.uid == uid && dev.size() <= 24
+        && request.resource.data.keys().hasOnly(['d', 'at'])
+        && str(request.resource.data.d, 12000) && request.resource.data.at == request.time;
+      allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
+    }
     // dữ liệu game của từng tài khoản (Last Zone: kim cương, skin súng, thành tích; Nexus City: tiền, xe, đồ)
     // chỉ chủ tài khoản đọc và ghi được
     match /saves/{uid} {
