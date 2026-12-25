@@ -1607,3 +1607,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Game pages: `tools/seo_pages.py` now has (English, Vietnamese) pairs. Pictures `seo/desky-en.jpg`, `seo/last-zone-2.jpg`, `seo/app-*.jpg` are real screenshots.
 - `html.intro` also holds back the Christmas card (xmas.js) and the install banner (pwa.js).
 - Follow-up (`?v=20261225ab2`, owner: the F meter looked bigger than the 3-point one, wants it harder): `.sz-meter.met` has the normal meter size, red fill, green line drawn on top. `METW=.016`, `METD=.8` s (about 26 ms to hit; a three is about 95 ms). `releaseMeteor` adds the time since the last frame, so slow screens can still hit it.
+
+## More pictures for Google Images (25 Dec 2026)
+- Owner: Google Images showed too few Nexus pictures. `tools/seo_pages.py`: `SHOTS` (gallery per page, English and Vietnamese caption, file `seo/nexus-<name>.jpg`), `PHONE`, `pics(p)`; new pages `/altas/`, `/sonicdeck/`, `/commshub/` (`app=1`, `go` = where the button leads). `sitemap.xml` now lists every picture (`image:image`). Needs Pillow for the sizes.
+- Links to the new pages: `.gamelinks` on the home page and the footer of `#intro`.
+- Real screenshots only, taken as a guest with no players' data. Rim Rush shots were taken with the names on the jerseys switched off, so no real person's name is in the pictures. No Loopy page yet: it would need videos whose owners agree to be shown.
