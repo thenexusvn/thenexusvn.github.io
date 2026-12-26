@@ -401,6 +401,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .ppl-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:12px}.ppl-row:hover{background:var(--muted)}
 .ppl-nm{display:grid;gap:2px;min-width:0}.ppl-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ppl-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ppl-nm>.admin-badge,.ppl-nm>.guest-badge,.ppl-nm>.chip{justify-self:start;margin-left:0}.pt-n em.adm{background:linear-gradient(135deg,#ffe08a,#ffb31f);color:#1d1400;font-weight:800;letter-spacing:.06em}
 .ppl-act .pick{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}.ppl-act .pick input{width:18px;height:18px;accent-color:var(--lime)}
 @media (max-width:560px){.ppl-row{grid-template-columns:auto 1fr}.ppl-act{grid-column:1/-1;justify-content:flex-start}}
 .chat{display:grid;grid-template-rows:auto 1fr auto;min-height:0}
@@ -2846,6 +2847,9 @@ renderChans=function(){const on=hubCloud()&&chatOK();const reqs=on?Object.values
 let pplMode='people',pplPick=new Set(),pplQ='';
 function openPeople(mode){if(ND.mode!=='cloud'){toast('Cần kết nối máy chủ để nhắn riêng và tạo nhóm.');return;}if(!chatOK()){needSignIn('nhắn riêng và kết bạn');return;}
   pplMode=mode;pplPick=new Set();pplQ='';$('#pplModal').hidden=false;$('#pplQ').value='';$('#pplGName').value='';renderPeople();if(!window.nexusTouch)setTimeout(()=>$('#pplQ').focus(),50);}
+/* the one Nexus admin account: my own sign-in decides for me, config/support {uid} for everyone else */
+const isAdm=uid=>uid===HUB.uid?!!ND.admin:!!uid&&uid===ND.support;
+ND.on('support',()=>renderPeople());
 function renderPeople(){const m=$('#pplModal');if(!m||m.hidden)return;const all=Object.entries(HUB.people).map(([uid,p])=>Object.assign({uid},p));
   const n=all.length;$('#pplCount').textContent=n;$('#pplCountW').textContent=n===1?'người đang dùng Nexus':'người đang dùng Nexus';
   $('#pplOnline').textContent=all.filter(p=>HUB.online.has(p.uid)).length+' đang online';
@@ -2857,7 +2861,7 @@ function renderPeople(){const m=$('#pplModal');if(!m||m.hidden)return;const all=
       let act='';if(!mine){if(pplMode==='group')act=`<label class="pick"><input type="checkbox" data-pick="${esc(p.uid)}" ${pplPick.has(p.uid)?'checked':''}><span>Chọn</span></label>`;
         else{act=(st==='none'?`<button class="btn btn-ghost btn-sm" data-fr="add" data-u="${esc(p.uid)}">Kết bạn</button>`:st==='sent'?`<button class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${esc(p.uid)}">Đã gửi · Huỷ</button>`:st==='incoming'?`<button class="btn btn-lime btn-sm" data-fr="accept" data-u="${esc(p.uid)}">Chấp nhận</button><button class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${esc(p.uid)}">Từ chối</button>`:`<span class="chip">Bạn bè</span><button class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${esc(p.uid)}" title="Huỷ kết bạn">✕</button>`)
           +`<button class="btn btn-lime btn-sm" data-dm="${esc(p.uid)}">${ic('send')}Nhắn tin</button>`;}}
-      return `<div class="ppl-row"><span class="hub-mini big" data-pc="${esc(p.uid)}" style="cursor:pointer">${avHTML(p,p.name)}${on?'<i class="dot"></i>':''}</span><div class="ppl-nm" data-pc="${esc(p.uid)}" style="cursor:pointer"><b>${esc(p.name||'Ẩn danh')}</b>${p.guest?' <span class="guest-badge">Khách</span>':''}${mine?' <span class="chip chip-lime">Bạn</span>':''}<span class="muted small">${on?'Đang online':st==='friend'?'Bạn bè':st==='incoming'?'Muốn kết bạn với bạn':''}</span></div><div class="ppl-act">${act}</div></div>`;}).join('')
+      return `<div class="ppl-row"><span class="hub-mini big" data-pc="${esc(p.uid)}" style="cursor:pointer">${avHTML(p,p.name)}${on?'<i class="dot"></i>':''}</span><div class="ppl-nm" data-pc="${esc(p.uid)}" style="cursor:pointer"><b>${esc(p.name||'Ẩn danh')}</b>${isAdm(p.uid)?' <span class="admin-badge">ADMIN</span>':p.guest?' <span class="guest-badge">Khách</span>':''}${mine?' <span class="chip chip-lime">Bạn</span>':''}<span class="muted small">${on?'Đang online':st==='friend'?'Bạn bè':st==='incoming'?'Muốn kết bạn với bạn':''}</span></div><div class="ppl-act">${act}</div></div>`;}).join('')
     :`<p class="muted" style="padding:20px;text-align:center">${n?'Không tìm thấy ai.':'Chưa có ai.'}</p>`;
   $('#pplMake').textContent=pplPick.size?`Tạo nhóm (${pplPick.size+1} người)`:'Chọn ít nhất 1 người';$('#pplMake').disabled=!pplPick.size;}
 /* phone and iPad: one line per person, grouped (requests, friends, everyone else); each tab shows only its own buttons */
@@ -2865,7 +2869,7 @@ function pplTouch(list){const L=(v,e)=>window.NexusI18n&&window.NexusI18n.lang==
   for(const p of list){if(p.uid===HUB.uid)continue;const st=friendState(p.uid);G[st==='incoming'?0:st==='friend'?1:2][1].push([p,st]);}
   const one=([p,st])=>{const u=esc(p.uid),on=HUB.online.has(p.uid),nm=esc(p.name||'Ẩn danh'),dm=`<button type="button" class="pt-i" data-dm="${u}" aria-label="${L('Nhắn tin cho','Message')} ${nm}">${ic('chat')}</button>`;
     const sub=on?`<small class="on">${L('Đang online','Online now')}</small>`:st==='incoming'&&pplMode!=='people'?`<small>${L('Muốn kết bạn với bạn','Wants to be friends')}</small>`:'';
-    const who=`<span class="hub-mini big">${avHTML(p,p.name)}${on?'<i class="dot"></i>':''}</span><span class="pt-n"><span><b>${nm}</b>${p.guest?`<em>${L('Khách','Guest')}</em>`:''}</span>${sub}</span>`;
+    const who=`<span class="hub-mini big">${avHTML(p,p.name)}${on?'<i class="dot"></i>':''}</span><span class="pt-n"><span><b>${nm}</b>${isAdm(p.uid)?'<em class="adm">ADMIN</em>':p.guest?`<em>${L('Khách','Guest')}</em>`:''}</span>${sub}</span>`;
     if(pplMode==='group')return `<label class="pt"><span class="pt-w">${who}</span><input type="checkbox" data-pick="${u}" ${pplPick.has(p.uid)?'checked':''}></label>`;
     if(pplMode==='dm')return `<button type="button" class="pt" data-dm="${u}"><span class="pt-w">${who}</span><span class="pt-i">${ic('chat')}</span></button>`;
     const act=st==='incoming'?`<button type="button" class="btn btn-lime btn-sm" data-fr="accept" data-u="${u}">${L('Đồng ý','Accept')}</button><button type="button" class="btn btn-ghost btn-sm" data-fr="cancel" data-u="${u}">${L('Từ chối','Decline')}</button>`
