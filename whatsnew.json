@@ -1,30 +1,5 @@
 [
  {
-  "at": 1798098136801,
-  "vi": "Rim Rush trên iPad: cần di chuyển và các nút chiêu to hơn, nằm cao hơn cho dễ bấm",
-  "en": "Rim Rush on iPad: the move stick and buttons are bigger and sit higher, easier to reach"
- },
- {
-  "at": 1798105617763,
-  "vi": "Trên điện thoại, Rim Rush, Solaria và Last Zone tự xoay ngang và tràn kín màn hình. Bảng tỷ số Rim Rush gọn hơn",
-  "en": "On phones, Rim Rush, Solaria and Last Zone now turn sideways by themselves and fill the whole screen. Rim Rush has a smaller scoreboard"
- },
- {
-  "at": 1798106807886,
-  "vi": "Rim Rush: nút úp rổ giờ ra ngẫu nhiên 5 kiểu: tự tung bảng, xoay 360, qua háng, cối xay gió, tomahawk",
-  "en": "Rim Rush: the dunk button now plays 5 random dunks: off the backboard, 360, between the legs, windmill, tomahawk"
- },
- {
-  "at": 1798120487693,
-  "vi": "Rim Rush online: người chơi khác chặn bạn giờ cũng bị thổi phạt đúng",
-  "en": "Rim Rush online: fouls by other players now count properly"
- },
- {
-  "at": 1798120691020,
-  "vi": "Rim Rush: ném phạt khó như ném 3 điểm",
-  "en": "Rim Rush: free throws are as hard as a three"
- },
- {
   "at": 1798122960438,
   "vi": "Có trang Đơn hàng: xem đơn của bạn và nhắn thẳng cho Nexus Admin",
   "en": "New Orders page: see your orders and message the Nexus Admin"
@@ -63,5 +38,10 @@
   "at": 1798267752878,
   "vi": "Trang chủ trên máy tính giờ giống iPad và điện thoại: lời chào, chơi game nhanh, What's New bấm để mở",
   "en": "The computer home page now matches iPad and phone: greeting, quick games, and What's New opens with a click"
+ },
+ {
+  "at": 1798294181362,
+  "vi": "SonicDeck: tắt màn hình vẫn nghe tiếp nhạc Nexus Originals và Cộng đồng",
+  "en": "SonicDeck: Nexus Originals and Community songs keep playing with the screen off"
  }
 ]

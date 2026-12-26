@@ -1634,3 +1634,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Home rules in `touch.css` no longer have `html.touch`. Computer-only sizes are at the end under `html:not(.touch)`: 4 games in a row, 2 per row at 1240 px or less. The hero, "Khu vực" cards and section titles stay in index.html (stats are moved out of the hero) but are hidden everywhere.
 - The computer sidebar is unchanged. After changing home.js: copy it to `dev/` and bump its `?v=` in both index files.
 - Follow-up (26 Dec 2026, owner: "Friends" showed twice): the chip beside the ✕ is gone in `renderPeople`; the word stays under the name. An online friend reads "Online now · Friends" in the Direct message and Add friend tabs, because the chip was the only sign of friendship there.
+
+## SonicDeck plays with the screen off (26 Dec 2026)
+- Owner: music should go on when the phone's screen is off, like Spotify. Works for file songs (Nexus Originals, Community files, files on this device): `msSync`, `msPos` (index.html, after the `audio` listeners) set the Media Session, so the lock screen shows the song and play / pause / previous / next / seek.
+- NOT for YouTube songs, on purpose: YouTube's developer policies (III.I, background players) forbid playing from a player that is not on screen, and forbid separating the audio. Do not add workarounds. `#pnote` says so on phones and iPads.
+- `stepTo` / `stepPlay` pick the next song. On a touch device with the page hidden they pass over YouTube songs. Computers keep the old behaviour, because "hidden" there is mostly another tab.
+- Checked in Chromium with a simulated hidden page, not on a real locked iPhone. Known iOS risk: WebKit bug 261858 (Nexus opened from the Home Screen icon may stop at the end of a song; Safari itself is fine).
