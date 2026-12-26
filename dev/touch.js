@@ -10,6 +10,7 @@ const P={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-6.5 8-6.5
 const pi=(n,c)=>`<svg viewBox="0 0 24 24" class="${c||''}" aria-hidden="true">${P[n]}</svg>`,ui=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`,ALTAS=`<span class="altas-ic">${ui('spark')}</span>`;
 const IOS=/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
 if(IOS&&navigator.standalone===true)H.classList.add('ios-app');
+const HOME=window.nexusHome;/* home.js: the home page, same on every device */
 const phone=()=>innerWidth<700,view=()=>{const v=$('.view:not([hidden])');return v?v.dataset.view:'home';};
 
 /* ---- layers: anything that opens on top closes with the phone's back button or back swipe ---- */
@@ -52,7 +53,7 @@ function sync(){const v=view(),sub=['pro','orders','sign-in','admin','terms','se
   const ln=$('.ln',tabs);ln.hidden=i<0;if(i>=0)ln.style.transform=`translateX(${i*100}%)`;
   tl.hidden=!sub;$('[data-t=back]').hidden=!sub;$('[data-t=mine]').hidden=v!=='loopy';
   $('[data-t=find]').hidden=v==='loopy'||sub;$('[data-t=add]').hidden=sub||v==='me'||v==='arena';tr.lastElementChild.hidden=v==='loopy'||sub;
-  if(TT[v])ttl.textContent=L(...TT[v]);if(v==='home')paint();if(v==='me')me();}
+  if(TT[v])ttl.textContent=L(...TT[v]);if(v==='home'&&HOME)HOME.paint();if(v==='me')me();}
 let cur0='';
 function onRoute(){closeTo(0);const v=view();if(v!==cur){cur0=cur;const y=pos[v]||0;cur=v;sync();if(TABS.some(t=>t[0]===v)&&v!=='commshub'&&v!=='loopy')main.scrollTop=y;}}
 addEventListener('hashchange',onRoute);
@@ -96,26 +97,6 @@ function search(){const d=document.createElement('div');d.className='tq';d.inner
     else if(k==='q-ppl')go('#commshub',()=>{press('#chans [data-hubnew="people"]');if(!$('#pplModal').hidden)put($('#pplQ'),q);});
     else if(k==='q-ai')go('#vault',()=>{const t=$('#vaiRoot textarea');if(t){put(t,q);t.focus();}});
     else act(k);});}
-
-/* ---- home ---- */
-const hw=$('[data-view="home"] .wrap'),th=document.createElement('div');th.className='th';hw.insertBefore(th,$('.hero',hw));
-$$('.section-title',hw).forEach(x=>x.classList.add('t-hide'));
-/* What's New is one button; the list opens under it */
-const wl=$('#wnList'),wb=document.createElement('button');wb.type='button';wb.className='card wn-b';wl.before(wb);
-function news(){const n=$$('.wn-it',wl).length,o=wl.classList.contains('open');wb.setAttribute('aria-expanded',String(o));wb.innerHTML=`<i>✨</i><b>What's New</b>${n?`<span class="num">${n}</span>`:''}${pi('down','go')}`;}
-wb.addEventListener('click',()=>{wl.classList.toggle('open');news();});new MutationObserver(news).observe(wl,{childList:true});
-const stats=$('.hero .stats',hw);
-/* one slim greeting line; the second line changes every day */
-const SAY=[['Mỗi ngày là một trận mới.','Every day is a new match.'],['Rủ thêm một người, vui gấp đôi.','Bring a friend, double the fun.'],['Bật nhạc lên rồi vào sân thôi.','Turn the music on and hit the court.'],['Hôm nay thử một thứ chưa từng thử nhé.','Try something new today.'],['Thắng thì vui, thua thì chơi lại.','Win and smile, lose and replay.'],['Chơi hết mình, nghỉ đúng lúc.','Play hard, rest well.'],['Lâu rồi chưa nhắn ai? Hỏi thăm một câu đi.','Say hi to a friend you have not talked to lately.']];
-function hello(){const h=new Date().getHours(),u=ND&&ND.user,n=u&&(!u.anon||u.guest)&&u.name||'',g=h>=5&&h<11?['☀️','Chào buổi sáng','Good morning']:h>=11&&h<14?['🌤️','Chào buổi trưa','Hello']:h>=14&&h<18?['🌇','Chào buổi chiều','Good afternoon']:['🌙','Chào buổi tối','Good evening'],d=SAY[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%SAY.length];
-  return `<i>${g[0]}</i><span><b>${L(g[1],g[2])}${n?', '+esc(n):''}</b><small>${L(...d)}</small></span>`;}
-const GM=[['hoops','Rim Rush','Bóng rổ 3D','3D basketball'],['lastzone','Last Zone','Sinh tồn 3D','3D survival'],['city','Solaria','Thế giới mở','Open world'],['desky','Desky','10 game nhỏ','10 mini games']];
-function home(){th.innerHTML=`<div class="th-hi" data-noi18n>${hello()}</div>
-  <h2>${L('Chơi ngay','Play now')}</h2><div class="th-g">${GM.map(g=>`<button type="button" data-k="g-${g[0]}"><canvas width="760" height="428" data-c="${g[0]}"></canvas><span class="b"><span><b>${g[1]}</b><small>${L(g[2],g[3])}</small></span><span class="pl">${L('Chơi','Play')}</span></span></button>`).join('')}</div>`;
-  th.appendChild(stats);news();paint();}
-function paint(){$$('canvas[data-c]',th).forEach(c=>{const s=$(`canvas[data-art="${c.dataset.c}"]`);if(s)try{c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);}catch(_){}});}
-th.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)act(b.dataset.k);});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(paint,200));setTimeout(paint,1500);
 
 /* ---- games: tap the picture to play, tap the text to read all of it ---- */
 $('[data-view="arena"]').addEventListener('click',e=>{const f=e.target.closest('.feature');if(!f)return;if(e.target.closest('canvas'))$('.info .btn',f).click();else{const p=e.target.closest('.info>p.muted');if(p)p.classList.toggle('more');}});
@@ -174,8 +155,8 @@ function labels(){tabs.setAttribute('aria-label',L('Khu vực','Areas'));$$('a',
   for(const[k,v,e]of[['back','Quay lại','Back'],['mine','Hồ sơ Loopy của tôi','My Loopy profile'],['add','Tạo mới','Create'],['find','Tìm kiếm','Search']])$(`[data-t=${k}]`).setAttribute('aria-label',L(v,e));
   nx.setAttribute('aria-label',L('Thu nhỏ','Minimise'));cb.setAttribute('aria-label',L('Quay lại','Back'));cm.setAttribute('aria-label',L('Tuỳ chọn','Options'));$('[data-m=next]',mini).setAttribute('aria-label',L('Bài tiếp','Next song'));}
 function face(){const o=$('.t-av',tabs),d=document.createElement('div');d.innerHTML=avatar();o.replaceWith(d.firstChild);}
-function all(){labels();home();face();me();sync();}
+function all(){labels();face();me();sync();}
 all();cur=view();
 addEventListener('nexus-lang',all);
-if(ND&&ND.on){const hi=()=>{const x=$('.th-hi',th);if(x)x.innerHTML=hello();};ND.on('user',()=>{face();me();hi();});ND.on('mode',()=>{face();me();});}
+if(ND&&ND.on){ND.on('user',()=>{face();me();});ND.on('mode',()=>{face();me();});}
 })();

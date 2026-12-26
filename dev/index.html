@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Nexus", "alternateName": ["The Nexus", "The Nexus VN", "thenexusvn", "Nexus Việt Nam"], "url": "https://thenexusvn.github.io/", "description": "Nexus is a free website with 3D browser games: Solaria, Rim Rush, Last Zone and Desky. Listen to music, watch videos, ask an AI assistant and chat with friends.", "inLanguage": ["en", "vi"]}</script>
-<script>/* phone and iPad get the app-style interface (touch.css, touch.js); computers keep the old one */
+<script>/* phone and iPad get the app-style interface (touch.css, touch.js); computers keep the old one, except the home page (home.js) */
 if(matchMedia('(pointer:coarse)').matches||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))document.documentElement.classList.add('touch');
 /* light or dark look before the first paint; the rest is in settings.js */
 try{const t=localStorage.getItem('nexus-theme');if(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme:light)').matches))document.documentElement.classList.add('light');}catch(_){}
@@ -26,7 +26,7 @@ try{if(!localStorage.getItem('nexus-lang'))localStorage.setItem('nexus-lang',loc
 /* introduction page: only the first visit to the main address (a reload in the same tab still shows it until a button is pressed) */
 try{const again=sessionStorage.getItem('nexus-intro');if(!localStorage.getItem('nexus-onb-v1')&&(!location.hash||location.hash==='#home')&&!/[?&]welcome=1/.test(location.search)&&!matchMedia('(display-mode:standalone)').matches&&(again==='1'||!localStorage.getItem('nexus-intro'))){
   sessionStorage.setItem('nexus-intro','1');localStorage.setItem('nexus-intro',String(Date.now()));document.documentElement.classList.add('intro');}}catch(_){}</script>
-<link rel="stylesheet" href="touch.css?v=20261224i">
+<link rel="stylesheet" href="touch.css?v=20261226home1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4245,6 +4245,7 @@ window.NexusUpdate={check,get build(){return BUILD;}};})();
 </script>
 <script src="gamefit.js?v=20261224a"></script>
 <script src="settings.js?v=20261225set1"></script>
-<script src="touch.js?v=20261225set1"></script>
+<script src="home.js?v=20261226home1"></script>
+<script src="touch.js?v=20261226home1"></script>
 </body>
 </html>
