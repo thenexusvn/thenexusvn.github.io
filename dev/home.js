@@ -16,7 +16,8 @@ function hello(){const h=new Date().getHours(),u=ND&&ND.user,n=u&&(!u.anon||u.gu
   return `<i>${g[0]}</i><span><b>${L(g[1],g[2])}${n?', '+esc(n):''}</b><small>${L(...d)}</small></span>`;}
 const GM=[['hoops','Rim Rush','Bóng rổ 3D','3D basketball'],['lastzone','Last Zone','Sinh tồn 3D','3D survival'],['city','Solaria','Thế giới mở','Open world'],['desky','Desky','10 game nhỏ','10 mini games']];
 function draw(){th.innerHTML=`<div class="th-hi" data-noi18n>${hello()}</div>
-  <h2>${L('Chơi ngay','Play now')}</h2><div class="th-g">${GM.map(g=>`<button type="button" data-g="${g[0]}"><canvas width="760" height="428" data-c="${g[0]}"></canvas><span class="b"><span><b>${g[1]}</b><small>${L(g[2],g[3])}</small></span><span class="pl">${L('Chơi','Play')}</span></span></button>`).join('')}</div>`;
+  <h2>${L('Chơi ngay','Play now')}</h2><div class="th-g">${GM.map(g=>`<button type="button" data-g="${g[0]}"><canvas width="760" height="428" data-c="${g[0]}"></canvas><span class="b"><span><b>${g[1]}</b><small>${L(g[2],g[3])}</small></span><span class="pl">${L('Chơi','Play')}</span></span></button>`).join('')}</div>
+  <a class="ob-hc" href="#ourbi"><span class="eg"></span><span class="t"><b>Ourbi</b><small>${L('Nuôi chung một bé pet với bạn bè','Raise one pet together with friends')}</small></span><span class="pl">${L('Nuôi','Open')}</span></a>`;
   th.appendChild(stats);news();paint();}
 function paint(){$$('canvas[data-c]',th).forEach(c=>{const s=$(`canvas[data-art="${c.dataset.c}"]`);if(s)try{c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);}catch(_){}});}
 th.addEventListener('click',e=>{const b=e.target.closest('[data-g]'),p=b&&$(`[data-view="arena"] [data-${b.dataset.g}]`);if(p)p.click();});

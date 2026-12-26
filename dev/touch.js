@@ -42,14 +42,14 @@ const top=$('.topbar'),mk=(c,h)=>{const d=document.createElement('div');d.classN
 const tl=mk('tt-l',`<button type="button" data-t="back">${pi('back')}</button>`),ttl=document.createElement('div');ttl.className='tt-t';
 const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><button type="button" data-t="add">${pi('plus')}</button><button type="button" data-t="find">${pi('find')}</button><a class="t-al" href="#vault" aria-label="Altas">${ALTAS}<b>Altas</b></a>`);
 top.prepend(tl);top.append(ttl,$('#ltTabs'),tr);
-const TT={arena:['TheArena','TheArena'],sonicdeck:['SonicDeck','SonicDeck'],commshub:['CommsHub','CommsHub'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],orders:['Đơn hàng','Orders'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms'],settings:['Cài đặt','Settings'],time:['Thời gian sử dụng','Time used']};
+const TT={arena:['TheArena','TheArena'],sonicdeck:['SonicDeck','SonicDeck'],commshub:['CommsHub','CommsHub'],ourbi:['Ourbi','Ourbi'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],orders:['Đơn hàng','Orders'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms'],settings:['Cài đặt','Settings'],time:['Thời gian sử dụng','Time used']};
 top.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
-  if(k==='back'){if(cur0)history.back();else go('#me');}
+  if(k==='back'){if(cur0)history.back();else go(view()==='ourbi'?'#home':'#me');}
   else if(k==='find')search();else if(k==='mine')press('#ltTabs [data-lt="me"]');
   else if(k==='add'){if(view()==='loopy')press('#ltPost');else create();}});
 
-function sync(){const v=view(),sub=['pro','orders','sign-in','admin','terms','settings','time'].includes(v);[...H.classList].forEach(c=>{if(c.startsWith('v-'))H.classList.remove(c);});H.classList.add('v-'+v);
-  const on=sub?'me':v;let i=-1;$$('a',tabs).forEach((a,n)=>{const c=a.dataset.nav===on;if(c)i=n;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
+function sync(){const v=view(),sub=['ourbi','pro','orders','sign-in','admin','terms','settings','time'].includes(v);[...H.classList].forEach(c=>{if(c.startsWith('v-'))H.classList.remove(c);});H.classList.add('v-'+v);
+  const on=v==='ourbi'?'home':sub?'me':v;let i=-1;$$('a',tabs).forEach((a,n)=>{const c=a.dataset.nav===on;if(c)i=n;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
   const ln=$('.ln',tabs);ln.hidden=i<0;if(i>=0)ln.style.transform=`translateX(${i*100}%)`;
   tl.hidden=!sub;$('[data-t=back]').hidden=!sub;$('[data-t=mine]').hidden=v!=='loopy';
   $('[data-t=find]').hidden=v==='loopy'||sub;$('[data-t=add]').hidden=sub||v==='me'||v==='arena';tr.lastElementChild.hidden=v==='loopy'||sub;
@@ -83,7 +83,7 @@ function act(k){
 /* ---- search: areas, games, songs, people, Altas ---- */
 const flat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
 const PLACES=()=>[['g-hoops','🏀','Rim Rush',L('Game bóng rổ','Basketball game')],['g-lastzone','🪂','Last Zone',L('Game sinh tồn','Survival game')],['g-city','🌇','Solaria',L('Game thế giới mở','Open world game')],['g-desky','🕹️','Desky',L('10 game nhỏ: rắn, bắn bi, đua xe','10 mini games: snake, marbles, racing')],
-  ['#vault',ALTAS,'Altas',L('Trợ lý AI','AI assistant')],['#loopy',ui('reel'),'Loopy',L('Video ngắn và dài','Short and long videos')],['#sonicdeck',ui('head'),'SonicDeck',L('Nghe nhạc','Music')],['#commshub',ui('chat'),'CommsHub',L('Nhắn tin, nhóm chat','Messages, group chats')],
+  ['#vault',ALTAS,'Altas',L('Trợ lý AI','AI assistant')],['#loopy',ui('reel'),'Loopy',L('Video ngắn và dài','Short and long videos')],['#sonicdeck',ui('head'),'SonicDeck',L('Nghe nhạc','Music')],['#commshub',ui('chat'),'CommsHub',L('Nhắn tin, nhóm chat','Messages, group chats')],['#ourbi','🐣','Ourbi',L('Nuôi pet chung với bạn bè','Raise a pet with friends')],
   ['people',pi('user'),L('Bạn bè và mọi người','Friends and people'),''],['match',ui('trophy'),L('Trận bóng rổ','Basketball matches'),'courtdraft'],['#pro',pi('bag'),L('Cửa hàng','Shop'),L('Gói và kim cương trong game','Game packs and diamonds')],['#sign-in',pi('user'),L('Tài khoản','Account'),L('Đăng nhập, đổi tên, ảnh','Sign in, name, picture')],['#settings',ui('gear'),L('Cài đặt','Settings'),L('Màu nền, cỡ chữ, ngôn ngữ','Background, text size, language')],['#time',ui('clock'),L('Thời gian sử dụng','Time used'),'']];
 function search(){const d=document.createElement('div');d.className='tq';d.innerHTML=`<div class="tq-h"><span class="tt"><button type="button" data-x aria-label="${L('Quay lại','Back')}">${pi('back')}</button></span><input class="input" type="search" enterkeyhint="search" placeholder="${L('Tìm trong Nexus','Search Nexus')}"></div><div class="tq-l"></div>`;
   const inp=$('input',d),list=$('.tq-l',d);
@@ -129,6 +129,7 @@ mini.addEventListener('click',e=>{const k=e.target.closest('[data-m]');if(k){pre
 const cb=document.createElement('button');cb.type='button';cb.className='ch-back';cb.innerHTML=pi('back');$('.chat-h>div').prepend(cb);cb.addEventListener('click',back);
 const chat=window.nexusTouch={chatOpen(){if(!phone()||H.classList.contains('chat-open'))return;H.classList.add('chat-open');
     open('chat',()=>{H.classList.remove('chat-open');if(window.NexusHub&&window.NexusHub.leaveRoom)window.NexusHub.leaveRoom();});const m=$('#msgs');m.scrollTop=m.scrollHeight;},
+  layer:open,back,layered:n=>layers.some(l=>l.name===n),
   chatClose(){if(layers.some(l=>l.name==='chat'))back();}};
 /* the wide "delete conversation" button becomes a small "..." menu that asks twice */
 const cl=$('#chLeave'),cm=document.createElement('button');cm.type='button';cm.className='btn btn-ghost btn-sm ch-more';cm.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>';cl.after(cm);
