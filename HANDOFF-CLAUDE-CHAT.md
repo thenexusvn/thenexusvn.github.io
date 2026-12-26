@@ -1622,3 +1622,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `config/support` now follows the admin: `supSet` (index.html) replaces the uid when the signed-in admin is a different account, one try per account and visit.
 - Avatar `a91` (`NEXUS_ADMIN_AV`, `NEXUS_ADMIN_BG`, `icons/nexus-av-192.png`): the Nexus logo, first in the avatar picker for the admin only. `setProfile` and the `/profiles` rule refuse it for everyone else.
 - Checked with the fake Firebase (both accounts) and the rules emulator.
+
+## Admin label in the people list (26 Dec 2026)
+- Owner: in the CommsHub people list (Direct message, Create group chat, Add friend) only The Nexus admin account says ADMIN. The rest is unchanged: Online now, Friends, Guest, and nothing for a signed-in account.
+- `isAdm(uid)` (index.html, before `renderPeople`): own row uses `ND.admin`, everyone else is compared with `ND.support` (`config/support`). Used in `renderPeople` and `pplTouch` (`em.adm`). A name such as "Admin" never gives the label.
+- The You / Guest labels no longer stretch across the row (`.ppl-nm>…{justify-self:start}`).
