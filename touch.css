@@ -1,5 +1,6 @@
 /* Phone and iPad interface (23 Dec 2026): bottom tab bar, app-style top bar. Everything is under html.touch,
-   which index.html sets only on touch screens, so the computer layout never changes. Logic: touch.js. */
+   which index.html sets only on touch screens, so computers keep their layout. The home page is the exception:
+   its rules have no html.touch because it looks the same everywhere. Logic: touch.js, home.js. */
 html.touch{--tabh:58px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 html.touch body{overflow:hidden;overscroll-behavior:none}
 html.touch a,html.touch button,html.touch [role=button],html.touch label{touch-action:manipulation}
@@ -87,10 +88,9 @@ html.touch .modal,html.touch .ppl-modal{z-index:300}
   html.touch .modal>.card,html.touch .ppl-modal>.card,html.touch .modal>form{width:100%;max-width:none;max-height:90vh;overflow-y:auto;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));animation:tsUp .25s cubic-bezier(.2,.8,.2,1)}
 }
 
-/* home */
-.th{display:none}
-html.touch .th{display:grid;gap:16px;min-width:0}
-html.touch [data-view=home] .hero,html.touch [data-view=home] .zones,html.touch [data-view=home] .t-hide{display:none}
+/* home: the same on computers, iPads and phones (home.js) */
+.th{display:grid;gap:16px;min-width:0}
+[data-view=home] .hero,[data-view=home] .zones,[data-view=home] .section-title{display:none}
 .th-g::-webkit-scrollbar{display:none}
 .th-g button:active,.tm-g>*:active{transform:scale(.95)}
 .th h2{font-size:20px}
@@ -100,9 +100,9 @@ html.touch [data-view=home] .hero,html.touch [data-view=home] .zones,html.touch 
 .th-g .b{position:absolute;inset:auto 0 0;padding:44px 14px 12px;display:flex;align-items:end;justify-content:space-between;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff}
 .th-g b{display:block;font:700 19px var(--display)}.th-g small{font-size:12.5px;color:#d2d5de}
 .th-g .pl{flex:none;padding:8px 16px;border-radius:99px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:14px}
-html.touch .th .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:0}
-html.touch .th .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-html.touch .th .stats strong{font-size:21px}
+[data-view=home] .th .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:0}
+[data-view=home] .th .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+[data-view=home] .th .stats strong{font-size:21px}
 html.touch .sharecard{padding:16px;gap:14px;margin:0}
 html.touch .sharecard .stx{min-width:180px}
 
@@ -282,14 +282,13 @@ html.touch .sh-info{right:0;padding-right:76px}
 .th-hi span{min-width:0}.th-hi b,.th-hi small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th-hi b{font:700 19px/1.25 var(--display);background:linear-gradient(90deg,var(--lime),#ff8fd8 55%,#ad8dff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .th-hi small{font-size:13.5px;color:var(--mfg)}
-.wn-b{display:none}
-html.touch .wn-b{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:16px;text-align:left;font-size:16px}
+[data-view=home] .wn-b{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:16px;text-align:left;font-size:16px}
 .wn-b i{font-style:normal;font-size:19px}.wn-b b{font:700 17px var(--display)}
 .wn-b span{min-width:24px;height:24px;border-radius:99px;padding:0 7px;background:var(--lime);color:var(--lime-ink);font:800 12.5px/24px var(--body);text-align:center}
 .wn-b .go{margin-left:auto;width:20px;height:20px;color:var(--mfg);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 .wn-b[aria-expanded=true] .go{transform:rotate(180deg)}
-html.touch #wnList{display:none}html.touch #wnList.open{display:grid;gap:8px;margin-top:-6px}
-html.touch .wn-it{padding:12px 14px}html.touch .wn-it h3{font:600 14.5px/1.45 var(--body);text-wrap:wrap}
+#wnList{display:none}#wnList.open{display:grid;gap:8px;margin-top:-6px}
+[data-view=home] .wn-it{padding:12px 14px}[data-view=home] .wn-it h3{font:600 14.5px/1.45 var(--body);text-wrap:wrap}
 html.touch .side{display:none}
 html.touch .topbar>.tt-t{padding-left:8px}html.touch.v-home .topbar>.logo{padding-left:8px}
 .tabs a{font-size:clamp(9.5px,2.85vw,12px)}.tabs .t-av{width:25px;height:25px}
@@ -375,3 +374,15 @@ html.touch .cam.rec .st-rail,html.touch .cam.rec .st-side,html.touch .cam.rec .s
 @media (min-width:700px){html.touch .st-pick{max-width:760px;width:100%;margin:6vh auto 0}html.touch .edit .st-edit{max-width:980px;width:100%;margin:0 auto}html.touch .edit .st-frame{height:auto;width:100%}}
 @media (max-height:480px){html.touch .cam .st-rec{left:auto;right:calc(84px + env(safe-area-inset-right,0px));top:0;bottom:0}html.touch .cam #stReplay{position:static}html.touch .cam .st-side{bottom:8px;right:auto;width:36vw;padding-left:env(safe-area-inset-left,0px)}html.touch .cam .st-rail{gap:8px;right:calc(8px + env(safe-area-inset-right,0px))}html.touch .edit .st-frame{height:62dvh;width:auto}}
 html.touch:has(.lt-studio.cam:not([hidden])) :is(.xm-snow,.xm-lights){display:none}
+
+/* home on a computer: all four games in view (a mouse cannot swipe), hover, a little more room */
+html:not(.touch) [data-view=home] .wrap{gap:20px}
+html:not(.touch) [data-view=home] .sharecard{margin:0}
+html:not(.touch) .th{gap:18px}
+html:not(.touch) .th-hi i{font-size:36px}html:not(.touch) .th-hi b{font-size:26px}html:not(.touch) .th-hi small{font-size:15px}
+html:not(.touch) .th-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0;padding:0;overflow:visible}
+html:not(.touch) .th-g button{width:auto;transition:transform .15s,border-color .15s}
+html:not(.touch) .th-g button:hover{transform:translateY(-3px);border-color:var(--lime)}
+html:not(.touch) .wn-b:hover{background:var(--raise)}
+html:not(.touch) .wn-b,html:not(.touch) .th-g button{cursor:pointer}
+@media (max-width:1240px){html:not(.touch) .th-g{grid-template-columns:repeat(2,minmax(0,1fr))}html:not(.touch) .th-g button{aspect-ratio:16/9}}

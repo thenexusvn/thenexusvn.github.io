@@ -1,43 +1,5 @@
 [
  {
-  "at": 1798041745631,
-  "vi": "Game mới Desky trong TheArena: 10 game nhỏ 2D chơi giết thời gian",
-  "en": "New in TheArena: Desky, 10 small 2D games to pass the time"
- },
- {
-  "at": 1798075984433,
-  "vi": "TheArena trên điện thoại: 2 game một hàng",
-  "en": "TheArena on phones: 2 games per row"
- },
- {
-  "at": 1798078315656,
-  "vi": "Solaria: hầm Lam Nguyệt vượt biển và đảo resort 6 sao The Séraphine",
-  "en": "Solaria: the undersea Lunara Tunnel and the 6-star Séraphine resort island",
-  "dvi": "Lái xe từ Novaterra xuống hầm 4 làn dưới đáy biển, chạy gần 1 km là tới đảo. Có 30 villa, khách sạn 18 tầng, 3 hồ bơi, công viên nước với 4 đường trượt và khu vui chơi.",
-  "den": "Drive from Novaterra through a 4-lane tunnel under the sea to the island: 30 villas, an 18-floor hotel, 3 pools, a water park with 4 slides and a fun park.",
-  "img": "/whatsnew/lam-nguyet.jpg"
- },
- {
-  "at": 1798080400894,
-  "vi": "Solaria: hết bị chói trắng khi vào nhà, vào hầm và chỗ có đèn sáng",
-  "en": "Solaria: houses, tunnels and lit places no longer glare white"
- },
- {
-  "at": 1798081804567,
-  "vi": "Rim Rush online: hết cảnh người chơi đứng im rồi nhảy sang chỗ khác, bóng không còn treo lơ lửng",
-  "en": "Rim Rush online: players no longer freeze and teleport, the ball no longer hangs in the air"
- },
- {
-  "at": 1798083172845,
-  "vi": "Desky: bảng xếp hạng top 10 người chơi thật và 110 skin mới",
-  "en": "Desky: top 10 leaderboards with real players and 110 new skins"
- },
- {
-  "at": 1798084038149,
-  "vi": "Desky: kiếm ngọc khi chơi, mua skin và map, 5 nhiệm vụ mỗi ngày",
-  "en": "Desky: earn gems by playing, buy skins and maps, 5 daily missions"
- },
- {
   "at": 1798098136801,
   "vi": "Rim Rush trên iPad: cần di chuyển và các nút chiêu to hơn, nằm cao hơn cho dễ bấm",
   "en": "Rim Rush on iPad: the move stick and buttons are bigger and sit higher, easier to reach"
@@ -96,5 +58,10 @@
   "at": 1798209309409,
   "vi": "Trang Tài khoản không còn bị tràn ra ngoài khung",
   "en": "The Account page no longer spills out of its box"
+ },
+ {
+  "at": 1798267752878,
+  "vi": "Trang chủ trên máy tính giờ giống iPad và điện thoại: lời chào, chơi game nhanh, What's New bấm để mở",
+  "en": "The computer home page now matches iPad and phone: greeting, quick games, and What's New opens with a click"
  }
 ]

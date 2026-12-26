@@ -1627,3 +1627,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Owner: in the CommsHub people list (Direct message, Create group chat, Add friend) only The Nexus admin account says ADMIN. The rest is unchanged: Online now, Friends, Guest, and nothing for a signed-in account.
 - `isAdm(uid)` (index.html, before `renderPeople`): own row uses `ND.admin`, everyone else is compared with `ND.support` (`config/support`). Used in `renderPeople` and `pplTouch` (`em.adm`). A name such as "Admin" never gives the label.
 - The You / Guest labels no longer stretch across the row (`.ppl-nm>…{justify-self:start}`).
+
+## Home page on computers now matches iPad and phone (26 Dec 2026, `?v=20261226home1`)
+- Owner: make the computer home page the same as on iPad and phone (greeting, quick games, What's New as a button that opens, share).
+- New `home.js` (loaded just before `touch.js`, on every device) holds what used to be the home part of touch.js: `hello()`, `SAY`, `GM`, `draw()`, `paint()`, `news()`. touch.js only calls `window.nexusHome.paint()`.
+- Home rules in `touch.css` no longer have `html.touch`. Computer-only sizes are at the end under `html:not(.touch)`: 4 games in a row, 2 per row at 1240 px or less. The hero, "Khu vực" cards and section titles stay in index.html (stats are moved out of the hero) but are hidden everywhere.
+- The computer sidebar is unchanged. After changing home.js: copy it to `dev/` and bump its `?v=` in both index files.
