@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261225143509">
+<meta name="nexus-build" content="20261226031327">
 <title>Nexus - Free 3D online games, music and chat with friends</title>
 <meta name="description" content="Nexus is a free website with 3D browser games: Solaria, Rim Rush, Last Zone and Desky. Listen to music, watch videos, ask an AI assistant and chat with friends.">
 <link rel="canonical" href="https://thenexusvn.github.io/">
@@ -1738,7 +1738,7 @@ window.NexusMod=(function(){
   return{guard,bad,banned,get state(){return get();}};
 })();
 </script>
-<script src="firebase-config.js?v=20261220ai"></script>
+<script src="firebase-config.js?v=20261226adm1"></script>
 <script src="loopyfx.js?v=20261223pub1"></script>
 <script src="xmas.js?v=20261225in1"></script>
 <script src="pwa.js?v=20261225in1"></script>
@@ -1878,8 +1878,9 @@ async function cloudInit(){if(!(await loadSDK()))return false;try{firebase.initi
   db.collection('docs').orderBy('createdAt','desc').limit(300).onSnapshot(s=>{state.docs=s.docs.map(d=>Object.assign({id:d.id},d.data()));emit('docs',state.docs);},e=>console.warn('docs',e));
   db.collection('matches').orderBy('createdAt','desc').limit(100).onSnapshot(s=>{state.matches=s.docs.map(d=>Object.assign({id:d.id},d.data()));emit('matches',state.matches);},e=>console.warn('matches',e));
   db.collection('banned').onSnapshot(s=>{state.bans=s.docs.map(d=>Object.assign({id:d.id},d.data()));emit('bans',state.bans);},()=>{});
-  let supNone=false;const supSet=()=>{if(supNone&&user&&!user.anon&&window.NexusData.isAdmin()){supNone=false;db.collection('config').doc('support').set({uid:user.uid,at:FV.serverTimestamp()}).catch(e=>console.warn('support',e));}};
-  db.collection('config').doc('support').onSnapshot(s=>{state.support=s.exists?s.data():null;supNone=!s.exists&&!(s.metadata&&s.metadata.fromCache);supSet();emit('support',state.support);},()=>{});on('user',supSet);
+  /* follows the admin account: when the admin email changes, the new admin's browser replaces the uid. One try per account and visit, so a refused write cannot loop */
+  let supOk=false,supTry='';const supSet=()=>{if(supOk&&user&&!user.anon&&supTry!==user.uid&&(state.support&&state.support.uid)!==user.uid&&window.NexusData.isAdmin()){supTry=user.uid;db.collection('config').doc('support').set({uid:user.uid,at:FV.serverTimestamp()}).catch(e=>console.warn('support',e));}};
+  db.collection('config').doc('support').onSnapshot(s=>{state.support=s.exists?s.data():null;supOk=!(s.metadata&&s.metadata.fromCache);supSet();emit('support',state.support);},()=>{});on('user',supSet);
   db.collection('config').doc('announce').onSnapshot(s=>{state.announce=s.exists?s.data():null;emit('announce',state.announce);},()=>{});
   db.collection('stats').doc('tracks').onSnapshot(s=>{state.plays=s.exists?s.data():{};emit('plays',state.plays);},()=>{});
   const count=()=>{if(RTP.live)return;db.collection('presence').where('t','>',new Date(Date.now()-150000)).get().then(s=>{if(RTP.live)return;state.onlineSet=new Set(s.docs.map(d=>d.id));state.online=s.size;emit('online',s.size);emit('onlineSet',state.onlineSet);}).catch(()=>{});};count();setInterval(count,60000);
@@ -1939,7 +1940,7 @@ return{
   async continueAsGuest(){LS.set('guest',true);if(mode==='cloud'&&auth&&!auth.currentUser){try{await auth.signInAnonymously();}catch(_){}}if(user)user=Object.assign({},user,{guest:!!(user.anon)});emit('user',user);},
   get isGuest(){return !!(user&&user.anon&&user.guest);},
   setLocalName(n){LS.set('name',n);user=Object.assign({},user,{name:n,anon:!n});emit('user',user);},
-  async setProfile(n,av){window.NexusMod.guard(n);const photo=av?'https://thenexusvn.github.io/#av='+av:'';if(mode==='cloud'&&auth&&auth.currentUser&&(!auth.currentUser.isAnonymous||LS.get('guest',false))){await auth.currentUser.updateProfile({displayName:n,photoURL:photo||null});user=Object.assign({},user,{name:n,photo});emit('user',user);return;}
+  async setProfile(n,av){window.NexusMod.guard(n);if(av===window.NEXUS_ADMIN_AV&&!this.admin)av='a0';const photo=av?'https://thenexusvn.github.io/#av='+av:'';if(mode==='cloud'&&auth&&auth.currentUser&&(!auth.currentUser.isAnonymous||LS.get('guest',false))){await auth.currentUser.updateProfile({displayName:n,photoURL:photo||null});user=Object.assign({},user,{name:n,photo});emit('user',user);return;}
     LS.set('name',n);LS.set('avatar',photo);const ca=mode==='cloud'&&auth&&auth.currentUser;user=Object.assign({},user,{name:n,anon:ca?ca.isAnonymous:!n,guest:ca?(ca.isAnonymous&&!!LS.get('guest',false)):false,photo});emit('user',user);},
   /* vault */
   async addDoc(meta,dataUrl,file){needUser();window.NexusMod.guard(meta&&meta.t,meta&&meta.sub,meta&&meta.desc);const d=Object.assign({},meta,{uid:user.uid,author:user.name,views:0,fileName:file.name,fileType:file.type,size:file.size});
@@ -1967,7 +1968,7 @@ return{
   /* admin tools: ban list and a site-wide announcement (Firestore rules let only admins write them) */
   async ban(uid,name,reason){if(!this.admin)throw err('perm','Chỉ quản trị viên');await db.collection('banned').doc(uid).set({name:String(name||'').slice(0,40),reason:String(reason||'').slice(0,100),at:FV.serverTimestamp()});},
   async unban(uid){if(!this.admin)throw err('perm','Chỉ quản trị viên');await db.collection('banned').doc(uid).delete();},
-  /* the account customers chat with as "Nexus Admin": config/support {uid}. Saved once by the admin's own browser; only the uid, never the email */
+  /* the account customers chat with as "Nexus Admin": config/support {uid}. Saved by the admin's own browser; only the uid, never the email */
   get support(){return state.support&&state.support.uid||null;},
   async setAnnounce(text){if(!this.admin)throw err('perm','Chỉ quản trị viên');text=String(text||'').trim().slice(0,300);if(!text){await db.collection('config').doc('announce').delete();return;}await db.collection('config').doc('announce').set({text,at:FV.serverTimestamp()});},
   /* invite codes (12 Dec 2026): refowner/{uid} {code}, refcodes/{CODE} {uid,at,by,byAt}, refuse/{uid} {code,at,city,hoops}. One code per account, a code works for one person, an account enters one code. */
@@ -3260,7 +3261,7 @@ let acctAv=null;
 function renderAcct(){const box=$('#siAcct');if(!box)return;const u=me();if(!u||(u.anon&&!u.guest)){box.innerHTML='';return;}const cur=/av=(a\d+)/.exec(u.photo||'');if(acctAv==null)acctAv=cur?cur[1]:'a0';
   const A=window.NEXUS_AVATARS||[];box.innerHTML=`<div class="acct">${u.guest?'<p class="guest-note"><span class="guest-badge">Khách</span> Bạn đang dùng Nexus với tư cách <b>khách (guest)</b>. Đăng nhập để giữ hồ sơ, đăng nhạc, đăng video và lưu game trên mọi máy.</p>':''}<div class="acct-me">${window.nexusAvatarHTML?window.nexusAvatarHTML(acctAv,'pc-av'):''}</div>
     <div class="field" style="text-align:left"><label for="acName">Tên hiển thị</label><input class="input" id="acName" maxlength="40" value="${esc(u.name||'')}"></div>
-    <div class="acct-grid">${A.map((a,i)=>`<button type="button" data-acav="a${i}" aria-pressed="${'a'+i===acctAv}" aria-label="${a[0]}" style="background:linear-gradient(135deg,${a[1]},${a[2]})">${a[0]}</button>`).join('')}</div>
+    <div class="acct-grid">${ND.admin?`<button type="button" data-acav="${window.NEXUS_ADMIN_AV}" aria-pressed="${acctAv===window.NEXUS_ADMIN_AV}" aria-label="Nexus" title="Nexus" style="${window.NEXUS_ADMIN_BG}"></button>`:''}${A.map((a,i)=>`<button type="button" data-acav="a${i}" aria-pressed="${'a'+i===acctAv}" aria-label="${a[0]}" style="background:linear-gradient(135deg,${a[1]},${a[2]})">${a[0]}</button>`).join('')}</div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-lime btn-sm" type="button" id="acSave">Lưu hồ sơ</button><button class="btn btn-ghost btn-sm" type="button" id="acCard">Xem trang cá nhân</button></div>
     <p class="muted small">Tên và ảnh này dùng chung cho cả Nexus: CommsHub, Loopy và bảng xếp hạng.</p></div>`;}
 $('#siSignedIn').addEventListener('click',async e=>{const b=e.target.closest('[data-acav]');if(b){acctAv=b.dataset.acav;const n=$('#acName').value;renderAcct();$('#acName').value=n;return;}
@@ -3370,7 +3371,7 @@ const dur=s=>{s=Math.round(s||0);const m=Math.floor(s/60),h=Math.floor(m/60);ret
 const initials=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(-2).join('').toUpperCase()||'?';
 const avColor=uid=>{let h=0;for(const c of String(uid))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 70% 72%)`;};
 const PROF={};const pname=(uid,fb)=>(PROF[uid]&&PROF[uid].name)||fb||'Ẩn danh';const pav=uid=>{const m=/av=(a\d+)/.exec((PROF[uid]&&PROF[uid].photo)||'');return m?m[1]:null;};
-const av=(uid,name)=>{const a=pav(uid);if(a&&window.NEXUS_AVATARS){const A=window.NEXUS_AVATARS,x=A[(parseInt(a.slice(1),10)||0)%A.length];return `<span class="lt-av lt-emo" style="background:linear-gradient(135deg,${x[1]},${x[2]})">${x[0]}</span>`;}return `<span class="lt-av" style="background:${avColor(uid)}">${esc(initials(pname(uid,name)))}</span>`;};
+const av=(uid,name)=>{const a=pav(uid);if(a&&a===window.NEXUS_ADMIN_AV)return window.nexusAvatarHTML(a,'lt-av lt-emo');if(a&&window.NEXUS_AVATARS){const A=window.NEXUS_AVATARS,x=A[(parseInt(a.slice(1),10)||0)%A.length];return `<span class="lt-av lt-emo" style="background:linear-gradient(135deg,${x[1]},${x[2]})">${x[0]}</span>`;}return `<span class="lt-av" style="background:${avColor(uid)}">${esc(initials(pname(uid,name)))}</span>`;};
 const FILTERS=[{id:'none',n:'Gốc',css:'none'},{id:'vivid',n:'Rực rỡ',css:'saturate(1.6) contrast(1.08)'},{id:'warm',n:'Nắng ấm',css:'sepia(.28) saturate(1.45) brightness(1.05)'},{id:'cool',n:'Biển xanh',css:'saturate(1.2) hue-rotate(-18deg) brightness(1.04) contrast(1.05)'},
   {id:'film',n:'Phim cũ',css:'sepia(.55) contrast(1.15) brightness(.95) saturate(.9)'},{id:'bw',n:'Đen trắng',css:'grayscale(1) contrast(1.25)'},{id:'neon',n:'Neon',css:'saturate(2.2) hue-rotate(250deg) contrast(1.15)'},{id:'dream',n:'Mơ màng',css:'brightness(1.12) contrast(.9) saturate(1.25) blur(.5px)'},{id:'night',n:'Đêm phố',css:'brightness(.85) contrast(1.3) saturate(1.3) hue-rotate(200deg)'}];
 const FXS=[{id:'',n:'Không'},{id:'vig',n:'Viền tối'},{id:'scan',n:'Sọc VHS'},{id:'glow',n:'Ánh sáng'},{id:'grain',n:'Hạt phim'}];
@@ -4071,7 +4072,7 @@ vi:`<h2>Điều khoản sử dụng</h2>
 <h3>14. Thay đổi điều khoản và luật áp dụng</h3>
 <p>Chúng tôi có thể cập nhật các điều khoản này. Ngày cập nhật được ghi ở đầu trang; với thay đổi quan trọng, Nexus sẽ thông báo trên trang web. Tiếp tục sử dụng sau khi cập nhật nghĩa là bạn chấp nhận bản mới. Điều khoản này được điều chỉnh theo pháp luật Việt Nam.</p>
 <h3>15. Liên hệ</h3>
-<p>Mọi câu hỏi, khiếu nại, yêu cầu về dữ liệu hoặc bản quyền: gửi qua nút “Góp ý” trên Nexus hoặc email <b>nguyenphucvy08@gmail.com</b>.</p>
+<p>Mọi câu hỏi, khiếu nại, yêu cầu về dữ liệu hoặc bản quyền: gửi qua nút “Góp ý” trên Nexus hoặc email <b>thenexusvnofficial@gmail.com</b>.</p>
 <h2>Chính sách quyền riêng tư</h2>
 <p>Chính sách này giải thích Nexus thu thập dữ liệu nào, dùng để làm gì và quyền của bạn, phù hợp với Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</p>
 <h3>A. Dữ liệu chúng tôi thu thập</h3>
@@ -4123,7 +4124,7 @@ en:`<h2>Terms of Use</h2>
 <h3>14. Changes and governing law</h3>
 <p>We may update these terms. The update date is shown at the top; for important changes, Nexus will post a notice on the website. Continuing to use Nexus after an update means you accept the new version. These terms are governed by the law of Vietnam.</p>
 <h3>15. Contact</h3>
-<p>For questions, complaints, data or copyright requests: use the “Feedback” button on Nexus or email <b>nguyenphucvy08@gmail.com</b>.</p>
+<p>For questions, complaints, data or copyright requests: use the “Feedback” button on Nexus or email <b>thenexusvnofficial@gmail.com</b>.</p>
 <h2>Privacy Policy</h2>
 <p>This policy explains what data Nexus collects, what it is used for and your rights, in line with Vietnam's Decree 13/2023/ND-CP on personal data protection.</p>
 <h3>A. Data we collect</h3>
@@ -4145,7 +4146,9 @@ en:`<h2>Terms of Use</h2>
 function nexusFillTerms(){const el=document.getElementById('termsDoc');if(el&&window.NEXUS_TERMS)el.innerHTML=(window.NexusI18n&&window.NexusI18n.lang==='en')?NEXUS_TERMS.en:NEXUS_TERMS.vi;}nexusFillTerms();window.addEventListener('nexus-lang',nexusFillTerms);
 /* ---------- first-visit welcome: splash, get started, terms, sign in, profile, send-off ---------- */
 window.NEXUS_AVATARS=[['🦊','#ff9f43','#ee5a24'],['🐼','#dfe6e9','#636e72'],['🐯','#fdcb6e','#e17055'],['🐸','#55efc4','#00b894'],['🐙','#fd79a8','#e84393'],['🦄','#a29bfe','#fd79a8'],['🐲','#00cec9','#0984e3'],['🐧','#74b9ff','#2d3436'],['🦁','#ffeaa7','#e1b12c'],['🐨','#b2bec3','#636e72'],['🐵','#e0a96d','#8e5b3a'],['🐺','#a4b0be','#2f3542'],['🦉','#d1a36b','#6d4c2b'],['🐬','#81ecec','#0984e3'],['👾','#a29bfe','#6c5ce7'],['🤖','#dfe6e9','#00b894'],['😎','#ffd166','#f77f00'],['🔥','#ff7675','#d63031']];
-window.nexusAvatarHTML=function(id,cls){const A=window.NEXUS_AVATARS,i=Math.max(0,parseInt(String(id||'').replace(/\D/g,''),10)||0)%A.length,a=A[i];return '<span class="'+(cls||'ua-av')+'" style="background:linear-gradient(135deg,'+a[1]+','+a[2]+')">'+a[0]+'</span>';};
+/* the Nexus logo avatar: only the admin can pick it (setProfile, and /profiles in firestore.rules) */
+window.NEXUS_ADMIN_AV='a91';window.NEXUS_ADMIN_BG='background:#6d3be8 url(/icons/nexus-av-192.png?v=1) center/cover';
+window.nexusAvatarHTML=function(id,cls){if(id===window.NEXUS_ADMIN_AV)return '<span class="'+(cls||'ua-av')+'" role="img" aria-label="Nexus" style="'+window.NEXUS_ADMIN_BG+'"></span>';const A=window.NEXUS_AVATARS,i=Math.max(0,parseInt(String(id||'').replace(/\D/g,''),10)||0)%A.length,a=A[i];return '<span class="'+(cls||'ua-av')+'" style="background:linear-gradient(135deg,'+a[1]+','+a[2]+')">'+a[0]+'</span>';};
 (function(){
 const KEY='nexus-onb-v1',ND=window.NexusData,I=window.NexusI18n,T=window.NEXUS_TERMS;
 const invited=/[?&](ref|invite)=/.test(location.search);

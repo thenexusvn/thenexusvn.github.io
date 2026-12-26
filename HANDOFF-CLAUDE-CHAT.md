@@ -104,7 +104,7 @@ A school super-app, rebuilt from v0-thenexus.vercel.app. Single-page vanilla JS 
     - They respawn after 90–120 s once the player is 80 m away.
   - **Night headlights:** the 18 nearest cars (8 on mobile) cast additive beam quads on the road (`BEAM`, `beamUpdate`).
 
-- **Admin powers (Nov 2026):** the admin account is `NEXUS_ADMIN_EMAILS` in firebase-config.js plus `isAdmin()` in firestore.rules (both list nguyenphucvy08@gmail.com). `ND.admin` is true only in cloud mode.
+- **Admin powers (Nov 2026):** the admin account is `NEXUS_ADMIN_EMAILS` in firebase-config.js plus `isAdmin()` in firestore.rules (keep both in step). `ND.admin` is true only in cloud mode.
   - **Look:** `body.is-admin` turns lime into gold, adds a ♛ ADMIN badge in the user box and hides the Pro upsell.
   - **CommsHub:** admin messages carry `admin:true` (rules allow it only for admins) and show a crown and badge to everyone. Admins see Xoá on every message and Chặn/Bỏ chặn on other people's messages.
   - **Bans:** stored in `banned/{uid}`. Rules function `poster()` = member and not banned, so banned users can't create messages, papers, matches, songs, videos or comments. A banned user's chat input is disabled.
@@ -1616,3 +1616,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Account page spilled out of its card (25 Dec 2026)
 - Owner's iPad: name box, avatars and Sign out ran past the right edge. Cause: the nine avatar buttons in `.acct-grid` could not shrink below emoji + padding (394 px in a 354 px column), which widened the whole card's grid. Computers had it too; phones (6 per row) mostly did not.
 - Fix in index.html CSS: `minmax(0,1fr)` columns on `.signin`, `.si-box`, `.acct`, `.acct-grid`, and no padding on the avatar buttons. `.signin .logo` is `justify-self:center`, so the Christmas hat sits on the logo again.
+
+## New admin account, Nexus logo avatar (26 Dec 2026)
+- The admin moved to the new Nexus email in `NEXUS_ADMIN_EMAILS` (firebase-config.js, `?v=20261226adm1`) and `isAdmin()` (firestore.rules). The old account is an ordinary customer. OWNER MUST PUBLISH the rules (`bao-mat/6-…` in the project files); until then the server still treats the old account as admin and refuses the new one. The contact address in the Terms (vi and en) changed too.
+- `config/support` now follows the admin: `supSet` (index.html) replaces the uid when the signed-in admin is a different account, one try per account and visit.
+- Avatar `a91` (`NEXUS_ADMIN_AV`, `NEXUS_ADMIN_BG`, `icons/nexus-av-192.png`): the Nexus logo, first in the avatar picker for the admin only. `setProfile` and the `/profiles` rule refuse it for everyone else.
+- Checked with the fake Firebase (both accounts) and the rules emulator.
