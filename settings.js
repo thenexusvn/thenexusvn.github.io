@@ -80,7 +80,7 @@ look();if(mq.addEventListener)mq.addEventListener('change',look);
 /* ---- time used: counts only while Nexus is on screen and someone is there ---- */
 const TICK=5000,IDLE=3e5,KEEP=35;
 const GAMES=[['city','city'],['sz','hoops'],['lz','lastzone'],['nlw','moba'],['dk','desky']];
-const AREA={city:['🌇','Solaria'],hoops:['🏀','Rim Rush'],lastzone:['🪂','Last Zone'],moba:['⚔️','Nexus Legends'],desky:['🕹️','Desky'],vault:['✨','Altas'],loopy:['🎬','Loopy'],sonicdeck:['🎧','SonicDeck'],commshub:['💬','CommsHub'],home:['🏠',()=>L('Trang chủ và mục khác','Home and other pages')]};
+const AREA={city:['🌇','Solaria'],hoops:['🏀','Rim Rush'],lastzone:['🪂','Last Zone'],moba:['⚔️','Nexus Legends'],desky:['🕹️','Desky'],vault:['✨','Altas'],loopy:['🎬','Loopy'],sonicdeck:['🎧','SonicDeck'],commshub:['💬','CommsHub'],ourbi:['🐣','Ourbi'],home:['🏠',()=>L('Trang chủ và mục khác','Home and other pages')]};
 const vis=id=>{const e=document.getElementById(id);return !!e&&!e.hidden;};
 function area(){for(const[id,k]of GAMES)if(vis(id))return k;if($('.call:not([hidden])'))return'commshub';const v=$('.view:not([hidden])'),k=v&&v.dataset.view;return AREA[k]?k:'home';}
 const watching=()=>!!$('#playBtn use[href="#i-pause"]')||!!$('.call:not([hidden])')||[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended&&v.readyState>2);

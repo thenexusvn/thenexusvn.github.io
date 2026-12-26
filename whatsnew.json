@@ -1,10 +1,5 @@
 [
  {
-  "at": 1798122960438,
-  "vi": "Có trang Đơn hàng: xem đơn của bạn và nhắn thẳng cho Nexus Admin",
-  "en": "New Orders page: see your orders and message the Nexus Admin"
- },
- {
   "at": 1798165408679,
   "vi": "Rim Rush: mỗi cầu thủ có một chiêu F riêng, Kobe fadeaway cả trận bằng K, cầu thủ Bí Mật canh vạch xanh để ném bóng lửa 10 điểm",
   "en": "Rim Rush: every player has their own F skill, Kobe can fadeaway all match with K, and the Secret player times a green line for the 10-point fireball"
@@ -43,5 +38,10 @@
   "at": 1798294181362,
   "vi": "SonicDeck: tắt màn hình vẫn nghe tiếp nhạc Nexus Originals và Cộng đồng",
   "en": "SonicDeck: Nexus Originals and Community songs keep playing with the screen off"
+ },
+ {
+  "at": 1798300067955,
+  "vi": "Mới: Ourbi! Rủ bạn bè nuôi chung một bé pet, từ quả trứng tới 100 tuổi.",
+  "en": "New: Ourbi! Raise one pet with your friends, from an egg to age 100."
  }
 ]
