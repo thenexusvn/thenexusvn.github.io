@@ -1,20 +1,5 @@
 [
  {
-  "at": 1798180028322,
-  "vi": "Có mục Cài đặt mới: đổi nền trắng hoặc đen, xem thời gian dùng Nexus, chỉnh cỡ chữ",
-  "en": "New Settings page: light or dark background, time used on Nexus, text size"
- },
- {
-  "at": 1798183405380,
-  "vi": "Trang giới thiệu Nexus cho người mới, có nút Tiếng Việt và English ở cả trang giới thiệu từng game",
-  "en": "New introduction page for first-time visitors, with an English and Tiếng Việt button there and on every game page"
- },
- {
-  "at": 1798197402370,
-  "vi": "Rim Rush: thanh canh bóng lửa của cầu thủ Bí Mật nhỏ lại, màu đỏ, chạy nhanh hơn và khó hơn",
-  "en": "Rim Rush: the Secret player's fireball meter is smaller, red, faster and harder"
- },
- {
   "at": 1798209309409,
   "vi": "Trang Tài khoản không còn bị tràn ra ngoài khung",
   "en": "The Account page no longer spills out of its box"
@@ -68,5 +53,12 @@
   "at": 1798352097560,
   "vi": "Hẹn bóng rổ an toàn hơn: không cần số điện thoại, chủ trận tự chọn ai được vào",
   "en": "Safer basketball matches: no phone number needed, and the host picks who joins"
+ },
+ {
+  "at": 1798379753364,
+  "vi": "Rim Rush, Last Zone và Solaria có bài hướng dẫn cho lần đầu vào game",
+  "en": "Rim Rush, Last Zone and Solaria now have a first-time tutorial",
+  "dvi": "Lần đầu mở mỗi game, bạn sẽ tập từng nút, làm xong mới vào chơi. Điện thoại, iPad và máy tính có hướng dẫn riêng. Ai cũng làm một lần, kể cả người đã chơi rồi.",
+  "den": "The first time you open each game, you practise every control, then you can play. Phones, iPads and computers each have their own version. Everyone does it once, including people who have already played."
  }
 ]

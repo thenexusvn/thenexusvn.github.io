@@ -1714,3 +1714,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `firestore.rules` changed (`/matches/{id}` and its `priv`, `req`): OWNER MUST PUBLISH. Until then posting and asking to join answer "Mục trận đấu đang được cập nhật". The new rules also refuse matches that carry a phone or a public address.
 - Privacy text (vi + en) says who sees the name and address.
 - Checked with the Firestore/Auth emulators: rules, and three pretend users through post, ask, accept, decline, leave, message, cancel.
+
+## First-time tutorial in Rim Rush, Last Zone and Solaria (27 Dec 2026, `?v=20261227tut1`)
+- Owner's request: the first time anyone opens each game, a tutorial runs that cannot be skipped; every control is practised; everybody does it once, old players too; never again afterwards. The old Solaria Tutorial button and its skip are gone.
+- `tutorial.js` = shared guide `window.NexusTut` `{V,make,done,ready}`: card, ring and finger on the button to press, keycaps on computers. Step fields: `t,d,m,k,tg,ok,tick,put,info,hold,sw,cp`. Progress is kept per player in `nexus-tut-step:<sz|lz|city>:<uid>`, so leaving midway resumes.
+- Done = `tutv` in each game's save (`slamzone-save`, `lastzone-save`, `nexus-city2-save`), synced with the account. Raise `V` to make everybody do it again.
+- hoops.js: `tutSteps`, `tutSkills`, `startTut`, `tutHit`. lastzone.js: `TUT`, `tutSteps`, `startTut`, `tutStep`. city.js: `tut`, `tutSteps`, `tutStart`, `tutFrame`, `tutIs` (blocks other actions), `tutSave`/`tutBK` (lent guns and parachute are never saved).
+- index.html city launcher: `begin(mode)` runs the tutorial in the free city first, then `tutDone()` opens the mode that was picked.
+- New control in a game = add a step for it. Also new: Last Zone map has a Close button and gun boxes can be tapped on touch; Solaria's map buttons are now at the top of the side list.
