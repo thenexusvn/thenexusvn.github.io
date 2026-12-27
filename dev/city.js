@@ -1724,7 +1724,7 @@ const VCM=new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),VCMI=new
   SMI.mail=inst(mb,VCM,props.mail,(p,d)=>{d.position.set(p[0],.25,p[1]);d.rotation.y=p[2]===0?Math.PI:p[2]===1?0:p[2]===2?-Math.PI/2:Math.PI/2;},true);
   for(const k in SMI)if(SMI[k]){SMI[k].frustumCulled=false;SMI[k].instanceMatrix.setUsage(T.DynamicDrawUsage);}}
 // rooftop billboards with original ads, one atlas texture
-{const ADS=[['NEXUS COLA','Mát lạnh cả ngày','#e63946','#ffffff'],['SONICDECK','Nhạc mới mỗi tuần','#1a1036','#c9b6ff'],['BÁNH MÌ CÔ BA','Nóng giòn 24/7','#ffb703','#3a2000'],['TRÀ SỮA MÂY','Mua 1 tặng 1','#ffd6e8','#7a1f4a'],['ALTAS AI','Hỏi gì cũng trả lời','#1d1030','#ff9fdc'],['XE ĐIỆN VOLTA','Lái thử hôm nay','#0b5394','#ffffff'],['COURTDRAFT','Rủ trận 5v5 chiều nay','#f4a261','#1d1d1d'],['PHỞ ĐÊM','Mở tới 3 giờ sáng','#14213d','#ffd166']];
+{const ADS=[['NEXUS COLA','Mát lạnh cả ngày','#e63946','#ffffff'],['OURBI','Nuôi pet cùng bạn bè','#1a1036','#ffb3d6'],['BÁNH MÌ CÔ BA','Nóng giòn 24/7','#ffb703','#3a2000'],['TRÀ SỮA MÂY','Mua 1 tặng 1','#ffd6e8','#7a1f4a'],['ALTAS AI','Hỏi gì cũng trả lời','#1d1030','#ff9fdc'],['XE ĐIỆN VOLTA','Lái thử hôm nay','#0b5394','#ffffff'],['COURTDRAFT','Rủ trận 5v5 chiều nay','#f4a261','#1d1d1d'],['PHỞ ĐÊM','Mở tới 3 giờ sáng','#14213d','#ffd166']];
   const atlas=makeTex(1024,1024,(g)=>{ADS.forEach((a,i)=>{const x=(i%2)*512,y=Math.floor(i/2)*256;const gr=g.createLinearGradient(x,y,x+512,y+256);gr.addColorStop(0,a[2]);gr.addColorStop(1,a[2]+'cc');g.fillStyle=gr;g.fillRect(x,y,512,256);
     g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=8;g.strokeRect(x+10,y+10,492,236);g.fillStyle=a[3];g.textAlign='center';g.textBaseline='middle';g.font='800 64px "Space Grotesk",Inter,sans-serif';g.fillText(a[0],x+256,y+108,470);g.font='600 32px Inter,sans-serif';g.globalAlpha=.85;g.fillText(a[1],x+256,y+176,470);g.globalAlpha=1;});},{repeat:false});
   const FB2=new GB(),MB=new GB();
@@ -6370,13 +6370,13 @@ function poiList(){if(nvHere())return nvPOI();const L=[{n:'Nhà an toàn',x:SP.h
   if(!mis)for(const k in GIVERS)if(giverPos[k])L.push({n:GIVERS[k].name,x:giverPos[k].x,z:giverPos[k].z,i:GIVERS[k].css});
   L.push({n:LL('Đua drag','Drag strip'),x:DRAG.cx,z:DRAG.cz,i:'#ff3b3b'});
   if(WILD.places)for(const p of WILD.places)L.push({n:LL(p.n,p.en)+(save.disc[p.id]?' ✓':''),x:p.x,z:p.z,i:save.disc[p.id]?'#7ef9a0':'#b9c2cc'});return L.map(p=>Object.assign(p,{n:TT(p.n)}));}
-/* ---------- car radio: plays the Nexus Originals from SonicDeck (original, generated music only) ---------- */
+/* ---------- car radio: plays the Nexus Originals (original, generated music only) ---------- */
 const radio={on:false,idx:typeof save.radio==='number'?save.radio:0};
 function radioNames(){return(window.NexusTracks||[]).map(t=>t.t);}
 function radioPlay(){const S=window.NexusSynth,names=radioNames();if(!S||!names.length)return false;if(radio.idx<0||radio.idx>=names.length)radio.idx=0;if(S.playing&&!radio.on)return false;S.play(radio.idx,0);radio.on=true;return true;}
 function radioStop(){if(radio.on&&window.NexusSynth)window.NexusSynth.stop();radio.on=false;}
 function radioNext(){if(!P.car){showPrompt('Lên xe để nghe radio',1.2);return;}const names=radioNames();if(!names.length||!window.NexusSynth){showPrompt('Radio chưa sẵn sàng',1.2);return;}
-  if(!radio.on){if(window.NexusSynth.playing){showPrompt('Đang phát nhạc từ SonicDeck',1.4);return;}radioPlay();}else{radio.idx++;if(radio.idx>=names.length){radio.idx=-1;radioStop();save.radio=-1;showPrompt('Radio: tắt',1.4);return;}radioPlay();}
+  if(!radio.on){radioPlay();}else{radio.idx++;if(radio.idx>=names.length){radio.idx=-1;radioStop();save.radio=-1;showPrompt('Radio: tắt',1.4);return;}radioPlay();}
   save.radio=radio.idx;showPrompt('Radio: '+names[radio.idx]+L(' · R đổi bài',' · R next song'),1.8);}
 
 /* ---------- tutorial (optional) ---------- */

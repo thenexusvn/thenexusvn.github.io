@@ -80,14 +80,15 @@ look();if(mq.addEventListener)mq.addEventListener('change',look);
 /* ---- time used: counts only while Nexus is on screen and someone is there ---- */
 const TICK=5000,IDLE=3e5,KEEP=35;
 const GAMES=[['city','city'],['sz','hoops'],['lz','lastzone'],['nlw','moba'],['dk','desky']];
-const AREA={city:['🌇','Solaria'],hoops:['🏀','Rim Rush'],lastzone:['🪂','Last Zone'],moba:['⚔️','Nexus Legends'],desky:['🕹️','Desky'],vault:['✨','Altas'],loopy:['🎬','Loopy'],sonicdeck:['🎧','SonicDeck'],commshub:['💬','CommsHub'],ourbi:['🐣','Ourbi'],home:['🏠',()=>L('Trang chủ và mục khác','Home and other pages')]};
+const AREA={city:['🌇','Solaria'],hoops:['🏀','Rim Rush'],lastzone:['🪂','Last Zone'],moba:['⚔️','Nexus Legends'],desky:['🕹️','Desky'],vault:['✨','Altas'],loopy:['🎬','Loopy'],commshub:['💬','CommsHub'],ourbi:['🐣','Ourbi'],home:['🏠',()=>L('Trang chủ và mục khác','Home and other pages')]};
 const vis=id=>{const e=document.getElementById(id);return !!e&&!e.hidden;};
 function area(){for(const[id,k]of GAMES)if(vis(id))return k;if($('.call:not([hidden])'))return'commshub';const v=$('.view:not([hidden])'),k=v&&v.dataset.view;return AREA[k]?k:'home';}
-const watching=()=>!!$('#playBtn use[href="#i-pause"]')||!!$('.call:not([hidden])')||[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended&&v.readyState>2);
+const watching=()=>!!$('.call:not([hidden])')||[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended&&v.readyState>2);
 const real=()=>{const u=ND&&ND.user;return u&&u.uid&&!u.anon&&!u.guest&&!u.local&&ND.mode==='cloud'?u:null;};
 const day=(o)=>{const d=new Date();d.setDate(d.getDate()-(o||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const KEY=u=>'nexus-time:'+(u?u.uid:'guest');
-const num=o=>{const r={};for(const k in(o&&typeof o==='object'?o:{}))if(AREA[k]&&+o[k]>0)r[k]=+o[k];return r;};
+/* minutes from an area that no longer exists stay in the total, under home */
+const num=o=>{const r={};for(const k in(o&&typeof o==='object'?o:{}))if(+o[k]>0){const a=AREA[k]?k:'home';r[a]=(r[a]||0)+ +o[k];}return r;};
 function clean(o){const r={since:+(o&&o.since)||0,tot:num(o&&o.tot),days:{}};for(const d in(o&&o.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(d))r.days[d]=num(o.days[d]);return r;}
 function load(k){try{return clean(JSON.parse(get(k,'null')));}catch(_){return clean(null);}}
 const plus=(a,b)=>{for(const k in b)a[k]=(a[k]||0)+b[k];return a;};
@@ -151,7 +152,7 @@ function time(keep){const r=$('#timeRoot');if(!r)return;drawn=Date.now();if(!kee
   <div class="tu-two"><div class="card"><span>${L('Hôm nay','Today')}</span><b>${dur(D[6].s)}</b></div><div class="card"><span>${L('7 ngày qua','Last 7 days')}</span><b>${dur(wk)}</b></div></div>
   <section class="set-c"><h2>${L('Từng ngày','Day by day')}</h2><div class="card tu-w">${D.map((x,i)=>`<div title="${dur(x.s)}"><small>${mini(x.s)}</small><i class="bar${x.s<30?' z':''}" style="height:${Math.max(2,Math.round(x.s/mx*100))}%"></i><small class="${i===6?'now':''}">${x.n}</small></div>`).join('')}</div></section>
   <section class="set-c"><h2>${L('Từng mục','By area')}</h2><div class="card">${rows.map(([k,s])=>{const a=AREA[k];return`<div class="tu-a"><div class="t"><b>${a[0]} ${typeof a[1]==='function'?a[1]():a[1]}</b><span>${dur(s)}</span></div><div class="p"><i style="width:${Math.round(s/top*100)}%"></i></div></div>`;}).join('')||`<div class="tu-a">${L('Vừa bắt đầu tính, quay lại sau vài phút nhé.','Counting has just started. Come back in a few minutes.')}</div>`}</div></section>
-  <p class="muted small">${L('Chỉ tính khi Nexus đang mở trên màn hình. Để yên 5 phút thì ngừng tính, trừ khi đang nghe nhạc hoặc xem video. Chỉ mình bạn thấy mục này.','Counted only while Nexus is on your screen. It stops after 5 minutes without activity, unless music or a video is playing. Only you can see this page.')}</p></div>`;}
+  <p class="muted small">${L('Chỉ tính khi Nexus đang mở trên màn hình. Để yên 5 phút thì ngừng tính, trừ khi đang xem video hoặc gọi điện. Chỉ mình bạn thấy mục này.','Counted only while Nexus is on your screen. It stops after 5 minutes without activity, unless a video is playing or you are on a call. Only you can see this page.')}</p></div>`;}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-set]');if(!b)return;const k=b.dataset.set,v=b.dataset.v;
   if(k==='fb'){const f=$('#fbOpen');if(f)f.click();return;}
   if(k==='update'){const s=$('#setUpd');s.textContent=L('Đang kiểm tra...','Checking...');let ok=true;try{const j=await(await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();ok=!j.build||j.build===window.NexusUpdate.build;if(!ok)window.NexusUpdate.check();}catch(_){s.textContent=L('Không kiểm tra được, xem lại mạng nhé.','Could not check. Please check your connection.');return;}

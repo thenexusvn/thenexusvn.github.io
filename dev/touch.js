@@ -1,5 +1,5 @@
 /* Phone and iPad interface (23 Dec 2026). Runs only when index.html put class "touch" on <html>.
-   Bottom tabs, top bar per area, search, "+" sheet, Me page, small music player, chat list -> conversation. Styles: touch.css. */
+   Bottom tabs, top bar per area, search, "+" sheet, Me page, chat list -> conversation. Styles: touch.css. */
 (function(){
 const H=document.documentElement;if(!H.classList.contains('touch'))return;
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -30,7 +30,7 @@ const press=s=>{const b=$(s);if(b)b.click();};
 const play=k=>press(`[data-view="arena"] [data-${k}]`);
 
 /* ---- tab bar ---- */
-const TABS=[['home','home','Nexus','Nexus'],['loopy','reel','Loopy','Loopy'],['arena','game','TheArena','TheArena'],['sonicdeck','head','SonicDeck','SonicDeck'],['commshub','chat','CommsHub','CommsHub'],['me','','Tôi','Me']];
+const TABS=[['home','home','Nexus','Nexus'],['loopy','reel','Loopy','Loopy'],['arena','game','TheArena','TheArena'],['commshub','chat','CommsHub','CommsHub'],['me','','Tôi','Me']];
 const app=$('.app'),main=$('#main'),tabs=document.createElement('nav');tabs.className='tabs';
 tabs.innerHTML='<i class="ln"></i>'+TABS.map(t=>`<a href="#${t[0]}" data-nav="${t[0]}">${t[1]?ui(t[1]):'<span class="t-av"></span>'}<span></span></a>`).join('');app.appendChild(tabs);
 const pos={};let cur='';main.addEventListener('scroll',()=>{if(cur)pos[cur]=main.scrollTop;},{passive:true});
@@ -42,7 +42,7 @@ const top=$('.topbar'),mk=(c,h)=>{const d=document.createElement('div');d.classN
 const tl=mk('tt-l',`<button type="button" data-t="back">${pi('back')}</button>`),ttl=document.createElement('div');ttl.className='tt-t';
 const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><button type="button" data-t="add">${pi('plus')}</button><button type="button" data-t="find">${pi('find')}</button><a class="t-al" href="#vault" aria-label="Altas">${ALTAS}<b>Altas</b></a>`);
 top.prepend(tl);top.append(ttl,$('#ltTabs'),tr);
-const TT={arena:['TheArena','TheArena'],sonicdeck:['SonicDeck','SonicDeck'],commshub:['CommsHub','CommsHub'],ourbi:['Ourbi','Ourbi'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],orders:['Đơn hàng','Orders'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms'],settings:['Cài đặt','Settings'],time:['Thời gian sử dụng','Time used']};
+const TT={arena:['TheArena','TheArena'],commshub:['CommsHub','CommsHub'],ourbi:['Ourbi','Ourbi'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],orders:['Đơn hàng','Orders'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms'],settings:['Cài đặt','Settings'],time:['Thời gian sử dụng','Time used']};
 top.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
   if(k==='back'){if(cur0)history.back();else go(view()==='ourbi'?'#home':'#me');}
   else if(k==='find')search();else if(k==='mine')press('#ltTabs [data-lt="me"]');
@@ -68,33 +68,30 @@ function create(){sheet(L('Tạo mới','Create'),
   row('video',ui('cam'),L('Đăng video','Post a video'),L('Lên Loopy cho mọi người xem','On Loopy, for everyone'))
   +row('dm',ui('send'),L('Nhắn riêng','New message'),L('Chọn một người để nhắn','Pick someone to message'))
   +row('group',ui('chat'),L('Tạo nhóm chat','New group chat'))
-  +row('song',ui('head'),L('Đăng nhạc','Post a song'),L('Nhạc bạn tự làm, lên SonicDeck','Your own music, on SonicDeck'))
   +row('match',ui('trophy'),L('Đăng trận bóng rổ','Post a basketball match'),L('Rủ mọi người ra sân','Invite people to play')),act);}
 function act(k){
   if(k==='video')go('#loopy',()=>press('#ltPost'));
   else if(k==='dm'||k==='group'||k==='people')go('#commshub',()=>press(`#chans [data-hubnew="${k}"]`));
-  else if(k==='song')go('#sonicdeck',()=>{press('#deckTabs [data-tab="up"]');$('#upBox').open=true;$('#upBox').scrollIntoView({block:'start',behavior:'smooth'});});
   else if(k==='match')go('#commshub',()=>{press('#chans [data-ch="courtdraft"]');press('#cdTabs [data-cd="match"]');setTimeout(()=>$('#newMatch').scrollIntoView({block:'start'}),60);});
   else if(k==='mine')go('#loopy',()=>press('#ltTabs [data-lt="me"]'));
   else if(k==='fb')press('#fbOpen');
   else if(k[0]==='#')go(k);
   else if(k.startsWith('g-')){back();setTimeout(()=>play(k.slice(2)),layers.length?120:0);}}
 
-/* ---- search: areas, games, songs, people, Altas ---- */
+/* ---- search: areas, games, people, Altas ---- */
 const flat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
 const PLACES=()=>[['g-hoops','🏀','Rim Rush',L('Game bóng rổ','Basketball game')],['g-lastzone','🪂','Last Zone',L('Game sinh tồn','Survival game')],['g-city','🌇','Solaria',L('Game thế giới mở','Open world game')],['g-desky','🕹️','Desky',L('10 game nhỏ: rắn, bắn bi, đua xe','10 mini games: snake, marbles, racing')],
-  ['#vault',ALTAS,'Altas',L('Trợ lý AI','AI assistant')],['#loopy',ui('reel'),'Loopy',L('Video ngắn và dài','Short and long videos')],['#sonicdeck',ui('head'),'SonicDeck',L('Nghe nhạc','Music')],['#commshub',ui('chat'),'CommsHub',L('Nhắn tin, nhóm chat','Messages, group chats')],['#ourbi','🐣','Ourbi',L('Nuôi pet chung với bạn bè','Raise a pet with friends')],
+  ['#vault',ALTAS,'Altas',L('Trợ lý AI','AI assistant')],['#loopy',ui('reel'),'Loopy',L('Video ngắn và dài','Short and long videos')],['#commshub',ui('chat'),'CommsHub',L('Nhắn tin, nhóm chat','Messages, group chats')],['#ourbi','🐣','Ourbi',L('Nuôi pet chung với bạn bè','Raise a pet with friends')],
   ['people',pi('user'),L('Bạn bè và mọi người','Friends and people'),''],['match',ui('trophy'),L('Trận bóng rổ','Basketball matches'),'courtdraft'],['#pro',pi('bag'),L('Cửa hàng','Shop'),L('Gói và kim cương trong game','Game packs and diamonds')],['#sign-in',pi('user'),L('Tài khoản','Account'),L('Đăng nhập, đổi tên, ảnh','Sign in, name, picture')],['#settings',ui('gear'),L('Cài đặt','Settings'),L('Màu nền, cỡ chữ, ngôn ngữ','Background, text size, language')],['#time',ui('clock'),L('Thời gian sử dụng','Time used'),'']];
 function search(){const d=document.createElement('div');d.className='tq';d.innerHTML=`<div class="tq-h"><span class="tt"><button type="button" data-x aria-label="${L('Quay lại','Back')}">${pi('back')}</button></span><input class="input" type="search" enterkeyhint="search" placeholder="${L('Tìm trong Nexus','Search Nexus')}"></div><div class="tq-l"></div>`;
   const inp=$('input',d),list=$('.tq-l',d);
   const draw=()=>{const q=inp.value.trim(),f=flat(q),hit=PLACES().filter(p=>!f||flat(p[2]+' '+p[3]).includes(f));
-    list.innerHTML=hit.map(p=>row(...p)).join('')+(q?row('q-song',ui('head'),L('Tìm bài hát “','Find songs “')+q+'”')+row('q-ppl',pi('user'),L('Tìm người tên “','Find people named “')+q+'”')+row('q-ai',ALTAS,L('Hỏi Altas “','Ask Altas “')+q+'”'):'');};
+    list.innerHTML=hit.map(p=>row(...p)).join('')+(q?row('q-ppl',pi('user'),L('Tìm người tên “','Find people named “')+q+'”')+row('q-ai',ALTAS,L('Hỏi Altas “','Ask Altas “')+q+'”'):'');};
   inp.addEventListener('input',draw);draw();document.body.appendChild(d);open('find',()=>d.remove());inp.focus();
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('[data-k]',list);if(b)b.click();}});
   const put=(el,q)=>{el.value=q;el.dispatchEvent(new Event('input',{bubbles:true}));};
   d.addEventListener('click',e=>{if(e.target.closest('[data-x]')){back();return;}const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,q=inp.value.trim();
-    if(k==='q-song')go('#sonicdeck',()=>{press('#deckTabs [data-tab="vn"]');put($('#sdQ'),q);if(!$('#sdList .wrow')){press('#deckTabs [data-tab="world"]');put($('#sdQ'),q);}main.scrollTop=0;});
-    else if(k==='q-ppl')go('#commshub',()=>{press('#chans [data-hubnew="people"]');if(!$('#pplModal').hidden)put($('#pplQ'),q);});
+    if(k==='q-ppl')go('#commshub',()=>{press('#chans [data-hubnew="people"]');if(!$('#pplModal').hidden)put($('#pplQ'),q);});
     else if(k==='q-ai')go('#vault',()=>{const t=$('#vaiRoot textarea');if(t){put(t,q);t.focus();}});
     else act(k);});}
 
@@ -110,20 +107,6 @@ function me(){const u=ND&&ND.user,named=u&&(!u.anon||u.guest),tile=(k,e,t)=>`<bu
   <div class="card tm-l"><div class="tr"><span class="ic">${pi('globe')}</span><span class="x">${L('Ngôn ngữ','Language')}</span><span class="seg lime"><button type="button" data-lang="vi" aria-pressed="${!EN()}">VI</button><button type="button" data-lang="en" aria-pressed="${EN()}">EN</button></span></div>
   ${row('fb',ui('star'),L('Góp ý','Feedback'))}${row('#terms',ui('check'),L('Điều khoản','Terms'))}${ND&&ND.admin?'':row('#orders',ui('file'),L('Đơn hàng','Orders'))}${ND&&ND.admin?row('#admin',ui('spark'),L('Quản trị','Admin')):''}</div></div>`;}
 mw.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)act(b.dataset.k);});
-
-/* ---- music: small player + full-screen player ---- */
-const mini=document.createElement('div');mini.className='mini';mini.innerHTML=`<span class="c">${ui('head')}</span><button type="button" class="x"><b></b><small></small></button><button type="button" class="k" data-m="play"></button><button type="button" class="k" data-m="next">${ui('next')}</button>`;app.insertBefore(mini,tabs);
-const np=$('.deck>.player'),nx=document.createElement('button');nx.type='button';nx.className='np-x';nx.innerHTML=pi('down');np.prepend(nx);nx.addEventListener('click',back);
-let picked=0;const small=()=>innerWidth<1000;
-function full(){if(!small()||layers.some(l=>l.name==='np'))return;H.classList.add('np-open');open('np',()=>H.classList.remove('np-open'));}
-function song(){const t=$('#npTitle').textContent,has=$('#npSrc').textContent&&!!$('#sdList .now,#upList .now')||H.classList.contains('has-song');if(has)H.classList.add('has-song');
-  const b=$('.x b',mini),s=$('.x small',mini),a=$('#npArtist').textContent;if(b.textContent!==t)b.textContent=t;if(s.textContent!==a)s.textContent=a;
-  const h=$('#playBtn').innerHTML,k=$('[data-m=play]',mini);if(k.innerHTML!==h)k.innerHTML=h;k.setAttribute('aria-label',$('#playBtn').getAttribute('aria-label'));
-  if(Date.now()-picked<1200&&has){picked=0;full();}}
-$('.plist').addEventListener('click',e=>{if(e.target.closest('[data-del]'))return;if(e.target.closest('.wrow,#playAllBtn,#playUpBtn')){picked=Date.now();setTimeout(song,30);}},true);
-new MutationObserver(()=>setTimeout(song,0)).observe($('#npTitle'),{childList:true,characterData:true,subtree:true});
-new MutationObserver(()=>setTimeout(song,0)).observe($('#playBtn'),{childList:true});
-mini.addEventListener('click',e=>{const k=e.target.closest('[data-m]');if(k){press(k.dataset.m==='play'?'#playBtn':'#nextBtn');return;}if(view()==='sonicdeck')full();else go('#sonicdeck',full);});
 
 /* ---- chat: list first, tap opens the conversation ---- */
 const cb=document.createElement('button');cb.type='button';cb.className='ch-back';cb.innerHTML=pi('back');$('.chat-h>div').prepend(cb);cb.addEventListener('click',back);
@@ -154,7 +137,7 @@ if(vv)vv.addEventListener('resize',fit);
 /* ---- language and account changes ---- */
 function labels(){tabs.setAttribute('aria-label',L('Khu vực','Areas'));$$('a',tabs).forEach((a,i)=>{const s=[...a.children].filter(x=>x.tagName==='SPAN'&&!/t-av|nav-count/.test(x.className))[0];s.textContent=L(TABS[i][2],TABS[i][3]);});
   for(const[k,v,e]of[['back','Quay lại','Back'],['mine','Hồ sơ Loopy của tôi','My Loopy profile'],['add','Tạo mới','Create'],['find','Tìm kiếm','Search']])$(`[data-t=${k}]`).setAttribute('aria-label',L(v,e));
-  nx.setAttribute('aria-label',L('Thu nhỏ','Minimise'));cb.setAttribute('aria-label',L('Quay lại','Back'));cm.setAttribute('aria-label',L('Tuỳ chọn','Options'));$('[data-m=next]',mini).setAttribute('aria-label',L('Bài tiếp','Next song'));}
+  cb.setAttribute('aria-label',L('Quay lại','Back'));cm.setAttribute('aria-label',L('Tuỳ chọn','Options'));}
 function face(){const o=$('.t-av',tabs),d=document.createElement('div');d.innerHTML=avatar();o.replaceWith(d.firstChild);}
 function all(){labels();face();me();sync();}
 all();cur=view();
