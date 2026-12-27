@@ -133,7 +133,8 @@ async function send(text){text=String(text).trim().slice(0,500);if(!text)return;
 
 /* ---------- open and close a chat ---------- */
 const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});
-let eng=null;function engine(){return eng||(eng=(async()=>{if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.Ourbi3D)await load('ourbi3d.js?v='+V3);if(!window.OurbiGames)await load('ourbi-games.js?v='+V3);if(!window.OurbiMap)await load('ourbi-map.js?v='+V3);})().catch(e=>{eng=null;throw e;}));}
+let eng=null,cor=null;/* the 3D part alone is enough for a still picture */const core=()=>cor||(cor=(async()=>{if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.Ourbi3D)await load('ourbi3d.js?v='+V3);})().catch(e=>{cor=null;throw e;}));
+function engine(){return eng||(eng=(async()=>{await core();if(!window.OurbiGames)await load('ourbi-games.js?v='+V3);if(!window.OurbiMap)await load('ourbi-map.js?v='+V3);})().catch(e=>{eng=null;throw e;}));}
 async function openRoom(id){if(A.cur===id){A.show=true;frame();return;}closeRoom();const r=A.rooms.find(x=>x.id===id);if(!r)return;A.cur=id;A.room=r;A.S=dec(r.last);A.evs=[];A.evOk=false;A.mems=[];A.memOk=false;A.gen=null;A.msgs=[];A.msgOk=false;A.rm='play';A.panel='';A.mode='load';A.chat=A.S.pts<1&&innerWidth>700;A.lastAge=null;A.slot=0;mark(id);frame();
   if(window.nexusTouch&&window.nexusTouch.layer&&innerWidth<700&&document.documentElement.classList.contains('touch'))window.nexusTouch.layer('ourbi',()=>closeRoom());
   try{await engine();}catch(_){if(A.cur!==id)return;A.mode='';$('.ob-load').innerHTML=esc(L('Chưa tải được Ourbi. Kiểm tra mạng rồi mở lại nhé.','Could not load Ourbi. Check your connection and open it again.'));eng=null;return;}
@@ -362,5 +363,11 @@ function mount(el){root=el;root.dataset.noi18n='';root.innerHTML='<div class="ob
   ND.on('ourbi',setRooms);ND.on('hub',()=>{if(A.mk&&A.mk.step===1)ppl();if(A.cur){chatDraw();hud();}});ND.on('user',()=>{if(!okUser()&&A.cur)closeRoom();list();if(!A.cur)frame();});
   setRooms(HB().ourbi?HB().ourbi():[]);frame();vis();}
 function vis(){const off=!root||root.hidden||document.hidden;if(off){music(false);if(A.pet)A.pet.pose.dance=0;flushFun();if(root&&root.hidden)liveLeave();}if(A.stage){if(off)A.stage.stop();else if(A.cur)A.stage.start();}document.documentElement.classList.toggle('ob-open',!!A.cur&&!!root&&!root.hidden);}
-return{mount,get A(){return A;},_t:{enc,dec,fresh,live,award,pieces,wish,ageOf,need,eggP,total,age,ev,mut,setRoom,playGame,goWalk,WEAR,LV,liveJoin,liveStart,openRoom,fold,feed,conv,grown,ageS,goBye,playBye,need0,OFF,D0}};
+/* ---------- small pictures for the home page (home.js) ---------- */
+const card=r=>{const s=dec(r.last),a=ageS(s),o={age:a,col:furOf(s),wear:wearOf(s)};return{id:r.id,group:r.name||'',name:petName(r),egg:s.pts<1,key:[levelOf(a),o.col,Object.values(o.wear).join('-')].join('|'),o};};
+const pic=k=>LSG('pics',{})[k]||'';
+async function draw(c){if(pic(c.key))return pic(c.key);await core();const src=window.Ourbi3D.portrait(c.o,[.28])[0],im=new Image();im.src=src;await im.decode();const v=document.createElement('canvas');v.width=180;v.height=210;const x=v.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,180,210);const u=v.toDataURL('image/webp',.88),all=LSG('pics',{}),ks=Object.keys(all);if(ks.length>23)delete all[ks[0]];all[c.key]=u;LSS('pics',all);return u;}
+/* open one pet from another page */
+function visit(id){A.want=id;location.hash='#ourbi';setTimeout(()=>{if(root&&A.want===id&&A.rooms.some(r=>r.id===id)){A.want=null;openRoom(id);}},80);}
+return{mount,card,pic,draw,visit,get A(){return A;},_t:{enc,dec,fresh,live,award,pieces,wish,ageOf,need,eggP,total,age,ev,mut,setRoom,playGame,goWalk,WEAR,LV,liveJoin,liveStart,openRoom,fold,feed,conv,grown,ageS,goBye,playBye,need0,OFF,D0}};
 })();
