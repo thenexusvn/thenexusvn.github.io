@@ -1673,3 +1673,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `pets()` in home.js fills `.ob-hp` (styles in ourbi.css). No pet yet: one small egg "Nuôi một bé" (phones have no other Ourbi button on the home page). An unhatched pet shows as an egg.
 - `window.loadOurbi()` (index.html, Ourbi launcher) loads ourbi.js once for both pages. New in ourbi.js: `card(room)`, `pic(key)`, `draw(card)`, `visit(roomId)`.
 - The pictures come from `Ourbi3D.portrait` and are kept in localStorage `nexus-ourbi-pics` (24 at most, by look, colour and clothes), so three.js is only loaded on the home page when a pet's look is new.
+
+## Ourbi: the pet falls ill, and the hospital (27 Dec 2026, `?v=20261227ob6`)
+- Owner: a day on which only ONE person of the group looked after the pet makes it ill the next day (green face, it says so). Then: Go out, hospital, pay coins, and cure it by hand. Only from age 10, because Go out unlocks at 10.
+- `fold()` decides it when it banks finished days: `carers(evs,day).size===1`, age >= `SICK` (10), more than 1 member, days after `D0` only. A day with nobody at all does not make it ill. `fold()` now reads the finished days fresh from the server first.
+- State: a 13th field `sk` = the day it fell ill (0 = healthy), shared by the group. It loses no age and cannot die. `ill()`, `tooIll()` (blocks mini games, playing together, singing, dancing, strolls), `sickWatch()` opens the card once per illness on each device.
+- Way there: `goWalk('hosp')` = Candy Street with arrows to the hospital at x = `HX` (ourbi3d.js), `onDoor` starts `goClinic()`.
+- New file `ourbi-clinic.js` (`OurbiClinic.make`), copy it to `dev/` too: hold the thermometer, tap on the heartbeat, catch 9 germs, pour medicine to the green line. A miss only means trying again. `heal()` takes `FEE` = 80 coins at the end, or whatever is left if the group has less, so nobody is stuck.
+- The ill look is `makePet({sick:true})`: green fur, ice bag, thermometer, sweat, cough. The home page picture turns green too.
+- Checked with the emulators and pretend users only (computer and iPhone size).
