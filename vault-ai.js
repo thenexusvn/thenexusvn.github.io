@@ -597,6 +597,13 @@ const WX={0:['trời quang','clear sky'],1:['ít mây','mainly clear'],2:['có m
 const jget=(u,ms=6000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
 function nowLine(){const d=new Date();return d.toLocaleString(EN()?'en-GB':'vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});}
 /* ---------- built-in knowledge (IB + Nexus) ---------- */
+/* Questions about our own Nexus are answered only from this file, never from the web: many other products are also called Nexus */
+const NEXUS_RE=/\bnexus\b|the 7-?vault|courtdraft|thearena|ourbi|commshub|loopy|last zone|rim rush|solaria|desky|(app|web|website|trang( web)?) này|this (app|site|website)/i;
+const NOT_OURS=/google nexus|nexus ?(mods?|[4-9]\b|10\b|one\b|player|q\b)|lexus|sonatype|cisco/i;
+const NX_MORE=/(^|\s)(nó|it)(?=[\s?!.,]|$)|^((vậy|thế|còn|rồi|and|so)\s+)?(ai (tạo|làm|lập|sáng lập)|(được |dc |đc )?(tạo|ra mắt|ra đời|thành lập)|(từ )?(khi nào|năm nào|bao giờ|ngày nào|tháng mấy)|when|what year|who (made|created|owns))/i;
+function aboutNexus(text,prev){const t=String(text||'');if(NOT_OURS.test(t))return false;
+  return NEXUS_RE.test(t)||(!!prev&&t.length<60&&NX_MORE.test(t.trim())&&NEXUS_RE.test(prev)&&!NOT_OURS.test(prev));}
+const prevU=()=>{const u=((cur&&cur.data&&cur.data.msgs)||[]).filter(m=>m.r==='u');return u.length>1?u[u.length-2].t:'';};
 const KB=[
  [/ishcmc|international school (of )?ho chi minh|trường quốc tế (tp\.? ?)?(hcm|hồ chí minh)/i,'ISHCMC = International School Ho Chi Minh City (Trường Quốc tế Thành phố Hồ Chí Minh). Founded in 1993, it was the first international school in Ho Chi Minh City. Campus in Thảo Điền, Thủ Đức City (formerly District 2). Owned and run by Cognita (Cognita Asia). It is an IB World School teaching all three IB programmes: PYP (primary school, tiểu học), MYP (middle years, about grades 6–10, trung học cơ sở) and DP (diploma, grades 11–12, chương trình tú tài IB). Sister school: ISHCMC American Academy (also Cognita).'],
  [/\bib\b|baccalaureate|tú tài quốc tế/i,'IB = International Baccalaureate, a non-profit founded in 1968 in Geneva, Switzerland. Programmes: PYP (ages 3–12), MYP (ages 11–16), DP (ages 16–19) and CP (Career-related Programme). The IB learner profile has 10 attributes: inquirers, knowledgeable, thinkers, communicators, principled, open-minded, caring, risk-takers, balanced, reflective. ATL = Approaches to Learning skills (thinking, communication, social, self-management, research).'],
@@ -606,9 +613,9 @@ const KB=[
  [/\btok\b|theory of knowledge/i,'TOK = Theory of Knowledge, a DP core course about how we know what we know. Assessed by the TOK exhibition (internal) and a 1,600-word essay on a prescribed title (external).'],
  [/\bee\b|extended essay/i,'EE = Extended Essay, an independent research paper in the IB DP, up to 4,000 words, with a supervisor and reflection sessions (RPPF).'],
  [/\bcas\b/i,'CAS = Creativity, Activity, Service: a DP core requirement of experiences over about 18 months, including a CAS project, recorded with reflections.'],
- [/\bnexus\b|the 7-?vault|courtdraft|thearena|ourbi|commshub|loopy|nexus city|last zone|rim rush|solaria|desky|nexus legends/i,'Nexus is a free super-app from Vietnam, open to everyone (website thenexusvn.github.io, can be installed like an app). Areas: Altas (you, the AI assistant who answers questions, chats and draws), TheArena (online browser games to play with friends and other players, including Nexus City open world, Last Zone battle royale, Nexus Legends 5v5 and Desky, a set of 10 small 2D games such as snake, marble shooter and number merge), CommsHub (public channels, group chats and private messages; its #courtdraft channel is where people post basketball games and join teams), Loopy (shorts and long videos from the community), Ourbi (raise one virtual pet together with friends). There is no music area. One account for everything; only in-game items are paid (game shop, Nexus Infinity bundle).'],
+ [NEXUS_RE,'Nexus is a free super-app from Vietnam, open to everyone (website thenexusvn.github.io, can be installed like an app). Areas: Altas (you, the AI assistant who answers questions, chats and draws), TheArena (online browser games to play with friends and other players, including Nexus City open world, Last Zone battle royale, Nexus Legends 5v5 and Desky, a set of 10 small 2D games such as snake, marble shooter and number merge), CommsHub (public channels, group chats and private messages; its #courtdraft channel is where people post basketball games and join teams), Loopy (shorts and long videos from the community), Ourbi (raise one virtual pet together with friends). There is no music area. One account for everything; only in-game items are paid (game shop, Nexus Infinity bundle). Start date: the current Nexus website opened on 24 November 2026 (ngày 24/11/2026), not in 2023. Made by the Nexus team. IMPORTANT: this note is everything you know about Nexus. If the user asks something about Nexus that is not written here (numbers of users, people behind it, plans, other dates...), say plainly that you do not know and suggest asking in CommsHub; never guess and never invent a date, number or name. Other products are also called Nexus: do not mix them in. If an earlier reply in this chat says something different about Nexus, that reply was wrong: correct it.'],
 ];
-function kbNote(text){const out=[];for(const [re,t] of KB)if(re.test(text)&&!out.includes(t))out.push(t);return out.length?'Reliable built-in knowledge for this question (trust it over your memory):\n'+out.slice(0,4).join('\n'):'';}
+function kbNote(text,prev){const out=[];for(const [re,t] of KB)if((re===NEXUS_RE?aboutNexus(text,prev):re.test(text))&&!out.includes(t))out.push(t);return out.length?'Reliable built-in knowledge for this question (trust it over your memory):\n'+out.slice(0,4).join('\n'):'';}
 function termOf(text){const t=String(text).trim();
   let m=t.match(/^(?:cho (?:mình|mk|tui|tôi|em) hỏi |hỏi xíu |ê |ủa )?(.{2,40}?)\s+(?:là gì|là ai|là sao|là cái gì|nghĩa là gì|có nghĩa là gì|viết tắt (?:của|là) gì)\s*(?:vậy|thế|z|v|ạ|ah|hả|ha)?\s*[?!.]*$/i)||t.match(/^(?:what(?:'s| is| are| does)|who(?:'s| is))\s+(.{2,40}?)(?:\s+mean| stand for)?\s*\??$/i);
   if(!m)return '';const x=m[1].replace(/^(the|a|an)\s+/i,'').trim();
@@ -657,6 +664,7 @@ async function lookup(text,onStatus){lookup.search=false;
   if(store.get('lookup')===0||!navigator.onLine)return[];
   const term0=termOf(text);const pl=term0&&!WXQ.test(text)?{}:await plan(text);const out=[];
   if(pl.weather){onStatus&&onStatus(T('Altas đang xem thời tiết...','Altas is checking the weather...'));const w=await weather(pl.weather);if(w)out.push(w);}
+  if(aboutNexus(text,prevU()))return out;
   /* Altas Online already knows general facts (YouTube, countries, people...): only look up recent things, so answers come right away */
   /* Altas Online searches the whole web (many sites, not only Wikipedia) on the relay, for facts, places, people and news */
   if(webOn()&&(pl.wiki||termOf(text)||/mới nhất|gần đây|hiện nay|tin tức|quán|nhà hàng|ở đâu|địa chỉ|giá|bao nhiêu tiền|\b(latest|news|where|price|address|restaurant|cafe)\b/i.test(text))){lookup.search=true;onStatus&&onStatus(T('Altas đang tìm trên mạng...','Altas is searching the web...'));return out;}
@@ -725,7 +733,7 @@ async function ask(onText,voice,onStatus){synMark();
       if(srcs.length){{const wx=srcs.some(x=>/open-meteo/.test(x.url||''));notes.push('Facts looked up for this question. Use them only if they answer it'+(wx?' (you may say "theo dự báo thời tiết")':' (you may say "theo Wikipedia")')+'; otherwise ignore them and do not mention them:\n'+srcs.map(x=>'['+x.title+'] '+x.text.slice(0,700)).join('\n\n'));}lastU.src=srcs.map(x=>({t:x.title,u:x.url}));}}
     if(lastU.att)notes.push('The user attached files. Their content, read automatically on the device (pictures are described by an image reader, so trust the description and the text found in them; you cannot see the picture yourself):\n'+lastU.att);
     const an=abbrNote(lastU.t,cur.bot.key);if(an)notes.push(an);
-    const kn=kbNote(lastU.t);if(kn)notes.push(kn);
+    const kn=kbNote(lastU.t,prevU());if(kn)notes.push(kn);
     lastU.ctx=notes.length?'[Hidden note for you, not written by the user. '+notes.join('\n')+']':'';}
   else if(lastU&&lastU.src)srcs=lastU.src.map(x=>({title:x.t,url:x.u}));
   const tut=!voice&&!!lastU&&TUT.test(lastU.t);
@@ -1143,7 +1151,7 @@ window.addEventListener('hashchange',()=>{if(location.hash!=='#vault'){endCall()
 function onShow(){if(!cur)return;if(cur.msgs.querySelector('.vai-setup'))cur.msgs.scrollTop=0;else scrollEnd(true);if(!matchMedia('(pointer:coarse)').matches)cur.inp.focus();}
 /* sign-in finishes after the chat is built: swap the setup card and the chat when that changes what can run */
 if(window.NexusData&&window.NexusData.on)window.NexusData.on('user',()=>{if(cur&&!cur.busy&&!cur.setup&&aiReady()===!!cur.msgs.querySelector('.vai-setup'))renderAll();});
-window.NexusVaultAI={open,syncNow:synNow,_dbg:{get cur(){return cur;},CLOUD,vParts,vSay,vTrim,get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
+window.NexusVaultAI={open,syncNow:synNow,_dbg:{get cur(){return cur;},CLOUD,aboutNexus,vParts,vSay,vTrim,get call(){return call;},V,vStart,kbNote,termOf,E,IMG,lookup,plan,wiki,weather,imgGen,imgStart,BAD,md,splitTags,BOTS,speakable,history:(v,st)=>history(v,st),startEngine,tierOf,modelId}};
 open();
 autoStart();
 })();

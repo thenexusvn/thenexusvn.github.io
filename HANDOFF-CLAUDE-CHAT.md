@@ -1698,3 +1698,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Ourbi tab on phones and iPads (27 Dec 2026)
 - `TABS` in touch.js has 6 again: Nexus, Loopy, TheArena, Ourbi, CommsHub, Me. Ourbi is no longer a `sub` page, so it has no back arrow and lights its own tab.
 - Owner asked to delete the songs people had uploaded. Checked the live Firestore the same day: the `songs` collection is already empty, so nothing was deleted. `stats/tracks` (old play counters) remains; the rules let nobody delete it from the site. Cloudinary cannot be checked from here.
+
+## Altas and questions about Nexus itself (27 Dec 2026, vault-ai `?v=20261227nx1`)
+- Bug: "Nexus dc tạo từ khi nào" was sent to the web search, which found other products called Nexus and answered 2023.
+- `NEXUS_RE`, `NOT_OURS` (Google Nexus, Lexus...), `NX_MORE` (short follow-ups like "ai tạo ra vậy"), `aboutNexus(text,prev)`: when true, `lookup()` never searches the web or Wikipedia, and `kbNote()` adds the Nexus entry of `KB`.
+- That entry now has the start date and tells Altas to say it does not know instead of guessing. Keep it up to date when areas change: it is all Altas knows about Nexus.
+- Start date used: 24 Nov 2026, the first commit and creation date of this repo. The earlier draft at v0-thenexus.vercel.app shows no date; only the owner knows it.
