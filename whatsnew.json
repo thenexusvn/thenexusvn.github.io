@@ -1,10 +1,5 @@
 [
  {
-  "at": 1798165408679,
-  "vi": "Rim Rush: mỗi cầu thủ có một chiêu F riêng, Kobe fadeaway cả trận bằng K, cầu thủ Bí Mật canh vạch xanh để ném bóng lửa 10 điểm",
-  "en": "Rim Rush: every player has their own F skill, Kobe can fadeaway all match with K, and the Secret player times a green line for the 10-point fireball"
- },
- {
   "at": 1798166353986,
   "vi": "Solaria: đảo Lam Nguyệt có quảng trường Leaderboard, màn hình LED lớn xếp hạng trực tiếp top 20 người chơi lâu nhất và nhiều tiền nhất",
   "en": "Solaria: Lunara Island has a Leaderboard plaza, a big LED screen with the live top 20 for time played and money"
@@ -53,5 +48,10 @@
   "at": 1798336445408,
   "vi": "Ourbi: Cột mốc giờ là một con đường, bé tự đi bộ qua từng chặng tới Đồi sao.",
   "en": "Ourbi: Milestones are now a road your pet walks, stop by stop, up to Star hill."
+ },
+ {
+  "at": 1798338442733,
+  "vi": "Trang chủ: các bé pet Ourbi của bạn giờ đứng ngay ở nhà, bấm vào là thăm bé.",
+  "en": "Home: your Ourbi pets now stand right on the home page. Tap one to visit."
  }
 ]

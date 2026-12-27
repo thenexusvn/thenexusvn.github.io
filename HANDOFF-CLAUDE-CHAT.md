@@ -1667,3 +1667,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - The pet starts where this device last saw it (`seen().ms`) and walks to today's age, with a sign at every new stop. Its picture comes from `Ourbi3D.portrait` (a small extra renderer that is thrown away). The 3D house is paused while the map is open.
 - Gotcha: `.ob u` in ourbi.css is a global green dot, so `<u>` needs its own width and height.
 - Follow-up (27 Dec 2026, `?v=20261227ob4`): your own chat bubbles in Ourbi had dark text on a dark bubble (CSS specificity, `.ob-ms .m.me span`). Owner confirmed: Ourbi chats and CommsHub chats stay fully separate, both ways. Keep it so.
+
+## Home shows your small Ourbi pets (27 Dec 2026, `?v=20261227ob5`)
+- Owner: remove the big Ourbi card on the home page (all devices) and put each of your pets there, small, with its name on top. A tap opens that pet's house.
+- `pets()` in home.js fills `.ob-hp` (styles in ourbi.css). No pet yet: one small egg "Nuôi một bé" (phones have no other Ourbi button on the home page). An unhatched pet shows as an egg.
+- `window.loadOurbi()` (index.html, Ourbi launcher) loads ourbi.js once for both pages. New in ourbi.js: `card(room)`, `pic(key)`, `draw(card)`, `visit(roomId)`.
+- The pictures come from `Ourbi3D.portrait` and are kept in localStorage `nexus-ourbi-pics` (24 at most, by look, colour and clothes), so three.js is only loaded on the home page when a pet's look is new.
