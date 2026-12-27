@@ -1666,3 +1666,4 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - One SVG as wide as the house: meadow (0 to 50), beach, clouds, sunset, night hills, Star hill at 200. `at(s)` gives a point on the road. Locked stops are dark shapes (`DARK` = other icon where the emoji is a full square), `LOOKS` = faint shapes of later looks.
 - The pet starts where this device last saw it (`seen().ms`) and walks to today's age, with a sign at every new stop. Its picture comes from `Ourbi3D.portrait` (a small extra renderer that is thrown away). The 3D house is paused while the map is open.
 - Gotcha: `.ob u` in ourbi.css is a global green dot, so `<u>` needs its own width and height.
+- Follow-up (27 Dec 2026, `?v=20261227ob4`): your own chat bubbles in Ourbi had dark text on a dark bubble (CSS specificity, `.ob-ms .m.me span`). Owner confirmed: Ourbi chats and CommsHub chats stay fully separate, both ways. Keep it so.
