@@ -30,7 +30,7 @@ const press=s=>{const b=$(s);if(b)b.click();};
 const play=k=>press(`[data-view="arena"] [data-${k}]`);
 
 /* ---- tab bar ---- */
-const TABS=[['home','home','Nexus','Nexus'],['loopy','reel','Loopy','Loopy'],['arena','game','TheArena','TheArena'],['commshub','chat','CommsHub','CommsHub'],['me','','Tôi','Me']];
+const TABS=[['home','home','Nexus','Nexus'],['loopy','reel','Loopy','Loopy'],['arena','game','TheArena','TheArena'],['ourbi','egg','Ourbi','Ourbi'],['commshub','chat','CommsHub','CommsHub'],['me','','Tôi','Me']];
 const app=$('.app'),main=$('#main'),tabs=document.createElement('nav');tabs.className='tabs';
 tabs.innerHTML='<i class="ln"></i>'+TABS.map(t=>`<a href="#${t[0]}" data-nav="${t[0]}">${t[1]?ui(t[1]):'<span class="t-av"></span>'}<span></span></a>`).join('');app.appendChild(tabs);
 const pos={};let cur='';main.addEventListener('scroll',()=>{if(cur)pos[cur]=main.scrollTop;},{passive:true});
@@ -44,18 +44,18 @@ const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><b
 top.prepend(tl);top.append(ttl,$('#ltTabs'),tr);
 const TT={arena:['TheArena','TheArena'],commshub:['CommsHub','CommsHub'],ourbi:['Ourbi','Ourbi'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],orders:['Đơn hàng','Orders'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms'],settings:['Cài đặt','Settings'],time:['Thời gian sử dụng','Time used']};
 top.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
-  if(k==='back'){if(cur0)history.back();else go(view()==='ourbi'?'#home':'#me');}
+  if(k==='back'){if(cur0)history.back();else go('#me');}
   else if(k==='find')search();else if(k==='mine')press('#ltTabs [data-lt="me"]');
   else if(k==='add'){if(view()==='loopy')press('#ltPost');else create();}});
 
-function sync(){const v=view(),sub=['ourbi','pro','orders','sign-in','admin','terms','settings','time'].includes(v);[...H.classList].forEach(c=>{if(c.startsWith('v-'))H.classList.remove(c);});H.classList.add('v-'+v);
-  const on=v==='ourbi'?'home':sub?'me':v;let i=-1;$$('a',tabs).forEach((a,n)=>{const c=a.dataset.nav===on;if(c)i=n;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
+function sync(){const v=view(),sub=['pro','orders','sign-in','admin','terms','settings','time'].includes(v);[...H.classList].forEach(c=>{if(c.startsWith('v-'))H.classList.remove(c);});H.classList.add('v-'+v);
+  const on=sub?'me':v;let i=-1;$$('a',tabs).forEach((a,n)=>{const c=a.dataset.nav===on;if(c)i=n;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
   const ln=$('.ln',tabs);ln.hidden=i<0;if(i>=0)ln.style.transform=`translateX(${i*100}%)`;
   tl.hidden=!sub;$('[data-t=back]').hidden=!sub;$('[data-t=mine]').hidden=v!=='loopy';
   $('[data-t=find]').hidden=v==='loopy'||sub;$('[data-t=add]').hidden=sub||v==='me'||v==='arena';tr.lastElementChild.hidden=v==='loopy'||sub;
   if(TT[v])ttl.textContent=L(...TT[v]);if(v==='home'&&HOME)HOME.paint();if(v==='me')me();}
 let cur0='';
-function onRoute(){closeTo(0);const v=view();if(v!==cur){cur0=cur;const y=pos[v]||0;cur=v;sync();if(TABS.some(t=>t[0]===v)&&v!=='commshub'&&v!=='loopy')main.scrollTop=y;}}
+function onRoute(){closeTo(0);const v=view();if(v!==cur){cur0=cur;const y=pos[v]||0;cur=v;sync();if(TABS.some(t=>t[0]===v)&&v!=='commshub'&&v!=='loopy'&&v!=='ourbi')main.scrollTop=y;}}
 addEventListener('hashchange',onRoute);
 const lts=()=>H.classList.toggle('lt-s',!!$('#ltTabs [data-lt="shorts"][aria-pressed="true"]'));lts();
 new MutationObserver(lts).observe($('#ltTabs'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
