@@ -25,11 +25,6 @@
   "en": "The computer home page now matches iPad and phone: greeting, quick games, and What's New opens with a click"
  },
  {
-  "at": 1798294181362,
-  "vi": "SonicDeck: tắt màn hình vẫn nghe tiếp nhạc Nexus Originals và Cộng đồng",
-  "en": "SonicDeck: Nexus Originals and Community songs keep playing with the screen off"
- },
- {
   "at": 1798300067955,
   "vi": "Mới: Ourbi! Rủ bạn bè nuôi chung một bé pet, từ quả trứng tới 100 tuổi.",
   "en": "New: Ourbi! Raise one pet with your friends, from an egg to age 100."
@@ -53,5 +48,10 @@
   "at": 1798339840884,
   "vi": "Ourbi: từ 10 tuổi, nếu cả ngày chỉ có một người chăm thì hôm sau bé bị bệnh. Dắt bé ra phố tới bệnh viện để chữa nha!",
   "en": "Ourbi: from age 10, if only one person looks after your pet all day, it is sick the next day. Walk it to the hospital to make it well!"
+ },
+ {
+  "at": 1798343643329,
+  "vi": "Nexus gọn hơn: khu nghe nhạc đã được gỡ, menu có thêm chỗ cho Ourbi, Loopy và CommsHub",
+  "en": "A simpler Nexus: the music area is gone, leaving more room for Ourbi, Loopy and CommsHub"
  }
 ]

@@ -5,7 +5,6 @@ Siêu ứng dụng cho mọi người, gói trong một trang web tĩnh:
 - **Altas**: trợ lý AI
 - **CourtDraft**: tạo trận, chia đội
 - **TheArena**: hai game 3D, Last Zone và Nexus City
-- **SonicDeck**: nhạc synth
 - **CommsHub**: chat theo kênh
 - **Loopy**: video của cộng đồng
 

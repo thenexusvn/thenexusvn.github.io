@@ -1686,3 +1686,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Google page for Ourbi (27 Dec 2026)
 - `/ourbi/`, made by `tools/seo_pages.py` like the other parts (`PAGES`, `SHOTS`, `PHONE`; new optional key `where` = text of "Where can I play?"). Linked from "About each part" on the home page and the footer of `#intro`. Also in `sitemap.xml`.
 - Pictures `seo/ourbi.jpg`, `seo/nexus-ourbi-*.jpg`, `seo/app-ourbi.jpg` are drawn by the real game with a test pet, no players' data.
+
+## SonicDeck removed (27 Dec 2026)
+- Owner's request: the music area is gone everywhere (sidebar, phone tabs now 5, "+" sheet, search, home card and "Bài nhạc" number, intro page, About each part, terms, titles, Altas knowledge, Google pages, sitemap, pictures, Solaria billboard now OURBI). Do not mention it in new text. Older sections of this file about it are history only.
+- Intro page: Ourbi took its place in "What is Nexus?" and "More than games".
+- Old links: `#sonicdeck` opens Home (`route()`); `/sonicdeck/index.html` is a noindex page that sends people to `/`. Keep that file so old Google results do not hit a 404.
+- Kept: `NexusSynth` + `NexusTracks` in index.html (Solaria car radio), `music/buzzer-beater.mp3` and `rimrush-giang-sinh.mp3` (Rim Rush). The other files in `music/` are no longer used by the site.
+- Kept data: Firestore `songs` and `stats/tracks`, uploaded files, their rules. Nothing was deleted. `num()` in settings.js counts old minutes of a removed area under Home.
+- `seo/nexus-altas-ai-assistant.jpg` and `nexus-commshub-chat.jpg` retaken with the new sidebar. Old test pictures in the root and `tools/test_sd.py` deleted.

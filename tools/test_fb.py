@@ -32,9 +32,9 @@ with sync_playwright() as p:
     check('form hidden until stars', not pg.is_visible('#fbForm'))
     pg.click('#fbStars [data-s="4"]')
     check('4 stars lit', pg.evaluate("document.querySelectorAll('#fbStars .on').length") == 4 and pg.inner_text('#fbLab') == 'Tốt')
-    pg.select_option('#fbArea', 'SonicDeck'); pg.fill('#fbText', 'Thêm nhạc cải lương nữa nha'); pg.click('#fbSend'); pg.wait_for_timeout(400)
+    pg.select_option('#fbArea', 'Loopy'); pg.fill('#fbText', 'Thêm nhạc cải lương nữa nha'); pg.click('#fbSend'); pg.wait_for_timeout(400)
     fb = pg.evaluate("Object.entries(window.__FB).filter(([k])=>k.startsWith('feedback/')).map(([k,v])=>v)")
-    check('saved to server', len(fb) == 1 and fb[0]['stars'] == 4 and fb[0]['area'] == 'SonicDeck' and fb[0]['name'] == '', fb)
+    check('saved to server', len(fb) == 1 and fb[0]['stars'] == 4 and fb[0]['area'] == 'Loopy' and fb[0]['name'] == '', fb)
     check('thanks shown', pg.is_visible('#fbThanks'))
     store = pg.evaluate('window.__FB')
     # non-admin Google user

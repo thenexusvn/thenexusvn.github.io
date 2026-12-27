@@ -2,7 +2,7 @@ Nexus - siêu ứng dụng của trường (bản dựng lại)
 
 Cách mở: giải nén, giữ index.html và city.js trong cùng một thư mục, rồi mở index.html bằng Chrome, Edge hoặc Safari.
 
-- index.html: toàn bộ app (Trang chủ, The 7-Vault, CourtDraft, TheArena, SonicDeck, CommsHub, Loopy, Pro, Đăng nhập).
+- index.html: toàn bộ app (Trang chủ, The 7-Vault, CourtDraft, TheArena, CommsHub, Loopy, Pro, Đăng nhập).
 - city.js: game 3D Nexus City, chỉ được tải khi bấm "Vào thành phố".
 - lastzone.js: game sinh tồn 3D Last Zone, chỉ được tải khi bấm "Vào sảnh" ở TheArena.
 

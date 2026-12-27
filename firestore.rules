@@ -331,7 +331,7 @@ service cloud.firestore {
         && (resource.data.get('cityPack', false) == false || request.resource.data.get('cityPack', false) == true);
     }
 
-    // SonicDeck: nhạc cộng đồng. Ai cũng nghe được; thành viên đăng file (Cloudinary) hoặc link YouTube; chỉ người đăng được xoá
+    // Nhạc cộng đồng (khu nghe nhạc đã gỡ 27/12/2026, dữ liệu cũ vẫn giữ). Ai cũng nghe được; thành viên đăng file (Cloudinary) hoặc link YouTube; chỉ người đăng được xoá
     match /songs/{id} {
       allow read: if true;
       allow create: if poster()
@@ -359,7 +359,7 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
-    // lượt nghe SonicDeck
+    // lượt nghe nhạc cũ
     match /stats/tracks {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.size() <= 1;

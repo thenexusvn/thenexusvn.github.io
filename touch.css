@@ -16,7 +16,7 @@ html.touch .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0
 html.touch .chips::-webkit-scrollbar{display:none}
 html.touch .chips button{height:38px;flex:none;font-size:14px}
 
-/* frame: top bar, page, small music player, tab bar */
+/* frame: top bar, page, tab bar */
 html.touch .app{height:var(--apph,100%);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
 html.touch .topbar{grid-row:1;display:flex;align-items:center;gap:4px;height:54px;padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));border:0;border-bottom:1px solid var(--line);background:var(--side)}
 html.touch .topbar>*{display:none}
@@ -37,7 +37,7 @@ html.touch.v-home .topbar>.tt-t,html.touch.v-loopy .topbar>.tt-t{display:none}
 
 /* tab bar */
 .tabs{display:none}
-html.touch .tabs{grid-row:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;height:calc(var(--tabh) + var(--sb,env(safe-area-inset-bottom,0px)));padding:0 env(safe-area-inset-right,0px) var(--sb,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);background:var(--side);border-top:1px solid var(--line)}
+html.touch .tabs{grid-row:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;height:calc(var(--tabh) + var(--sb,env(safe-area-inset-bottom,0px)));padding:0 env(safe-area-inset-right,0px) var(--sb,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);background:var(--side);border-top:1px solid var(--line)}
 html.touch.ios-app{--sb:max(18px,env(safe-area-inset-bottom,0px))}
 .tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;color:var(--mfg);font:600 11px var(--body);min-width:0}
 .tabs a>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -46,13 +46,13 @@ html.touch .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke
 .tabs a[aria-current=page]{color:var(--lime)}
 html.touch .tabs a[aria-current=page] svg{fill:color-mix(in srgb,var(--lime) 26%,transparent);animation:tabPop .28s ease-out}
 @keyframes tabPop{40%{transform:scale(1.18)}}
-.tabs .ln{position:absolute;top:-1px;left:0;height:3px;width:calc(100%/6);transition:transform .25s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.tabs .ln{position:absolute;top:-1px;left:0;height:3px;width:calc(100%/5);transition:transform .25s cubic-bezier(.3,.8,.3,1);pointer-events:none}
 .tabs .ln::after{content:"";position:absolute;inset:0 18%;border-radius:0 0 4px 4px;background:var(--lime)}
 .tabs .t-av{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:15px;transition:transform .15s}
 .tabs a[aria-current=page] .t-av{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--lime)}
 .tabs .nav-count{position:absolute;top:4px;left:calc(50% + 5px);min-width:19px;height:19px;border-radius:99px;padding:0 5px;background:#fb3b4e;color:#fff;font:800 11px/19px var(--body);text-align:center;box-shadow:0 0 0 2px var(--side)}
 .tabs .nav-count[hidden]{display:none}
-html.touch.kb .tabs,html.touch.kb .mini{display:none}
+html.touch.kb .tabs{display:none}
 
 /* side menu: same content, bigger rows, opens over everything */
 html.touch .side{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);z-index:50;transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility .22s;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
@@ -100,14 +100,14 @@ html.touch .modal,html.touch .ppl-modal{z-index:300}
 .th-g .b{position:absolute;inset:auto 0 0;padding:44px 14px 12px;display:flex;align-items:end;justify-content:space-between;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff}
 .th-g b{display:block;font:700 19px var(--display)}.th-g small{font-size:12.5px;color:#d2d5de}
 .th-g .pl{flex:none;padding:8px 16px;border-radius:99px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:14px}
-[data-view=home] .th .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:0}
+[data-view=home] .th .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;border:0;padding:0;margin:0}
 [data-view=home] .th .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 [data-view=home] .th .stats strong{font-size:21px}
 html.touch .sharecard{padding:16px;gap:14px;margin:0}
 html.touch .sharecard .stx{min-width:180px}
 
 /* games */
-html.touch [data-view=arena] .head,html.touch [data-view=sonicdeck] .head,html.touch .head .eyebrow,html.touch [data-view=pro] .head h1{display:none}
+html.touch [data-view=arena] .head,html.touch .head .eyebrow,html.touch [data-view=pro] .head h1{display:none}
 html.touch .head{padding-bottom:14px}
 html.touch [data-view=arena] .wrap{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 html.touch [data-view=arena] .feature .info{padding:16px;gap:10px}
@@ -140,33 +140,7 @@ html.touch [data-view=arena] .feature .btn{height:52px;font-size:17px;border-rad
 }
 @media (min-width:1000px){html.touch [data-view=arena] .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-/* music: list first, player opens full screen, small player stays above the tabs */
-.mini{display:none}
-html.touch .plist{padding:0;border:0;background:none}
-html.touch .plist .seg{width:100%;overflow-x:auto;scrollbar-width:none}
-html.touch .plist .seg button{flex:1 0 auto}
-html.touch .wlist{max-height:none;overflow:visible}
-html.touch .wrow{padding:10px 8px;font-size:15.5px;grid-template-columns:24px minmax(0,1fr) auto auto}
-html.touch .wrow .meta{grid-column:auto;grid-row:auto}html.touch .wrow .meta .chip{display:none}html.touch .wrow .x{grid-column:auto;grid-row:auto}
-html.touch .wrow>span:empty{display:none}
-html.touch .wrow.now{background:var(--lime-soft)}
-.np-x{display:none}
-@media (max-width:999px){
-  html.touch .deck{grid-template-columns:minmax(0,1fr)}
-  html.touch .deck>.player{position:fixed;inset:0;z-index:45;order:0;border:0;border-radius:0;overflow-y:auto;align-content:center;gap:22px;padding:60px max(22px,calc(50vw - 280px)) calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#1b2030,var(--bg) 70%);transform:translateY(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
-  html.touch.np-open .deck>.player{transform:none;visibility:visible}
-  html.touch .player .np h3{font-size:23px}
-  html.touch .player .controls{gap:24px}html.touch .player .controls button{width:50px;height:50px}html.touch .player .controls .play{width:70px;height:70px}
-  html.touch .player input[type=range]{height:28px;width:100%}
-  html.touch .np-x{display:grid;place-items:center;position:absolute;left:10px;top:8px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.08)}
-  .np-x svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-}
-html.touch.has-song .mini{grid-row:3;display:flex;align-items:center;gap:10px;height:58px;padding:0 6px 0 12px;background:var(--raise);border-top:1px solid var(--line)}
-.mini .c{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--lime),#ad8dff);color:#0b0d10;flex:none}
-.mini .x{flex:1;min-width:0;text-align:left}.mini .x b,.mini .x small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .x small{color:var(--mfg)}
-.mini>button.k{width:46px;height:46px;display:grid;place-items:center}html.touch .mini svg{width:22px;height:22px}
-html.touch.v-loopy .mini,html.touch.v-vault .mini{display:none!important}
-@media (min-width:1000px){html.touch.v-sonicdeck .mini{display:none!important}}
+
 
 /* chat: list like Messenger, tap opens the conversation */
 html.touch .hub{grid-template-columns:320px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -203,7 +177,7 @@ html.touch .compose .btn{border-radius:50%;width:46px;height:46px;flex:none}
   html.touch .chans{border:0}
   html.touch .chans>button[aria-current=true]{background:none}
   html.touch .hub>.chat{display:none}
-  html.touch.chat-open.v-commshub .hub>.chans,html.touch.chat-open.v-commshub .topbar,html.touch.chat-open.v-commshub .tabs,html.touch.chat-open.v-commshub .mini{display:none!important}
+  html.touch.chat-open.v-commshub .hub>.chans,html.touch.chat-open.v-commshub .topbar,html.touch.chat-open.v-commshub .tabs{display:none!important}
   html.touch.chat-open .hub>.chat{display:grid;animation:tcIn .22s ease-out}
   @keyframes tcIn{from{transform:translateX(30%);opacity:.3}}
   html.touch .ch-back{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-4px 0 -4px -10px}
@@ -262,17 +236,15 @@ html.touch .vai-m .b{font-size:16px}
   html.touch{--tabh:64px}
   .tabs a{font-size:12.5px}html.touch .tabs svg{width:28px;height:28px}
   html.touch .tabs{padding-left:max(0px,calc(50vw - 380px));padding-right:max(0px,calc(50vw - 380px))}
-  .tabs .ln{left:max(0px,calc(50vw - 380px));width:min(calc(100%/6),calc(760px/6))}
+  .tabs .ln{left:max(0px,calc(50vw - 380px));width:min(calc(100%/5),calc(760px/5))}
   html.touch .wrap{padding:20px 24px 36px;gap:20px}
   .th-g button{width:330px}
 }
 @media (prefers-reduced-motion:reduce){html.touch *{animation:none!important}}
 /* small finishing rules */
 html.touch .tq-h .input{border-radius:99px}
-html.touch .player .np{display:grid;gap:10px;justify-items:start}html.touch .player .np .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 html.touch #toast{width:max-content;max-width:calc(100vw - 28px);z-index:400}
-html.touch.has-song:not(.v-loopy):not(.v-vault) #toast,html.touch.has-song:not(.v-loopy):not(.v-vault) .pwa-ban{margin-bottom:58px}
-html.touch.chat-open .pwa-ban,html.touch.np-open .pwa-ban,html.touch.kb .pwa-ban,html.touch.v-vault .pwa-ban,html.touch.v-loopy .pwa-ban{display:none}
+html.touch.chat-open .pwa-ban,html.touch.kb .pwa-ban,html.touch.v-vault .pwa-ban,html.touch.v-loopy .pwa-ban{display:none}
 html.touch .sh-info{right:0;padding-right:76px}
 @media (max-width:430px){html.touch .topbar>.lt-tabs button{padding:0 6px;font-size:14px}}
 

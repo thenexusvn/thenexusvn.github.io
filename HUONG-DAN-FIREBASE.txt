@@ -50,7 +50,7 @@ Sau khi kết nối, mọi người dùng chung một dữ liệu thật: thấy
    - Bấm Đăng xuất thì dữ liệu game bị xoá khỏi máy đó (vẫn còn trong tài khoản), để người dùng chung máy không lấy được skin của bạn.
    - Kim cương và skin vẫn do trình duyệt ghi, nên người rành máy tính có thể tự sửa của chính mình. Không ảnh hưởng người khác.
 
-   Gói thành viên (Nexus Pro, Vault+, SonicDeck Premium)
+   Gói thành viên (Nexus Pro, Vault+)
    - Nằm trong Firestore > entitlements > <mã người dùng>, gồm các trường pro, vaultPlus, premium kiểu timestamp (ngày hết hạn).
    - Trình duyệt chỉ được ĐỌC. Không ai tự cấp gói cho mình được.
    - Khi chưa nối cổng thanh toán, muốn tặng gói cho ai: vào Firestore > entitlements > Add document,

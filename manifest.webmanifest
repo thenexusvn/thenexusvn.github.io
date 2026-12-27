@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Nexus",
   "short_name": "Nexus",
-  "description": "Nexus: play games, listen to music, watch videos and message friends.",
+  "description": "Nexus: play games, watch videos and message friends.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",
