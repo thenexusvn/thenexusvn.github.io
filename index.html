@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261227035403">
+<meta name="nexus-build" content="20261227040248">
 <title>Nexus - Free 3D online games, videos and chat with friends</title>
 <meta name="description" content="Nexus is a free website with 3D browser games: Solaria, Rim Rush, Last Zone and Desky. Watch videos, ask an AI assistant and chat with friends.">
 <link rel="canonical" href="https://thenexusvn.github.io/">
@@ -26,7 +26,7 @@ try{if(!localStorage.getItem('nexus-lang'))localStorage.setItem('nexus-lang',loc
 /* introduction page: only the first visit to the main address (a reload in the same tab still shows it until a button is pressed) */
 try{const again=sessionStorage.getItem('nexus-intro');if(!localStorage.getItem('nexus-onb-v1')&&(!location.hash||location.hash==='#home')&&!/[?&]welcome=1/.test(location.search)&&!matchMedia('(display-mode:standalone)').matches&&(again==='1'||!localStorage.getItem('nexus-intro'))){
   sessionStorage.setItem('nexus-intro','1');localStorage.setItem('nexus-intro',String(Date.now()));document.documentElement.classList.add('intro');}}catch(_){}</script>
-<link rel="stylesheet" href="touch.css?v=20261227sd1">
+<link rel="stylesheet" href="touch.css?v=20261227ob7">
 <link rel="stylesheet" href="ourbi.css?v=20261227ob6">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
@@ -3955,6 +3955,6 @@ new MutationObserver(go).observe(el,{attributes:true,attributeFilter:['hidden']}
 <script src="gamefit.js?v=20261224a"></script>
 <script src="settings.js?v=20261227sd1"></script>
 <script src="home.js?v=20261227ob6"></script>
-<script src="touch.js?v=20261227sd1"></script>
+<script src="touch.js?v=20261227ob7"></script>
 </body>
 </html>

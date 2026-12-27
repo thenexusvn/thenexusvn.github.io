@@ -1694,3 +1694,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Kept: `NexusSynth` + `NexusTracks` in index.html (Solaria car radio), `music/buzzer-beater.mp3` and `rimrush-giang-sinh.mp3` (Rim Rush). The other files in `music/` are no longer used by the site.
 - Kept data: Firestore `songs` and `stats/tracks`, uploaded files, their rules. Nothing was deleted. `num()` in settings.js counts old minutes of a removed area under Home.
 - `seo/nexus-altas-ai-assistant.jpg` and `nexus-commshub-chat.jpg` retaken with the new sidebar. Old test pictures in the root and `tools/test_sd.py` deleted.
+
+## Ourbi tab on phones and iPads (27 Dec 2026)
+- `TABS` in touch.js has 6 again: Nexus, Loopy, TheArena, Ourbi, CommsHub, Me. Ourbi is no longer a `sub` page, so it has no back arrow and lights its own tab.
+- Owner asked to delete the songs people had uploaded. Checked the live Firestore the same day: the `songs` collection is already empty, so nothing was deleted. `stats/tracks` (old play counters) remains; the rules let nobody delete it from the site. Cloudinary cannot be checked from here.

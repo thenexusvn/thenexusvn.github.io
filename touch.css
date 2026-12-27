@@ -37,7 +37,7 @@ html.touch.v-home .topbar>.tt-t,html.touch.v-loopy .topbar>.tt-t{display:none}
 
 /* tab bar */
 .tabs{display:none}
-html.touch .tabs{grid-row:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;height:calc(var(--tabh) + var(--sb,env(safe-area-inset-bottom,0px)));padding:0 env(safe-area-inset-right,0px) var(--sb,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);background:var(--side);border-top:1px solid var(--line)}
+html.touch .tabs{grid-row:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;height:calc(var(--tabh) + var(--sb,env(safe-area-inset-bottom,0px)));padding:0 env(safe-area-inset-right,0px) var(--sb,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);background:var(--side);border-top:1px solid var(--line)}
 html.touch.ios-app{--sb:max(18px,env(safe-area-inset-bottom,0px))}
 .tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;color:var(--mfg);font:600 11px var(--body);min-width:0}
 .tabs a>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -46,7 +46,7 @@ html.touch .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke
 .tabs a[aria-current=page]{color:var(--lime)}
 html.touch .tabs a[aria-current=page] svg{fill:color-mix(in srgb,var(--lime) 26%,transparent);animation:tabPop .28s ease-out}
 @keyframes tabPop{40%{transform:scale(1.18)}}
-.tabs .ln{position:absolute;top:-1px;left:0;height:3px;width:calc(100%/5);transition:transform .25s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.tabs .ln{position:absolute;top:-1px;left:0;height:3px;width:calc(100%/6);transition:transform .25s cubic-bezier(.3,.8,.3,1);pointer-events:none}
 .tabs .ln::after{content:"";position:absolute;inset:0 18%;border-radius:0 0 4px 4px;background:var(--lime)}
 .tabs .t-av{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:15px;transition:transform .15s}
 .tabs a[aria-current=page] .t-av{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--lime)}
@@ -236,7 +236,7 @@ html.touch .vai-m .b{font-size:16px}
   html.touch{--tabh:64px}
   .tabs a{font-size:12.5px}html.touch .tabs svg{width:28px;height:28px}
   html.touch .tabs{padding-left:max(0px,calc(50vw - 380px));padding-right:max(0px,calc(50vw - 380px))}
-  .tabs .ln{left:max(0px,calc(50vw - 380px));width:min(calc(100%/5),calc(760px/5))}
+  .tabs .ln{left:max(0px,calc(50vw - 380px));width:min(calc(100%/6),calc(760px/6))}
   html.touch .wrap{padding:20px 24px 36px;gap:20px}
   .th-g button{width:330px}
 }
