@@ -394,5 +394,10 @@ function farewell(o){/* o: {pet, col, onCap(i), onFx(name), onDone} */
     if(p.visible)pet.update(dt);fx.update(dt);if(t>42&&!done){done=true;if(o.onDone)o.onDone();}};
   S.dispose=()=>{pet.pose.arm=pet.pose.talk=pet.pose.lookX=pet.pose.lookY=0;pet.root.visible=true;pet.root.scale.setScalar(1);scene.remove(pet.root);free(scene);};return S;}
 
-return{Stage,makePet,room,egg,walk,farewell,foodMesh,Fx,Bld,bmesh,sprite,glow,sky,lights,free,blobShadow,canvasTex,C,V,lerp,clamp,smooth,FUR,LV,levelOf,heightOf,cmOf,LOOK};
+/* still pictures of a pet on a clear background, one for each turn (radians). Used by the milestones map */
+function portrait(o,turns,ages=[]){const c=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),out=[];try{c.setPixelRatio(1);c.setSize(360,420,false);c.outputEncoding=T.sRGBEncoding;c.setClearColor(0,0);const s=new T.Scene();lights(s,{hemi:.8,dir:.8});const p=makePet(o);p.snap();s.add(p.root);p.pose.mood=.8;p.update(.016);const h=p.height,k=1/h,cam=new T.PerspectiveCamera(24,360/420,.1,50);p.root.scale.setScalar(k);cam.position.set(0,.95,4.1);cam.lookAt(0,.66,0);
+  const shot=()=>{p.root.traverse(q=>{if(q.isSprite)q.visible=false;});c.render(s,cam);out.push(c.domElement.toDataURL('image/png'));};for(const r of turns){p.root.rotation.y=r;shot();}
+  /* later looks, only for their shape */p.root.rotation.y=.5;for(const a of ages){p.set({age:a,wear:{}});p.snap();p.root.scale.setScalar(1/p.height);p.update(.016);shot();}p.dispose();free(s);}finally{c.dispose();c.forceContextLoss();}return out;}
+
+return{portrait,Stage,makePet,room,egg,walk,farewell,foodMesh,Fx,Bld,bmesh,sprite,glow,sky,lights,free,blobShadow,canvasTex,C,V,lerp,clamp,smooth,FUR,LV,levelOf,heightOf,cmOf,LOOK};
 })();

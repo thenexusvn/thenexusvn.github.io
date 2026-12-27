@@ -1659,3 +1659,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Goodbye at 200, never automatic: 2 people hold its hand on the same day (`e<day>_bye_<uid>`), then `goBye()` saves `messages/z_mem<gen>` (create only) and starts a new egg in one transaction. Coins, house, food and clothes stay. `genWatch()` / `begin()` play the scene once on every device (`playBye`, `Ourbi3D.farewell`), also for people who come back later. The bird that drops the next egg is the old pet, and the new pet has a star mark in its colour (`mark`).
 - The new pet is "Bé thứ N" until the chat's owner names it (`names._pg` = generation the name belongs to).
 - Checked with the emulators and pretend users only (computer and iPhone size).
+
+## Ourbi milestones are a road the pet walks (27 Dec 2026, `?v=20261227ob3`)
+- Owner: the Milestones screen should be a picture with a road, text at the stops, and the pet walking along it (they sent a picture of a hills map with an egg, shadows of animals, a big button and a progress bar). Drawn from scratch, nothing copied.
+- New file `ourbi-map.js` (`window.OurbiMap.open`), loaded by `engine()`, opened by `mapOpen()` / closed by `mapClose()` in ourbi.js. Copy it to `dev/` too. The list of stops is still `MILE`; the map grows with it.
+- One SVG as wide as the house: meadow (0 to 50), beach, clouds, sunset, night hills, Star hill at 200. `at(s)` gives a point on the road. Locked stops are dark shapes (`DARK` = other icon where the emoji is a full square), `LOOKS` = faint shapes of later looks.
+- The pet starts where this device last saw it (`seen().ms`) and walks to today's age, with a sign at every new stop. Its picture comes from `Ourbi3D.portrait` (a small extra renderer that is thrown away). The 3D house is paused while the map is open.
+- Gotcha: `.ob u` in ourbi.css is a global green dot, so `<u>` needs its own width and height.
