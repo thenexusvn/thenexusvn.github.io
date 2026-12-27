@@ -39,18 +39,52 @@ service cloud.firestore {
       allow delete: if (member() && resource.data.uid == request.auth.uid) || isAdmin();
     }
 
-    // CourtDraft: thành viên tạo trận, vào hoặc rời đội; chủ trận được huỷ
+    // Trận bóng rổ (#courtdraft): ai cũng xem được tên trận, giờ, khu vực và hai đội. Không nhận số điện thoại.
+    // Họ tên đầy đủ và địa chỉ sân nằm riêng ở priv/info: chỉ chủ trận, người được chủ trận nhận (uids) và quản trị viên đọc được.
     match /matches/{id} {
+      function d() { return request.resource.data; }
+      function mHost() { return get(/databases/$(database)/documents/matches/$(id)).data.hostUid == request.auth.uid; }
+      function teams() { return d().A is list && d().B is list && d().uids is list
+        && d().A.size() <= resource.data.n && d().B.size() <= resource.data.n && d().uids.size() == d().A.size() + d().B.size(); }
+      // những người vừa ra khỏi hai đội
+      function gone() { return resource.data.A.removeAll(d().A).concat(resource.data.B.removeAll(d().B)); }
       allow read: if true;
       allow create: if poster()
-        && request.resource.data.hostUid == request.auth.uid
-        && str(request.resource.data.name, 60) && request.resource.data.name.size() > 0
-        && request.resource.data.n in [1, 2, 3, 4, 5];
-      allow update: if member()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['A', 'B'])
-        && request.resource.data.A.size() <= resource.data.n
-        && request.resource.data.B.size() <= resource.data.n;
+        && d().keys().hasOnly(['name', 'time', 'area', 'n', 'hostUid', 'hostName', 'A', 'B', 'uids', 'createdAt'])
+        && d().hostUid == request.auth.uid
+        && str(d().name, 60) && d().name.size() > 0 && str(d().time, 40) && str(d().area, 40) && str(d().hostName, 60)
+        && d().n in [1, 2, 3, 4, 5]
+        && d().uids == [request.auth.uid] && d().A.size() == 1 && d().A[0].uid == request.auth.uid && d().B.size() == 0
+        && existsAfter(/databases/$(database)/documents/matches/$(id)/priv/info);
+      // chủ trận nhận người, bỏ người ra, chia lại đội
+      allow update: if poster() && resource.data.hostUid == request.auth.uid
+        && d().diff(resource.data).affectedKeys().hasOnly(['A', 'B', 'uids']) && teams() && request.auth.uid in d().uids;
+      // người chơi chỉ được tự rời đội
+      allow update: if member() && resource.data.hostUid != request.auth.uid
+        && d().diff(resource.data).affectedKeys().hasOnly(['A', 'B', 'uids']) && teams()
+        && resource.data.A.hasAll(d().A) && resource.data.B.hasAll(d().B)
+        && d().uids.size() == resource.data.uids.size() - 1
+        && d().uids.toSet() == resource.data.uids.toSet().difference([request.auth.uid].toSet())
+        && gone().size() == 1 && gone()[0].uid == request.auth.uid;
       allow delete: if (member() && resource.data.hostUid == request.auth.uid) || isAdmin();
+      match /priv/info {
+        allow read: if isAdmin() || (member() && request.auth.uid in get(/databases/$(database)/documents/matches/$(id)).data.uids);
+        allow create: if poster() && getAfter(/databases/$(database)/documents/matches/$(id)).data.hostUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['full', 'addr'])
+          && str(request.resource.data.full, 60) && request.resource.data.full.size() > 2
+          && str(request.resource.data.addr, 120) && request.resource.data.addr.size() > 2;
+        allow delete: if (member() && mHost()) || isAdmin();
+      }
+      // xin vào trận: mỗi người một lời xin; chủ trận nhận (xoá lời xin) hoặc từ chối (st = no, không xin lại được)
+      match /req/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || mHost() || isAdmin());
+        allow create: if poster() && request.auth.uid == uid && !mHost()
+          && request.resource.data.keys().hasOnly(['name', 'team', 'st', 'at'])
+          && str(request.resource.data.name, 40) && request.resource.data.team in ['A', 'B'] && request.resource.data.st == 'wait';
+        allow update: if member() && mHost()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st == 'no';
+        allow delete: if (member() && (mHost() || (request.auth.uid == uid && resource.data.st == 'wait'))) || isAdmin();
+      }
     }
 
     // CommsHub: ai cũng đọc, thành viên nhắn (tối đa 500 ký tự); người viết hoặc quản trị viên được xoá.

@@ -1704,3 +1704,13 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `NEXUS_RE`, `NOT_OURS` (Google Nexus, Lexus...), `NX_MORE` (short follow-ups like "ai tạo ra vậy"), `aboutNexus(text,prev)`: when true, `lookup()` never searches the web or Wikipedia, and `kbNote()` adds the Nexus entry of `KB`.
 - That entry now has the start date and tells Altas to say it does not know instead of guessing. Keep it up to date when areas change: it is all Altas knows about Nexus.
 - Start date used: 24 Nov 2026, the first commit and creation date of this repo. The earlier draft at v0-thenexus.vercel.app shows no date; only the owner knows it.
+
+## Basketball matches: no phone number, the host accepts players (27 Dec 2026)
+- Owner's request: no phone numbers anywhere (legal risk), no Gym/Outdoor choice, a full name and a court address are required, and another way to avoid scams. The live `matches` collection was empty that day, so no old phone number was stored.
+- Form: `#mName #mTime #mFull #mAddr #mArea`. `hasPhone()` refuses a phone number typed into a box. One error line `#mErr`.
+- Data: `matches/{id}` is public `{name,time,area,n,hostUid,hostName,A,B,uids,createdAt}`. Full name + address are in `matches/{id}/priv/info` `{full,addr}`, readable only by the host, accepted players (`uids`) and the admin. Requests: `matches/{id}/req/{uid}` `{name,team,st:'wait'|'no',at}`.
+- NexusData: `createMatch(m,priv)`, `askTeam`, `unaskTeam`, `acceptReq`, `denyReq`, `dropPlayer` (leave or host removes), `shuffleMatch`, `deleteMatch` (also deletes priv and req). `mxSync()` keeps the listeners, results in `state.mx[id]={priv,reqs,my}`, events `matchx`, `matchreq`.
+- Card: `privHTML`, `reqHTML`, `teamHTML`; "Nhắn chủ trận" and "Báo cáo" (chat with the Nexus Admin, text already typed) use `cdChat()`.
+- `firestore.rules` changed (`/matches/{id}` and its `priv`, `req`): OWNER MUST PUBLISH. Until then posting and asking to join answer "Mục trận đấu đang được cập nhật". The new rules also refuse matches that carry a phone or a public address.
+- Privacy text (vi + en) says who sees the name and address.
+- Checked with the Firestore/Auth emulators: rules, and three pretend users through post, ask, accept, decline, leave, message, cancel.
