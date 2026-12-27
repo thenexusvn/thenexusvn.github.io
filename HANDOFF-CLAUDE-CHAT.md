@@ -1682,3 +1682,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - New file `ourbi-clinic.js` (`OurbiClinic.make`), copy it to `dev/` too: hold the thermometer, tap on the heartbeat, catch 9 germs, pour medicine to the green line. A miss only means trying again. `heal()` takes `FEE` = 80 coins at the end, or whatever is left if the group has less, so nobody is stuck.
 - The ill look is `makePet({sick:true})`: green fur, ice bag, thermometer, sweat, cough. The home page picture turns green too.
 - Checked with the emulators and pretend users only (computer and iPhone size).
+
+## Google page for Ourbi (27 Dec 2026)
+- `/ourbi/`, made by `tools/seo_pages.py` like the other parts (`PAGES`, `SHOTS`, `PHONE`; new optional key `where` = text of "Where can I play?"). Linked from "About each part" on the home page and the footer of `#intro`. Also in `sitemap.xml`.
+- Pictures `seo/ourbi.jpg`, `seo/nexus-ourbi-*.jpg`, `seo/app-ourbi.jpg` are drawn by the real game with a test pet, no players' data.
