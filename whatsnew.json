@@ -1,10 +1,5 @@
 [
  {
-  "at": 1798166353986,
-  "vi": "Solaria: đảo Lam Nguyệt có quảng trường Leaderboard, màn hình LED lớn xếp hạng trực tiếp top 20 người chơi lâu nhất và nhiều tiền nhất",
-  "en": "Solaria: Lunara Island has a Leaderboard plaza, a big LED screen with the live top 20 for time played and money"
- },
- {
   "at": 1798180028322,
   "vi": "Có mục Cài đặt mới: đổi nền trắng hoặc đen, xem thời gian dùng Nexus, chỉnh cỡ chữ",
   "en": "New Settings page: light or dark background, time used on Nexus, text size"
@@ -53,5 +48,10 @@
   "at": 1798338442733,
   "vi": "Trang chủ: các bé pet Ourbi của bạn giờ đứng ngay ở nhà, bấm vào là thăm bé.",
   "en": "Home: your Ourbi pets now stand right on the home page. Tap one to visit."
+ },
+ {
+  "at": 1798339840884,
+  "vi": "Ourbi: từ 10 tuổi, nếu cả ngày chỉ có một người chăm thì hôm sau bé bị bệnh. Dắt bé ra phố tới bệnh viện để chữa nha!",
+  "en": "Ourbi: from age 10, if only one person looks after your pet all day, it is sick the next day. Walk it to the hospital to make it well!"
  }
 ]
