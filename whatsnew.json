@@ -1,10 +1,5 @@
 [
  {
-  "at": 1798209309409,
-  "vi": "Trang Tài khoản không còn bị tràn ra ngoài khung",
-  "en": "The Account page no longer spills out of its box"
- },
- {
   "at": 1798267752878,
   "vi": "Trang chủ trên máy tính giờ giống iPad và điện thoại: lời chào, chơi game nhanh, What's New bấm để mở",
   "en": "The computer home page now matches iPad and phone: greeting, quick games, and What's New opens with a click"
@@ -60,5 +55,10 @@
   "en": "Rim Rush, Last Zone and Solaria now have a first-time tutorial",
   "dvi": "Lần đầu mở mỗi game, bạn sẽ tập từng nút, làm xong mới vào chơi. Điện thoại, iPad và máy tính có hướng dẫn riêng. Ai cũng làm một lần, kể cả người đã chơi rồi.",
   "den": "The first time you open each game, you practise every control, then you can play. Phones, iPads and computers each have their own version. Everyone does it once, including people who have already played."
+ },
+ {
+  "at": 1798382348987,
+  "vi": "Hướng dẫn trên điện thoại và iPad: nút cần bấm sáng lên, xung quanh mờ đi",
+  "en": "Tutorials on phones and iPads: the button to press lights up and the rest goes dim"
  }
 ]

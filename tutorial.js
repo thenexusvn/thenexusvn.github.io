@@ -11,7 +11,9 @@ const L=(vi,en)=>window.NexusI18n&&window.NexusI18n.lang==='en'?en:vi,LL=a=>a?L(
 const uid=()=>{const u=window.NexusData&&window.NexusData.user;return u&&u.uid||'x';};
 const sk=id=>'nexus-tut-step:'+id+':'+uid();
 const CSS=`
-.ntut{position:absolute;inset:0;pointer-events:none;z-index:40;font-family:Inter,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+.ntut{position:absolute;inset:0;pointer-events:none;z-index:40;font-family:Inter,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;overflow:hidden}
+/* touch screens: everything goes dark except the button to press (a hole with a huge shadow); a finger held down lightens it, so people see the game while they drive, aim or walk */
+.ntut-dim{position:absolute;border-radius:50%;opacity:0;transition:opacity .25s;background:radial-gradient(closest-side,rgba(255,255,255,.26),rgba(255,255,255,.08));box-shadow:0 0 0 4000px rgba(4,6,14,.66)}.ntut-dim.sq{border-radius:16px}.ntut-dim.on{opacity:1}.ntut-dim.on.lite{opacity:.3}
 .ntut *{box-sizing:border-box}.ntut [hidden]{display:none!important}
 .ntut-card{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(520px,72%);background:rgba(9,12,22,.93);border:2px solid #ffd23f;border-radius:18px;padding:12px 16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5);transition:border-color .2s,background .2s}
 .ntut-card.new{animation:ntin .28s ease-out}@keyframes ntin{from{opacity:0;transform:translate(-50%,-14px)}}
@@ -53,8 +55,8 @@ const KN={space:'SPACE',shift:'SHIFT',escape:'ESC',mouse:MOUSE('m'),lmb:MOUSE('l
 function make(o){
   if(!document.getElementById('ntut-css')){const s=document.createElement('style');s.id='ntut-css';s.textContent=CSS;document.head.appendChild(s);}
   const S=o.steps.filter(s=>o.mobile?!s.pc:!s.tc),el=document.createElement('div');el.className='ntut';
-  el.innerHTML='<div class="ntut-ring" hidden></div><div class="ntut-fin" hidden>👆</div><div class="ntut-card" role="status" aria-live="polite"></div>';o.root.appendChild(el);
-  const card=el.querySelector('.ntut-card'),ring=el.querySelector('.ntut-ring'),fin=el.querySelector('.ntut-fin');
+  el.innerHTML='<div class="ntut-dim"></div><div class="ntut-ring" hidden></div><div class="ntut-fin" hidden>👆</div><div class="ntut-card" role="status" aria-live="polite"></div>';o.root.appendChild(el);
+  const card=el.querySelector('.ntut-card'),ring=el.querySelector('.ntut-ring'),dim=el.querySelector('.ntut-dim'),fin=el.querySelector('.ntut-fin');
   let i=0,c=0,t=0,good=0,held=0,poll=0,dead=false;const down=new Set();
   try{i=Math.min(S.length-1,Math.max(0,+localStorage.getItem(sk(o.id))||0));}catch(_){}while(i>0&&!S[i].cp)i--;
   const A={get i(){return i;},get cur(){return S[i];},get wait(){return good>0;},get t(){return t;},steps:S,el};
@@ -66,14 +68,14 @@ function make(o){
     const b=card.querySelector('.ntut-go');if(b)b.addEventListener('click',next);}
   function show(){c=0;t=0;good=0;down.clear();const s=S[i];try{if(!s.fin)localStorage.setItem(sk(o.id),String(i));}catch(_){}if(s.put)s.put();draw();place();}
   function next(){const s=S[i];if(dead||t<(s.info?1.2:.6))return;if(s.fin){try{localStorage.removeItem(sk(o.id));}catch(_){}A.destroy();o.done();return;}i++;show();}
-  function pass(){if(good>0||dead)return;good=.9;held=0;card.classList.add('good');const h=card.querySelector('.ntut-h span');if(h)h.textContent='✓ '+L('Làm tốt lắm!','Well done!');ring.hidden=fin.hidden=true;if(o.sfx)o.sfx();}
+  function pass(){if(good>0||dead)return;good=.9;held=0;card.classList.add('good');const h=card.querySelector('.ntut-h span');if(h)h.textContent='✓ '+L('Làm tốt lắm!','Well done!');ring.hidden=fin.hidden=true;dim.classList.remove('on');if(o.sfx)o.sfx();}
   A.hit=n=>{const s=S[i];if(dead||good>0||s.info||s.fin||s.hit!==n)return;c++;const d=card.querySelectorAll('.ntut-n i')[c-1];if(d)d.classList.add('on');if(c>=(s.n||1))pass();};
   /* the ring sits on the button to press; offsets, not screen rects: gamefit.js turns the picture on a phone held upright */
   function box(e){let x=0,y=0,n=e;while(n&&n!==o.root){x+=n.offsetLeft;y+=n.offsetTop;const m=getComputedStyle(n).transform;if(m&&m!=='none'){const q=m.match(/-?[\d.e-]+/g).map(Number);if(q.length===6){x+=q[4];y+=q[5];}}n=n.offsetParent;if(n&&!o.root.contains(n))break;}return{x,y,w:e.offsetWidth,h:e.offsetHeight};}
   function place(){const s=S[i];let e=null;if(o.mobile&&s.tg&&!good){const q=typeof s.tg==='function'?s.tg():s.tg;e=q?o.root.querySelector(q):null;}
     const w=o.root.clientWidth||innerWidth,h=o.root.clientHeight||innerHeight;el.classList.toggle('sm',h<560);el.classList.toggle('nar',w<620);el.classList.toggle('low',!!(o.low&&o.low()));
-    const r=e&&e.offsetWidth?box(e):null;if(!r){ring.hidden=fin.hidden=true;return;}
-    const p=7,x=r.x-p,y=r.y-p;ring.hidden=fin.hidden=false;ring.classList.toggle('sq',Math.abs(r.w-r.h)>r.w*.3);ring.style.cssText=`left:${x}px;top:${y}px;width:${r.w+p*2}px;height:${r.h+p*2}px`;
+    const r=e&&e.offsetWidth?box(e):null;dim.classList.toggle('on',!!r&&!e.matches('.nc-tutl,.lz-tut-look'));dim.classList.toggle('lite',touchAt>0&&Date.now()-touchAt>350);if(!r){ring.hidden=fin.hidden=true;return;}
+    const p=7,x=r.x-p,y=r.y-p;ring.hidden=fin.hidden=false;ring.classList.toggle('sq',Math.abs(r.w-r.h)>r.w*.3);ring.style.cssText=`left:${x}px;top:${y}px;width:${r.w+p*2}px;height:${r.h+p*2}px`;dim.classList.toggle('sq',ring.classList.contains('sq'));dim.style.cssText=ring.style.cssText;
     fin.className='ntut-fin '+((typeof s.sw==='function'?s.sw():s.sw)||(s.hold?'h':''));fin.style.left=(x+p+r.w/2)+'px';fin.style.top=(y+p+r.h/2)+'px';}
   A.tick=dt=>{if(dead)return;const s=S[i];t+=dt;poll-=dt;if(poll<=0){poll=.12;place();}
     if(good>0){good-=dt;held+=dt;if(good<=0){if(o.busy&&held<5&&o.busy()){good=.12;return;}good=0;i++;show();}return;}
@@ -86,8 +88,9 @@ function make(o){
     if(on)down.add(q);const d=[...card.querySelectorAll('kbd[data-k]')].find(x=>x.dataset.k===q);if(d){d.classList.toggle('on',on);if(on&&s.all)d.classList.add('ok');}
     if(on&&!e.repeat)A.hit('key:'+q);};
   const clk=e=>{if(dead||e.button||!document.pointerLockElement||!o.active())return;const s=S[i];if(s.info||s.fin)next();};/* the mouse is held by the game: a click anywhere is the button */
+  let touchAt=0;const tch=e=>{touchAt=e.touches.length?touchAt||Date.now():0;},TE=['touchstart','touchend','touchcancel'];if(o.mobile)TE.forEach(n=>addEventListener(n,tch,{capture:true,passive:true}));
   addEventListener('mousedown',clk,true);addEventListener('keydown',key,true);addEventListener('keyup',key,true);
-  A.destroy=()=>{if(dead)return;dead=true;removeEventListener('mousedown',clk,true);removeEventListener('keydown',key,true);removeEventListener('keyup',key,true);el.remove();};
+  A.destroy=()=>{if(dead)return;dead=true;TE.forEach(n=>removeEventListener(n,tch,true));removeEventListener('mousedown',clk,true);removeEventListener('keydown',key,true);removeEventListener('keyup',key,true);el.remove();};
   A.start=()=>{show();return A;};
   return A;}
 function done(id){try{const s=JSON.parse(localStorage.getItem(SAVES[id])||'null');return !!s&&s.tutv>=V;}catch(_){return false;}}
