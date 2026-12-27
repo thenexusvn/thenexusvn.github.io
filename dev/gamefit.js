@@ -5,7 +5,7 @@
      and vw/vh, orientation and width rules of the game styles are swapped (they would read the upright screen).
    - viewport-fit=cover (picture under the notch) only while one of these games is open. --gf = space the buttons keep from the notch, same on both sides. */
 (function(){
-const IDS=['city','lz','sz'],D=document,H=D.documentElement;
+const IDS=['city','lz','sz','t13'],D=document,H=D.documentElement;
 const phone=()=>H.classList.contains('touch')&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<600;
 if(!phone())return;
 const els=IDS.map(i=>D.getElementById(i)).filter(Boolean),vp=D.querySelector('meta[name=viewport]'),VP0=vp?vp.content:'';
@@ -16,11 +16,11 @@ html.gf-on.gf-rot{--gf:max(0px,calc(max(env(safe-area-inset-top,0px),env(safe-ar
 html.gf-rot .gf-cur,html.gf-rot .xm-hi.game{left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:var(--gfw)!important;height:var(--gfh)!important;transform-origin:0 0;transform:translateX(var(--gfh)) rotate(90deg)}
 html.gf-rot,html.gf-rot body{overflow:hidden}
 html.gf-rot .xm-lights{display:none!important}
-html.gf-on #szHud,html.gf-on #lzHud,html.gf-on #cityHud{left:var(--gf)!important;right:var(--gf)!important}
-html.gf-on #szClose,html.gf-on #lzClose{margin-left:var(--gf)}
+html.gf-on #szHud,html.gf-on #lzHud,html.gf-on #t13Hud,html.gf-on #cityHud{left:var(--gf)!important;right:var(--gf)!important}
+html.gf-on #szClose,html.gf-on #lzClose,html.gf-on #t13Close{margin-left:var(--gf)}
 html.gf-on .c-top{margin-right:var(--gf)}
 html.gf-on .c-start{padding-left:calc(20px + var(--gf));padding-right:calc(20px + var(--gf))}
-html.gf-on :is(.sz-scr,.sz-bzr,.sz-cine,.nc-flash,.nc-map,.nc-win,.nc-fade,.nc-shop,.nc-tn,.nc-inv,.cn,.mv,.lz-vig,.lz-scope,.lz-big,.lz-res,.lzl,.lzl-panel,.lzl-load,.nc>div[style*="inset: 0"],.nc>div[style*="inset:0"]){left:calc(-1*var(--gf));right:calc(-1*var(--gf))}
+html.gf-on :is(.sz-scr,.sz-bzr,.sz-cine,.nc-flash,.nc-map,.nc-win,.nc-fade,.nc-shop,.nc-tn,.nc-inv,.t13-scr,.t13-big,.cn,.mv,.lz-vig,.lz-scope,.lz-big,.lz-res,.lzl,.lzl-panel,.lzl-load,.nc>div[style*="inset: 0"],.nc>div[style*="inset:0"]){left:calc(-1*var(--gf));right:calc(-1*var(--gf))}
 html.gf-on .c-start:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:flex-start}html.gf-on .c-start>*{flex:none}html.gf-on .c-start>:first-child{margin-top:auto}html.gf-on .c-start>:last-child{margin-bottom:auto}
 html.gf-on :is(.sz-scr,.nc-map,.lzl-panel){padding-left:calc(16px + var(--gf));padding-right:calc(16px + var(--gf))}
 html.gf-on .lzl{padding-left:calc(18px + var(--gf));padding-right:calc(18px + var(--gf))}`;
@@ -34,7 +34,7 @@ for(const t of['pointerdown','pointermove','pointerup','pointercancel','mousedow
   const x=e.clientY,y=W-e.clientX;Object.defineProperty(e,'clientX',{value:x});Object.defineProperty(e,'clientY',{value:y});},true);
 
 /* ---- styles that ask for the screen's shape ---- */
-const GAME=/(^|[\s,.#(])(nc|lz|lzl|sz|city|cn|mv|c)(-[\w]+)?\b/,UNIT=/(-?[\d.]+)(vw|vh)\b/g,swap=v=>v.replace(UNIT,(m,n,u)=>n+(u==='vw'?'vh':'vw'));
+const GAME=/(^|[\s,.#(])(nc|lz|lzl|sz|t13|city|cn|mv|c)(-[\w]+)?\b/,UNIT=/(-?[\d.]+)(vw|vh)\b/g,swap=v=>v.replace(UNIT,(m,n,u)=>n+(u==='vw'?'vh':'vw'));
 let undo=[],seen=new WeakSet();
 function media(txt){return txt.split(',').some(q=>q.split(/\band\b/).every(p=>{p=p.trim();const m=/^\(\s*(min|max)-(width|height)\s*:\s*([\d.]+)px\s*\)$/.exec(p),o=/^\(\s*orientation\s*:\s*(\w+)\s*\)$/.exec(p);
   if(o)return o[1]==='landscape';if(m){const v=m[2]==='width'?HH:W;return m[1]==='min'?v>=+m[3]:v<=+m[3];}return matchMedia(p).matches;}));}
