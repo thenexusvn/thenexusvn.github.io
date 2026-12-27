@@ -1649,3 +1649,13 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Looks change at 10 / 25 / 50 / 80 (`LOOKS`, `levelOf`). Milestones every 10 years are in the list in ourbi.js.
 - Gotchas: the first animation frame can have a clock earlier than `Stage.start()`, so dt is clamped at 0 (the pet turned inside out before). `.ob-g` uses `overflow:clip` and the class `talk` (a global `.chat` rule exists).
 - Checked with the Firebase emulators and this repo's rules, 2 or 3 pretend users, on computer, iPhone and iPad sizes. Not checked on the real database with real accounts, nor on a real phone.
+
+## Ourbi: live to 200, the diary and the goodbye (27 Dec 2026, `?v=20261227ob2`)
+- Owner: the game must last years, each year of age slower than the one before (5 to 8 days on average), and at 200 a sad story, then a new baby. They asked for a better idea than plain death.
+- Growth: `need(a)=195a+5a²`, `TOP=200`. A good day is about 200 points (275 at most), so 1 good day per age at the start, 6 at age 100, 11 at the end; about 1,195 good days in all, 869 at the very fastest.
+- Old pets keep their age: `v1` states hold points on the old curve; `grown()` counts days up to `D0` the old way, then `conv()`. New points are saved with `OFF` added so a page still open on the old version cannot wipe them. Do not remove `OFF`, `D0` or `conv`.
+- State: `gen` = pets already said goodbye to, packed in the last field as `col+7*gen`. Every device's `seen` record is per generation (`seen`, `setSeen`).
+- Story: `STORY` = 22 diary pages by age (button Nhật ký). Milestones 110 to 200 are in `MILE`: fireworks and lanterns (`walk().firework / lantern`), Star hill (`walk('hill')`), `sing()`, a sixth look (elder, age 150), two fur colours, two hats. `WEAR`: only add at the end.
+- Goodbye at 200, never automatic: 2 people hold its hand on the same day (`e<day>_bye_<uid>`), then `goBye()` saves `messages/z_mem<gen>` (create only) and starts a new egg in one transaction. Coins, house, food and clothes stay. `genWatch()` / `begin()` play the scene once on every device (`playBye`, `Ourbi3D.farewell`), also for people who come back later. The bird that drops the next egg is the old pet, and the new pet has a star mark in its colour (`mark`).
+- The new pet is "Bé thứ N" until the chat's owner names it (`names._pg` = generation the name belongs to).
+- Checked with the emulators and pretend users only (computer and iPhone size).
