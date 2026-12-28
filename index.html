@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261228022315">
+<meta name="nexus-build" content="20261228030605">
 <title>Nexus - Free 3D online games, videos and chat with friends</title>
 <meta name="description" content="Nexus is a free website with 3D browser games: Solaria, Rim Rush, Table 13 and Desky. Watch videos, ask an AI assistant and chat with friends.">
 <link rel="canonical" href="https://thenexusvn.github.io/">
@@ -990,12 +990,12 @@ body.xmas #intro .in-top{padding-top:max(18px,env(safe-area-inset-top,0px))}
   <h2 data-vi="Bốn game, chơi được ngay">Four games, ready to play</h2>
   <p class="in-lead" data-vi="Tất cả nằm trong TheArena và chạy trên máy tính, điện thoại và iPad.">They all live in TheArena and run on computers, phones and iPads.</p>
   <article class="in-g wide" style="--c:#ff9d3c">
-    <img class="in-pic" src="/seo/solaria.jpg" width="1200" height="630" loading="lazy" alt="The seaside city in Solaria, with a Ferris wheel and a hotel">
+    <img class="in-pic" src="/seo/solaria.jpg?v=2" width="1200" height="630" loading="lazy" alt="A sports car by the sea at sunset, looking at the city in Solaria">
     <div><h3>Solaria</h3><p class="in-kind" data-vi="Thế giới mở 3D">3D open world</p><a class="in-more" href="/solaria/" data-vi="Xem thêm về Solaria">More about Solaria</a></div>
     <ul class="in-li"><li data-vi="Lái xe quanh thành phố biển có ngày và đêm.">Drive around a seaside city that turns from day to night.</li><li data-vi="Chơi cốt truyện: Joseph trở về Solaria và đi tìm sự thật về garage của bố.">Follow the story: Joseph comes back to Solaria to find out the truth about his father’s garage.</li><li data-vi="Vào chung một thành phố với người chơi khác.">Share the same city with other players online.</li><li data-vi="Mua nhà, mua xe, ghé đảo nghỉ dưỡng, sân bay và khách sạn.">Buy houses and cars, and visit the resort island, the airport and the hotel.</li></ul>
   </article>
   <article class="in-g" style="--c:#ff8a3c">
-    <img class="in-pic" src="/seo/rim-rush.jpg" width="1200" height="630" loading="lazy" alt="A 3D basketball match in Rim Rush">
+    <img class="in-pic" src="/seo/rim-rush.jpg?v=2" width="1200" height="630" loading="lazy" alt="A player flying to the rim for a dunk in Rim Rush">
     <div><h3>Rim Rush</h3><p class="in-kind" data-vi="Bóng rổ 3D">3D basketball</p><ul class="in-li"><li data-vi="Mỗi trận 6 phút, từ 1v1 tới 5v5 với máy.">Six-minute matches, from 1v1 to 5v5 against bots.</li><li data-vi="Chơi online 1v1, 2v2 hoặc 3v3 với bạn bè.">Play 1v1, 2v2 or 3v3 online with friends.</li><li data-vi="10 cầu thủ miễn phí, nhiều kiểu úp rổ và chiêu riêng.">10 free players, with different dunks and special moves.</li></ul><a class="in-more" href="/rim-rush/" data-vi="Xem thêm về Rim Rush">More about Rim Rush</a></div>
   </article>
   <article class="in-g" style="--c:#ff6b5e">
@@ -1003,7 +1003,7 @@ body.xmas #intro .in-top{padding-top:max(18px,env(safe-area-inset-top,0px))}
     <div><h3 data-vi="Bàn Số 13">Table 13</h3><p class="in-kind" data-vi="Kinh dị 3D">3D horror</p><ul class="in-li"><li data-vi="Cả nhóm đi ăn ở một quán lạ rồi tỉnh dậy trong lò mổ cũ.">Your group eats at a strange restaurant and wakes up in an old slaughterhouse.</li><li data-vi="Trốn đầu bếp, tìm cầu chì, chìa khóa và mã cửa để thoát ra.">Hide from the chef and find the fuses, the key and the door code to get out.</li><li data-vi="Chơi một mình với bạn máy hoặc online 2 đến 4 người.">Play solo with computer friends or online with 2 to 4 people.</li></ul><a class="in-more" href="/table-13/" data-vi="Xem thêm về Bàn Số 13">More about Table 13</a></div>
   </article>
   <article class="in-g" style="--c:#a08fff">
-    <img class="in-pic" src="/seo/desky-en.jpg" data-src-vi="/seo/desky.jpg" width="1200" height="630" loading="lazy" alt="The 10 mini games in Desky">
+    <img class="in-pic" src="/seo/desky.jpg?v=2" data-src-vi="/seo/desky.jpg?v=2" width="1200" height="630" loading="lazy" alt="The bee, dino, race car, snake and rocket from the 10 mini games in Desky">
     <div><h3>Desky</h3><p class="in-kind" data-vi="10 game nhỏ">10 mini games</p><ul class="in-li"><li data-vi="Ong bay, khủng long, đua xe, bắn bi, rắn săn mồi, xếp tháp và nhiều game khác.">Buzzy Bee, Baby Dino, Lane Racer, Marble Pop, Snack Snake, Tower Stack and more.</li><li data-vi="Nhẹ, máy yếu vẫn chơi được.">Light enough for older computers.</li><li data-vi="Có bảng xếp hạng, nhiệm vụ mỗi ngày và skin.">Leaderboards, daily missions and skins.</li></ul><a class="in-more" href="/desky/" data-vi="Xem thêm về Desky">More about Desky</a></div>
   </article>
 </div></section>
@@ -2151,7 +2151,9 @@ document.addEventListener('click',e=>{
 });
 
 function drawArtHD(cv){
-  const k=cv.dataset.art;if(k==='table13'){const im=new Image();im.onload=()=>{for(const t of[cv,...document.querySelectorAll('canvas[data-c="table13"]')]){t.width=1520;t.height=856;t.getContext('2d').drawImage(im,0,0,1520,856);}};im.src='/t13/cover.webp';return true;}if(!['city','moba','hoops','striker','desky'].includes(k))return false;
+  const k=cv.dataset.art,pic={table13:'/t13/cover.webp',hoops:'/covers/rim-rush.webp',city:'/covers/solaria.webp',desky:'/covers/desky.webp'}[k];
+  if(pic){const im=new Image();im.onload=()=>{for(const t of[cv,...document.querySelectorAll(`canvas[data-c="${k}"]`)]){t.width=1520;t.height=856;t.getContext('2d').drawImage(im,0,0,1520,856);}};im.src=pic;return true;}
+  if(!['moba','striker'].includes(k))return false;
   const S=2,W=760,H=428;cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d');c.setTransform(S,0,0,S,0,0);
   let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const lg=(x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,col])=>g.addColorStop(o,col));return g;};
@@ -2165,79 +2167,6 @@ function drawArtHD(cv){
     if(t2){c.lineWidth=10;c.strokeStyle='#0a0710';c.strokeText(t2,x,y+size*.92);c.fillStyle=fill;c.fillText(t2,x,y+size*.92);}
     if(sub){c.font='800 15px Inter,sans-serif';c.letterSpacing='4px';c.fillStyle='rgba(255,255,255,.85)';c.fillText(sub,x+4,y+(t2?size*.92:0)+28);}c.restore();};
 
-  if(k==='city'){
-    const hz=H*.6;
-    // dusk sky
-    c.fillStyle=lg(0,0,0,hz,[[0,'#0b0b2a'],[.45,'#3b1c5e'],[.78,'#c8467a'],[1,'#ff9a5a']]);c.fillRect(0,0,W,hz);
-    for(let i=0;i<90;i++){c.fillStyle=`rgba(255,255,255,${.2+rnd()*.6})`;c.fillRect(rnd()*W,rnd()*hz*.45,1,1);}
-    glow(W*.5,hz,W*.5,'rgba(255,150,90,.45)');
-    // sun disc behind skyline with stripes
-    c.save();c.beginPath();c.arc(W*.5,hz-8,74,0,7);c.clip();c.fillStyle=lg(0,hz-82,0,hz,[[0,'#ffe39a'],[1,'#ff6a5a']]);c.fillRect(W*.5-80,hz-90,160,100);
-    c.fillStyle='#c8467a';for(let i=0;i<6;i++)c.fillRect(W*.5-80,hz-38+i*8,160,1.5+i*.9);c.restore();
-    // skyline layers
-    const layer=(n,minH,maxH,col,winA,yOff)=>{for(let i=0;i<n;i++){const w=18+rnd()*46,h=minH+rnd()*(maxH-minH),x=rnd()*(W+40)-20,y=hz+yOff;
-      c.fillStyle=col;c.fillRect(x,y-h,w,h);if(rnd()>.7){c.fillRect(x+w*.3,y-h-12,w*.4,12);if(rnd()>.4){c.fillRect(x+w*.48,y-h-34,2,22);}}
-      if(winA)for(let yy=y-h+5;yy<y-3;yy+=6)for(let xx=x+3;xx<x+w-3;xx+=5)if(rnd()>.62){c.fillStyle=rnd()>.8?`rgba(120,220,255,${winA})`:`rgba(255,214,140,${winA})`;c.fillRect(xx,yy,2,3);}}};
-    layer(30,40,120,'#2a1846',0,0);
-    layer(26,60,190,'#1a1030',.55,0);
-    // landmark tower
-    c.fillStyle='#120b22';c.beginPath();c.moveTo(W*.69,hz);c.lineTo(W*.7,hz-210);c.lineTo(W*.712,hz-250);c.lineTo(W*.724,hz-210);c.lineTo(W*.735,hz);c.fill();
-    c.fillRect(W*.7115,hz-290,2,40);glow(W*.712,hz-290,10,'rgba(255,40,60,.95)');
-    for(let y=hz-200;y<hz;y+=7)if(rnd()>.3){c.fillStyle='rgba(255,214,140,.6)';c.fillRect(W*.705,y,W*.024,1.5);}
-    layer(18,30,110,'#0e0818',.75,0);
-    // billboards
-    const bb=(x,y,w,h,col,txt)=>{c.save();c.shadowColor=col;c.shadowBlur=20;c.fillStyle=col;c.fillRect(x,y,w,h);c.shadowBlur=0;c.fillStyle='#0e0818';c.font='900 11px Inter,sans-serif';c.textAlign='center';c.fillText(txt,x+w/2,y+h/2+4);c.restore();};
-    bb(W*.62,hz-150,70,22,'#ff4fa3','NEXUS FM');bb(W*.86,hz-92,62,20,'#5ff0ff','24/7 GAS');bb(W*.44,hz-132,54,18,'#c1f354','BANK');
-    // helicopter + searchlight
-    c.save();c.globalCompositeOperation='lighter';c.fillStyle=lg(W*.2,H*.12,W*.32,hz,[[0,'rgba(220,240,255,.35)'],[1,'rgba(220,240,255,0)']]);
-    c.beginPath();c.moveTo(W*.2,H*.12);c.lineTo(W*.27,hz+20);c.lineTo(W*.42,hz+20);c.closePath();c.fill();c.restore();
-    c.fillStyle='#07050c';c.beginPath();c.ellipse(W*.2,H*.12,16,7,-.1,0,7);c.fill();c.fillRect(W*.2+8,H*.12-3,30,3);c.fillRect(W*.2-30,H*.12-12,62,1.5);c.fillRect(W*.2-4,H*.12-12,2,6);
-    glow(W*.2+38,H*.12-2,6,'rgba(255,60,60,.9)');
-    // ground / wet road
-    c.fillStyle=lg(0,hz,0,H,[[0,'#1a1226'],[1,'#07060c']]);c.fillRect(0,hz,W,H-hz);
-    // reflections
-    c.save();c.globalCompositeOperation='lighter';
-    for(let i=0;i<70;i++){const x=rnd()*W,len=20+rnd()*80;const col=['rgba(255,214,140,','rgba(255,79,163,','rgba(95,240,255,','rgba(255,120,80,'][i%4];
-      c.fillStyle=lg(0,hz,0,hz+len,[[0,col+'.35)'],[1,col+'0)']]);c.fillRect(x,hz,1+rnd()*3,len);}
-    c.fillStyle=lg(0,hz,0,hz+90,[[0,'rgba(255,150,90,.35)'],[1,'rgba(255,150,90,0)']]);c.fillRect(W*.4,hz,W*.2,90);c.restore();
-    // road perspective
-    const vx=W*.5;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.moveTo(vx-14,hz);c.lineTo(vx+14,hz);c.lineTo(W*.98,H);c.lineTo(W*.02,H);c.fill();
-    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(vx-12,hz);c.lineTo(W*.05,H);c.moveTo(vx+12,hz);c.lineTo(W*.95,H);c.stroke();
-    for(let i=0;i<9;i++){const t=Math.pow(i/9,1.8),t2=Math.pow((i+.5)/9,1.8);c.fillStyle='rgba(255,210,90,.75)';c.beginPath();c.moveTo(vx-1-t*4,hz+(H-hz)*t);c.lineTo(vx+1+t*4,hz+(H-hz)*t);c.lineTo(vx+1+t2*4,hz+(H-hz)*t2);c.lineTo(vx-1-t2*4,hz+(H-hz)*t2);c.fill();}
-    // palms
-    const palm=(x,y,s,lean)=>{c.save();c.fillStyle='#05040a';c.strokeStyle='#05040a';c.lineCap='round';c.lineWidth=7*s;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+lean*.5,y-90*s,x+lean,y-170*s);c.stroke();
-      const tx=x+lean,ty=y-170*s;for(let a=0;a<9;a++){const an=-Math.PI*.95+a*Math.PI*1.9/8;const L=(60+rnd()*20)*s;c.beginPath();c.moveTo(tx,ty);
-        const ex=tx+Math.cos(an)*L,ey=ty+Math.sin(an)*L*.55+L*.35;c.quadraticCurveTo(tx+Math.cos(an)*L*.5,ty-18*s,ex,ey);c.quadraticCurveTo(tx+Math.cos(an)*L*.5,ty-8*s,tx,ty+4*s);c.fill();}c.restore();};
-    palm(W*.04,H+10,1.25,26);palm(W*.15,H+20,.95,-14);palm(W*.97,H+10,1.3,-30);
-    // police car (behind) with lightbar
-    const carSide=(x,y,s,body,dark,police)=>{c.save();c.translate(x,y);c.scale(s,s);
-      c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.ellipse(0,26,118,9,0,0,7);c.fill();
-      c.fillStyle=lg(0,-34,0,24,[[0,body[0]],[.55,body[1]],[1,dark]]);
-      c.beginPath();c.moveTo(-112,14);c.lineTo(-110,-2);c.quadraticCurveTo(-100,-12,-72,-15);c.lineTo(-38,-34);c.quadraticCurveTo(0,-44,34,-34);c.lineTo(70,-16);c.quadraticCurveTo(108,-12,114,0);c.lineTo(114,16);c.lineTo(-112,16);c.closePath();c.fill();
-      c.fillStyle='rgba(20,24,40,.95)';c.beginPath();c.moveTo(-32,-31);c.quadraticCurveTo(0,-40,30,-31);c.lineTo(58,-16);c.lineTo(-62,-16);c.closePath();c.fill();
-      c.fillStyle='rgba(180,220,255,.25)';c.beginPath();c.moveTo(-20,-33);c.lineTo(0,-36);c.lineTo(-30,-17);c.lineTo(-46,-17);c.fill();
-      c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1;c.beginPath();c.moveTo(-100,-6);c.quadraticCurveTo(0,-14,108,-6);c.stroke();
-      if(police){c.fillStyle='#f2f2f2';c.fillRect(-30,-6,60,16);c.fillStyle='#111';c.font='900 9px Inter,sans-serif';c.textAlign='center';c.fillText('POLICE',0,6);}
-      for(const wx of[-70,72]){c.fillStyle='#050507';c.beginPath();c.arc(wx,14,19,0,7);c.fill();c.fillStyle='#9aa3b2';c.beginPath();c.arc(wx,14,11,0,7);c.fill();c.strokeStyle='#2a2f3a';c.lineWidth=2;for(let a=0;a<5;a++){c.beginPath();c.moveTo(wx,14);c.lineTo(wx+Math.cos(a*1.256)*11,14+Math.sin(a*1.256)*11);c.stroke();}}
-      c.restore();};
-    // police
-    carSide(W*.8,H*.8,.62,['#2b2f3a','#14161d'],'#07080b',true);
-    c.save();c.globalCompositeOperation='lighter';glow(W*.8-12,H*.8-27,70,'rgba(255,40,60,.7)');glow(W*.8+16,H*.8-27,70,'rgba(40,110,255,.75)');c.restore();
-    c.fillStyle='#ff2a3c';c.fillRect(W*.8-16,H*.8-29,14,4);c.fillStyle='#2a6bff';c.fillRect(W*.8+2,H*.8-29,14,4);
-    // hero supercar
-    const hx=W*.43,hy=H*.86;
-    c.save();c.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const y=hy-30+rnd()*48;c.fillStyle=lg(hx-330,0,hx-110,0,[[0,'rgba(255,200,120,0)'],[1,'rgba(255,200,120,.35)']]);c.fillRect(hx-330+rnd()*80,y,220,1+rnd()*1.5);}c.restore();
-    carSide(hx,hy,1.05,['#ffd35a','#f08a12'],'#5a2504',false);
-    c.save();c.globalCompositeOperation='lighter';glow(hx+120,hy-6,60,'rgba(255,245,210,.8)');glow(hx-118,hy-4,30,'rgba(255,40,40,.8)');
-    c.fillStyle=lg(hx+120,0,W,0,[[0,'rgba(255,245,210,.35)'],[1,'rgba(255,245,210,0)']]);c.beginPath();c.moveTo(hx+118,hy-8);c.lineTo(W,hy-40);c.lineTo(W,hy+30);c.fill();c.restore();
-    // HUD: wanted stars + cash
-    const star=(x,y,r,on)=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}c.closePath();c.fillStyle=on?'#fff':'rgba(255,255,255,.18)';c.fill();c.lineWidth=2;c.strokeStyle='rgba(0,0,0,.7)';c.stroke();};
-    for(let i=0;i<5;i++)star(W-150+i*27,30,10,i<4);
-    c.font='900 22px Inter,sans-serif';c.textAlign='right';c.lineWidth=4;c.strokeStyle='#000';c.strokeText('$100,000',W-18,66);c.fillStyle='#7ee07b';c.fillText('$100,000',W-18,66);c.textAlign='left';
-    vignette(.55);grain(.06);
-    {const X=30,Y=H*.2+104,F=64;c.save();c.font=`700 ${F}px "Space Grotesk",Inter,sans-serif`;c.lineJoin='round';c.textBaseline='alphabetic';const wS=c.measureText('S').width,R=F*.42,cx=X+wS+6+R,wL=c.measureText('LARIA').width,x2=cx+R+6,sg=lg(0,Y-R,0,Y,[[0,'#ffd84d'],[.55,'#ff8a3d'],[1,'#ff4f7b']]);c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=24;c.shadowOffsetY=6;c.lineWidth=10;c.strokeStyle='#0a0710';c.strokeText('S',X,Y);c.strokeText('LARIA',x2,Y);c.shadowColor='transparent';c.fillStyle='#f3f4f6';c.fillText('S',X,Y);c.fillText('LARIA',x2,Y);c.fillStyle=sg;c.beginPath();c.arc(cx,Y,R,Math.PI,0);c.closePath();c.fill();c.fillStyle='#14101e';[[-.62,.5],[-.31,.81],[.03,.62],[.31,.94]].forEach(([o,h])=>c.fillRect(cx+o*R,Y-h*R,R*.26,h*R));c.strokeStyle=sg;c.lineWidth=3.5;c.lineCap='round';[[-90,1.25,1.65],[-145,1.2,1.55],[-35,1.2,1.55]].forEach(([d,a,b])=>{const t=d*Math.PI/180;c.beginPath();c.moveTo(cx+Math.cos(t)*R*a,Y+Math.sin(t)*R*a);c.lineTo(cx+Math.cos(t)*R*b,Y+Math.sin(t)*R*b);c.stroke();});c.fillStyle=lg(X,0,x2+wL,0,[[0,'#ffd84d'],[.5,'#ff8a3d'],[1,'#ff4f7b']]);c.fillRect(X,Y+8,x2+wL-X,5);c.font='italic 600 17px Inter,sans-serif';c.fillStyle='rgba(255,255,255,.88)';c.fillText('Every day is a new sunrise',X+2,Y+40);c.restore();}
-    return true;
-  }
 
   if(k==='striker'){
     c.fillStyle=lg(0,0,0,H,[[0,'#050914'],[.45,'#0f1d3a'],[1,'#07120a']]);c.fillRect(0,0,W,H);
@@ -2252,37 +2181,6 @@ function drawArtHD(cv){
     c.strokeStyle='rgba(212,255,58,.7)';c.setLineDash([7,8]);c.lineWidth=3;c.beginPath();c.moveTo(W*.36,H*.9);c.quadraticCurveTo(W*.6,hz-170,bx-14,by+4);c.stroke();c.setLineDash([]);
     vignette(.5);grain(.05);
     title('GOLAZO','',30,H*.2+40,72,lg(0,H*.3,0,H*.45,[[0,'#d8ff7a'],[1,'#7fc21c']]),'FOOTBALL 11 V 11');
-    return true;
-  }
-  if(k==='hoops'){
-    c.fillStyle=lg(0,0,0,H,[[0,'#06070d'],[.5,'#141a33'],[1,'#0a0b12']]);c.fillRect(0,0,W,H);
-    for(let i=0;i<6;i++)glow(80+i*125,30,90,'rgba(255,245,220,.18)');
-    for(let r=0;r<7;r++)for(let i=0;i<70;i++){const x=i*11+rnd()*4,y=62+r*16+rnd()*3;c.fillStyle=['#ffd23f','#2f7bff','#ff5a5a','#e8e8e8','#3dff7a','#8a5cff'][(rnd()*6)|0];c.globalAlpha=.55;c.fillRect(x,y,7,10);}c.globalAlpha=1;
-    const hz=H*.5;c.fillStyle=lg(0,hz,0,H,[[0,'#8a5a2c'],[1,'#d79a55']]);c.beginPath();c.moveTo(-80,H);c.lineTo(150,hz);c.lineTo(W-150,hz);c.lineTo(W+80,H);c.fill();
-    c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.beginPath();c.moveTo(150,hz);c.lineTo(W-150,hz);c.stroke();
-    c.beginPath();c.ellipse(W*.7,hz+2,150,46,0,0,Math.PI);c.stroke();c.fillStyle='rgba(47,123,255,.55)';c.beginPath();c.moveTo(W*.63,hz);c.lineTo(W*.77,hz);c.lineTo(W*.8,hz+70);c.lineTo(W*.6,hz+70);c.fill();
-    c.fillStyle='rgba(220,236,255,.25)';c.fillRect(W*.62,hz-150,120,72);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(W*.62,hz-150,120,72);c.strokeRect(W*.62+40,hz-112,40,28);
-    c.strokeStyle='#ff5a14';c.lineWidth=5;c.beginPath();c.ellipse(W*.62+60,hz-82,24,6,0,0,7);c.stroke();
-    c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;for(let i=0;i<7;i++){c.beginPath();c.moveTo(W*.62+38+i*7.3,hz-80);c.lineTo(W*.62+46+i*4.7,hz-52);c.stroke();}
-    glow(W*.6,hz-130,110,'rgba(255,140,40,.35)');
-    const bx=W*.585,by=hz-120;c.fillStyle=rg(bx-6,by-6,2,22,[[0,'#ffa060'],[1,'#c4500f']]);c.beginPath();c.arc(bx,by,20,0,7);c.fill();c.strokeStyle='#2a1206';c.lineWidth=2;c.beginPath();c.arc(bx,by,20,0,7);c.moveTo(bx-20,by);c.lineTo(bx+20,by);c.moveTo(bx,by-20);c.quadraticCurveTo(bx+12,by,bx,by+20);c.stroke();
-    c.strokeStyle='rgba(255,210,63,.6)';c.setLineDash([6,8]);c.lineWidth=3;c.beginPath();c.moveTo(W*.28,hz+40);c.quadraticCurveTo(W*.42,hz-230,bx-18,by+6);c.stroke();c.setLineDash([]);
-    c.fillStyle='#1b1b2a';c.beginPath();c.ellipse(W*.27,hz+118,30,7,0,0,7);c.fill();c.fillStyle='#ffd23f';c.fillRect(W*.27-16,hz+10,32,46);c.fillStyle='#5b3a29';c.beginPath();c.arc(W*.27,hz,13,0,7);c.fill();c.fillRect(W*.27-20,hz-36,8,46);c.fillRect(W*.27+12,hz-36,8,46);c.fillStyle='#ffd23f';c.fillRect(W*.27-14,hz+56,28,20);c.fillStyle='#5b3a29';c.fillRect(W*.27-12,hz+76,9,40);c.fillRect(W*.27+3,hz+76,9,40);
-    title('RIM','RUSH',40,120,72,'#ffd23f','BÓNG RỔ 3D · 1V1 TỚI 5V5');vignette(.55);grain(.05);
-    return true;
-  }
-  if(k==='desky'){/* a computer screen with small game icons, drawn from simple shapes */
-    c.fillStyle=lg(0,0,W,H,[[0,'#5a48d6'],[.55,'#2a2570'],[1,'#0f8f8a']]);c.fillRect(0,0,W,H);glow(W*.7,H*.4,300,'rgba(255,255,255,.14)');
-    const R=(x,y,w,h,r,f)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=f;c.fill();},O=(x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill();};
-    R(318,344,150,14,7,'#c9c6e6');R(362,300,62,50,4,'#a9a5d0');R(180,38,426,274,22,'#f1effc');R(194,52,398,246,12,'#1b1b4b');
-    c.save();c.translate(393,175);const T=[[-130,-56,'#5cc8ff'],[0,-56,'#ffd6a0'],[130,-56,'#4a4f5e'],[-130,56,'#51339c'],[0,56,'#ffe3d0'],[130,56,'#a4dc66']];T.forEach(([x,y,f])=>R(x-48,y-48,96,96,20,f));
-    R(-104,-104,22,38,5,'#e8962a');R(-104,-38,22,30,5,'#e8962a');c.fillStyle='#ffcb2e';c.beginPath();c.ellipse(-140,-54,17,13,0,0,7);c.fill();c.fillStyle='#3a2a12';c.fillRect(-148,-65,5,22);c.fillRect(-139,-67,5,26);c.fillStyle='#fff';c.beginPath();c.ellipse(-142,-70,7,10,-.4,0,7);c.fill();O(-129,-57,2.6,'#3a2a12');
-    R(-26,-66,28,34,10,'#39c47a');R(-14,-88,30,24,8,'#39c47a');R(-24,-36,9,12,3,'#239a5b');R(-10,-36,9,12,3,'#239a5b');O(6,-78,4,'#fff');O(7,-78,2,'#123');R(24,-44,8,20,3,'#fff1dc');O(28,-48,12,'#f0485b');
-    c.fillStyle='#fff';for(let i=0;i<3;i++)c.fillRect(128,-96+i*32,4,18);R(96,-70,26,48,7,'#ff3d57');R(100,-58,18,10,3,'#26303f');R(140,-98,26,44,7,'#3fa9ff');R(144,-86,18,10,3,'#26303f');
-    [[-160,26,0],[-130,26,3],[-100,26,1],[-145,52,2],[-115,52,3],[-130,86,3]].forEach(([x,y,i])=>O(x,y,14,['#ff5d6c','#ffc53d','#3ddc84','#3fa9ff'][i]));
-    O(-16,72,28,'#5b7cff');O(24,80,20,'#2ed3a4');O(18,36,14,'#ffd43b');c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='700 24px "Space Grotesk",Inter,sans-serif';c.fillText('64',-16,73);c.font='700 18px "Space Grotesk",Inter,sans-serif';c.fillText('16',24,81);c.fillText('8',18,37);
-    c.strokeStyle='#4c6fff';c.lineWidth=14;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(98,86);c.lineTo(98,52);c.lineTo(132,52);c.lineTo(132,30);c.lineTo(152,30);c.stroke();O(154,27,2.6,'#fff');O(146,78,9,'#ff4d5e');c.restore();c.textAlign='left';c.textBaseline='alphabetic';
-    c.save();c.lineJoin='round';c.font='700 78px "Space Grotesk",Inter,sans-serif';c.lineWidth=14;c.strokeStyle='#14123a';c.strokeText('Desky',30,H-34);c.fillStyle='#fff';c.fillText('Desky',30,H-34);c.restore();
     return true;
   }
   if(k==='moba'){

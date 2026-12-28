@@ -1752,3 +1752,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Nexus Infinity 499,000 VND (28 Dec 2026, hoops `?v=20261228p499`)
 - Price in `ITEMS.all` (index.html), hoops.js shop, `firestore.rules` `priceOf`, `tools/pay-worker.js`. 60,000 cheaper than one by one.
 - The published rules may still demand 500,000: `placeOrder` tries 499,000 first and, if refused, stores the order with `OLD_ALL` (500000). Customers and the admin always see 499,000 (`priceOk`). Once the owner publishes the new rules this fallback is no longer needed.
+
+## New cover pictures for Rim Rush, Solaria and Desky (28 Dec 2026)
+- Owner's request: the other three covers should look as good as the Table 13 one. `covers/rim-rush.webp`, `covers/solaria.webp`, `covers/desky.webp` (1520x856) are rendered in Blender (Cycles). The arena and the skyline of Novaterra are exported from the real games; the people are the bodies of `models/people.bin`, the car is `models/concept.glb` (credit in `models/CREDITS.txt`), the Desky toys were modelled for the picture.
+- `drawArtHD` in index.html loads all four covers from files (`pic` map). The old canvas drawings of `city`, `hoops`, `desky` are gone. Home cards (`data-c`) copy the same picture.
+- Google and link previews: `seo/rim-rush.jpg`, `seo/solaria.jpg`, `seo/desky.jpg` are new (`seo/desky-en.jpg` is the same picture, kept for old links). They are used with `?v=2` so caches fetch the new one: raise it when a picture changes (`tools/seo_pages.py` and the intro in index.html).
+- README on GitHub shows the four covers. No title is written on the pictures, because the cards already put the name on top.

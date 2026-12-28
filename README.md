@@ -10,6 +10,12 @@ Siêu ứng dụng cho mọi người, gói trong một trang web tĩnh:
 
 Có đủ tiếng Việt và tiếng Anh.
 
+| [Solaria](https://thenexusvn.github.io/solaria/) | [Rim Rush](https://thenexusvn.github.io/rim-rush/) |
+|---|---|
+| [![Solaria](covers/solaria.webp)](https://thenexusvn.github.io/solaria/) | [![Rim Rush](covers/rim-rush.webp)](https://thenexusvn.github.io/rim-rush/) |
+| **[Bàn Số 13 / Table 13](https://thenexusvn.github.io/table-13/)** | **[Desky](https://thenexusvn.github.io/desky/)** |
+| [![Bàn Số 13](t13/cover.webp)](https://thenexusvn.github.io/table-13/) | [![Desky](covers/desky.webp)](https://thenexusvn.github.io/desky/) |
+
 ## Chạy
 
 Mở `index.html`, hoặc xem bản trên GitHub Pages. Khi chưa nối Firebase, dữ liệu chỉ lưu trên trình duyệt đang dùng.
