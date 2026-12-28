@@ -1724,7 +1724,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - New control in a game = add a step for it. Also new: Last Zone map has a Close button and gun boxes can be tapped on touch; Solaria's map buttons are now at the top of the side list.
 - Phones and iPads (`?v=20261227dim1`): `.ntut-dim` in tutorial.js darkens everything except the button to press (hole with a huge box-shadow, moved by `place()`). A finger held longer than 0.35 s lightens it (`lite`) so the game stays visible while driving or aiming. No dimming on the "look around" steps, and never on computers.
 
-## Table 13 / Bàn Số 13: new horror game in The Arena, part 1, DEV ONLY (27 Dec 2026, `?v=20261227t13b`)
+## Table 13 / Bàn Số 13: new horror game in The Arena, part 1, LIVE for everyone since 28 Dec 2026 (`?v=20261228t13`, index.html and dev/ are the same; Last Zone stays until the whole game is done)
 - Owner's request: first-person horror for 1 to 4 people that will replace Last Zone when it is finished. Last Zone stays until then. Two modes: Sợ Xỉu / Dead Scared and Cười Xỉu / Dead Funny. No microphone. No gore.
 - `table13.js` (`window.Table13.create`), launcher `NexusTable13`, overlay `#t13`, save `t13-save` (this device only). Files in `/t13/` (people, props, pictures, sounds, all free to use: `t13/CREDITS.txt`), made by `tools/t13/people.py`, `props.mjs`, `surfaces.py`.
 - Story steps in `STEP`: phone, look, serve, eat, faint, drag, cab, ho (locked room), end. `go(step)`, `at(t,fn)`, `ready()`; the host sends `go` when everybody is ready.
@@ -1733,4 +1733,4 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Locked room rules: `hostHo` (chef states in `G.c.s`: away, near, peek, open, walk, lean, out, grab), `botHo` (Khoa calm, My careful, Tú reckless), `hoMe`, `watchAll`, `caught`, `jump`. 3 shared lives.
 - Online: Realtime Database `lz/m/t13_<code>` (pl, meta, s, h, e) with the rules that are already published. Open rooms are listed under `lz/q/<sid>` without the field `t`, so Last Zone's queue does not count them. If the host leaves, the next person runs the chef (`gone`).
 - Test: `NexusTable13.game._dbg` (`P,G,step,go,send,advance,x('any inner name')`).
-- Not made yet: the escape, the police station, "to be continued". Before release: copy the dev changes of index.html, gamefit, settings, home, touch, xmas to the root.
+- Not made yet: the escape, the police station, "to be continued".
