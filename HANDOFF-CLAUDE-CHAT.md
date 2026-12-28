@@ -1768,3 +1768,5 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Shop pictures `/ourbi-rooms/<room>-<0..9>.jpg` (400x267) are stills of the real scenes without the pet. Redo them when a design changes.
 - Fixed: a sleeping pet's head went through the headboard (`sleepPose`).
 - Checked with the emulators and pretend users only (computer and iPhone size).
+
+- Table 13, the middle surprise is now played, not a film (`?v=20261228t13g`; owner's request: no cut away from the game). `STEP.doi` and `G.back` are gone. In `lo`: goal "look at the picture on his desk" → event `fm` starts the clock `G.L.sc` (sent online); under 20 = whistling comes closer, everybody shares cupboard `SCH` (11); 20 to `SCEND` = `scene(dt)` seen through the slits by each player, `sceneLamp`, `hostSc` counts and then sets `G.L.tw=1` and both chefs in the corridor. `SC()` = scene is running (nobody can be caught, no leaving the cupboard). `hint(dt)` = the second one crosses the far end of the corridor once after the power is back. The key pad waits until the scene has been seen.
