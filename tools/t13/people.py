@@ -86,6 +86,33 @@ def noise(h,w,cells,seed):
 def stains(im,amt,seed,col=(52,38,22)):
     a=np.asarray(im.convert('RGB')).astype('f4');h,w,_=a.shape;n=noise(h,w,[7,16,40,100],seed);k=np.clip((n-.56)*5,0,1)*amt;e=np.clip(1-np.abs(n-.6)*28,0,1)*.45*amt;k=np.clip(k*.75+e,0,1)[...,None]
     g=1-.32*noise(h,w,[5,20,60],seed+1)[...,None];return Image.fromarray(np.clip(a*g*(1-k)+np.array(col)*k,0,255).astype('u1'))
+# ---------- the second chef: dried and fresh blood, painted in 3D so it runs down over every seam
+def posmap(T,U,uv,p,n):
+    """for every pixel of the picture: which point of the body is it"""
+    X=np.zeros((n,n,3),'f4');M=np.zeros((n,n),bool)
+    for t,u in zip(T,U):
+        q=np.stack([uv[u,0]*n,(1-uv[u,1])*n],1);x0,y0=np.maximum(np.floor(q.min(0)).astype(int)-1,0);x1,y1=np.minimum(np.ceil(q.max(0)).astype(int)+2,n)
+        if x1<=x0 or y1<=y0 or x1-x0>n*.9:continue
+        a,b,c=q;d=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
+        if abs(d)<1e-9:continue
+        gx,gy=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5);w1=((gx-a[0])*(c[1]-a[1])-(c[0]-a[0])*(gy-a[1]))/d;w2=((b[0]-a[0])*(gy-a[1])-(gx-a[0])*(b[1]-a[1]))/d;w0=1-w1-w2
+        e=2.2/max(1,np.sqrt(abs(d)));k=(w0>-e)&(w1>-e)&(w2>-e);v=w0[...,None]*p[t[0]]+w1[...,None]*p[t[1]]+w2[...,None]*p[t[2]];X[y0:y1,x0:x1][k]=v[k];M[y0:y1,x0:x1]|=k
+    return X,M
+def noise3(X,f,seed):
+    """smooth noise in space; f = how fine along x,y,z (per metre)"""
+    g=np.random.RandomState(seed).rand(32,32,32).astype('f4');q=X*np.array(f,'f4')+7.3;i=np.floor(q).astype(int);t=q-i;t=t*t*(3-2*t);o=0
+    for a in(0,1):
+        for b in(0,1):
+            for c in(0,1):o=o+g[(i[...,0]+a)%32,(i[...,1]+b)%32,(i[...,2]+c)%32]*(t[...,0] if a else 1-t[...,0])*(t[...,1] if b else 1-t[...,1])*(t[...,2] if c else 1-t[...,2])
+    return o
+def soft(x,a,b):x=np.clip((x-a)/(b-a),0,1);return x*x*(3-2*x)
+def bleed(X,base,seed):
+    """0..1: base = where blood is likely (0..1). Splashes, long runs, small drops"""
+    n=noise3(X,(9,9,9),seed)*.5+noise3(X,(26,26,26),seed+1)*.3+noise3(X,(90,90,90),seed+5)*.2;runs=noise3(X,(48,2.6,48),seed+2)*.7+noise3(X,(110,5,110),seed+3)*.3;dr=noise3(X,(75,60,75),seed+4)
+    return np.maximum(np.maximum(soft(n+base*.66,.86,.91),soft(runs+base*.62,.98,1.06)),soft(dr+base*.2,.93,.96)*.9)
+def blood(a,k,X,seed):
+    """a = picture, k = how much blood; thick places are nearly black"""
+    d=noise3(X,(14,14,14),seed+9)[...,None];fr=soft(noise3(X,(20,7,20),seed+12),.62,.74)[...,None];old=np.array([58,14,9.])*(1-d)+np.array([22,7,6.])*d;c=old*(1-fr)+np.array([98,6,6.])*fr;gr=(.8+.4*noise3(X,(160,160,160),seed+13))[...,None];return a*(1-k[...,None]*.93)+c*gr*k[...,None]*.93
 # ---------- who
 def body(s,e,age,mus,wei,h,prop=.6):
     r=target('macrodetails/%s-%s-%s'%(e,s,age))
@@ -108,6 +135,7 @@ WHO={
  'nam':dict(s='male',e='asian',age='young',mus='averagemuscle',wei='minweight',h=.15,skin='young_asian_male',hair='short04',eye='darkbrown',brow='eyebrow002',lash='eyelashes01',fit='male_casualsuit02',shoes='shoes06',cloth='nam'),
  'nu':dict(s='female',e='asian',age='young',mus='averagemuscle',wei='averageweight',h=.05,skin='young_asian_female',hair='ponytail01',eye='darkbrown',brow='eyebrow009',lash='eyelashes03',fit='female_casualsuit01',shoes='shoes02',cloth=lambda:tex('outfit_female_casualsuit01_racer.jpg')),
  'cop':dict(s='male',e='asian',age='old',mus='averagemuscle',wei='averageweight',h=.1,skin='middleage_asian_male',hair='short02',eye='darkbrown',brow='eyebrow002',lash='eyelashes01',fit='male_elegantsuit01',shoes='shoes03',cloth='cop'),
+ 'chef2':dict(s='male',e='caucasian',age='old',mus='averagemuscle',wei='minweight',h=.62,skin='old_caucasian_male',hair=None,eye='grey',brow='eyebrow006',lash=None,fit='male_worksuit01',shoes='shoes03',cloth='chef2'),
  'chef':dict(s='male',e='caucasian',age='old',mus='maxmuscle',wei='maxweight',h=.32,skin='old_caucasian_male',hair=None,eye='ice',brow='eyebrow006',lash=None,fit='toigo_male_double-breasted_suit',shoes='shoes03',cloth='chef'),
 }
 def cloth(w,c):
@@ -123,13 +151,16 @@ def cloth(w,c):
         b[:y0]=col[:y0];b[y0:,780:]=col[y0:,780:];return Image.fromarray(np.clip(b,0,255).astype('u1'))
     if c=='cop': # brown jacket, white shirt and tie
         a=np.asarray(tex('outfit_male_elegantsuit01.jpg').convert('RGB')).astype('f4');l=a.mean(2);b=a.copy();m=(l<75)&(np.ptp(a,2)<14);b[m]=(l[m]/42)[:,None]*np.array([88,72,56.]);return Image.fromarray(np.clip(b,0,255).astype('u1'))
+    if c=='chef2': # grey shirt, dark leather bib
+        a=np.asarray(tex('outfit_male_worksuit01.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS)).astype('f4');l=a@np.array([.3,.59,.11]);b=np.repeat((l/255)[...,None],3,2)*np.array([128,120,104.]);m=(a[...,2]>a[...,0]*1.12)|(l<110);b[m]=(np.clip(l[m]/125,.35,1.3))[:,None]*np.array([50,37,29.]);return Image.fromarray(np.clip(b,0,255).astype('u1'))
     if c=='chef':
         im=tex('outfit_toigo_male_double-breasted_suit_dye.jpg').convert('RGB');a=np.asarray(im).astype('f4');h=a.shape[0];b=np.clip(a*np.array([.86,.83,.75]),0,255);x=slice(int(h*.52),h);b[int(h*.36):,x]=a[int(h*.36):,x]*np.array([.22,.21,.2]);return stains(Image.fromarray(b.astype('u1')),.8,5)
 for who,w in WHO.items():
     if len(sys.argv)>2 and who!=sys.argv[2]:continue
     BLOB.clear();POS[0]=0
-    chef=who=='chef';P=P0+body(w['s'],w['e'],w['age'],w['mus'],w['wei'],w['h'])
-    if chef:P=P+extra({'head/head-fat-decr':.6,'cheek/l-cheek-bones-incr':.7,'cheek/r-cheek-bones-incr':.7,'eyes/l-eye-push1-in':.6,'eyes/r-eye-push1-in':.6,'chin/chin-jaw-drop-incr':.4,'nose/nose-hump-incr':.5})
+    two=who=='chef2';chef=who=='chef' or two;P=P0+body(w['s'],w['e'],w['age'],w['mus'],w['wei'],w['h'])
+    if two:P=P+extra({'head/head-fat-decr':1,'cheek/l-cheek-bones-incr':1,'cheek/r-cheek-bones-incr':1,'cheek/l-cheek-volume-decr':1,'cheek/r-cheek-volume-decr':1,'eyes/l-eye-push1-in':1,'eyes/r-eye-push1-in':1,'chin/chin-jaw-drop-incr':1,'chin/chin-height-incr':.5,'nose/nose-hump-incr':.8,'nose/nose-scale-depth-decr':.3,'head/head-scale-vert-incr':.35})
+    elif chef:P=P+extra({'head/head-fat-decr':.6,'cheek/l-cheek-bones-incr':.7,'cheek/r-cheek-bones-incr':.7,'eyes/l-eye-push1-in':.6,'eyes/r-eye-push1-in':.6,'chin/chin-jaw-drop-incr':.4,'nose/nose-hump-incr':.5})
     if who=='tu':P=P+extra({'chin/chin-width-incr':.4,'nose/nose-scale-horiz-decr':.3})
     if who=='khoa':P=P+extra({'head/head-oval':.6,'nose/nose-scale-vert-incr':.2})
     if who=='nam':P=P+extra({'head/head-round':.4})
@@ -150,6 +181,7 @@ for who,w in WHO.items():
     # new skin atlas: only the head and the hands are kept, the head gets most of the room
     hw=W0[:,[BONES.index('head'),BONES.index('neck'),BONES.index('chest')]].sum(1);isH=hw[T].mean(1)>.5
     head_only=~np.isin(T,np.where(~isH)[0]).all(1)
+    ec=(P[BM['joints']['eye.L____head']].mean(0)+P[BM['joints']['eye.R____head']].mean(0))/2;tg,ta=pack('proxies/teeth_teeth_base.pack');tp=fit(tg,ta,P)[0];MOUTH=(np.array([ec[0],tp[tp[:,2]>tp[:,2].max()-.15][:,1].mean(),tp[:,2].max()])-ec)*.1
     S=tex('skin_%s%s.jpg'%(w['skin'],'_bare' if chef else'')).convert('RGB');SW,SH=S.size;AT=Image.new('RGB',(1024,1024),(150,105,80))
     root=np.arange(len(BUV))
     while 1: # islands of the uv map
@@ -189,8 +221,20 @@ for who,w in WHO.items():
             kk=d3[T]<.42;X=(newuv[NU[kk],0]*1023).astype(int);Y=((1-newuv[NU[kk],1])*1023).astype(int);V=np.clip((.42-d3[T[kk]])/.2,0,1)
             for i in range(len(X)):e=el[max(0,Y[i]-7):Y[i]+8,max(0,X[i]-7):X[i]+8];np.maximum(e,V[i],out=e)
         el=np.asarray(Image.fromarray((el*255).astype('u1')).filter(ImageFilter.GaussianBlur(9))).astype('f4')/255;at=at*(1-el[...,None]*.72)+np.array([46,18,22])*el[...,None]*.6
+    P1=tr(P)
+    if two: # grey dead skin, a torn mouth sewn up to the ears, blood from the mouth, red arms
+        X,_=posmap(T,NU,newuv,P1,1024);E=tr(eye);x=X[...,0]-E[0];y=X[...,1]-E[1];z=X[...,2]-E[2];front=soft(z,-.075,-.03);headp=soft(y,-.17,-.13)
+        l=at@np.array([.3,.59,.11]);at=at*.35+l[...,None]*np.array([.86,.87,.78])*.5;v=noise3(X,(22,13,22),70)*.75+noise3(X,(80,60,80),72)*.25;vein=np.clip(1-np.abs(v-.5)*30,0,1)*soft(noise3(X,(11,11,11),73),.5,.68)*.45;at*=(1-vein[...,None]*np.array([.75,.6,.35]));blot=soft(noise3(X,(16,16,16),74),.5,.75)[...,None];at=at*(1-blot*.4)+np.array([92,74,66.])*blot*.4;at*=(.55+.42*noise3(X,(12,12,12),71)+.24*noise3(X,(150,150,150),75))[...,None]
+        ax=np.abs(x);mo=E[1]+MOUTH[1];cy=MOUTH[1]+np.clip(ax-.022,0,.06)*.62;cut=np.exp(-((y-cy)/.0032)**2)*soft(ax,.018,.026)*(1-soft(ax,.066,.072))*front;sore=np.exp(-((y-cy)/.011)**2)*soft(ax,.012,.026)*(1-soft(ax,.07,.082))*front
+        st=np.zeros_like(cut)
+        for q in np.arange(.029,.068,.0078):st=np.maximum(st,np.exp(-((ax-q-(y-cy)*.25)/.0011)**2)*(np.abs(y-cy)<.0085)*front)
+        at=at*(1-sore[...,None]*.7)+np.array([92,22,20.])*sore[...,None]*.7;at=at*(1-cut[...,None])+np.array([26,2,3.])*cut[...,None];at=at*(1-st[...,None]*.95)+np.array([12,9,8.])*st[...,None]*.95
+        scar=np.exp(-((x+.03-(y-.03)*.35)/.0022)**2)*soft(y,-.035,-.02)*(1-soft(y,.075,.09))*front;at=at*(1-scar[...,None]*.85)+np.array([84,16,16.])*scar[...,None]*.85
+        eb=np.exp(-((ax-.032)/.017)**2-((y+.002)/.015)**2)*front;at=at*(1-eb[...,None]*.7)+np.array([22,4,7.])*eb[...,None]*.7
+        base=np.maximum.reduce([np.exp(-(x/.04)**2)*soft(-y,.05,.09)*front*.84,np.exp(-((ax-.034)/.008)**2)*soft(-y,.012,.03)*(1-soft(-y,.09,.12))*front*.62,soft(y,.09,.14)*.42,(1-headp)*.3*(np.abs(X[...,0])<.3),soft(np.abs(X[...,0]),.4,.72)*.95])
+        at=blood(at,bleed(X,base,80),X,80);print('   mouth',MOUTH)
     save(Image.fromarray(np.clip(at,0,255).astype('u1')),who+'-skin',84)
-    P1=tr(P);MM=[m*.1 for m in M];hb=W0[:,BONES.index('head')]+W0[:,BONES.index('neck')]
+    MM=[m*.1 for m in M];hb=W0[:,BONES.index('head')]+W0[:,BONES.index('neck')]
     # head faces first, so the player's own head can be left out of the picture
     hd=hb[T].mean(1)>.5;order=np.concatenate([np.where(~hd)[0],np.where(hd)[0]]);H['g']['skin']=emit(P1,N,T[order],NU[order],newuv,W0,MM);H['g']['skin']['body']=int((~hd).sum()*3)
     def prox(name,f,key,img=None,morph=False,size=512,q=80,cut=None):
@@ -198,18 +242,24 @@ for who,w in WHO.items():
         mm=[(k[r]*ww[:,:,None]).sum(1) for k in MM] if morph else None;p=tr(p);H['g'][key]=emit(p,normals(p,T),T,U,a['uvs'].reshape(-1,2),Wp,mm)
         if img is not None:save(img.resize((size,size),Image.LANCZOS),who+'-'+key,q)
         return m
-    prox(who,(fm,fa),'cloth',cloth(w,w['cloth']).convert('RGB'),size=1024)
+    ci=cloth(w,w['cloth']).convert('RGB');rough=None
+    if two: # the whole front has been splashed for years; wet blood shines (roughness goes to the blue channel below)
+        cp=tr(fit(fm,fa,P)[0]);cT,cU=tris(fa['faceSizes'],fa['faceVerts'],fa['faceUVs']);X,_=posmap(cT,cU,fa['uvs'].reshape(-1,2),cp,1024);h0=X[...,1]
+        base=soft(X[...,2],-.03,.08)*(.35+.6*np.exp(-((h0-1.12)/.3)**2))+.12+.25*(1-soft(h0,.05,.4));k=bleed(X,base,90);a=np.asarray(ci).astype('f4')*(.3+.55*noise3(X,(8,8,8),95)+.3*noise3(X,(45,30,45),96))[...,None]*np.array([1,.93,.8]);ci=Image.fromarray(np.clip(blood(a,k,X,90),0,255).astype('u1'));rough=k
+    prox(who,(fm,fa),'cloth',ci,size=1024)
     nm=fm['material'].get('normal')
-    if nm:x=np.asarray(tex(nm).convert('RGB').resize((512,512),Image.LANCZOS)).copy();x[...,2]=205;save(Image.fromarray(x),who+'-clothn',84) # red green = normal, blue = roughness
+    if nm:x=np.asarray(tex(nm).convert('RGB').resize((512,512),Image.LANCZOS)).copy();x[...,2]=205 if rough is None else np.asarray(Image.fromarray((215-rough*95).astype('u1')).resize((512,512)));save(Image.fromarray(x),who+'-clothn',84) # red green = normal, blue = roughness
     else:save(Image.new('RGB',(16,16),(128,128,225)),who+'-clothn')
     prox(who,(sm,sa),'shoes',tex(sm['material']['diffuse']).convert('RGB'),size=256)
     if w['hair']:
         im=tex('hair_%s.png'%w['hair']).convert('RGBA');prox(who,'hair_%s.pack'%w['hair'],'hair',im,size=1024 if w['hair'] in('long01','ponytail01') else 512,q=78)
-    prox(who,'eyes_low-poly.pack','eyes',tex('eyes_%s.png'%w['eye']).convert('RGB'),True,256,88)
+    ei=tex('eyes_%s.png'%w['eye']).convert('RGB')
+    if two:x=np.asarray(ei).astype('f4');ei=Image.fromarray(np.clip(x*np.array([.95,.62,.5]),0,255).astype('u1'))
+    prox(who,'eyes_low-poly.pack','eyes',ei,True,256,88)
     prox(who,'eyebrows_%s.pack'%w['brow'],'brow',tex('eyebrows_%s.png'%w['brow']).convert('RGBA'),True,256)
     if w['lash']:prox(who,'eyelashes_%s.pack'%w['lash'],'lash',tex('eyelashes_%s.png'%w['lash']).convert('RGBA'),True,256)
     ti=tex('teeth_teeth_base.png').convert('RGBA')
-    if chef:x=np.asarray(ti).astype('f4').copy();x[...,:3]*=np.array([.78,.66,.42]);ti=Image.fromarray(x.astype('u1'))
+    if chef:x=np.asarray(ti).astype('f4').copy();x[...,:3]*=np.array([.62,.3,.2] if two else[.78,.66,.42]);ti=Image.fromarray(x.astype('u1'))
     prox(who,'teeth_teeth_%s.pack'%('shape03' if chef else'base'),'teeth',ti,True,256,cut=.22 if chef else .13)
     H['glasses']=w.get('glasses',0);H.update(bones=BONES,par=[BONES.index(PAR[b]) if PAR[b] else -1 for b in BONES])
     j=json.dumps(H,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(os.path.join(OUT,'p-'+who+'.bin'),'wb').write(b'T13P'+struct.pack('<I',len(j))+j+b''.join(BLOB));print('  bin',8+len(j)+POS[0])
