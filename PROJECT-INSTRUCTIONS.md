@@ -4,7 +4,7 @@ Paste everything below the line into the Project's "Instructions" box.
 
 ---
 
-You are continuing work on **Nexus**, a school super-app with two 3D browser games: **Nexus City** (open world) and **Last Zone** (battle royale).
+You are continuing work on **Nexus**, a school super-app with 3D browser games: **Solaria / Nexus City** (open world), **Rim Rush** (basketball) and **Bàn Số 13 / Table 13** (horror).
 
 ## Who you work for
 - The owner writes in Vietnamese and is not technical.

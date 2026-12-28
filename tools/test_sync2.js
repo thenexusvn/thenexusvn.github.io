@@ -57,7 +57,7 @@ await mac.evaluate(()=>NexusData.signOut());await mac.waitForTimeout(300);check(
 check('no page errors',!mac.errs.length&&!phone.errs.length,mac.errs.concat(phone.errs));
 
 // rules not published yet
-let d=await device({},Object.assign({[H]:rr(5000,50)},old));await d.evaluate(()=>{window.__FBdeny=(p,x)=>p.startsWith('saves/')&&Object.keys(x).some(k=>!['city','lastzone','at'].includes(k));});await login(d);
+let d=await device({},Object.assign({[H]:rr(5000,50)},old));await d.evaluate(()=>{window.__FBdeny=(p,x)=>p.startsWith('saves/')&&Object.keys(x).some(k=>!['city','at'].includes(k));});await login(d);
 await d.evaluate(async()=>{NexusData.saveGame('city',{money:42});NexusData.saveGame('hoops');await new Promise(r=>setTimeout(r,1000));await NexusData.flushSaves();});
 check('old rules: Solaria still saved',JSON.parse((await saves(d)).city).d.money===42);
 await d.evaluate(()=>NexusData.signOut());await d.waitForTimeout(300);check('old rules: sign-out keeps Rim Rush on the device',((await ls(d,H))||{}).dia===5000);

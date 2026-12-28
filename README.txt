@@ -4,12 +4,11 @@ Cách mở: giải nén, giữ index.html và city.js trong cùng một thư m�
 
 - index.html: toàn bộ app (Trang chủ, The 7-Vault, CourtDraft, TheArena, CommsHub, Loopy, Pro, Đăng nhập).
 - city.js: game 3D Nexus City, chỉ được tải khi bấm "Vào thành phố".
-- lastzone.js: game sinh tồn 3D Last Zone, chỉ được tải khi bấm "Vào sảnh" ở TheArena.
+- table13.js và thư mục t13: game kinh dị 3D Bàn Số 13 (Table 13), chỉ được tải khi bấm "Vào quán" ở TheArena.
 
-Last Zone: chơi một mình với 19 tới 49 bot. Nhảy dù từ máy bay xuống Đảo Ngọc Lam (7 khu), nhặt 6 loại súng, áo giáp, mũ, băng gạc, hộp cứu thương, lái xe địa hình, chạy bo 7 lần thu hẹp, hạ bot để giành Top 1.
-- 4 chế độ: Dễ, Thường, Khó, Ác mộng. Sảnh chờ 3D, kho súng, cửa hàng 14 skin (Hiếm tới Thần thoại), trang nạp kim cương (chưa nối thanh toán, kim cương kiếm bằng cách chơi).
-- Điều khiển: WASD, chuột nhìn (click vào màn hình để khoá chuột), click trái bắn, click phải ngắm, Shift chạy, Space nhảy và bung dù, C ngồi, R nạp đạn, E nhặt, F lên xuống xe, H hồi máu, 1 2 3 đổi súng, M bản đồ.
-- Đồ hoạ 3 mức (Thấp, Vừa, Cao), tự hạ khi máy chạy chậm. Không có máu: trúng đạn hết máu thì bị loại khỏi trận.
+Bàn Số 13: cả nhóm đi ăn ở một quán lạ rồi tỉnh dậy trong lò mổ cũ. Trốn đầu bếp, tìm cầu chì, chìa khóa, mã cửa, chạy qua đường rừng tới đồn công an.
+- 2 chế độ: Sợ Xỉu và Cười Xỉu. Chơi một mình với bạn máy hoặc online 2 đến 4 người.
+- Điều khiển: WASD đi, chuột nhìn, Shift chạy, C khom, E cắt dây, ngồi, xem đồ. Điện thoại và iPad có nút riêng.
 
 Dữ liệu thật: tài liệu Vault, trận CourtDraft, tin nhắn CommsHub, số người online và lượt nghe đều là dữ liệu do người dùng tạo, không còn dữ liệu mẫu.
 - Chưa có firebase-config.js: dữ liệu chỉ lưu trên trình duyệt đang dùng.

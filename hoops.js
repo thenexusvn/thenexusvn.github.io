@@ -1470,7 +1470,7 @@ function showShop(){const S=window.NexusShop,own=secretOk();const tiers=[[200,19
   screen(`<div class="sz-box" style="width:min(620px,100%)"><div class="sz-h">💎 ${L('Mua kim cương','Buy diamonds')}</div><div style="opacity:.8">${L('Kim cương dùng để nâng cấp cầu thủ. Bấm một gói để mua.','Diamonds upgrade your players. Tap one to buy.')}</div>
   <div class="sz-heroes">${tiers.map(([d,p])=>`<button class="sz-hero" data-buy="rr_d${d}" style="text-align:center"><b class="sz-gem">${d.toLocaleString(L('vi-VN','en-US'))}</b><i style="font-size:14px;color:#3dff7a;opacity:1">${vnd(p)}</i></button>`).join('')}</div>
   <button class="sz-b big" data-buy="rr_pack" style="text-align:left;background:linear-gradient(135deg,#ff6a00,#ffd23f)">⭐ ${L('Gói Siêu Sao','Superstar Pack')} · 259.000đ ${own?'✅':''}<small style="display:block;font-size:13px;opacity:.85;text-transform:none">${L('1.700 kim cương + cầu thủ Bí Mật nâng cấp tối đa + chiêu Thiên Thạch Lửa: bóng lửa bể nát bảng rổ, 10 điểm','1,700 diamonds + the fully upgraded Secret player + Fire Meteor: a flaming ball that shatters the backboard, 10 points')}</small></button>
-  <button class="sz-b g" data-buy="all" style="text-align:left">♾️ Nexus Infinity · 500.000đ <small style="display:block;font-size:12px;opacity:.8">${L('Gói tổng của Rim Rush, Last Zone và Solaria','The packs for Rim Rush, Last Zone and Solaria')}</small></button>
+  <button class="sz-b g" data-buy="all" style="text-align:left">♾️ Nexus Infinity · 500.000đ <small style="display:block;font-size:12px;opacity:.8">${L('Gói tổng của Rim Rush và Solaria','The packs for Rim Rush and Solaria')}</small></button>
   ${S?'':`<div style="opacity:.7">${L('Cửa hàng chỉ mở khi chơi trên Nexus.','The shop only opens when playing on Nexus.')}</div>`}
   <div class="sz-row"><button class="sz-b g" data-a="menu">${L('Quay lại','Back')}</button></div></div>`);}
 function showPause(){if(!G||NT&&NT.cur&&NT.cur.fin)return;paused=!G.online;screen(`<div class="sz-box" style="width:min(380px,100%)"><div class="sz-h" style="text-align:center">${G.online?L('Menu','Menu'):L('Tạm dừng','Paused')}</div>
@@ -2148,11 +2148,11 @@ function tourAfter(win){const T0=SAVE.tour;if(!T0)return null;const C=SAVE.cups=
     btns:`<div class="sz-row"><button class="sz-b g" data-a="menu">${L('Về menu','Menu')}</button>${SAVE.tour?`<button class="sz-b big" data-a="tplay">${L('Đấu ','Play the ')+LL(TRD[SAVE.tour.r]).toLowerCase()}</button>`:`<button class="sz-b big" data-a="tour">${L('Kho cúp','Trophy room')}</button>`}</div>`};}
 
 /* ---------- online ----------
-   Realtime Database, same tree as the old Last Zone queue (rules already allow it):
+   Realtime Database, shared lz/ tree (rules already allow it):
    lz/q/{sid}   lobby presence {u,n,t,g:'bb',x,z,h,r,j,up}   r = ring (1,2,3), j = time the player stepped in
    lz/inv/{sid} match id for that player
    lz/m/{mid}   {g:'bb',mode,host,t0,p:{sid:{n,h,tm,i,u}}} · s/{sid} player state 12/s · g host state 12/s · e/ events */
-/* smooth online motion (same jitter buffer as Nexus City / Last Zone) */
+/* smooth online motion (same jitter buffer as Nexus City) */
 /* jitter buffer: each update carries the sender's own clock (pt, ms). We map it onto our clock with the smallest offset seen
    (the fastest delivery), so a late or bunched network delivery no longer bunches the motion. The render delay adapts per
    remote: about one send interval plus the measured network jitter, eased so it never jumps. */

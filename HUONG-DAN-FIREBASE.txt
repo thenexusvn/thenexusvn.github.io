@@ -40,8 +40,8 @@ Sau khi kết nối, mọi người dùng chung một dữ liệu thật: thấy
 
 6. Kiểm tra
    - Mở link, vào Đăng nhập > Tiếp tục với Google > chọn tài khoản. Thanh bên sẽ hiện tên bạn và không còn dòng "Chưa kết nối máy chủ".
-   - Chơi Last Zone, mua một skin súng. Mở link trên máy khác, đăng nhập cùng tài khoản Google: skin, kim cương,
-     thành tích và tiền trong Nexus City phải còn nguyên.
+   - Chơi Rim Rush và Solaria một lúc. Mở link trên máy khác, đăng nhập cùng tài khoản Google: kim cương,
+     thành tích và tiền trong Solaria phải còn nguyên.
    - Mở link trên một máy khác: tin nhắn, trận đấu, bài trong Vault phải giống nhau.
 
    Dữ liệu tài khoản hoạt động thế nào
