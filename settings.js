@@ -139,7 +139,6 @@ function settings(){const r=$('#setRoot');if(!r)return;const u=ND&&ND.user,named
     +line('globe',L('Ngôn ngữ','Language'),'',`<span class="seg lime" role="group"><button type="button" data-lang="vi" aria-pressed="${!en}">Tiếng Việt</button><button type="button" data-lang="en" aria-pressed="${!!en}">English</button></span>`,'wide')
     +(snow?`<button type="button" class="set-r" role="switch" aria-checked="${on}" data-set="snow"><span class="ic">${ui('spark')}</span><span class="x">${L('Tuyết rơi và đèn nháy','Falling snow and lights')}<small>${L('Trang trí Giáng sinh trên web','Christmas decorations on the site')}</small></span><span class="sw-t"></span></button>`:''))}
   ${box(L('Tài khoản và ứng dụng','Account and app'),link('#sign-in','login',named?esc(u.name||L('Bạn','You')):L('Đăng nhập','Sign in'),named&&!u.guest?L('Đổi tên, ảnh hoặc đăng xuất','Change name, picture or sign out'):L('Giữ tiến trình trên mọi máy','Keep your progress on every device'))
-    +link('data-pwa-open data-pwa-install','dl',L('Cài app Nexus','Install the Nexus app'),'')
     +link('data-set="update"','next',L('Kiểm tra bản mới','Check for updates'),`<span id="setUpd">${L('Bản đang dùng','Your version')}: ${ver()}</span>`))}
   ${box(L('Hỗ trợ','Help'),link('data-set="fb"','star',L('Góp ý','Feedback'),'')+link('#terms','check',L('Điều khoản','Terms'),''))}</div>`;}
 const ver=()=>{const b=(window.NexusUpdate&&window.NexusUpdate.build)||($('meta[name="nexus-build"]')||{}).content||'';return b.length>11?`${b.slice(6,8)}/${b.slice(4,6)}/${b.slice(0,4)}`:'–';};

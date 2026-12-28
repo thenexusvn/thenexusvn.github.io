@@ -1773,3 +1773,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 
 ## Nexus logo on the Nexus Admin contact card (28 Dec 2026)
 - `#orders`, `.ord-adm .crown` is now `<img src="/icons/nexus.svg">` instead of the ♛ crown.
+
+## One download button (28 Dec 2026, `?v=20261228dl3`)
+- Owner: one download icon, always in the bar, only in that one place on every device, no pop-ups. The install banner (`.pwa-ban`, `maybeBanner`) and every "Cài app" button (home hero, home card, menu, Me page, Settings) are gone. Do not add them back.
+- Phones and iPads: `.t-dl` is the last button of the top bar (`tr` in touch.js) on every page. Altas has its own bar, so `.vai-dl` (vault-ai.js) stands in the same corner. Hidden only where the bar is hidden (open conversation, games). Computers: `.dl-b` in `.side-top`, next to the logo; in the top bar when the window is 860 px or narrower.
+- It also shows in the installed app (no more `.pwa-standalone`). A click opens the same guide (`NexusPWA.open`): iPhone and iPad, Android, computer.
+- `beforeinstallprompt` is still caught so the browser shows no banner of its own.

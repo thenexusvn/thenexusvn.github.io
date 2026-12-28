@@ -1,5 +1,5 @@
-/* Nexus as an app on the phone: service worker, "Install Nexus" button + step-by-step guide (iPhone / Android / computer),
-   a small banner on phones, and the start-up splash shown when opened from the home-screen icon. */
+/* Nexus as an app on the phone: service worker, step-by-step download guide (iPhone and iPad / Android / computer)
+   opened by the one download button in the bar at the top, and the start-up splash shown when opened from the home-screen icon. */
 (function(){
 const EN=()=>{try{return (window.NexusI18n&&window.NexusI18n.lang==='en')||localStorage.getItem('nexus-lang')==='en';}catch(_){return false;}};
 const L=(v,e)=>EN()?e:v;
@@ -9,9 +9,7 @@ const IOS=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouch
 const ANDROID=/Android/i.test(ua);
 const INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\/|Messenger|Snapchat/i.test(ua);
 const IOS_NOT_SAFARI=IOS&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
-const PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820;
 let bip=window.__nexusBIP||null;
-const HIDE_KEY='nexus-pwa-hide';
 
 /* ---- service worker (makes it installable and faster the second time) ---- */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.forEach(k=>k.startsWith('nexus-')&&caches.delete(k))).catch(()=>{});}
@@ -40,15 +38,9 @@ const css=`
 .pwa-k svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pwa-warn{background:var(--hot-soft,rgba(251,87,93,.14));border:1px solid rgba(251,87,93,.35);border-radius:12px;padding:12px;font-size:13px;line-height:1.5;display:grid;gap:8px}
 .pwa-note{color:var(--dim,#616369);font-size:12px;line-height:1.5;margin:0}
-.pwa-ban{position:fixed;left:12px;right:12px;bottom:12px;z-index:44;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;background:var(--raise,#16171d);border:1px solid var(--line,rgba(255,255,255,.09));border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.55);animation:pwaUp .3s ease-out;max-width:520px;margin:0 auto}
-.pwa-ban img{width:40px;height:40px;border-radius:10px;flex:none}.pwa-ban div{flex:1;min-width:0;font-size:13px;line-height:1.35}.pwa-ban b{display:block;font-size:14px}
-.pwa-ban .x{background:none;border:0;color:var(--mfg,#9b9ea6);font-size:22px;padding:4px 6px;cursor:pointer}
-@keyframes pwaIn{from{opacity:0}}@keyframes pwaUp{from{transform:translateY(30px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.pwa-m,.pwa-ban{animation:none}}
-.pwa-standalone [data-pwa-install]{display:none!important}
-@media (max-width:420px){.topbar [data-pwa-open] .pwa-t{display:none}.topbar [data-pwa-open]{padding:0 9px}}`;
+@keyframes pwaIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pwa-m{animation:none}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-if(STANDALONE())document.documentElement.classList.add('pwa-standalone');
 
 const IC={
   share:'<svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
@@ -84,12 +76,12 @@ function steps(os){
 }
 
 function open(){
-  if(document.querySelector('.pwa-m'))return;hideBanner();
+  if(document.querySelector('.pwa-m'))return;
   const m=document.createElement('div');m.className='pwa-m';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('data-noi18n','');
   let os=IOS?'ios':ANDROID?'android':'pc';
   const inapp=INAPP?`<div class="pwa-warn"><span>${L('Bạn đang mở Nexus trong Facebook, Zalo hoặc TikTok nên chưa cài được. Bấm '+K('','hdots')+' hoặc '+K('','dots')+' rồi chọn <b>Mở bằng trình duyệt</b> ('+(IOS?'Safari':'Chrome')+'), sau đó làm theo các bước dưới.','You opened Nexus inside Facebook, Zalo or TikTok, which can\'t install apps. Tap '+K('','hdots')+' or '+K('','dots')+' and pick <b>Open in browser</b> ('+(IOS?'Safari':'Chrome')+'), then follow the steps below.')}</span><button type="button" class="btn btn-ghost btn-sm" data-copy>${L('Sao chép link','Copy link')}</button></div>`:'';
   m.innerHTML=`<div class="box">
-    <div class="pwa-hd"><img src="/icons/nexus-192.png?v=20261223logo" alt=""><div><h3>${L('Cài Nexus lên điện thoại','Install Nexus on your phone')}</h3><p>${L('Có icon ngoài màn hình chính, mở toàn màn hình như app thật. Không cần App Store hay CH Play, không tốn dung lượng.','Get an icon on your home screen and open full screen like a real app. No App Store or Play Store needed, barely any storage.')}</p></div><button type="button" class="pwa-x" data-x aria-label="${L('Đóng','Close')}">×</button></div>
+    <div class="pwa-hd"><img src="/icons/nexus-192.png?v=20261223logo" alt=""><div><h3>${L('Tải Nexus về máy','Get the Nexus app')}</h3><p>${L('Có icon ngoài màn hình chính, mở toàn màn hình như app thật. Không cần App Store hay CH Play, không tốn dung lượng.','Get an icon on your home screen and open full screen like a real app. No App Store or Play Store needed, barely any storage.')}</p></div><button type="button" class="pwa-x" data-x aria-label="${L('Đóng','Close')}">×</button></div>
     ${bip&&!INAPP?`<button type="button" class="btn btn-lime pwa-go" data-go>${L('Cài ngay','Install now')}</button><p class="pwa-note" style="text-align:center">${L('Hoặc làm theo các bước dưới đây','Or follow the steps below')}</p>`:''}
     ${inapp}
     <div class="pwa-tabs" role="tablist"><button type="button" data-os="ios">iPhone · iPad</button><button type="button" data-os="android">Android</button><button type="button" data-os="pc">${L('Máy tính','Computer')}</button></div>
@@ -110,27 +102,10 @@ function open(){
 }
 function toast(msg){if(window.NexusToast)window.NexusToast(msg);}
 
-/* ---- small banner on phones (once; again after 14 days if closed) ---- */
-let banner=null;
-function hideBanner(){if(banner){banner.remove();banner=null;}}
-function busy(){const h=location.hash.slice(1);return h==='arena'||h==='sign-in'||h==='admin'||document.fullscreenElement||document.documentElement.classList.contains('intro')||document.querySelector('.onb,.upd,.xm-hi,.modal:not([hidden]),.pwa-m')||(document.getElementById("fbPop")&&!document.getElementById("fbPop").hidden);}
-function maybeBanner(){
-  if(!PHONE||STANDALONE()||banner)return;
-  try{const v=+localStorage.getItem(HIDE_KEY)||0;if(Date.now()-v<14*864e5)return;}catch(_){}
-  if(busy()){setTimeout(maybeBanner,20000);return;}
-  banner=document.createElement('div');banner.className='pwa-ban';banner.setAttribute('data-noi18n','');banner.setAttribute('data-pwa-install','');
-  banner.innerHTML=`<img src="/icons/nexus-192.png?v=20261223logo" alt=""><div><b>${L('Cài Nexus lên điện thoại','Install Nexus on your phone')}</b>${L('Mở nhanh từ màn hình chính như app','Open it from your home screen like an app')}</div><button type="button" class="btn btn-lime btn-sm" data-go>${L('Cài','Install')}</button><button type="button" class="x" aria-label="${L('Đóng','Close')}">×</button>`;
-  banner.querySelector('[data-go]').onclick=()=>{open();};
-  banner.querySelector('.x').onclick=()=>{try{localStorage.setItem(HIDE_KEY,String(Date.now()));}catch(_){}hideBanner();};
-  document.body.appendChild(banner);
-}
-setTimeout(maybeBanner,15000);
-addEventListener('hashchange',()=>{if(banner&&busy())hideBanner();});
-
 /* ---- browser install events ---- */
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;});
-addEventListener('appinstalled',()=>{bip=null;hideBanner();document.querySelector('.pwa-m')?.remove();try{localStorage.setItem(HIDE_KEY,String(Date.now()+3650*864e5));}catch(_){}toast(L('Đã cài Nexus. Mở từ màn hình chính nhé!','Nexus is installed. Open it from your home screen!'));});
+addEventListener('appinstalled',()=>{bip=null;document.querySelector('.pwa-m')?.remove();toast(L('Đã cài Nexus. Mở từ màn hình chính nhé!','Nexus is installed. Open it from your home screen!'));});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pwa-open]');if(b){e.preventDefault();open();}});
-window.NexusPWA={open,get standalone(){return STANDALONE();},get canPrompt(){return !!bip;},banner:maybeBanner};
+window.NexusPWA={open,get standalone(){return STANDALONE();},get canPrompt(){return !!bip;}};
 })();
