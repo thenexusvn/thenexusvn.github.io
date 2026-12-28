@@ -318,6 +318,7 @@ function open(cid,side){
       <div class="who"><b>${bot.name}</b><small data-r="model">Trợ lý AI · Bạn thân</small></div>
       <button class="vai-call" type="button" data-a="call"><span>📞</span> Gọi Altas</button>
       <button class="btn btn-ghost btn-sm" type="button" data-a="new" title="Cuộc trò chuyện mới"><span>＋</span> Mới</button>
+      <button class="dl-b vai-dl" type="button" data-pwa-open title="Tải Nexus" aria-label="Tải Nexus"><svg class="i"><use href="#i-dl"/></svg></button>
     </div>
     <div class="vai-msgs" data-r="msgs"></div>
     <div class="vai-comp" data-r="comp">

@@ -63,7 +63,7 @@ html.touch .langsw button{min-height:40px}
 
 /* floating things sit above the tab bar */
 html.touch #toast{bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom,0px))}
-html.touch .pwa-ban,html.touch .fbpop{bottom:calc(var(--tabh) + 10px + var(--sb,env(safe-area-inset-bottom,0px)))}
+html.touch .fbpop{bottom:calc(var(--tabh) + 10px + var(--sb,env(safe-area-inset-bottom,0px)))}
 
 /* sheets that slide up from the bottom */
 .ts{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.6);display:grid;align-items:end;justify-items:center;animation:ttIn .18s}
@@ -208,6 +208,9 @@ html.touch .sh-info .who .fol{padding:6px 12px;font-size:13px}
 
 /* Altas fills the page */
 html.touch.v-vault .topbar{display:none}
+.vai-top .vai-dl{display:none}html.touch .vai-top .vai-dl{display:grid;width:44px;height:44px;margin-right:-4px;background:none;color:var(--fg)}html.touch .vai-top .vai-dl .i{width:25px;height:25px}
+@media (max-width:374px){html.touch .topbar .t-al b{display:none}html.touch .vai-top .vai-orb{display:none}}
+@media (max-width:460px){html.touch .vai-top :is(.vai-call,[data-a=new]){font-size:0;gap:0}html.touch .vai-top :is(.vai-call,[data-a=new]) span{font-size:16px}}
 html.touch #vaiRoot{height:100%;padding:0;display:block;max-width:900px}
 html.touch [data-view=vault]:not([hidden]){height:100%}
 html.touch .vai-chat{height:100%;min-height:0;max-width:none;padding:0 12px 8px}
@@ -244,7 +247,6 @@ html.touch .vai-m .b{font-size:16px}
 /* small finishing rules */
 html.touch .tq-h .input{border-radius:99px}
 html.touch #toast{width:max-content;max-width:calc(100vw - 28px);z-index:400}
-html.touch.chat-open .pwa-ban,html.touch.kb .pwa-ban,html.touch.v-vault .pwa-ban,html.touch.v-loopy .pwa-ban{display:none}
 html.touch .sh-info{right:0;padding-right:76px}
 @media (max-width:430px){html.touch .topbar>.lt-tabs button{padding:0 6px;font-size:14px}}
 
