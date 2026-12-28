@@ -27,7 +27,7 @@ try{if(!localStorage.getItem('nexus-lang'))localStorage.setItem('nexus-lang',loc
 try{const again=sessionStorage.getItem('nexus-intro');if(!localStorage.getItem('nexus-onb-v1')&&(!location.hash||location.hash==='#home')&&!/[?&]welcome=1/.test(location.search)&&!matchMedia('(display-mode:standalone)').matches&&(again==='1'||!localStorage.getItem('nexus-intro'))){
   sessionStorage.setItem('nexus-intro','1');localStorage.setItem('nexus-intro',String(Date.now()));document.documentElement.classList.add('intro');}}catch(_){}</script>
 <link rel="stylesheet" href="touch.css?v=20261227ob7">
-<link rel="stylesheet" href="ourbi.css?v=20261227ob6">
+<link rel="stylesheet" href="ourbi.css?v=20261228rm1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3846,7 +3846,7 @@ window.NexusUpdate={check,get build(){return BUILD;}};})();
 </script>
 <script>
 /* ===== OURBI launcher: loads ourbi.css + ourbi.js the first time #ourbi opens; three.js and the 3D files load when a pet chat opens ===== */
-(function(){window.OURBI_V='20261227ob6';let on=null;const el=document.querySelector('[data-view="ourbi"]');
+(function(){window.OURBI_V='20261228rm1';let on=null;const el=document.querySelector('[data-view="ourbi"]');
 let js=null;window.loadOurbi=()=>js||(js=new Promise((res,rej)=>{const s=document.createElement('script');s.src='ourbi.js?v='+OURBI_V;s.onload=()=>res(window.NexusOurbi);s.onerror=()=>{s.remove();js=null;rej(new Error('ourbi'));};document.head.appendChild(s);}));/* the home page uses it too */
 const go=()=>{if(el.hidden||on)return;
   on=(async()=>{(await loadOurbi()).mount(el);})().catch(()=>{on=null;el.innerHTML='<p class="muted" style="padding:28px">Chưa tải được Ourbi. Kiểm tra mạng rồi thử lại.</p>';});};

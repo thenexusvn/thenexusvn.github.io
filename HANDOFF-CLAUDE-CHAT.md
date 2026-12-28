@@ -1759,3 +1759,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Google and link previews: `seo/rim-rush.jpg`, `seo/solaria.jpg`, `seo/desky.jpg` are new (`seo/desky-en.jpg` is the same picture, kept for old links). They are used with `?v=2` so caches fetch the new one: raise it when a picture changes (`tools/seo_pages.py` and the intro in index.html).
 - README on GitHub shows the four covers. No title is written on the pictures, because the cards already put the name on top.
 - Table 13, the second chef (`?v=20261228t13f`): the owner asked for a bloody, scarier look for him only; the white chef stays as he was. New person `t13/p-chef2.*` (`tools/t13/people.py <assets> chef2`; blood is painted in 3D by `posmap`, `noise3`, `bleed`, `blood`). In the game: `person('chef2')` = apron on the hips and a cleaver, pictures drawn by `gore('apron'|'blade')`; how he moves: `butcher(run,look)`, `twitch()`. They are brothers, no longer twins.
+
+## Ourbi room designs (28 Dec 2026, `?v=20261228rm1`)
+- Owner: every room needs more, very pretty designs, 5 or 6 from cheap to dear. New file `ourbi-rooms.js` (`OurbiRooms.TH`, 6 designs x 5 rooms): Treehouse 300, Candy house 600, Lantern town 1000, Under the sea 1600, Spaceship 2400, Royal palace 3600. The 4 older ones stay (in `room()` of ourbi3d.js). Copy the new file to `dev/` too.
+- `RD` = names, prices, ages, by design number; `DES` = order in the shop. Only add designs at the end, the number is stored in `house[]`.
+- Bought designs are messages `z_rm_<room>_<design>` (create only, text `🔨 name #k`, k = old upgrade level that room already had). `ownR(room,design)`, `kept(room)`. The 80 characters of `last` had no space left for this.
+- Any design in any order. "Sửa phòng" opens a picture list, a tap tries it on in the 3D house (`A.prev`, `tryRoom`, `tryBar`), `useRoom` buys or switches. `showing(room)` = what is on screen.
+- Shop pictures `/ourbi-rooms/<room>-<0..9>.jpg` (400x267) are stills of the real scenes without the pet. Redo them when a design changes.
+- Fixed: a sleeping pet's head went through the headboard (`sleepPose`).
+- Checked with the emulators and pretend users only (computer and iPhone size).
