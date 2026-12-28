@@ -330,7 +330,7 @@ service cloud.firestore {
     }
 
     // Đơn mua: người mua tạo, admin xem và xử lý
-    function priceOf(item) { return {'all': 500000, 'rr_pack': 259000, 'lz_pack': 259000, 'sol_pack': 300000,
+    function priceOf(item) { return {'all': 499000, 'rr_pack': 259000, 'lz_pack': 259000, 'sol_pack': 300000,
       'rr_d200': 19000, 'rr_d500': 35000, 'rr_d900': 55000, 'rr_d1000': 70000, 'rr_d2000': 109000,
       'lz_d200': 19000, 'lz_d500': 35000, 'lz_d900': 55000, 'lz_d1000': 70000, 'lz_d2000': 109000,
       'sol_c200': 19000, 'sol_c500': 35000, 'sol_c900': 55000, 'sol_c1000': 70000, 'sol_c2000': 109000}.get(item, -1); }
@@ -344,7 +344,8 @@ service cloud.firestore {
         && str(request.resource.data.get('place', ''), 200) && str(request.resource.data.get('when', ''), 80)
         && request.resource.data.item is string && request.resource.data.item.size() <= 16
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && request.resource.data.price == priceOf(request.resource.data.item); // đúng bảng giá, không tự sửa giá được
+        && (request.resource.data.price == priceOf(request.resource.data.item)
+          || (request.resource.data.item == 'all' && request.resource.data.price == 500000)); // 500000: giá Nexus Infinity trước 28/12/2026. // đúng bảng giá, không tự sửa giá được
       // khách chỉ được tự huỷ đơn của chính mình khi đơn còn chờ thanh toán, không sửa được gì khác trên đơn
       allow update: if member() && resource.data.uid == request.auth.uid && resource.data.st == 'new'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'cby', 'cat'])

@@ -1724,8 +1724,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - New control in a game = add a step for it. Also new: Last Zone map has a Close button and gun boxes can be tapped on touch; Solaria's map buttons are now at the top of the side list.
 - Phones and iPads (`?v=20261227dim1`): `.ntut-dim` in tutorial.js darkens everything except the button to press (hole with a huge box-shadow, moved by `place()`). A finger held longer than 0.35 s lightens it (`lite`) so the game stays visible while driving or aiming. No dimming on the "look around" steps, and never on computers.
 
-## Table 13 / Bàn Số 13: new horror game in The Arena, the WHOLE story, LIVE for everyone since 28 Dec 2026 (`?v=20261228t13e`, index.html and dev/ are the same; Last Zone stays until the whole game is done)
-- Owner's request: first-person horror for 1 to 4 people that will replace Last Zone when it is finished. Last Zone stays until then. Two modes: Sợ Xỉu / Dead Scared and Cười Xỉu / Dead Funny. No microphone. No gore.
+## Table 13 / Bàn Số 13: new horror game in The Arena, the WHOLE story, LIVE for everyone since 28 Dec 2026 (`?v=20261228t13e`, index.html and dev/ are the same)
+- Owner's request: first-person horror for 1 to 4 people that replaced Last Zone. Two modes: Sợ Xỉu / Dead Scared and Cười Xỉu / Dead Funny. No microphone. No gore.
 - `table13.js` (`window.Table13.create`), launcher `NexusTable13`, overlay `#t13`, save `t13-save` (this device only). Files in `/t13/` (people, props, pictures, sounds, all free to use: `t13/CREDITS.txt`), made by `tools/t13/people.py`, `props.mjs`, `surfaces.py`.
 - Story steps in `STEP`: phone, look, serve, eat, faint, drag, cab, ho (locked room), end. `go(step)`, `at(t,fn)`, `ready()`; the host sends `go` when everybody is ready.
 - Owner's rule: the invitation, the dragging and the drive are FILMS (nobody plays the chef, no chat screen). `film(1/0)` = black bars, Skip button, no controls; `view3(from,to,lens,tilt)` = camera. The invitation plays in the alley `buildHem`.
@@ -1739,3 +1739,22 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `duong`: `buildDuong`, `hostRoad` (wait, warn, car, foot, grab), `TRIG` = where the truck comes, `covered` = hidden behind a bush. `don`: `buildDon`, officer `COP` = new person `t13/p-cop.*` (tools/t13/people.py). 0 lives: funny starts the same step again, scared goes back to `ho`.
 - Two surprises (owner's choice; the friends are always true friends): (1) middle: there are TWO chefs, twins. Opening his room (`G.L.dr[9]`) starts the film `STEP.doi`, then `lo` goes on (`G.back`, `G.L.tw=1`). State of the second one is `G.c2` (sent online like `G.c`), body `CHEF2`; `chefs()`, `closest(p)`, `other(c)`, `twin(fn)` (runs drawing code for the second body), `brain(c,dt)` = one chef's thinking, `seeChef` = his looks. Only one hunts at a time, and both are softer after the film (`g.tw` factors in `brain`). (2) end: the officer is their brother. `family()` takes the picture once with the real models, `famShow(clean,sec)` shows it (scratched in his room, clean at the station), film `STEP.ket`.
 - iPad and other tablets: class `pad` on `.t13` (touch screen whose short side is 600 or more) = bigger joystick and buttons; phones keep `ph`.
+
+## Last Zone removed, Table 13 takes its place (28 Dec 2026, `?v=20261228nolz`)
+- Owner's request: the battle royale game is gone everywhere (`lastzone.js`, arena card, home and phone lists, search, intro page, About each part, shop, terms, titles, Christmas cards, tutorial, Altas knowledge, Google pages, sitemap, pictures, README, old `tools/lz*`). Do not mention it in new text. Older sections of this file about it are history only.
+- Table 13 / Bàn Số 13 has its own Google page `/table-13/` (`tools/seo_pages.py`; new optional key `name_vi` = Vietnamese name of a part). Pictures `seo/table-13.jpg`, `seo/nexus-table-13-*.jpg` are taken from the real game, no story spoilers.
+- `/last-zone/index.html` is a noindex page that sends people to `/`. Keep it so old Google results do not hit a 404.
+- Shop: the pack and diamonds of the removed game are no longer sold. Nexus Infinity = Rim Rush + Solaria, still 500,000 VND (59,000 cheaper than one by one). Old orders for it still show as "Đồ của game đã gỡ" and can only be cancelled, not activated.
+- Kept on purpose: `lastzone`, `lz_*` names in `firestore.rules` and `tools/pay-worker.js`. `saves/{uid}` documents still hold a `lastzone` field, and the rule `hasOnly([...])` would refuse every save of those accounts if the name was taken out. No rules to publish. The Realtime Database tree `lz/` is shared by Rim Rush, Table 13, calls and online presence: never delete it.
+- Kept data: players' old saves and purchases on the server.
+- Deleted `tools/build_artifact.py` and `tools/test_sync.py` (built on the old game); use `tools/test_sync2.js`.
+
+## Nexus Infinity 499,000 VND (28 Dec 2026, hoops `?v=20261228p499`)
+- Price in `ITEMS.all` (index.html), hoops.js shop, `firestore.rules` `priceOf`, `tools/pay-worker.js`. 60,000 cheaper than one by one.
+- The published rules may still demand 500,000: `placeOrder` tries 499,000 first and, if refused, stores the order with `OLD_ALL` (500000). Customers and the admin always see 499,000 (`priceOk`). Once the owner publishes the new rules this fallback is no longer needed.
+
+## New cover pictures for Rim Rush, Solaria and Desky (28 Dec 2026)
+- Owner's request: the other three covers should look as good as the Table 13 one. `covers/rim-rush.webp`, `covers/solaria.webp`, `covers/desky.webp` (1520x856) are rendered in Blender (Cycles). The arena and the skyline of Novaterra are exported from the real games; the people are the bodies of `models/people.bin`, the car is `models/concept.glb` (credit in `models/CREDITS.txt`), the Desky toys were modelled for the picture.
+- `drawArtHD` in index.html loads all four covers from files (`pic` map). The old canvas drawings of `city`, `hoops`, `desky` are gone. Home cards (`data-c`) copy the same picture.
+- Google and link previews: `seo/rim-rush.jpg`, `seo/solaria.jpg`, `seo/desky.jpg` are new (`seo/desky-en.jpg` is the same picture, kept for old links). They are used with `?v=2` so caches fetch the new one: raise it when a picture changes (`tools/seo_pages.py` and the intro in index.html).
+- README on GitHub shows the four covers. No title is written on the pictures, because the cards already put the name on top.

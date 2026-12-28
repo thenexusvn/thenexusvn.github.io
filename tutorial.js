@@ -1,4 +1,4 @@
-/* First-time tutorial shared by Rim Rush, Last Zone and Solaria (27 Dec 2026). Forced: there is no skip button anywhere.
+/* First-time tutorial shared by Rim Rush and Solaria (27 Dec 2026). Forced: there is no skip button anywhere.
    Each game makes its own list of steps and calls tick(dt) from its loop; this file only draws the card, the ring around the button to press and counts.
    Finished = save.tutv >= V in that game's own save, so it follows the account to other devices. Raise V to make everybody do it again.
    A step: {t:[vi,en] title, d:[vi,en] text, m:[vi,en] text on touch screens, k:[keys shown], all:1 every key in k must be pressed once,
@@ -6,7 +6,7 @@
      put(): prepare the game, info:1 = read it, then press the button, list(): html under the text, cp:1 = a good place to start again, pc:1 / tc:1 = keyboard / touch only, fin:1 = last card} */
 (function(){
 'use strict';
-const V=1,SAVES={sz:'slamzone-save',lz:'lastzone-save',city:'nexus-city2-save'};
+const V=1,SAVES={sz:'slamzone-save',city:'nexus-city2-save'};
 const L=(vi,en)=>window.NexusI18n&&window.NexusI18n.lang==='en'?en:vi,LL=a=>a?L(a[0],a[1]):'';
 const uid=()=>{const u=window.NexusData&&window.NexusData.user;return u&&u.uid||'x';};
 const sk=id=>'nexus-tut-step:'+id+':'+uid();
@@ -74,7 +74,7 @@ function make(o){
   function box(e){let x=0,y=0,n=e;while(n&&n!==o.root){x+=n.offsetLeft;y+=n.offsetTop;const m=getComputedStyle(n).transform;if(m&&m!=='none'){const q=m.match(/-?[\d.e-]+/g).map(Number);if(q.length===6){x+=q[4];y+=q[5];}}n=n.offsetParent;if(n&&!o.root.contains(n))break;}return{x,y,w:e.offsetWidth,h:e.offsetHeight};}
   function place(){const s=S[i];let e=null;if(o.mobile&&s.tg&&!good){const q=typeof s.tg==='function'?s.tg():s.tg;e=q?o.root.querySelector(q):null;}
     const w=o.root.clientWidth||innerWidth,h=o.root.clientHeight||innerHeight;el.classList.toggle('sm',h<560);el.classList.toggle('nar',w<620);el.classList.toggle('low',!!(o.low&&o.low()));
-    const r=e&&e.offsetWidth?box(e):null;dim.classList.toggle('on',!!r&&!e.matches('.nc-tutl,.lz-tut-look'));dim.classList.toggle('lite',touchAt>0&&Date.now()-touchAt>350);if(!r){ring.hidden=fin.hidden=true;return;}
+    const r=e&&e.offsetWidth?box(e):null;dim.classList.toggle('on',!!r&&!e.matches('.nc-tutl'));dim.classList.toggle('lite',touchAt>0&&Date.now()-touchAt>350);if(!r){ring.hidden=fin.hidden=true;return;}
     const p=7,x=r.x-p,y=r.y-p;ring.hidden=fin.hidden=false;ring.classList.toggle('sq',Math.abs(r.w-r.h)>r.w*.3);ring.style.cssText=`left:${x}px;top:${y}px;width:${r.w+p*2}px;height:${r.h+p*2}px`;dim.classList.toggle('sq',ring.classList.contains('sq'));dim.style.cssText=ring.style.cssText;
     fin.className='ntut-fin '+((typeof s.sw==='function'?s.sw():s.sw)||(s.hold?'h':''));fin.style.left=(x+p+r.w/2)+'px';fin.style.top=(y+p+r.h/2)+'px';}
   A.tick=dt=>{if(dead)return;const s=S[i];t+=dt;poll-=dt;if(poll<=0){poll=.12;place();}

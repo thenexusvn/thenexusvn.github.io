@@ -8873,7 +8873,7 @@ const offKey=e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j'||k==='b')
 window.addEventListener('keydown',onKey);window.addEventListener('keyup',offKey);
 const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{sfxInit();if(e.pointerType==='mouse'&&e.button===2)cam.rmb=true;if(e.pointerType==='mouse'&&document.pointerLockElement!==cv){mouseLock();if(e.button===0)return;}cam.drag={x:e.clientX,y:e.clientY,id:e.pointerId,t:performance.now(),moved:0,mouse:e.pointerType==='mouse'};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
-// mouse / touchpad look: once the mouse is captured (one click on the game), just moving it turns the camera, like Last Zone
+// mouse / touchpad look: once the mouse is captured (one click on the game), just moving it turns the camera
 document.addEventListener('pointermove',e=>{if(document.pointerLockElement!==cv||!active||e.pointerType==='touch')return;const mx=e.movementX||0,my=e.movementY||0;if(Math.abs(mx)>300||Math.abs(my)>300)return;
   cam.yaw-=mx*.0024;if(AIM.on)AIM.pitch=clamp(AIM.pitch+my*.0018,-1.15,.55);else cam.pitch=clamp(cam.pitch+my*.0018,.05,1.05);cam.lastDrag=performance.now();tut.turned+=Math.abs(mx*.0024);});
 document.addEventListener('pointerlockchange',lockHintUpd);

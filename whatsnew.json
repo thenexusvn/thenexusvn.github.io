@@ -51,8 +51,8 @@
  },
  {
   "at": 1798379753364,
-  "vi": "Rim Rush, Last Zone và Solaria có bài hướng dẫn cho lần đầu vào game",
-  "en": "Rim Rush, Last Zone and Solaria now have a first-time tutorial",
+  "vi": "Rim Rush và Solaria có bài hướng dẫn cho lần đầu vào game",
+  "en": "Rim Rush and Solaria now have a first-time tutorial",
   "dvi": "Lần đầu mở mỗi game, bạn sẽ tập từng nút, làm xong mới vào chơi. Điện thoại, iPad và máy tính có hướng dẫn riêng. Ai cũng làm một lần, kể cả người đã chơi rồi.",
   "den": "The first time you open each game, you practise every control, then you can play. Phones, iPads and computers each have their own version. Everyone does it once, including people who have already played."
  },
@@ -84,5 +84,20 @@
   "at": 1798422409796,
   "vi": "Bàn Số 13: nút trên iPad bự hơn",
   "en": "Table 13: bigger buttons on iPad"
+ },
+ {
+  "at": 1798424134630,
+  "vi": "TheArena: game bắn súng đã được gỡ, Bàn Số 13 thay chỗ và có trang giới thiệu riêng",
+  "en": "TheArena: the shooting game is gone, Table 13 takes its place and has its own page"
+ },
+ {
+  "at": 1798424595802,
+  "vi": "Nexus Infinity giờ còn 499.000đ, gồm gói Rim Rush và Solaria",
+  "en": "Nexus Infinity is now 499,000 VND, with the Rim Rush and Solaria packs"
+ },
+ {
+  "at": 1798427165090,
+  "vi": "Hình bìa mới cho Rim Rush, Solaria và Desky",
+  "en": "New cover pictures for Rim Rush, Solaria and Desky"
  }
 ]

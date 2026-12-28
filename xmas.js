@@ -80,7 +80,7 @@ function boot(){
 function homeCard(){const v=document.querySelector('[data-view="home"] .wrap');if(!v)return;
   try{if(sessionStorage.getItem('nexus-xmas-card')==='x')return;}catch(_){}
   const c=document.createElement('div');c.className='xm-card';
-  c.innerHTML=`<div class="xm-big" aria-hidden="true">🎄</div><div><b>${L('Giáng sinh an lành từ Nexus!','Merry Christmas from Nexus!')}</b><span>${L('Solaria và Last Zone đang phủ tuyết, Rim Rush vừa mở sân bóng rổ mới. Ghé Solaria ngắm cây thông lớn và phố xá lên đèn nhé.','Solaria and Last Zone are covered in snow, and Rim Rush just opened a new basketball court. Visit Solaria to see the big tree and the lit-up streets.')}</span></div><button class="xm-x" type="button" aria-label="${L('Đóng','Close')}">×</button>`;
+  c.innerHTML=`<div class="xm-big" aria-hidden="true">🎄</div><div><b>${L('Giáng sinh an lành từ Nexus!','Merry Christmas from Nexus!')}</b><span>${L('Solaria đang phủ tuyết, Rim Rush vừa mở sân bóng rổ mới. Ghé Solaria ngắm cây thông lớn và phố xá lên đèn nhé.','Solaria is covered in snow, and Rim Rush just opened a new basketball court. Visit Solaria to see the big tree and the lit-up streets.')}</span></div><button class="xm-x" type="button" aria-label="${L('Đóng','Close')}">×</button>`;
   c.querySelector('.xm-x').onclick=()=>{c.remove();try{sessionStorage.setItem('nexus-xmas-card','x');}catch(_){}};
   v.insertBefore(c,v.firstChild);}
 
@@ -92,7 +92,7 @@ function snowCanvas(){const rm=matchMedia('(prefers-reduced-motion:reduce)').mat
     const want=Math.round(Math.min(140,W*H/9000)*(rm?.4:1));while(F.length<want)F.push(mk(true));F.length=want;}
   function mk(any){return{x:Math.random()*W,y:any?Math.random()*H:-8,r:.8+Math.random()*2.4,s:18+Math.random()*40,p:Math.random()*6.28,a:.35+Math.random()*.55};}
   size();addEventListener('resize',size);
-  const games=['city','lz','nlw','dk','t13'].map(id=>document.getElementById(id)).filter(Boolean);
+  const games=['city','nlw','dk','t13'].map(id=>document.getElementById(id)).filter(Boolean);
   let last=performance.now();
   function fr(t){requestAnimationFrame(fr);const dt=Math.min(.05,(t-last)/1000);last=t;
     const hide=document.hidden||document.documentElement.classList.contains('no-snow')||games.some(e=>!e.hidden);cv.style.display=hide?'none':'';const lt=document.querySelector('.xm-lights');if(lt)lt.style.display=hide?'none':'';if(hide)return;
@@ -121,7 +121,6 @@ function welcome(tries){tries=tries||0;let k='';try{k=new Date().toDateString();
 
 /* a welcome card the first time each game opens in this visit */
 function watchGames(){const G={city:['🎄❄️',()=>L('Giáng sinh ở Solaria!','Christmas in Solaria!'),()=>L('Thành phố đang có tuyết rơi, đường phố treo đèn và vòng hoa, cây thông khổng lồ đang chờ bạn ở Công viên trung tâm. Chúc bạn chơi vui!','Snow is falling, the streets are hung with lights and wreaths, and a giant Christmas tree is waiting in the Central Park. Have fun!')],
-    lz:['❄️🎯',()=>L('Last Zone mùa tuyết!','Last Zone in the snow!'),()=>L('Hòn đảo đang có tuyết rơi. Giữ ấm và trụ lại tới cuối nhé!','Snow is falling on the island. Stay warm and be the last one standing!')],
     nlw:['❄️⚔️',()=>L('Nexus Legends mùa Giáng sinh!','Nexus Legends at Christmas!'),()=>L('Đấu trường đang có tuyết rơi. Chúc đội bạn chiến thắng!','Snow is falling on the arena. Good luck to your team!')]};
   const seen={};for(const id in G){const el=document.getElementById(id);if(!el)continue;
     new MutationObserver(()=>{if(el.hidden||seen[id])return;seen[id]=1;const c=card(G[id][0],G[id][1](),G[id][2](),L('Chơi thôi!',"Let's play!"),true);c.style.zIndex=9600;}).observe(el,{attributes:true,attributeFilter:['hidden']});}}
