@@ -107,6 +107,7 @@ WHO={
  'tu':dict(s='male',e='asian',age='young',mus='maxmuscle',wei='averageweight',h=.1,skin='young_asian_male',hair='short02',eye='brownlight',brow='eyebrow007',lash='eyelashes01',fit='male_casualsuit05',shoes='shoes02',cloth=lambda:tex('outfit_male_casualsuit05.jpg')),
  'nam':dict(s='male',e='asian',age='young',mus='averagemuscle',wei='minweight',h=.15,skin='young_asian_male',hair='short04',eye='darkbrown',brow='eyebrow002',lash='eyelashes01',fit='male_casualsuit02',shoes='shoes06',cloth='nam'),
  'nu':dict(s='female',e='asian',age='young',mus='averagemuscle',wei='averageweight',h=.05,skin='young_asian_female',hair='ponytail01',eye='darkbrown',brow='eyebrow009',lash='eyelashes03',fit='female_casualsuit01',shoes='shoes02',cloth=lambda:tex('outfit_female_casualsuit01_racer.jpg')),
+ 'cop':dict(s='male',e='asian',age='old',mus='averagemuscle',wei='averageweight',h=.1,skin='middleage_asian_male',hair='short02',eye='darkbrown',brow='eyebrow002',lash='eyelashes01',fit='male_elegantsuit01',shoes='shoes03',cloth='cop'),
  'chef':dict(s='male',e='caucasian',age='old',mus='maxmuscle',wei='maxweight',h=.32,skin='old_caucasian_male',hair=None,eye='ice',brow='eyebrow006',lash=None,fit='toigo_male_double-breasted_suit',shoes='shoes03',cloth='chef'),
 }
 def cloth(w,c):
@@ -120,6 +121,8 @@ def cloth(w,c):
     if c=='nam':
         im=tex('outfit_male_casualsuit02.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS);a=np.asarray(im).astype('f4');y0=int(1024*.44);l=a@np.array([.3,.59,.11]);sh=np.clip(l/np.median(l[60:380,40:220]),.85,1.1);b=a.copy();col=np.array([74,92,72.])*(1+.05*noise(1024,1024,[200,400],3))[...,None]*sh[...,None]
         b[:y0]=col[:y0];b[y0:,780:]=col[y0:,780:];return Image.fromarray(np.clip(b,0,255).astype('u1'))
+    if c=='cop': # brown jacket, white shirt and tie
+        a=np.asarray(tex('outfit_male_elegantsuit01.jpg').convert('RGB')).astype('f4');l=a.mean(2);b=a.copy();m=(l<75)&(np.ptp(a,2)<14);b[m]=(l[m]/42)[:,None]*np.array([88,72,56.]);return Image.fromarray(np.clip(b,0,255).astype('u1'))
     if c=='chef':
         im=tex('outfit_toigo_male_double-breasted_suit_dye.jpg').convert('RGB');a=np.asarray(im).astype('f4');h=a.shape[0];b=np.clip(a*np.array([.86,.83,.75]),0,255);x=slice(int(h*.52),h);b[int(h*.36):,x]=a[int(h*.36):,x]*np.array([.22,.21,.2]);return stains(Image.fromarray(b.astype('u1')),.8,5)
 for who,w in WHO.items():
@@ -198,6 +201,7 @@ for who,w in WHO.items():
     prox(who,(fm,fa),'cloth',cloth(w,w['cloth']).convert('RGB'),size=1024)
     nm=fm['material'].get('normal')
     if nm:x=np.asarray(tex(nm).convert('RGB').resize((512,512),Image.LANCZOS)).copy();x[...,2]=205;save(Image.fromarray(x),who+'-clothn',84) # red green = normal, blue = roughness
+    else:save(Image.new('RGB',(16,16),(128,128,225)),who+'-clothn')
     prox(who,(sm,sa),'shoes',tex(sm['material']['diffuse']).convert('RGB'),size=256)
     if w['hair']:
         im=tex('hair_%s.png'%w['hair']).convert('RGBA');prox(who,'hair_%s.pack'%w['hair'],'hair',im,size=1024 if w['hair'] in('long01','ponytail01') else 512,q=78)
