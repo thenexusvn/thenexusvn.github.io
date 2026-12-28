@@ -1130,7 +1130,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('[data-intro]'),t=e.tar
       <a class="card zone" href="#commshub"><span class="ic"><svg class="i"><use href="#i-chat"/></svg></span><h3>CommsHub</h3><p>Kênh chat chung, hẹn kèo bóng rổ ở #courtdraft, nhóm riêng và nhắn tin với bạn bè.</p><span class="chip chip-lime">Miễn phí hoàn toàn</span></a>
       <a class="card zone" href="#ourbi"><span class="ic"><svg class="i"><use href="#i-egg"/></svg></span><h3>Ourbi</h3><p>Nuôi chung một bé pet với bạn bè, từ quả trứng tới 200 tuổi.</p><span class="chip chip-lime">Mới · Miễn phí</span></a>
       <a class="card zone" href="#loopy"><span class="ic"><svg class="i"><use href="#i-reel"/></svg></span><h3>Loopy</h3><p>Shorts và video dài từ mọi người, có bộ lọc, bình luận, theo dõi.</p><span class="chip chip-lime">Mới · Miễn phí</span></a>
-      <a class="card zone pro" href="#pro"><span class="ic"><svg class="i"><use href="#i-spark"/></svg></span><h3>Nexus Infinity</h3><div class="price num">500.000đ<small> · 1 lần</small></div><p>Gói tổng của cả 2 game: Rim Rush và Solaria. Mọi khu vực khác miễn phí.</p></a>
+      <a class="card zone pro" href="#pro"><span class="ic"><svg class="i"><use href="#i-spark"/></svg></span><h3>Nexus Infinity</h3><div class="price num">499.000đ<small> · 1 lần</small></div><p>Gói tổng của cả 2 game: Rim Rush và Solaria. Mọi khu vực khác miễn phí.</p></a>
     </div>
     <nav class="gamelinks" aria-label="Giới thiệu từng mục" style="display:flex;flex-wrap:wrap;gap:6px 20px;margin:26px 0 8px;font-size:14px"><span class="muted">Giới thiệu từng mục</span><a href="/solaria/">Solaria</a><a href="/rim-rush/">Rim Rush</a><a href="/table-13/">Bàn Số 13</a><a href="/desky/">Desky</a><a href="/altas/">Altas</a><a href="/commshub/">CommsHub</a><a href="/ourbi/">Ourbi</a></nav>
   </div></section>
@@ -3459,7 +3459,7 @@ const $=s=>document.querySelector(s);const wrap=$('#sz');let game=null,loading=f
 function recText(sv){const r=$('#szRec');if(r&&sv&&sv.st&&sv.st.g){r.textContent=`${sv.st.g} trận · ${sv.st.w} trận thắng · ${sv.st.mvp} lần MVP`;r.classList.remove('none');}}
 try{recText(JSON.parse(localStorage.getItem('slamzone-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
-async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusTut)await load('tutorial.js?v=20261228nolz');if(!window.SlamZone)await load('hoops.js?v=20261228nolz');await window.NexusTut.ready('sz');}
+async function ensure(){if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NexusTut)await load('tutorial.js?v=20261228nolz');if(!window.SlamZone)await load('hoops.js?v=20261228p499');await window.NexusTut.ready('sz');}
 async function open(){if(window.NexusCity)window.NexusCity.close();if(window.NexusMobaUI)window.NexusMobaUI.close();if(window.NexusStrikerUI)window.NexusStrikerUI.close();wrap.hidden=false;if(game){if(window.NexusReopen.stale('sz'))return;game.start();return;}if(loading)return;loading=true;window.NexusReopen.mark('sz');$('#szStatus').textContent='Đang dựng sân, chờ vài giây...';
   try{await ensure();}catch(_){$('#szStatus').textContent='Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.';loading=false;return;}
   await new Promise(r=>setTimeout(r,40));
@@ -3542,8 +3542,8 @@ const vnd=n=>n.toLocaleString('vi-VN')+'đ',num=n=>n.toLocaleString(L('vi-VN','e
 const G={rr:{n:'Rim Rush',ic:'🏀',cur:['kim cương','diamonds'],sym:'💎'},sol:{n:'Solaria',ic:'🏙️',cur:['tiền đô','dollars'],sym:'$'}};
 const TIERS=[[200,19000],[500,35000],[900,55000],[1000,70000],[2000,109000]];
 const ITEMS={
- all:{g:'all',pack:'all',price:500000,n:['Nexus Infinity · Trọn bộ 2 game','Nexus Infinity · Both games'],
-  li:[['Gói Siêu Sao Rim Rush','Rim Rush Superstar Pack'],['Gói Tỷ Phú Solaria','Solaria Tycoon Pack'],['Rẻ hơn mua riêng 59.000đ','59,000 VND cheaper than buying them one by one']]},
+ all:{g:'all',pack:'all',price:499000,n:['Nexus Infinity · Trọn bộ 2 game','Nexus Infinity · Both games'],
+  li:[['Gói Siêu Sao Rim Rush','Rim Rush Superstar Pack'],['Gói Tỷ Phú Solaria','Solaria Tycoon Pack'],['Rẻ hơn mua riêng 60.000đ','60,000 VND cheaper than buying them one by one']]},
  rr_pack:{g:'rr',pack:'rr',price:259000,n:['Gói Siêu Sao Rim Rush','Rim Rush Superstar Pack'],
   li:[['1.700 kim cương','1,700 diamonds'],['Cầu thủ Bí Mật, nâng cấp tối đa sẵn','The Secret player, fully upgraded'],['Chiêu F "Thiên Thạch Lửa": bay lên xoay 360 độ, ném quả bóng lửa bể nát bảng rổ, tính 10 điểm. Hồi chiêu 1 phút.','F skill "Fire Meteor": leap, spin 360°, hurl a flaming ball that shatters the backboard for 10 points. 1 minute cooldown.']]},
  sol_pack:{g:'sol',pack:'sol',price:300000,n:['Gói Tỷ Phú Solaria','Solaria Tycoon Pack'],
@@ -3551,6 +3551,7 @@ const ITEMS={
 TIERS.forEach(([d,p])=>ITEMS['rr_d'+d]={g:'rr',dia:d,price:p,n:[num0(d)+' kim cương',num0(d,1)+' diamonds']});
 TIERS.forEach(([d,p])=>ITEMS['sol_c'+d]={g:'sol',cash:d*1000,price:p,n:[(d*1000).toLocaleString('vi-VN')+'$','$'+(d*1000).toLocaleString('en-US')]});
 function num0(n,en){return n.toLocaleString(en?'en-US':'vi-VN');}
+const OLD_ALL=500000,priceOk=o=>!!ITEMS[o.item]&&(o.price===ITEMS[o.item].price||(o.item==='all'&&o.price===OLD_ALL));
 const owned=k=>{const p=ND&&ND.packs?ND.packs():{};return k==='all'?p.all:!!p[k];};
 /* what the admin's "Kích hoạt" adds to entitlements */
 function grantOf(I){if(I.pack)return{[I.pack]:true};if(I.dia)return{rrDia:I.dia};if(I.cash)return{solCash:I.cash};return{};}
@@ -3587,7 +3588,7 @@ function groupHTML(g){const G0=G[g],pk=g+'_pack';
   return`<h3>${G0.ic} ${esc(L(g==='sol'?'Mua tiền đô':'Mua kim cương',g==='sol'?'Buy dollars':'Buy diamonds'))} · ${G0.n}</h3>
   <div class="tier">${TIERS.map(([d,p])=>{const id=g==='sol'?'sol_c'+d:g+'_d'+d,I=ITEMS[id];return`<button data-shop="${id}"><b>${esc(L(I.n[0],I.n[1]))}</b><small>${vnd(p)}</small></button>`;}).join('')}</div>
   <button class="pk" data-shop="${pk}">⭐ ${esc(L(ITEMS[pk].n[0],ITEMS[pk].n[1]))} · ${vnd(ITEMS[pk].price)}${owned(g)?' ✅':''}<br><small style="opacity:.8">${esc(L(ITEMS[pk].li[0][0],ITEMS[pk].li[0][1]))} · ${esc(L(ITEMS[pk].li[1][0],ITEMS[pk].li[1][1]))}</small></button>
-  <button class="pk" data-shop="all">♾️ ${esc(L(ITEMS.all.n[0],ITEMS.all.n[1]))} · ${vnd(500000)}${owned('all')?' ✅':''}<br><small style="opacity:.8">${esc(L('Gói tổng của cả Rim Rush và Solaria','The packs for Rim Rush and Solaria together'))}</small></button>`;}
+  <button class="pk" data-shop="all">♾️ ${esc(L(ITEMS.all.n[0],ITEMS.all.n[1]))} · ${vnd(ITEMS.all.price)}${owned('all')?' ✅':''}<br><small style="opacity:.8">${esc(L('Gói tổng của cả Rim Rush và Solaria','The packs for Rim Rush and Solaria together'))}</small></button>`;}
 function payHTML(id){const I=ITEMS[id],nm=esc(L(I.n[0],I.n[1])),top=`<h3>${nm}</h3><div class="pr">${vnd(I.price)}</div>`;
   if(step==='bank'){const B=BANK();/* no bank details in firebase-config.js yet: the order is still sent and the admin replies with how to transfer */
     if(!B)return top+(ordSt==='done'?`<div class="ok">✅ <b>${esc(L('Đã nhận tiền, gói đã kích hoạt!','Payment received, your pack is on!'))}</b></div>`:ord?`<div class="ok">✅ <b>${esc(L('Đã gửi yêu cầu mua.','Order sent.'))}</b><br>${esc(L('Admin Nexus sẽ nhắn bạn trong CommsHub để hướng dẫn chuyển khoản. Nhận được tiền là gói tự vào game.','The Nexus admin will message you in CommsHub with how to transfer the money. Once it arrives, the pack goes into your game.'))}<br>${esc(L('Mã đơn','Order code'))}: <b>${ord.code}</b></div>`:`<p>${esc(L('Đang gửi yêu cầu mua...','Sending your order...'))}</p><div class="er">${esc(errT)}</div>`);
@@ -3604,9 +3605,9 @@ function resetPay(){step='item';ord=null;ordSt=null;errT='';busy=false;if(ordUns
 function follow(id){if(ordUnsub)ordUnsub();ordUnsub=ND.watchOrder(id,d=>{const was=ordSt;ordSt=d&&d.st;if(ordSt!==was)draw();});}
 async function placeOrder(method,extra){const I=ITEMS[cur];if(!I||busy||ND.isAdmin())return;
   /* an unpaid transfer order for the same item is reused, so reopening the window does not pile up orders */
-  const had=mine.find(o=>o.item===cur&&o.st==='new'&&o.method===method&&o.code&&o.price===I.price);if(had){ord={id:had.id,code:had.code};errT='';follow(had.id);draw();return;}
+  const had=mine.find(o=>o.item===cur&&o.st==='new'&&o.method===method&&o.code&&priceOk(o));if(had){ord={id:had.id,code:had.code};errT='';follow(had.id);draw();return;}
   busy=true;errT='';draw();
-  try{const code=mkCode(),id=await ND.addOrder(cur,I.price,Object.assign({method,code},extra||{}));ord={id,code};follow(id);}
+  try{const code=mkCode(),x=Object.assign({method,code},extra||{}),id=await ND.addOrder(cur,I.price,x).catch(e=>{/* the published rules may still hold the price from before 28 Dec 2026 */if(cur==='all'&&/permission/i.test(String(e&&(e.code||e.message))))return ND.addOrder(cur,OLD_ALL,x);throw e;});ord={id,code};follow(id);}
   catch(e){errT=e&&/permission/i.test(String(e.code||e.message))?L('Máy chủ chưa mở cửa hàng. Báo admin cập nhật luật bảo mật Firestore.','The server shop is not open yet. Ask the admin to update the Firestore rules.'):L('Chưa gửi được, thử lại.','Could not send, try again.');}
   busy=false;draw();renderPage();}
 function open(id){cur=ITEMS[id]||G[id]?id:'all';sent=null;resetPay();box.hidden=false;draw();}
@@ -3656,7 +3657,7 @@ function ordRow(o,adm){const I=ITEMS[o.item],g=I&&G[I.g],game=I?(g?g.ic+' '+g.n:
     const cash=o.method==='cash'?`<div class="more">💵 ${esc(L('Tiền mặt','Cash'))} · ${esc([o.full,o.email,o.place,o.when].filter(Boolean).join(' · '))}</div>`:'';
     return`<div class="ord">${ordCell(L('Khách hàng','Customer'),adm?`<button class="who" type="button" data-ord-who="${esc(o.uid)}">${esc(o.name||L('Chưa đặt tên','No name'))}</button>`:`<b>${esc((ND.user&&ND.user.name)||o.name||'')}</b>`)}
     ${ordCell(L('Gói mua','Pack'),`<b>${I?esc(L(I.n[0],I.n[1])):esc(L('Đồ của game đã gỡ','Item from a removed game'))}</b>${game?`<br><span class="muted">${esc(game)}</span>`:''}`)}
-    ${ordCell(L('Giá tiền','Price'),`<span class="pr num">${vnd(I?I.price:o.price||0)}</span>${I&&o.price!==I.price?`<br><b style="color:#ff6b6b">⚠️ ${esc(L('đơn ghi sai giá: ','wrong price in order: '))}${vnd(o.price||0)}</b>`:''}`)}
+    ${ordCell(L('Giá tiền','Price'),`<span class="pr num">${vnd(I?I.price:o.price||0)}</span>${I&&!priceOk(o)?`<br><b style="color:#ff6b6b">⚠️ ${esc(L('đơn ghi sai giá: ','wrong price in order: '))}${vnd(o.price||0)}</b>`:''}`)}
     ${ordCell(L('Mã đơn hàng','Order code'),`<span class="code num">${esc(o.code||o.id)}</span>`)}
     ${ordCell(L('Thời gian','Time'),`<span class="num">${esc(t)}</span>`)}
     ${ordCell(L('Trạng thái','Status'),`<span class="st ${o.st==='done'||o.st==='cancel'?o.st:'new'}">${esc(L(...(o.st==='cancel'?(o.cby!=='user'?['Admin đã huỷ','Cancelled by admin']:adm?['Khách đã huỷ','Cancelled by customer']:['Bạn đã huỷ','Cancelled by you']):ST[o.st]||ST.new)))}</span>${!adm&&o.st==='new'?`<br><button class="ord-x" type="button" data-ord-cancel="${esc(o.id)}">${esc(L('Huỷ đơn','Cancel order'))}</button>`:''}`)}${cash}
