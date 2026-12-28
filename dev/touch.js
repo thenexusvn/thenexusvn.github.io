@@ -1,5 +1,5 @@
 /* Phone and iPad interface (23 Dec 2026). Runs only when index.html put class "touch" on <html>.
-   Bottom tabs, top bar per area, search, "+" sheet, Me page, chat list -> conversation. Styles: touch.css. */
+   Bottom tabs, top bar per area, search, Me page, chat list -> conversation. Styles: touch.css. */
 (function(){
 const H=document.documentElement;if(!H.classList.contains('touch'))return;
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -40,19 +40,19 @@ tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;con
 /* ---- top bar ---- */
 const top=$('.topbar'),mk=(c,h)=>{const d=document.createElement('div');d.className='tt '+c;d.innerHTML=h;return d;};
 const tl=mk('tt-l',`<button type="button" data-t="back">${pi('back')}</button>`),ttl=document.createElement('div');ttl.className='tt-t';
-const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><button type="button" data-t="add">${pi('plus')}</button><button type="button" data-t="find">${pi('find')}</button><a class="t-al" href="#vault" aria-label="Altas">${ALTAS}<b>Altas</b></a><button type="button" class="t-dl" data-pwa-open title="Tải Nexus" aria-label="Tải Nexus">${ui('dl')}</button>`);
+const tr=mk('tt-r',`<button type="button" data-t="mine">${pi('user')}</button><button type="button" data-t="add">${pi('plus')}</button><button type="button" class="t-dl" data-pwa-open title="Tải Nexus" aria-label="Tải Nexus">${ui('dl')}</button><button type="button" data-t="find">${pi('find')}</button><a class="t-al" href="#vault" aria-label="Altas">${ALTAS}<b>Altas</b></a>`);
 top.prepend(tl);top.append(ttl,$('#ltTabs'),tr);
 const TT={arena:['TheArena','TheArena'],commshub:['CommsHub','CommsHub'],ourbi:['Ourbi','Ourbi'],me:['Tôi','Me'],pro:['Cửa hàng','Shop'],orders:['Đơn hàng','Orders'],'sign-in':['Tài khoản','Account'],admin:['Quản trị','Admin'],terms:['Điều khoản','Terms'],settings:['Cài đặt','Settings'],time:['Thời gian sử dụng','Time used']};
 top.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
   if(k==='back'){if(cur0)history.back();else go('#me');}
   else if(k==='find')search();else if(k==='mine')press('#ltTabs [data-lt="me"]');
-  else if(k==='add'){if(view()==='loopy')press('#ltPost');else create();}});
+  else if(k==='add'){press('#ltPost');}});
 
 function sync(){const v=view(),sub=['pro','orders','sign-in','admin','terms','settings','time'].includes(v);[...H.classList].forEach(c=>{if(c.startsWith('v-'))H.classList.remove(c);});H.classList.add('v-'+v);
   const on=sub?'me':v;let i=-1;$$('a',tabs).forEach((a,n)=>{const c=a.dataset.nav===on;if(c)i=n;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
   const ln=$('.ln',tabs);ln.hidden=i<0;if(i>=0)ln.style.transform=`translateX(${i*100}%)`;
   tl.hidden=!sub;$('[data-t=back]').hidden=!sub;$('[data-t=mine]').hidden=v!=='loopy';
-  $('[data-t=find]').hidden=v==='loopy'||sub;$('[data-t=add]').hidden=sub||v==='me'||v==='arena';$('.t-al',tr).hidden=v==='loopy'||sub;
+  $('[data-t=find]').hidden=v==='loopy'||sub;$('[data-t=add]').hidden=v!=='loopy';$('.t-al',tr).hidden=v==='loopy'||sub;
   if(TT[v])ttl.textContent=L(...TT[v]);if(v==='home'&&HOME)HOME.paint();if(v==='me')me();}
 let cur0='';
 function onRoute(){closeTo(0);const v=view();if(v!==cur){cur0=cur;const y=pos[v]||0;cur=v;sync();if(TABS.some(t=>t[0]===v)&&v!=='commshub'&&v!=='loopy'&&v!=='ourbi')main.scrollTop=y;}}
@@ -64,11 +64,6 @@ new MutationObserver(lts).observe($('#ltTabs'),{subtree:true,attributes:true,att
 const row=(k,ic,t,s)=>`<button type="button" class="tr" data-k="${k}"><span class="ic">${ic}</span><span class="x">${esc(t)}${s?`<small>${esc(s)}</small>`:''}</span>${pi('right','go')}</button>`;
 function sheet(title,html,on){const d=document.createElement('div');d.className='ts';d.innerHTML=`<div class="ts-b" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${html}</div>`;document.body.appendChild(d);
   open('sheet',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d){back();return;}const b=e.target.closest('[data-k]');if(b)on(b.dataset.k);});}
-function create(){sheet(L('Tạo mới','Create'),
-  row('video',ui('cam'),L('Đăng video','Post a video'),L('Lên Loopy cho mọi người xem','On Loopy, for everyone'))
-  +row('dm',ui('send'),L('Nhắn riêng','New message'),L('Chọn một người để nhắn','Pick someone to message'))
-  +row('group',ui('chat'),L('Tạo nhóm chat','New group chat'))
-  +row('match',ui('trophy'),L('Đăng trận bóng rổ','Post a basketball match'),L('Rủ mọi người ra sân','Invite people to play')),act);}
 function act(k){
   if(k==='video')go('#loopy',()=>press('#ltPost'));
   else if(k==='dm'||k==='group'||k==='people')go('#commshub',()=>press(`#chans [data-hubnew="${k}"]`));

@@ -26,8 +26,8 @@ try{if(!localStorage.getItem('nexus-lang'))localStorage.setItem('nexus-lang',loc
 /* introduction page: only the first visit to the main address (a reload in the same tab still shows it until a button is pressed) */
 try{const again=sessionStorage.getItem('nexus-intro');if(!localStorage.getItem('nexus-onb-v1')&&(!location.hash||location.hash==='#home')&&!/[?&]welcome=1/.test(location.search)&&!matchMedia('(display-mode:standalone)').matches&&(again==='1'||!localStorage.getItem('nexus-intro'))){
   sessionStorage.setItem('nexus-intro','1');localStorage.setItem('nexus-intro',String(Date.now()));document.documentElement.classList.add('intro');}}catch(_){}</script>
-<link rel="stylesheet" href="touch.css?v=20261228dl3">
-<link rel="stylesheet" href="ourbi.css?v=20261228dl3">
+<link rel="stylesheet" href="touch.css?v=20261228bar1">
+<link rel="stylesheet" href="ourbi.css?v=20261228bar1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#08090c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1623,8 +1623,8 @@ window.NexusMod=(function(){
 <script src="firebase-config.js?v=20261226adm1"></script>
 <script src="loopyfx.js?v=20261223pub1"></script>
 <script src="xmas.js?v=20261228nolz"></script>
-<script src="pwa.js?v=20261228dl3"></script>
-<script src="vault-ai.js?v=20261228dl3" defer></script>
+<script src="pwa.js?v=20261228bar1"></script>
+<script src="vault-ai.js?v=20261228bar1" defer></script>
 <script>
 /* ===== NexusData: real shared data through Firebase (Auth + Firestore).
    Without a config it falls back to this browser only (localStorage), with the same API. ===== */
@@ -3850,8 +3850,8 @@ const go=()=>{if(el.hidden||on)return;
 new MutationObserver(go).observe(el,{attributes:true,attributeFilter:['hidden']});go();})();
 </script>
 <script src="gamefit.js?v=20261228nolz"></script>
-<script src="settings.js?v=20261228dl3"></script>
+<script src="settings.js?v=20261228bar1"></script>
 <script src="home.js?v=20261228nolz"></script>
-<script src="touch.js?v=20261228dl3"></script>
+<script src="touch.js?v=20261228bar1"></script>
 </body>
 </html>
