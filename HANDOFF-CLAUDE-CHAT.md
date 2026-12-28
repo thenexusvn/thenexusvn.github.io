@@ -1770,3 +1770,6 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Checked with the emulators and pretend users only (computer and iPhone size).
 
 - Table 13, the middle surprise is now played, not a film (`?v=20261228t13g`; owner's request: no cut away from the game). `STEP.doi` and `G.back` are gone. In `lo`: goal "look at the picture on his desk" → event `fm` starts the clock `G.L.sc` (sent online); under 20 = whistling comes closer, everybody shares cupboard `SCH` (11); 20 to `SCEND` = `scene(dt)` seen through the slits by each player, `sceneLamp`, `hostSc` counts and then sets `G.L.tw=1` and both chefs in the corridor. `SC()` = scene is running (nobody can be caught, no leaving the cupboard). `hint(dt)` = the second one crosses the far end of the corridor once after the power is back. The key pad waits until the scene has been seen.
+
+## Nexus logo on the Nexus Admin contact card (28 Dec 2026)
+- `#orders`, `.ord-adm .crown` is now `<img src="/icons/nexus.svg">` instead of the ♛ crown.
