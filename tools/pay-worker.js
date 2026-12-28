@@ -18,7 +18,7 @@ function grantOf(item) {
 }
 // giá thật (giống ITEMS và TIERS trong index.html): không tin giá ghi trong đơn
 const TIERS = { 200: 19000, 500: 35000, 900: 55000, 1000: 70000, 2000: 109000 };
-const PACKS = { all: 500000, rr_pack: 259000, lz_pack: 259000, sol_pack: 300000 };
+const PACKS = { all: 499000, rr_pack: 259000, lz_pack: 259000, sol_pack: 300000 };
 const priceOf = item => PACKS[item] || TIERS[(/^(?:rr_d|lz_d|sol_c)(\d+)$/.exec(item) || [])[1]] || Infinity;
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json' } });
 const val = v => v === true ? { booleanValue: true } : typeof v === 'number' ? { integerValue: String(Math.round(v)) } : { stringValue: String(v) };

@@ -1748,3 +1748,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Kept on purpose: `lastzone`, `lz_*` names in `firestore.rules` and `tools/pay-worker.js`. `saves/{uid}` documents still hold a `lastzone` field, and the rule `hasOnly([...])` would refuse every save of those accounts if the name was taken out. No rules to publish. The Realtime Database tree `lz/` is shared by Rim Rush, Table 13, calls and online presence: never delete it.
 - Kept data: players' old saves and purchases on the server.
 - Deleted `tools/build_artifact.py` and `tools/test_sync.py` (built on the old game); use `tools/test_sync2.js`.
+
+## Nexus Infinity 499,000 VND (28 Dec 2026, hoops `?v=20261228p499`)
+- Price in `ITEMS.all` (index.html), hoops.js shop, `firestore.rules` `priceOf`, `tools/pay-worker.js`. 60,000 cheaper than one by one.
+- The published rules may still demand 500,000: `placeOrder` tries 499,000 first and, if refused, stores the order with `OLD_ALL` (500000). Customers and the admin always see 499,000 (`priceOk`). Once the owner publishes the new rules this fallback is no longer needed.
