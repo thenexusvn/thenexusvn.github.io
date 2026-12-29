@@ -1791,3 +1791,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `RIDE` / `rideQ` 0..1 per car type sets spring, damper, travel and body isolation in `susStep`; `sp.ld` = extra travel after a landing. New car type = add it to `RIDE`. `roughAmp`/`roughH`: small bumps off the paved roads (.05 m, off-road park .085 m).
 - Mountain guard rails (`rl:1` colliders) still stop cars on the ground; a car more than .8 m up passes over them. Multiplayer: field `ca` = height in the air.
 - Tests: `_dbg.fly`.
+
+## Solaria: road up to Novaterra Peak rebuilt (29 Dec 2026, `city.js?v=20261229rd1`)
+- Owner's screenshot: grass over the asphalt, a broken corner and a height step where the avenue met the mountain spiral. Cause: the avenue followed the raised mountain foot (about y 12) while the spiral starts at y 4, and the two met at about 95°.
+- `eastC` / `EASTR` (road `east`): swings north, then bends (R 42) into the spiral along its own direction, stays at y 3 and eases into the 10 % climb, width tapers 16 to 13 (`w1`). `OFFR` (road `off`, to the mud park) now forks off that bend.
+- `eastLots`, `offLots`, `oldNear`: the old road lines, used only for the building lots. All 276 buildings stay in place because the seeded random order does not change. Keep them if the roads change again.
+- All Novaterra roads: asphalt has 5 height points across (`BK5`), lines take their height from it (`yOn`), the drawn ground sinks .35 m under roads (driving height unchanged), kerbs and edge lines stop where they cross another road (`over`).
+- `nat`: the foot of the mountain no longer dips below the plain (it made false ponds on the map).

@@ -6913,7 +6913,7 @@ const NVX=(()=>{
   const orK=(x,z)=>{const dx=Math.max(OR.x0-x,x-OR.x1,0),dz=Math.max(OR.z0-z,z-OR.z1,0);return 1-sm(Math.hypot(dx,dz)/22);};
   function nat(x,z,noCanal){const di=Math.min(x-NV.x0,NV.x1-x,z-NV.z0,NV.z1-z);let y=di>=25?3:di>=0?.5+2.5*sm(di/25):Math.max(-16,.5+di*.14);if(z>-440&&Math.abs(x-TUN.x0)<70)y=Math.max(y,Math.min(3,tnMole(x,z,TUN.x0,-400,-325)));
     {const r=Math.hypot(x-HC.x,z-HC.z);if(r<HC.R)y+=HC.H*.5*(1+Math.cos(Math.PI*r/HC.R));}
-    {const r=Math.hypot(x-MC.x,z-MC.z);if(r<MC.R&&MHT){const f=r/MC.R*(MHT.length-1),i=Math.min(MHT.length-2,Math.floor(f)),t=f-i;y+=MHT[i]+(MHT[i+1]-MHT[i])*t+(Math.sin(x*.031)*Math.cos(z*.027)+.5*Math.sin(x*.071+z*.053))*9*sm(r/70)*sm((MC.R-r)/60);}}
+    {const r=Math.hypot(x-MC.x,z-MC.z);if(r<MC.R&&MHT){const y0=y,f=r/MC.R*(MHT.length-1),i=Math.min(MHT.length-2,Math.floor(f)),t=f-i;y+=MHT[i]+(MHT[i+1]-MHT[i])*t+(Math.sin(x*.031)*Math.cos(z*.027)+.5*Math.sin(x*.071+z*.053))*9*sm(r/70)*sm((MC.R-r)/60);if(y<y0)y=y0;/* no pits at the foot of the mountain */}}
     {const k=orK(x,z);if(k>0){let b=1.3*Math.sin(x*.085)*Math.cos(z*.095)+.7*Math.sin(x*.21+z*.16)+.35*Math.sin(x*.5)*Math.sin(z*.43);
       for(const m of MUD)b+=m.h*Math.exp(-((x-m.x)*(x-m.x)+(z-m.z)*(z-m.z))/(m.r*m.r));y+=k*b;}}
     {const k=nvaLakeK(x,z);if(k<1.12)y=Math.min(y,3-4.4*sm((1.12-k)/.22));}
@@ -6943,8 +6943,15 @@ const NVX=(()=>{
   const MT={a0:-33,turns:1.25,r0:280,r1:45};
   const mtPts=(()=>{const o=[];const L=2*Math.PI*MT.turns*(MT.r0+MT.r1)/2,n=Math.ceil(L/1);for(let i=0;i<=n;i++){const u=i/n,a=(MT.a0+360*MT.turns*u)*Math.PI/180,r=MT.r0+(MT.r1-MT.r0)*u;o.push([MC.x+r*Math.sin(a),MC.z+r*Math.cos(a)]);}return resample(o,ST);})();
   const mStart=mtPts[0];
-  addRoad('east',spl([rE,[rE[0]+50,rE[1]-3],[1830,-1208],[1905,-1228],[1975,-1272],[mStart[0]-20,mStart[1]+40],mStart]),16,'blvd',{yel:1});
-  const MTR=addRoad('mtn',mtPts,13,'mtn',{traffic:false,yel:1});
+  /* the avenue swings north, then bends right into the spiral along its own direction: no sharp corner where the climb begins */
+  const eastC=(()=>{const T0=[mtPts[1][0]-mStart[0],mtPts[1][1]-mStart[1]],tl=Math.hypot(T0[0],T0[1]),tx=T0[0]/tl,tz=T0[1]/tl,o=[],R2=42,R1=47,P=[mStart[0]-tx*18,mStart[1]-tz*18],c2=[P[0]-tz*R2,P[1]+tx*R2],x1=c2[0]-R2,c1=[x1-R1,-1268];
+    for(let d=10;d<=80;d+=14){const a=d*Math.PI/180;o.push([c1[0]+R1*Math.sin(a),c1[1]+R1*Math.cos(a)]);}
+    o.push([x1,c1[1]-8],[x1,(c1[1]+c2[1])/2]);const aE=Math.atan2(P[1]-c2[1],P[0]-c2[0])+2*Math.PI;for(let k=0;k<=7;k++){const a=Math.PI+(aE-Math.PI)*k/7;o.push([c2[0]+R2*Math.cos(a),c2[1]+R2*Math.sin(a)]);}
+    o.push([mStart[0]-tx*9,mStart[1]-tz*9],mStart);return o;})();
+  const EASTR=addRoad('east',spl([rE,[rE[0]+50,rE[1]-3],[1830,-1208]].concat(eastC)),16,'blvd',{yel:1});EASTR.w1=13;EASTR.pts[EASTR.pts.length-1]=mStart;
+  /* the building lots still follow the old line of the avenue, so every building stays where players know it */
+  const eastLots=addRoad('east',spl([rE,[rE[0]+50,rE[1]-3],[1830,-1208],[1905,-1228],[1975,-1272],[mStart[0]-20,mStart[1]+40],mStart]),16,'blvd');X.roads.pop();
+  const MTR=addRoad('mtn',mtPts,13,'mtn',{traffic:false,yel:1});EASTR.tan[EASTR.pts.length-1]=MTR.tan[0];
   /* the climb: 12% for the first 40 %, 22% to 70 %, then 34% to the top (smoothed); the mountain is shaped round this road (MHT: height by radius) */
   {const n=MTR.pts.length,L=MTR.len,g=u=>u<.4?.1:u<.7?.2:.3;let y=4;MTR.y=[y];for(let i=1;i<n;i++){const u=i/(n-1);let gg=0,c=0;for(let k=-8;k<=8;k++){gg+=g(Math.min(1,Math.max(0,u+k*ST/L)));c++;}y+=gg/c*ST;MTR.y.push(y);}
     X.sumY=y;const e=MTR.pts[n-1];X.sum={x:(e[0]+MC.x)/2,z:(e[1]+MC.z)/2,y};X.mtStart={x:mStart[0],z:mStart[1]};
@@ -6953,7 +6960,8 @@ const NVX=(()=>{
   const hlPts=(()=>{const o=[],a0=-95,t=.85,r0=162,r1=34;const n=600;for(let i=0;i<=n;i++){const u=i/n,a=(a0+360*t*u)*Math.PI/180,r=r0+(r1-r0)*u;o.push([HC.x+r*Math.sin(a),HC.z+r*Math.cos(a)]);}return resample(o,ST);})();
   addRoad('se',spl([rSE,[rSE[0]+40,rSE[1]+34],[1790,-985],[hlPts[0][0]-30,hlPts[0][1]-25],hlPts[0]]),14,'st');
   addRoad('hill',hlPts,12,'hill',{traffic:false});
-  addRoad('off',spl([[1975,-1272],[2060,-1215],[2150,-1150],[2215,-1098],[2235,-1080]]),12,'st',{traffic:false});
+  const offLots=addRoad('off',spl([[1975,-1272],[2060,-1215],[2150,-1150],[2215,-1098],[2235,-1080]]),12,'st');X.roads.pop();
+  const OFFR=addRoad('off',spl([[eastC[0][0],eastC[0][1]],[1940,-1233],[2000,-1236],[2060,-1215],[2150,-1150],[2215,-1098],[2235,-1080]]),12,'st',{traffic:false});
   addRoad('north',spl([rN,[1548,-1440],[1505,-1560],[1520,-1700],[1600,-1795],[1690,-1812],[1736,-1720],[1718,-1565],[1684,-1420],rNE]),14,'st');
   addRoad('coast',spl([[BE.x+bdx*18,BE.z+bdz*18],[1342,-1100],[1338,-1260],[1345,-1440],[1366,-1620],[1420,-1775],[1505,-1846],[1600,-1795]]),12,'st');
   addRoad('sw',spl([[1390,-1052],[1405,-930],[1460,-835],[1560,-790],[1660,-815],[1730,-890],[rSE[0]+40,rSE[1]+34]]),12,'st');
@@ -6964,8 +6972,9 @@ const NVX=(()=>{
   addRoad('sgard',spl([[1515,-2100],[1640,-2040],[1800,-2000],[1960,-2030],[2080,-2100],[2120,-2200],[2040,-2370]]),12,'st');
   {const bp=[];for(let s=80;s<=NVBR.len;s+=ST){const p=brAt(s);bp.push([p.x,p.z]);}X.bridgeRoad=addRoad('bridge',bp,18,'bridge',{yel:1});X.bridgeRoad.noDraw=true;}
   /* road heights: the ground along each road (canal left out), smoothed; the mountain road gets its own climbing profile */
-  for(const R of X.roads){if(R.kind==='mtn')continue;if(R.kind==='bridge'){R.y=R.pts.map(p=>brDeck(p[0],p[1])||3);continue;}let y=R.pts.map(p=>nat(p[0],p[1],true));
+  for(const R of X.roads){if(R.kind==='mtn')continue;if(R.kind==='bridge'){R.y=R.pts.map(p=>brDeck(p[0],p[1])||3);continue;}let y=R.pts.map(p=>R===EASTR&&p[0]>1870?3:nat(p[0],p[1],true));
     for(let it=0;it<3;it++){const z=y.slice();for(let i=0;i<y.length;i++){let s=0,c=0;for(let k=-4;k<=4;k++){const j=R.loop?(i+k+y.length)%y.length:i+k;if(j<0||j>=y.length)continue;s+=z[j];c++;}y[i]=s/c;}}
+    if(R===EASTR)for(let i=0,n=y.length;i<n;i++){const d=(n-1-i)*ST;if(d<20)y[i]=3+(1-d/20)*(1-d/20);}/* eases into the 10 % climb, meets it at y 4 */
     R.y=y;}
 
   const HR=X.roads.find(r=>r.id==='hill');X.hillTop={x:HR.pts[HR.pts.length-1][0],z:HR.pts[HR.pts.length-1][1],y:HR.y[HR.y.length-1]};
@@ -6982,7 +6991,7 @@ const NVX=(()=>{
   X.roadNear=roadNear;
   for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){const x=NV.gx0+ix*GS,z=NV.gz0+iz*GS;let h=nat(x,z);
     const inCan=Math.abs(x-nvCanX(z))<CW+3;
-    if(!inCan){const q=roadNear(x,z,16);if(q){const B=q.R.kind==='mtn'?10:q.R.kind==='hill'?9:7,w=q.d<1.5?1:1-sm((q.d-1.5)/B);h=h+(q.y-h)*w;}}
+    if(!inCan){const q=roadNear(x,z,16);if(q){const B=q.R.kind==='mtn'?10:q.R.kind==='hill'?9:q.R===EASTR&&x>1900?11:7,F=q.R===EASTR&&x>1900?4.5:1.5,w=q.d<F?1:1-sm((q.d-F)/B);h=h+(q.y-h)*w;}}
     {const r=Math.hypot(x-X.sum.x,z-X.sum.z);if(r<50)h=h+(X.sumY-h)*(1-sm((r-34)/16));}
     {const r=Math.hypot(x-X.hillTop.x,z-X.hillTop.z);if(r<40)h=h+(X.hillTop.y-h)*(1-sm((r-26)/14));}
     if(Math.abs(x-NVA.pier.x)<NVA.pier.hw&&z>NVA.pier.z0-1&&z<NVA.pier.z1+30)h=Math.max(h,3.1);
@@ -7002,7 +7011,10 @@ const NVX=(()=>{
       if(y<1.4&&rm>MC.R-30&&ok<.5){c.lerp(C.sand,1-sm((y-.9)/.5));if(y<.2)c.lerp(C.wet,.6);}
       col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b;}
     for(let iz=0;iz<NZ-1;iz++)for(let ix=0;ix<NX-1;ix++){const a=iz*NX+ix,b=a+1,cc=a+NX,d=cc+1;if(H[a]<-6&&H[b]<-6&&H[cc]<-6&&H[d]<-6)continue;{const mx=NV.gx0+(ix+.5)*GS,mz=NV.gz0+(iz+.5)*GS;if(mz>TUN.z0-1&&Math.abs(mx-TUN.x0)<16&&(mz<TUN.z0?Math.abs(mx-TUN.x0)<12:tnHole(mx,mz,Math.min(H[a],H[b],H[cc],H[d]),Math.max(H[a],H[b],H[cc],H[d]))))continue;}idx.push(a,cc,b,b,cc,d);}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+    /* under the roads the drawn ground (not the driving height) sinks a little, so grass never shows through the asphalt */
+    for(let k=0;k<NX*NZ;k++){const x=pos[k*3],z=pos[k*3+2];if(H[k]<0)continue;const q=roadNear(x,z,-1.5);if(q)pos[k*3+1]-=.35;}
+    g.computeBoundingSphere();
     const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:DETAIL,roughness:.97}));m.receiveShadow=Q.shadows;grp.add(m);X.ground=m;}
   /* ---------- water: canal strip and the open sea round the island (past the old water grid) ---------- */
   {const gb=new GB();const st=40;for(let x=1000;x<2900;x+=st)for(let z=-2920;z<-400;z+=st){if(x<1920&&z>=-1700)continue;if(x+st>NV.x0+30&&x<NV.x1-30&&z+st>NV.z0+30&&z<NV.z1-30)continue;gb.flat(x,x+st,.02,z,z+st,8);}
@@ -7026,8 +7038,9 @@ const NVX=(()=>{
   const OC=4,ONX=Math.ceil((NV.gx1-NV.gx0)/OC),ONZ=Math.ceil((NV.gz1-NV.gz0)/OC),OCC=new Uint8Array(ONX*ONZ);
   const oset=(x,z)=>{const i=Math.floor((x-NV.gx0)/OC),j=Math.floor((z-NV.gz0)/OC);if(i>=0&&j>=0&&i<ONX&&j<ONZ)OCC[j*ONX+i]=1;};
   const oget=(x,z)=>{const i=Math.floor((x-NV.gx0)/OC),j=Math.floor((z-NV.gz0)/OC);return i<0||j<0||i>=ONX||j>=ONZ?1:OCC[j*ONX+i];};
+  const oldNear=(x,z)=>{for(const R of[eastLots,offLots]){const m=R.w/2+3;for(let i=0;i<R.pts.length-1;i++){const A=R.pts[i];if(Math.abs(A[0]-x)>m+5||Math.abs(A[1]-z)>m+5)continue;const B=R.pts[i+1],ex=B[0]-A[0],ez=B[1]-A[1],t=clamp(((x-A[0])*ex+(z-A[1])*ez)/(ex*ex+ez*ez||1),0,1);if(Math.hypot(x-A[0]-ex*t,z-A[1]-ez*t)<m)return true;}}return false;};
   for(let j=0;j<ONZ;j++)for(let i=0;i<ONX;i++){const x=NV.gx0+(i+.5)*OC,z=NV.gz0+(j+.5)*OC;
-    if(x<NV.x0+14||x>NV.x1-14||z<NV.z0+14||z>NV.z1-14||Math.abs(x-nvCanX(z))<CW+7||Math.hypot(x-MC.x,z-MC.z)<MC.R-25||orK(x,z)>.02||Math.hypot(x-D.x,z-D.z)<159||Math.hypot(x-X.hillTop.x,z-X.hillTop.z)<30||(x>NAP.cww.x0-6&&x<NAP.cww.x1+6&&z>NAP.cww.z0-6&&z<NAP.cww.z1+6)||nvaRes(x,z))OCC[j*ONX+i]=1;else{const q=roadNear(x,z,3);if(q)OCC[j*ONX+i]=1;}}
+    if(x<NV.x0+14||x>NV.x1-14||z<NV.z0+14||z>NV.z1-14||Math.abs(x-nvCanX(z))<CW+7||Math.hypot(x-MC.x,z-MC.z)<MC.R-25||orK(x,z)>.02||Math.hypot(x-D.x,z-D.z)<159||Math.hypot(x-X.hillTop.x,z-X.hillTop.z)<30||(x>NAP.cww.x0-6&&x<NAP.cww.x1+6&&z>NAP.cww.z0-6&&z<NAP.cww.z1+6)||nvaRes(x,z))OCC[j*ONX+i]=1;else{const q=roadNear(x,z,3);if(q&&q.R!==EASTR&&q.R!==OFFR||oldNear(x,z))OCC[j*ONX+i]=1;}}
   const fpCells=(cx,cz,f,hw,hd,m,cb)=>{const sf=Math.sin(f),cf=Math.cos(f);for(let a=-hw-m;a<=hw+m;a+=2)for(let b=-hd-m;b<=hd+m;b+=2){if(cb(cx+cf*a+sf*b,cz-sf*a+cf*b))return true;}return false;};
   /* ---------- the shops: same interiors as Nexus City ---------- */
   const SN=k=>{try{return String(TT(SHOPS[k].n));}catch(_){return k;}};
@@ -7085,7 +7098,7 @@ const NVX=(()=>{
     return{cx,cz,f,lo,hi};}
   const mark=(b,hw,hd)=>fpCells(b.cx,b.cz,b.f,hw,hd,3,(x,z)=>{oset(x,z);return false;});
   const lotRoads=['entry','east','se','ring','sw','north','coast','hill','riv','south','sgard'];
-  for(const id of lotRoads){const R=X.roads.find(r=>r.id===id);for(const side of id==='ring'?[-1]:[1,-1]){let s=12;while(s<R.len-12){const z0=zoneOf(R.pts[Math.min(R.pts.length-1,Math.round(s/ST))][0],R.pts[Math.min(R.pts.length-1,Math.round(s/ST))][1]);
+  for(const id of lotRoads){const R=id==='east'?eastLots:X.roads.find(r=>r.id===id);for(const side of id==='ring'?[-1]:[1,-1]){let s=12;while(s<R.len-12){const z0=zoneOf(R.pts[Math.min(R.pts.length-1,Math.round(s/ST))][0],R.pts[Math.min(R.pts.length-1,Math.round(s/ST))][1]);
         const S=shopI<SHL.length&&id!=='hill'?SHL[shopI]:null;
         let w,d;if(S&&S.drive){w=22;d=18;}else if(S&&S.big){w=40;d=30;}else if(z0==='hill'){w=rr(13,17);d=rr(11,15);}else if(z0==='down'){w=rr(24,34);d=rr(22,30);}else if(z0==='north'){w=rr(20,30);d=rr(15,21);}else{w=rr(20,30);d=rr(17,24);}
         const b=place(R,side,s,w,d);if(!b||(b.hi-b.lo>(z0==='hill'?9:4.5))){s+=6;continue;}
@@ -7097,6 +7110,8 @@ const NVX=(()=>{
           if(S){h=S.big?26:Math.max(h,14);}top=tower(b.cx,b.cz,b.f,w/2,d/2,y,h,k,z0==='down'||h>50?rp(['#7fe8ff','#ffd27a','#c59bff','#ffffff']):null);ocol(b.cx,b.cz,b.f,w/2,d/2);if(S){shopFront(S,b.cx,b.cz,b.f,w/2,d/2,y,h);shopI++;}}
         X.blds.push({x:b.cx,z:b.cz,f:b.f,hw:w/2,hd:d/2,h:top});mark(b,w/2,d/2);s+=w+rr(4,10);}}}
   X.shopsPlaced=shopI;
+  /* now the new avenue and mud road count as taken too */
+  for(const R of[EASTR,OFFR])for(const p of R.pts)for(let a=-R.w/2-3;a<=R.w/2+3;a+=2)for(let b=-R.w/2-3;b<=R.w/2+3;b+=2)oset(p[0]+a,p[1]+b);
   /* inner ring: eight tall glass towers and the twisted Novaterra Tower in the middle */
   for(let k=0;k<8;k++){const a=(22.5+45*k)*Math.PI/180,cx=D.x+100*Math.sin(a),cz=D.z+100*Math.cos(a),f=a+Math.PI;const h=rr(140,230),top=tower(cx,cz,f,14,14,3,h,GL[k%4],rp(['#7fe8ff','#c59bff','#ffd27a']));ocol(cx,cz,f,14,14);X.blds.push({x:cx,z:cz,f,hw:14,hd:14,h:top});}
   {const n=64,hh=5;let w=19;for(let k=0;k<n;k++){const f=k*1.6*Math.PI/180;obox(fb(k%16<14?'glassBlue':'glassSilver'),D.x,D.z,f,w,w,3+k*hh-(k?0:2),3+(k+1)*hh,{top:k===n-1?undefined:null,uo:k*.13});w-=.07;}
@@ -7105,21 +7120,25 @@ const NVX=(()=>{
     for(let k=0;k<12;k++){const a=k/12*Math.PI*2;vcyl(D.x+30*Math.sin(a),3,3.8,D.z+30*Math.cos(a),1.6,'#dfe6ea');}}
   /* ---------- roads: asphalt ribbons, kerbs, markings, lamps ---------- */
   {const AS=new GB(),KB=new GB(),MW=new GB(),MY=new GB(),RL=new GB();const LAMPP=[];
-    const other=(R,x,z,pad)=>{const q=roadNear(x,z,pad);return q&&q.R!==R;};
+    const other=(R,x,z,pad)=>{const q=roadNear(x,z,pad);return q&&q.R!==R&&!((q.R===EASTR&&R===MTR)||(q.R===MTR&&R===EASTR));};
     const yAt=(x,z)=>heightAt(x,z);
     for(const R of X.roads){if(R.noDraw)continue;const n=R.pts.length,m=R.loop?n:n-1,hw=R.w/2;
-      const edge=(i,o)=>{const p=R.pts[i%n],t=R.tan[i%n];return[p[0]-t[1]*o,p[1]+t[0]*o];};
+      const edge=(i,o)=>{const p=R.pts[i%n],t=R.tan[i%n];if(R.w1)o*=1-(1-R.w1/R.w)*Math.max(0,1-(n-1-i)/12);return[p[0]-t[1]*o,p[1]+t[0]*o];};
+      /* the asphalt has five height points across; lines take their height from it, so they never sink into it */
+      const BK5=[-hw,-hw+2,0,hw-2,hw],yOn=(i,o)=>{const Y=q=>{const e=edge(i,q);return yAt(e[0],e[1]);};if(Math.abs(o)>=hw)return Y(o);let k=0;while(k<3&&BK5[k+1]<o)k++;const a=BK5[k],b=BK5[k+1],t=(o-a)/(b-a);return Y(a)*(1-t)+Y(b)*t;};
       const strip=(gb,o0,o1,dy,skip,uvW)=>{for(let i=0;i<m;i++){if(skip&&skip(i))continue;const j=(i+1)%n,a0=edge(i,o0),a1=edge(i,o1),b0=edge(j,o0),b1=edge(j,o1);
-        const v=[[a0[0],yAt(a0[0],a0[1])+dy,a0[1]],[a1[0],yAt(a1[0],a1[1])+dy,a1[1]],[b1[0],yAt(b1[0],b1[1])+dy,b1[1]],[b0[0],yAt(b0[0],b0[1])+dy,b0[1]]];
+        const v=[[a0[0],yOn(i,o0)+dy,a0[1]],[a1[0],yOn(i,o1)+dy,a1[1]],[b1[0],yOn(j,o1)+dy,b1[1]],[b0[0],yOn(j,o0)+dy,b0[1]]];
         const cr=(v[1][0]-v[0][0])*(v[3][2]-v[0][2])-(v[1][2]-v[0][2])*(v[3][0]-v[0][0]),q=cr<0?v:[v[0],v[3],v[2],v[1]],U=uvW?q.map(p=>[p[0]/uvW,p[2]/uvW]):[[0,0],[1,0],[1,1],[0,1]];gb.quad(q[0],q[1],q[2],q[3],[0,1,0],U);}};
-      strip(AS,-hw,hw,.07,null,10);
+      for(let k=0;k<4;k++)strip(AS,BK5[k],BK5[k+1],.07,null,10);
       const inX=i=>{const p=R.pts[i%n],q=R.pts[(i+1)%n];return other(R,p[0],p[1],4)||other(R,q[0],q[1],4);};
-      strip(KB,hw,hw+2.6,.11,i=>inX(i)||R.kind==='mtn',4);strip(KB,-hw-2.6,-hw,.11,i=>inX(i)||R.kind==='mtn',4);
+      /* a kerb or edge line also stops where it would run across another road */
+      const over=(i,o)=>{for(const k of[i,i+1]){const e=edge(k,o);if(other(R,e[0],e[1],.4))return true;}return false;};
+      strip(KB,hw,hw+2.6,.11,i=>inX(i)||R.kind==='mtn'||over(i,hw+1.3),4);strip(KB,-hw-2.6,-hw,.11,i=>inX(i)||R.kind==='mtn'||over(i,-hw-1.3),4);
       const dash=i=>Math.floor(i/2)%2===1||inX(i);
       if(R.yel){strip(MY,-.3,-.12,.1,i=>inX(i));strip(MY,.12,.3,.1,i=>inX(i));if(R.w>=16){strip(MW,-4.2,-3.9,.1,dash);strip(MW,3.9,4.2,.1,dash);}}else strip(MW,-.1,.1,.1,dash);
-      strip(MW,hw-.55,hw-.35,.1,i=>inX(i));strip(MW,-hw+.35,-hw+.55,.1,i=>inX(i));
+      strip(MW,hw-.55,hw-.35,.1,i=>inX(i)||over(i,hw-.45));strip(MW,-hw+.35,-hw+.55,.1,i=>inX(i)||over(i,-hw+.45));
       /* lamps every ~32 m on city roads; guard rails on the outer edge of the mountain road */
-      if(R.kind!=='mtn'&&R.kind!=='hill'){for(let i=4;i<m;i+=8){if(inX(i)||inX(i+1))continue;const sd=(i/8)%2?1:-1,e=edge(i,sd*(hw+1.6));LAMPP.push([e[0],yAt(e[0],e[1]),e[1],Math.atan2(R.tan[i][1]*sd,-R.tan[i][0]*sd)]);}}
+      if(R.kind!=='mtn'&&R.kind!=='hill'){for(let i=4;i<m;i+=8){if(inX(i)||inX(i+1))continue;const sd=(i/8)%2?1:-1,e=edge(i,sd*(hw+1.6));if(other(R,e[0],e[1],1))continue;LAMPP.push([e[0],yAt(e[0],e[1]),e[1],Math.atan2(R.tan[i][1]*sd,-R.tan[i][0]*sd)]);}}
       if(R.kind==='mtn'||R.kind==='hill'){for(let i=0;i<m;i++){const o=(R.kind==='mtn'?1:1)*(hw+.6),a=edge(i,o),b=edge(i+1,o);/* outer side = away from the centre of the spiral */
           const C=R.kind==='mtn'?MC:HC,a2=edge(i,-o),out=Math.hypot(a[0]-C.x,a[1]-C.z)>Math.hypot(a2[0]-C.x,a2[1]-C.z);const A=out?a:a2,B=out?b:edge(i+1,-o);
           const ya=yAt(A[0],A[1]),yb=yAt(B[0],B[1]);RL.quad([A[0],ya+.45,A[1]],[B[0],yb+.45,B[1]],[B[0],yb+.85,B[1]],[A[0],ya+.85,A[1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);RL.quad([B[0],yb+.45,B[1]],[A[0],ya+.45,A[1]],[A[0],ya+.85,A[1]],[B[0],yb+.85,B[1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);
