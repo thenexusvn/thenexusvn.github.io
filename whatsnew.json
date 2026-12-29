@@ -1,10 +1,5 @@
 [
  {
-  "at": 1798344916672,
-  "vi": "Altas trả lời đúng hơn khi bạn hỏi về Nexus",
-  "en": "Altas gives better answers about Nexus"
- },
- {
   "at": 1798352097560,
   "vi": "Hẹn bóng rổ an toàn hơn: không cần số điện thoại, chủ trận tự chọn ai được vào",
   "en": "Safer basketball matches: no phone number needed, and the host picks who joins"
@@ -109,5 +104,10 @@
   "at": 1798517523815,
   "vi": "Ống nhòm trên SkyShip nhìn thật được sân bay và thành phố, phóng to được",
   "en": "Skyship telescopes now really show the airport and the city, with zoom"
+ },
+ {
+  "at": 1798523407973,
+  "vi": "Bàn Số 13: hình đẹp hơn, chế độ Sợ Xỉu có thêm cô gái ma",
+  "en": "Table 13: better graphics, and a ghost girl in Dead Scared"
  }
 ]
