@@ -1780,3 +1780,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - It also shows in the installed app (no more `.pwa-standalone`). A click opens the same guide (`NexusPWA.open`): iPhone and iPad, Android, computer.
 - `beforeinstallprompt` is still caught so the browser shows no banner of its own.
 - Same day (`touch.js?v=20261228bar1`), owner: the "+" button and its Create sheet (`create()`) are gone from the top bar; order from the left is download, search, Altas at the right edge. Loopy keeps its "+" because it is the way to post a video on touch screens.
+
+## Skyship Hotel, see-through from behind fixed (29 Dec 2026, `city.js?v=20261229ht1`)
+- `htBuild`: the podium had no back face, so from behind you looked through the hall. Added a glass back wall at `z1` (`pg.quad`, normal -z) with white columns and beams.
+- `prism` (the flared east leg, below y 64) had no inner west face, which left a see-through slit next to the dark core. Added that face. Colliders unchanged.

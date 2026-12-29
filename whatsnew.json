@@ -1,20 +1,5 @@
 [
  {
-  "at": 1798335526286,
-  "vi": "Ourbi: bé giờ sống tới 200 tuổi, có nhật ký, Đồi sao và một cái kết bất ngờ.",
-  "en": "Ourbi: pets now live to 200, with a diary, Star hill and a surprise ending."
- },
- {
-  "at": 1798336445408,
-  "vi": "Ourbi: Cột mốc giờ là một con đường, bé tự đi bộ qua từng chặng tới Đồi sao.",
-  "en": "Ourbi: Milestones are now a road your pet walks, stop by stop, up to Star hill."
- },
- {
-  "at": 1798338442733,
-  "vi": "Trang chủ: các bé pet Ourbi của bạn giờ đứng ngay ở nhà, bấm vào là thăm bé.",
-  "en": "Home: your Ourbi pets now stand right on the home page. Tap one to visit."
- },
- {
   "at": 1798339840884,
   "vi": "Ourbi: từ 10 tuổi, nếu cả ngày chỉ có một người chăm thì hôm sau bé bị bệnh. Dắt bé ra phố tới bệnh viện để chữa nha!",
   "en": "Ourbi: from age 10, if only one person looks after your pet all day, it is sick the next day. Walk it to the hospital to make it well!"
@@ -114,5 +99,10 @@
   "at": 1798475890417,
   "vi": "Thanh trên cùng gọn hơn: tải, tìm kiếm, Altas",
   "en": "A tidier top bar: download, search, Altas"
+ },
+ {
+  "at": 1798512575002,
+  "vi": "Khách sạn 3 tháp: sảnh lớn đã có tường phía sau, hết nhìn xuyên qua",
+  "en": "Three-tower hotel: the big lobby now has a back wall, no more seeing through it"
  }
 ]
