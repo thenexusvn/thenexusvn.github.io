@@ -135,6 +135,7 @@ WHO={
  'nam':dict(s='male',e='asian',age='young',mus='averagemuscle',wei='minweight',h=.15,skin='young_asian_male',hair='short04',eye='darkbrown',brow='eyebrow002',lash='eyelashes01',fit='male_casualsuit02',shoes='shoes06',cloth='nam'),
  'nu':dict(s='female',e='asian',age='young',mus='averagemuscle',wei='averageweight',h=.05,skin='young_asian_female',hair='ponytail01',eye='darkbrown',brow='eyebrow009',lash='eyelashes03',fit='female_casualsuit01',shoes='shoes02',cloth=lambda:tex('outfit_female_casualsuit01_racer.jpg')),
  'cop':dict(s='male',e='asian',age='old',mus='averagemuscle',wei='averageweight',h=.1,skin='middleage_asian_male',hair='short02',eye='darkbrown',brow='eyebrow002',lash='eyelashes01',fit='male_elegantsuit01',shoes='shoes03',cloth='cop'),
+ 'ma':dict(s='female',e='asian',age='young',mus='averagemuscle',wei='minweight',h=.2,skin='young_asian_female',hair='long01',eye='ice',brow='eyebrow010',lash=None,fit='female_casualsuit01',shoes='shoes06',cloth='ma'),
  'chef2':dict(s='male',e='caucasian',age='old',mus='averagemuscle',wei='minweight',h=.62,skin='old_caucasian_male',hair=None,eye='grey',brow='eyebrow006',lash=None,fit='male_worksuit01',shoes='shoes03',cloth='chef2'),
  'chef':dict(s='male',e='caucasian',age='old',mus='maxmuscle',wei='maxweight',h=.32,skin='old_caucasian_male',hair=None,eye='ice',brow='eyebrow006',lash=None,fit='toigo_male_double-breasted_suit',shoes='shoes03',cloth='chef'),
 }
@@ -151,6 +152,9 @@ def cloth(w,c):
         b[:y0]=col[:y0];b[y0:,780:]=col[y0:,780:];return Image.fromarray(np.clip(b,0,255).astype('u1'))
     if c=='cop': # brown jacket, white shirt and tie
         a=np.asarray(tex('outfit_male_elegantsuit01.jpg').convert('RGB')).astype('f4');l=a.mean(2);b=a.copy();m=(l<75)&(np.ptp(a,2)<14);b[m]=(l[m]/42)[:,None]*np.array([88,72,56.]);return Image.fromarray(np.clip(b,0,255).astype('u1'))
+    if c=='ma': # an old white nightdress, wet and dirty
+        im=tex('outfit_female_casualsuit01.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS);l=np.asarray(im.filter(ImageFilter.GaussianBlur(5))).astype('f4')@np.array([.3,.59,.11]);b=np.clip(l/np.median(l),.8,1.12)[...,None]*np.array([176,172,154.])
+        return stains(Image.fromarray(np.clip(b,0,255).astype('u1')),1.1,17)
     if c=='chef2': # grey shirt, dark leather bib
         a=np.asarray(tex('outfit_male_worksuit01.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS)).astype('f4');l=a@np.array([.3,.59,.11]);b=np.repeat((l/255)[...,None],3,2)*np.array([128,120,104.]);m=(a[...,2]>a[...,0]*1.12)|(l<110);b[m]=(np.clip(l[m]/125,.35,1.3))[:,None]*np.array([50,37,29.]);return Image.fromarray(np.clip(b,0,255).astype('u1'))
     if c=='chef':
@@ -161,6 +165,8 @@ for who,w in WHO.items():
     two=who=='chef2';chef=who=='chef' or two;P=P0+body(w['s'],w['e'],w['age'],w['mus'],w['wei'],w['h'])
     if two:P=P+extra({'head/head-fat-decr':1,'cheek/l-cheek-bones-incr':1,'cheek/r-cheek-bones-incr':1,'cheek/l-cheek-volume-decr':1,'cheek/r-cheek-volume-decr':1,'eyes/l-eye-push1-in':1,'eyes/r-eye-push1-in':1,'chin/chin-jaw-drop-incr':1,'chin/chin-height-incr':.5,'nose/nose-hump-incr':.8,'nose/nose-scale-depth-decr':.3,'head/head-scale-vert-incr':.35})
     elif chef:P=P+extra({'head/head-fat-decr':.6,'cheek/l-cheek-bones-incr':.7,'cheek/r-cheek-bones-incr':.7,'eyes/l-eye-push1-in':.6,'eyes/r-eye-push1-in':.6,'chin/chin-jaw-drop-incr':.4,'nose/nose-hump-incr':.5})
+    ma=who=='ma'
+    if ma:P=P+extra({'head/head-fat-decr':1,'cheek/l-cheek-bones-incr':.8,'cheek/r-cheek-bones-incr':.8,'cheek/l-cheek-volume-decr':1,'cheek/r-cheek-volume-decr':1,'chin/chin-jaw-drop-incr':1,'eyes/l-eye-scale-incr':.6,'eyes/r-eye-scale-incr':.6})
     if who=='tu':P=P+extra({'chin/chin-width-incr':.4,'nose/nose-scale-horiz-decr':.3})
     if who=='khoa':P=P+extra({'head/head-oval':.6,'nose/nose-scale-vert-incr':.2})
     if who=='nam':P=P+extra({'head/head-round':.4})
@@ -222,6 +228,13 @@ for who,w in WHO.items():
             for i in range(len(X)):e=el[max(0,Y[i]-7):Y[i]+8,max(0,X[i]-7):X[i]+8];np.maximum(e,V[i],out=e)
         el=np.asarray(Image.fromarray((el*255).astype('u1')).filter(ImageFilter.GaussianBlur(9))).astype('f4')/255;at=at*(1-el[...,None]*.72)+np.array([46,18,22])*el[...,None]*.6
     P1=tr(P)
+    if ma: # drowned skin, black veins, black round the eyes, a mouth that is torn too wide
+        X,_=posmap(T,NU,newuv,P1,1024);E=tr(eye);x=X[...,0]-E[0];y=X[...,1]-E[1];z=X[...,2]-E[2];ax=np.abs(x);front=soft(z,-.075,-.03)
+        l=at@np.array([.3,.59,.11]);l=l*.8+np.median(l[mk])*.2;at=l[...,None]*np.array([.97,1.,.95])*1.0;at*=(.72+.32*noise3(X,(14,14,14),31)+.14*noise3(X,(130,130,130),32))[...,None]
+        v=noise3(X,(46,24,46),40)*.6+noise3(X,(120,80,120),42)*.4;vein=np.clip(1-np.abs(v-.5)*34,0,1)*soft(noise3(X,(13,13,13),43),.45,.7)*.42;at*=(1-vein[...,None]*np.array([.62,.55,.48]))
+        eb=(np.exp(-((ax-.032)/.017)**2-((y+.001)/.0135)**2)*1.1+.45*np.exp(-((ax-.033)/.03)**2-((y+.006)/.026)**2)*(.6+.7*noise3(X,(70,70,70),47)))*front;run=np.exp(-((ax-.033)/.006)**2)*soft(-y,.0,.02)*(1-soft(-y,.05,.11))*soft(noise3(X,(140,6,140),44),.3,.6)*front;dk=np.maximum(np.clip(eb,0,1)*.97,run*.72)
+        mo=MOUTH[1];cy=mo+np.clip(ax-.02,0,.06)*.5;mth=np.exp(-((y-cy)/.0055)**2)*(1-soft(ax,.05,.062))*front;sm2=np.exp(-((ax)/.045)**4-((y-mo+.004)/.02)**2)*front*(.1+.75*soft(noise3(X,(60,45,60),45),.3,.75));crack=mth*0
+        dk=np.maximum.reduce([dk,mth*.97,sm2,crack]);at=at*(1-dk[...,None])+np.array([7,5,7])*dk[...,None];arm=soft(np.abs(X[...,0]),.45,.75);at*=(1-arm[...,None]*.55*np.array([.9,1,1]))
     if two: # grey dead skin, a torn mouth sewn up to the ears, blood from the mouth, red arms
         X,_=posmap(T,NU,newuv,P1,1024);E=tr(eye);x=X[...,0]-E[0];y=X[...,1]-E[1];z=X[...,2]-E[2];front=soft(z,-.075,-.03);headp=soft(y,-.17,-.13)
         l=at@np.array([.3,.59,.11]);at=at*.35+l[...,None]*np.array([.86,.87,.78])*.5;v=noise3(X,(22,13,22),70)*.75+noise3(X,(80,60,80),72)*.25;vein=np.clip(1-np.abs(v-.5)*30,0,1)*soft(noise3(X,(11,11,11),73),.5,.68)*.45;at*=(1-vein[...,None]*np.array([.75,.6,.35]));blot=soft(noise3(X,(16,16,16),74),.5,.75)[...,None];at=at*(1-blot*.4)+np.array([92,74,66.])*blot*.4;at*=(.55+.42*noise3(X,(12,12,12),71)+.24*noise3(X,(150,150,150),75))[...,None]
@@ -254,13 +267,15 @@ for who,w in WHO.items():
     if w['hair']:
         im=tex('hair_%s.png'%w['hair']).convert('RGBA');prox(who,'hair_%s.pack'%w['hair'],'hair',im,size=1024 if w['hair'] in('long01','ponytail01') else 512,q=78)
     ei=tex('eyes_%s.png'%w['eye']).convert('RGB')
+    if ma:x=np.asarray(ei).astype('f4');ei=Image.fromarray(np.clip(x*.35+150,0,255).astype('u1')) # blind white eyes
     if two:x=np.asarray(ei).astype('f4');ei=Image.fromarray(np.clip(x*np.array([.95,.62,.5]),0,255).astype('u1'))
     prox(who,'eyes_low-poly.pack','eyes',ei,True,256,88)
     prox(who,'eyebrows_%s.pack'%w['brow'],'brow',tex('eyebrows_%s.png'%w['brow']).convert('RGBA'),True,256)
     if w['lash']:prox(who,'eyelashes_%s.pack'%w['lash'],'lash',tex('eyelashes_%s.png'%w['lash']).convert('RGBA'),True,256)
     ti=tex('teeth_teeth_base.png').convert('RGBA')
+    if ma:x=np.asarray(ti).astype('f4').copy();x[...,:3]*=np.array([.4,.34,.24]);ti=Image.fromarray(x.astype('u1'))
     if chef:x=np.asarray(ti).astype('f4').copy();x[...,:3]*=np.array([.62,.3,.2] if two else[.78,.66,.42]);ti=Image.fromarray(x.astype('u1'))
-    prox(who,'teeth_teeth_%s.pack'%('shape03' if chef else'base'),'teeth',ti,True,256,cut=.22 if chef else .13)
+    prox(who,'teeth_teeth_%s.pack'%('shape03' if chef or ma else'base'),'teeth',ti,True,256,cut=.22 if chef or ma else .13)
     H['glasses']=w.get('glasses',0);H.update(bones=BONES,par=[BONES.index(PAR[b]) if PAR[b] else -1 for b in BONES])
     j=json.dumps(H,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(os.path.join(OUT,'p-'+who+'.bin'),'wb').write(b'T13P'+struct.pack('<I',len(j))+j+b''.join(BLOB));print('  bin',8+len(j)+POS[0])
     print(who,'height',H['top'],{k:(g['n'],g['i'][1]//3) for k,g in H['g'].items()})

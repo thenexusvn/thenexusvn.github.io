@@ -1814,3 +1814,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `SCP`, `scopeOpen(x,y,z,yaw,hide,ok)`, `scopeCam`, `scopeKey`, `scopeOff`, targets `SCPT` (keys 1-5). Mouse / WASD / drag to look, wheel / + - / pinch to zoom, E to stop. `hide` is the building you stand on. Also works at the telescopes on the observation floors of both sky towers (`twrOption`).
 - City traffic and people still only exist near the player, so far streets look empty through the telescope.
 - Tests: `_dbg.scp`.
+
+## Table 13: nicer picture and the ghost of group 7 (t13h, 29/12/2026)
+- Picture: `lit` writes the view distance into alpha (`DZ`, 1 = 40 m) when `XF` (half-float targets). `fixBlend(scene)` keeps see-through things from touching alpha: every new transparent material must be in the scene before `goWorld`. `extra(cam)` runs `mX` (half size: soft corner shadows + wet floor reflections, only `XON` = iPad/desktop, first thing switched off when slow) and `mV` (light in dusty air from `W.key`, `W.torch`; all tiers, 7/11/16 steps). Per world: `World` option `air`, `fogk`, `wet`.
+- Look: `stainTex(k)`, `wordTex`, `stain`, `words` = old blood and words; mesh names `s...`, shown only in Dead Scared by `scareSet`. Hanging bundles, ropes, hooks, darker brick (`brickd`).
+- Ghost (`MA`, `t13/p-ma.*` from `people.py <assets> ma`, body `maMake`): only Dead Scared, only on the screen of the one who sees her, never takes a life, never while a chef is near. `ghLo` kinds `end` (corridor), `back` (behind you), `slit` (cupboard), `face` (phone dies; max 2); `ghHo` locked room corner; `ghRoad` lightning on the road. `stepData.gh/gw/gk/gl`, `G.gn/gf`.
+- New sounds: scream boom whisp0 whisp1 cry knock moan scrat (all CC0, see t13/CREDITS.txt).
