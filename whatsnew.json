@@ -1,10 +1,5 @@
 [
  {
-  "at": 1798339840884,
-  "vi": "Ourbi: từ 10 tuổi, nếu cả ngày chỉ có một người chăm thì hôm sau bé bị bệnh. Dắt bé ra phố tới bệnh viện để chữa nha!",
-  "en": "Ourbi: from age 10, if only one person looks after your pet all day, it is sick the next day. Walk it to the hospital to make it well!"
- },
- {
   "at": 1798343643329,
   "vi": "Nexus gọn hơn: khu nghe nhạc đã được gỡ, menu có thêm chỗ cho Ourbi, Loopy và CommsHub",
   "en": "A simpler Nexus: the music area is gone, leaving more room for Ourbi, Loopy and CommsHub"
@@ -104,5 +99,10 @@
   "at": 1798512575002,
   "vi": "Khách sạn 3 tháp: sảnh lớn đã có tường phía sau, hết nhìn xuyên qua",
   "en": "Three-tower hotel: the big lobby now has a back wall, no more seeing through it"
+ },
+ {
+  "at": 1798513262682,
+  "vi": "Solaria: xe bay khỏi vách đá, đỉnh dốc rồi đáp xuống nhún phuộc; xe xịn êm hơn xe thường",
+  "en": "Solaria: cars fly off cliffs and crests and land on their springs; better cars ride smoother"
  }
 ]

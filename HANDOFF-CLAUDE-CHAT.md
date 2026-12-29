@@ -1784,3 +1784,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Skyship Hotel, see-through from behind fixed (29 Dec 2026, `city.js?v=20261229ht1`)
 - `htBuild`: the podium had no back face, so from behind you looked through the hall. Added a glass back wall at `z1` (`pg.quad`, normal -z) with white columns and beams.
 - `prism` (the flared east leg, below y 64) had no inner west face, which left a see-through slit next to the dark core. Added that face. Colliders unchanged.
+
+## Solaria: cars leave the ground, real suspension per car (29 Dec 2026, `city.js?v=20261229fly1`)
+- Owner: cars must not be glued to the ground; off a cliff or a crest they hang in the air on their own momentum (not steerable like a plane), land, and the springs bounce. Cheap cars jolt, good cars ride like a flying carpet.
+- `carPose(c)` = ground pose [y, pitch, roll] (used by `syncCar`). `carAir(c,dt)` runs after `carStep` for the player's car, police and knocked parked cars: state `c.fl`, height `c.air` (m above the ground; `c.y` is still only the road level). Gravity `CG_AIR` 11.5. `carStep`: no engine, brakes, steering or grip while `c.air>.14`. City and road traffic (`trafficAI`, `nvAI`) stays on the ground.
+- `RIDE` / `rideQ` 0..1 per car type sets spring, damper, travel and body isolation in `susStep`; `sp.ld` = extra travel after a landing. New car type = add it to `RIDE`. `roughAmp`/`roughH`: small bumps off the paved roads (.05 m, off-road park .085 m).
+- Mountain guard rails (`rl:1` colliders) still stop cars on the ground; a car more than .8 m up passes over them. Multiplayer: field `ca` = height in the air.
+- Tests: `_dbg.fly`.
