@@ -1,15 +1,5 @@
 [
  {
-  "at": 1798343643329,
-  "vi": "Nexus gọn hơn: khu nghe nhạc đã được gỡ, menu có thêm chỗ cho Ourbi, Loopy và CommsHub",
-  "en": "A simpler Nexus: the music area is gone, leaving more room for Ourbi, Loopy and CommsHub"
- },
- {
-  "at": 1798344168620,
-  "vi": "Trên điện thoại và iPad, Ourbi có mục riêng ở thanh dưới",
-  "en": "On phones and iPads, Ourbi has its own tab in the bottom bar"
- },
- {
   "at": 1798344916672,
   "vi": "Altas trả lời đúng hơn khi bạn hỏi về Nexus",
   "en": "Altas gives better answers about Nexus"
@@ -114,5 +104,10 @@
   "at": 1798515856379,
   "vi": "Solaria: Trường THPT Nexus 5 tầng siêu to, vào được rồi! Lớp học, thư viện, hồ bơi, nhà bóng rổ, nhà hát, nhà chiếu sao...",
   "en": "Solaria: step inside the huge 5-floor Nexus High School! Classrooms, library, pool, basketball hall, theatre, planetarium..."
+ },
+ {
+  "at": 1798517523815,
+  "vi": "Ống nhòm trên SkyShip nhìn thật được sân bay và thành phố, phóng to được",
+  "en": "Skyship telescopes now really show the airport and the city, with zoom"
  }
 ]

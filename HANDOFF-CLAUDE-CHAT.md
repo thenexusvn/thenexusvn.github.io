@@ -1806,3 +1806,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Lessons: `SCH_QZ` (9 subjects, 5 questions each), `schQuiz(sub)`, $20 per right answer, paid once per question per session.
 - `textTex` now squeezes text that is wider than its sign, so signs are no longer cut off at both ends (school name board).
 - Tests: `_dbg.sch`.
+
+## Solaria: real telescopes, airport no longer cut up from the Skyship (29 Dec 2026, `city.js?v=20261229scp1`)
+- Owner: the telescopes on the Skyship's bow must really show the airport and the city; without them the airport looked cut into pieces.
+- Cut pieces, two causes: (1) the SkyPark rail and deck edge were axis-aligned steps at the pointed bow, so loose rail bars hung in front of the view. Now `dg` / `tr` quads follow the hull line. (2) runway, apron, grass and markings lie 2-9 cm apart and fought in depth from far away. `lay(m,k)` in `napBuild` gives each ground layer a polygonOffset (grass 1, apron 2, asphalt 3, lines 4). A new ground layer there must use it too, or the grass hides it.
+- `lensTick()` (called by `camUpdate`) sets near / far / fov: normal .2 / 2800 / 60, on the SkyPark 1 / 9000, telescope 20 / 14000. `FARSEA` = big sea plane to the horizon, only visible from up there. Fog on the SkyPark is pushed out (`wildUpdate`).
+- `SCP`, `scopeOpen(x,y,z,yaw,hide,ok)`, `scopeCam`, `scopeKey`, `scopeOff`, targets `SCPT` (keys 1-5). Mouse / WASD / drag to look, wheel / + - / pinch to zoom, E to stop. `hide` is the building you stand on. Also works at the telescopes on the observation floors of both sky towers (`twrOption`).
+- City traffic and people still only exist near the player, so far streets look empty through the telescope.
+- Tests: `_dbg.scp`.
