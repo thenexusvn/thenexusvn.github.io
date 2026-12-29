@@ -1798,3 +1798,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `eastLots`, `offLots`, `oldNear`: the old road lines, used only for the building lots. All 276 buildings stay in place because the seeded random order does not change. Keep them if the roads change again.
 - All Novaterra roads: asphalt has 5 height points across (`BK5`), lines take their height from it (`yOn`), the drawn ground sinks .35 m under roads (driving height unchanged), kerbs and edge lines stop where they cross another road (`over`).
 - `nat`: the foot of the mountain no longer dips below the plain (it made false ponds on the map).
+
+## Solaria: Nexus High School, five floors you can walk into (29 Dec 2026, `city.js?v=20261229sch1`)
+- Owner: every school door opened the shared flat room; wanted a huge 5-floor school with every facility. All 10 doors in the school block now have room `'school'` (door loop, `SP.schoolB`). The building outside grew from 3 to 5 floors; the loop still uses the old height, so every other door in the city is unchanged.
+- `SCH` + `schBuild()`: 120 x 68 m per floor, 6 m floors, room at x 18600, built on the first visit (about 0.6 s behind the fade) into its own group `SCH.g` (shell + one group per floor, `schTick` shows only the needed floors). Room list = `U` (`[floor, band, x0, x1, type, name, colour, opts]`, bands B / F / W / E), furniture = `T_[type]` drawn in the room frame `mk(F)`.
+- Walking: `schGround` (in `HGROUND.school`) sets `HLV` to the floor 0..4 or `'r0'..'r3'` on the stairs. `SCHL` is the default `hl` that `addCol` gives colliders while the school is being built. Lifts: `SHOPS.schlift` / `schLift(k)`. Pool: `SCH.POOL` on floor 2. The basketball hall uses the normal hoops with `inside:'school'` (`bbNearHoop` now also checks the height).
+- Lessons: `SCH_QZ` (9 subjects, 5 questions each), `schQuiz(sub)`, $20 per right answer, paid once per question per session.
+- `textTex` now squeezes text that is wider than its sign, so signs are no longer cut off at both ends (school name board).
+- Tests: `_dbg.sch`.
