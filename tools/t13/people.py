@@ -3,7 +3,7 @@ Usage: python3 tools/t13/people.py <folder of ara3d-data>/package/assets  [who] 
 import gzip,struct,json,sys,os,math
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
-A=sys.argv[1].rstrip('/')+'/';OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','t13');os.makedirs(OUT,exist_ok=True)
+A=sys.argv[1].rstrip('/')+'/';OUT=sys.argv[3] if len(sys.argv)>3 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','t13');os.makedirs(OUT,exist_ok=True)
 DT={'Uint32Array':'<u4','Float32Array':'<f4','Uint8Array':'u1','Uint16Array':'<u2'}
 def pack(f):
     d=gzip.open(A+f).read();n=struct.unpack('<I',d[4:8])[0];h=json.loads(d[8:8+n])
@@ -135,6 +135,11 @@ WHO={
  'nam':dict(s='male',e='asian',age='young',mus='averagemuscle',wei='minweight',h=.15,skin='young_asian_male',hair='short04',eye='darkbrown',brow='eyebrow002',lash='eyelashes01',fit='male_casualsuit02',shoes='shoes06',cloth='nam'),
  'nu':dict(s='female',e='asian',age='young',mus='averagemuscle',wei='averageweight',h=.05,skin='young_asian_female',hair='ponytail01',eye='darkbrown',brow='eyebrow009',lash='eyelashes03',fit='female_casualsuit01',shoes='shoes02',cloth=lambda:tex('outfit_female_casualsuit01_racer.jpg')),
  'cop':dict(s='male',e='asian',age='old',mus='averagemuscle',wei='averageweight',h=.1,skin='middleage_asian_male',hair='short02',eye='darkbrown',brow='eyebrow002',lash='eyelashes01',fit='male_elegantsuit01',shoes='shoes03',cloth='cop'),
+ 'linh':dict(s='female',e='asian',age='young',mus='averagemuscle',wei='minweight',h=.2,skin='young_asian_female',hair='long01',eye='brown',brow='eyebrow010',lash='eyelashes03',fit='female_casualsuit01',shoes='shoes06',cloth='ma'),
+ # only for the video on her phone (not shipped): python3 people.py <assets> va /tmp/out
+ 'va':dict(s='male',e='asian',age='young',mus='averagemuscle',wei='averageweight',h=.05,skin='young_asian_male',hair='short03',eye='brown',brow='eyebrow001',lash='eyelashes01',fit='male_casualsuit01',shoes='shoes01',cloth=lambda:tex('outfit_male_casualsuit01.jpg')),
+ 'vb':dict(s='female',e='asian',age='young',mus='averagemuscle',wei='averageweight',h=-.05,skin='young_asian_female',hair='ponytail01',eye='darkbrown',brow='eyebrow009',lash='eyelashes03',fit='female_casualsuit01',shoes='shoes02',cloth=lambda:tex('outfit_female_casualsuit01_racer.jpg')),
+ 'vc':dict(s='male',e='asian',age='young',mus='maxmuscle',wei='maxweight',h=.2,skin='young_asian_male',hair='afro01',eye='darkbrown',brow='eyebrow007',lash='eyelashes01',fit='male_casualsuit04',shoes='shoes02',cloth=lambda:tex('outfit_male_casualsuit04.jpg')),
  'ma':dict(s='female',e='asian',age='young',mus='averagemuscle',wei='minweight',h=.2,skin='young_asian_female',hair='long01',eye='ice',brow='eyebrow010',lash=None,fit='female_casualsuit01',shoes='shoes06',cloth='ma'),
  'chef2':dict(s='male',e='caucasian',age='old',mus='averagemuscle',wei='minweight',h=.62,skin='old_caucasian_male',hair=None,eye='grey',brow='eyebrow006',lash=None,fit='male_worksuit01',shoes='shoes03',cloth='chef2'),
  'chef':dict(s='male',e='caucasian',age='old',mus='maxmuscle',wei='maxweight',h=.32,skin='old_caucasian_male',hair=None,eye='ice',brow='eyebrow006',lash=None,fit='toigo_male_double-breasted_suit',shoes='shoes03',cloth='chef'),
@@ -160,7 +165,7 @@ def cloth(w,c):
     if c=='chef':
         im=tex('outfit_toigo_male_double-breasted_suit_dye.jpg').convert('RGB');a=np.asarray(im).astype('f4');h=a.shape[0];b=np.clip(a*np.array([.86,.83,.75]),0,255);x=slice(int(h*.52),h);b[int(h*.36):,x]=a[int(h*.36):,x]*np.array([.22,.21,.2]);return stains(Image.fromarray(b.astype('u1')),.8,5)
 for who,w in WHO.items():
-    if len(sys.argv)>2 and who!=sys.argv[2]:continue
+    if who!=sys.argv[2] if len(sys.argv)>2 else who in('va','vb','vc'):continue
     BLOB.clear();POS[0]=0
     two=who=='chef2';chef=who=='chef' or two;P=P0+body(w['s'],w['e'],w['age'],w['mus'],w['wei'],w['h'])
     if two:P=P+extra({'head/head-fat-decr':1,'cheek/l-cheek-bones-incr':1,'cheek/r-cheek-bones-incr':1,'cheek/l-cheek-volume-decr':1,'cheek/r-cheek-volume-decr':1,'eyes/l-eye-push1-in':1,'eyes/r-eye-push1-in':1,'chin/chin-jaw-drop-incr':1,'chin/chin-height-incr':.5,'nose/nose-hump-incr':.8,'nose/nose-scale-depth-decr':.3,'head/head-scale-vert-incr':.35})
@@ -170,6 +175,8 @@ for who,w in WHO.items():
     if who=='tu':P=P+extra({'chin/chin-width-incr':.4,'nose/nose-scale-horiz-decr':.3})
     if who=='khoa':P=P+extra({'head/head-oval':.6,'nose/nose-scale-vert-incr':.2})
     if who=='nam':P=P+extra({'head/head-round':.4})
+    if who=='linh':P=P+extra({'eyes/l-eye-scale-incr':.45,'eyes/r-eye-scale-incr':.45,'head/head-oval':.7,'nose/nose-scale-horiz-decr':.35,'chin/chin-width-decr':.4})
+    if who=='vc':P=P+extra({'head/head-round':.6})
     if who in('my','nu'):P=P+extra({'eyes/l-eye-scale-incr':.25,'eyes/r-eye-scale-incr':.25})
     M=morphs(w['e'],chef);fm,fa=pack('proxies/outfit_%s.pack'%w['fit']);sm,sa=pack('proxies/shoes_%s.pack'%w['shoes'])
     body_v=np.unique(BF);gy=min(P[body_v,1].min(),fit(sm,sa,P)[0][:,1].min())

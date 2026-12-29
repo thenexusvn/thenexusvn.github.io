@@ -1820,3 +1820,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Look: `stainTex(k)`, `wordTex`, `stain`, `words` = old blood and words; mesh names `s...`, shown only in Dead Scared by `scareSet`. Hanging bundles, ropes, hooks, darker brick (`brickd`).
 - Ghost (`MA`, `t13/p-ma.*` from `people.py <assets> ma`, body `maMake`): only Dead Scared, only on the screen of the one who sees her, never takes a life, never while a chef is near. `ghLo` kinds `end` (corridor), `back` (behind you), `slit` (cupboard), `face` (phone dies; max 2); `ghHo` locked room corner; `ghRoad` lightning on the road. `stepData.gh/gw/gk/gl`, `G.gn/gf`.
 - New sounds: scream boom whisp0 whisp1 cry knock moan scrat (all CC0, see t13/CREDITS.txt).
+
+## Table 13: Lily (Linh) of group 7 (t13j, 29/12/2026)
+- Story: she held the roll door so her three friends got out. She only scares people (Dead Scared) or does silly things (Dead Funny); she never takes a life.
+- Phones: `PHS` = 9 hiding places, `G.L.pi` picks one from the seed and moves on every `loInit`. `phLo(dt)` = glowing bag, 3D buzz, the phone in the hand. Bots fetch it after 62 s. Goal hint names the room after 75 s.
+- Video: first pick-up per game (`G.vseen`) plays `t13/linh-<scared|funny>.mp4/.webm` as a `VideoTexture` on `handPhone()`; `vidStart/vidStop`, sounds and lines by `VT`; play goes on meanwhile. `vidPrime` starts it once inside a real touch. Safe fallback: seeks by hand when autoplay is refused.
+- Dead Scared: after the first scare `memoStart()` shows her message (voice m1); wall words key `e`. Dead Funny: `ghFun(dt)` kinds sign, dance, tight (cupboard), hat, slip, mimic; wall words key `fn`, shown only there by `scareSet`.
+- New step `linh` between `lo` and `xe`: she drops the door in front of the chef, smiles, waves, `puff()`.
+- `LINH` = `t13/p-linh.bin` with My's textures. Voices `t13/v/<vi|en>-<key>.mp3` (`VOK`, `vo(key)`), only the current language loads.
