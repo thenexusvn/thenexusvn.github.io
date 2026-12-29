@@ -7622,6 +7622,7 @@ function htBuild(){if(HTL.built)return;HTL.built=true;const G=new T.Group();NVX.
   const tg=new GB(),cg=new GB(),U=v=>v/FT_W,V=v=>v/FT_H;
   const prism=(gb,a0,a1,b0,b1,y0,y1)=>{gb.quad([a0,y0,z1],[a1,y0,z1],[b1,y1,z1],[b0,y1,z1],[0,0,1],[[U(a0),V(y0)],[U(a1),V(y0)],[U(b1),V(y1)],[U(b0),V(y1)]]);
     gb.quad([a1,y0,z0],[a0,y0,z0],[b0,y1,z0],[b1,y1,z0],[0,0,-1],[[U(-a1),V(y0)],[U(-a0),V(y0)],[U(-b0),V(y1)],[U(-b1),V(y1)]]);
+    gb.quad([a0,y0,z0],[a0,y0,z1],[b0,y1,z1],[b0,y1,z0],[-1,0,0],[[0,V(y0)],[U(z1-z0),V(y0)],[U(z1-z0),V(y1)],[0,V(y1)]]);
     const nl=Math.hypot(y1-y0,a1-b1);gb.quad([a1,y0,z1],[a1,y0,z0],[b1,y1,z0],[b1,y1,z1],[(y1-y0)/nl,(a1-b1)/nl,0],[[0,V(y0)],[U(z1-z0),V(y0)],[U(z1-z0),V(y1)],[0,V(y1)]]);};
   for(const c of X){tg.box(c-21,c-3.5,Y0,YT,z0,z1,{top:null});prism(tg,c+3.5,c+25,c+3.5,c+20.5,Y0,64);tg.box(c+3.5,c+20.5,64,YT,z0,z1,{top:null});
     cg.box(c-3.5,c+3.5,Y0,YT,z0+2.2,z1-2.2,{top:null});
@@ -7634,6 +7635,9 @@ function htBuild(){if(HTL.built)return;HTL.built=true;const G=new T.Group();NVX.
     pg.quad([px0,Y0,pz],[px1,Y0,pz],[px1,yf,pz],[px0,yf,pz],[0,0,1],[[U(px0),0],[U(px1),0],[U(px1),V(yf)],[U(px0),V(yf)]]);
     for(const[x,s]of[[px0,-1],[px1,1]]){const q=s<0?[[x,Y0,z1],[x,Y0,pz],[x,yf,pz],[x,yb,z1]]:[[x,Y0,pz],[x,Y0,z1],[x,yb,z1],[x,yf,pz]];pg.quad(q[0],q[1],q[2],q[3],[s,0,0],[[0,0],[U(pz-z1),0],[U(pz-z1),V(yf)],[0,V(yb)]]);}
     rg.quad([px0,yf,pz],[px1,yf,pz],[px1,yb,z1],[px0,yb,z1],[0,.95,.3],[[0,0],[1,0],[1,1],[0,1]]);
+    /* back wall between the towers, so nobody looks straight through the hall from behind */
+    pg.quad([px1,Y0,z1],[px0,Y0,z1],[px0,yb,z1],[px1,yb,z1],[0,0,-1],[[U(-px1),0],[U(-px0),0],[U(-px0),V(yb)],[U(-px1),V(yb)]]);
+    bx(px0,px1,yb-.5,yb+.4,z1-.3,z1+.2,'#f4f4f2');bx(px0,px1,Y0-.6,Y0+.5,z1-.3,z1+.1,'#f4f4f2');for(const x of[px0,2154,2204,2212,2220,2228,2236,2242,2300,2308,2316,2324,2332,px1])bx(x-.25,x+.25,Y0,yb,z1-.3,z1+.1,'#f4f4f2');
     mesh(pg.geo(),FAC.glassSilver,1);mesh(rg.geo(),new T.MeshStandardMaterial({color:lin('#d4ecf6'),roughness:.12,metalness:.55,side:T.DoubleSide}),0);
     for(let k=0;k<=8;k++){const t=k/8,y=yf+(yb-yf)*t,z=pz+(z1-pz)*t;bx(px0,px1,y-.1,y+.35,z-.25,z+.25,'#f4f4f2');}
     for(let x=px0;x<=px1;x+=12.2)bx(x-.25,x+.25,Y0,yf+.3,pz-.3,pz+.3,'#f4f4f2');bx(px0,px1,yf-.2,yf+.4,pz-.4,pz+.2,'#f4f4f2');em(px0,px1,Y0+.3,Y0+.45,pz+.25,pz+.35,'#ffd9a0');
