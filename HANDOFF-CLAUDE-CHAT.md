@@ -1828,3 +1828,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Dead Scared: after the first scare `memoStart()` shows her message (voice m1); wall words key `e`. Dead Funny: `ghFun(dt)` kinds sign, dance, tight (cupboard), hat, slip, mimic; wall words key `fn`, shown only there by `scareSet`.
 - New step `linh` between `lo` and `xe`: she drops the door in front of the chef, smiles, waves, `puff()`.
 - `LINH` = `t13/p-linh.bin` with My's textures. Voices `t13/v/<vi|en>-<key>.mp3` (`VOK`, `vo(key)`), only the current language loads.
+
+## Table 13: smarter friends, Lily's story film, harder scares (t13k, 29/12/2026)
+- Friends (solo): `botLo/botJob` split up, search every spot, fix the power, open his room, enter the code, fetch oil, crank, lure the chef off (`G.lure`). With an idle player they finish the slaughterhouse in about 8 minutes. The picture (`fm`) waits for the human within 5 m.
+- Film: 51 s (`VLEN`), timeline `VT`: group 7 eats, faints, locked up, runs, three get out, the door falls, the chef gets Lily (knife up, then black: keep it non-graphic), she wakes as a ghost, groups 8 to 12, then she whispers. All explanation lives here: `memoStart`, kind `sign` and `lnSign` are gone.
+- `pauseLo(dt)` replaces the whole step while the phone is up (`d.vw>0||d.vd>=0`): nobody moves. Skip after 4 s only with one human. `subLow` moves the lines under the phone.
+- Dead Scared `ghLo`: kinds end, rush, back, drop (upside down), slit, face, plus `d.pop` while searching. Every kind ends in `shriek()` + `maFace(t)`; gap 9 to 20 s; `hush(T)` = silence first. Still local, never a life, never while a chef is near.
+- Dead Funny `ghFun`: new kinds peek, gym, moon, ride, boo, horse; gap 4 to 10 s; `G.gl` = last kinds, not repeated.
