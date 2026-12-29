@@ -1835,3 +1835,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `pauseLo(dt)` replaces the whole step while the phone is up (`d.vw>0||d.vd>=0`): nobody moves. Skip after 4 s only with one human. `subLow` moves the lines under the phone.
 - Dead Scared `ghLo`: kinds end, rush, back, drop (upside down), slit, face, plus `d.pop` while searching. Every kind ends in `shriek()` + `maFace(t)`; gap 9 to 20 s; `hush(T)` = silence first. Still local, never a life, never while a chef is near.
 - Dead Funny `ghFun`: new kinds peek, gym, moon, ride, boo, horse; gap 4 to 10 s; `G.gl` = last kinds, not repeated.
+
+## Table 13: the upper floor and two missions (t13l, 29/12/2026)
+- Everything stays one flat x/z plan: upstairs is the same plane moved `U=40` m east. The staircase exists twice (rooms `s0`, `s1`); `stairWarp` moves a walker between the copies on the landing, `floorFix` for bots/chefs, `gy(x,z)` = floor height, `w.path` crosses by itself, `w.fp` = path grid per floor. `twoFloors(w)` puts lower meshes on layer 1 and upper on layer 2; `upLook` draws one floor at a time, so the second floor does not add to the frame.
+- Rooms `lau`, `bed`, `cam`, `los`, `ban` in `buildUp(w,o)`. Doors: 13 = stairs (opens with power), 22/23 = banquet (opens with the code).
+- Order: phones, fuses, power, **alarm** (`G.L.al` 3 switch bits, `cw` = who sits at the cameras; a switch works only with a watcher), key, his room, picture, code, **banquet** (`mi` found, `pd` placed, `G.gs` = groups of the 4 things, clues in `guestBook`), crank `hk`, fall `fa` (`faLo`, `FALL`), oil, crank, door.
+- Events `cw cx lv pl fa` in `upEv`; goals `upGoal`; camera view `camLo/camView`; bots `botUp`. If the host leaves during the fall the next host ends it (`G.fQ`).
+- Chef can nap in bed (`slp`), Lily has upstairs scares (apron, stair rail). Voices `k7 k8`.
+- Measured with friends on autopilot and no deaths: slaughterhouse about 14 min; the whole story about 25 min.

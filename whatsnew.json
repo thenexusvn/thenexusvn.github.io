@@ -1,17 +1,5 @@
 [
  {
-  "at": 1798379753364,
-  "vi": "Rim Rush và Solaria có bài hướng dẫn cho lần đầu vào game",
-  "en": "Rim Rush and Solaria now have a first-time tutorial",
-  "dvi": "Lần đầu mở mỗi game, bạn sẽ tập từng nút, làm xong mới vào chơi. Điện thoại, iPad và máy tính có hướng dẫn riêng. Ai cũng làm một lần, kể cả người đã chơi rồi.",
-  "den": "The first time you open each game, you practise every control, then you can play. Phones, iPads and computers each have their own version. Everyone does it once, including people who have already played."
- },
- {
-  "at": 1798382348987,
-  "vi": "Hướng dẫn trên điện thoại và iPad: nút cần bấm sáng lên, xung quanh mờ đi",
-  "en": "Tutorials on phones and iPads: the button to press lights up and the rest goes dim"
- },
- {
   "at": 1798418492582,
   "vi": "Game mới: Bàn Số 13, kinh dị 3D góc nhìn thứ nhất (phần 1)",
   "en": "New game: Table 13, first-person 3D horror (part 1)",
@@ -114,5 +102,10 @@
   "at": 1798544350691,
   "vi": "Bàn Số 13: bạn máy thông minh hơn, video mới kể chuyện của Linh, Linh hù dày và sợ hơn, Cười Xỉu thêm nhiều trò",
   "en": "Table 13: smarter friends, a new video with Lily's story, more and harder scares, more antics in Dead Funny"
+ },
+ {
+  "at": 1798561422578,
+  "vi": "Bàn Số 13: có thêm lầu trên với 5 phòng mới và 2 nhiệm vụ mới",
+  "en": "Table 13: a new upper floor with 5 rooms and 2 new missions"
  }
 ]
