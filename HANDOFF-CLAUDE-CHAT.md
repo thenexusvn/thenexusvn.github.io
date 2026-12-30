@@ -1890,3 +1890,13 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Five more films in `sqAdBuild` (block "the films about Nexus itself"): Rim Rush, Table 13, Desky, Solaria, Nexus web. The loop is now ten films (150 s), one art film then one of ours; the order is the last line of that block (`A.shows=[0,5,1,6,…]`).
 - `show({g,c,mk,…})`: `c` = the film's colour (replaces `SQ_COL`), `mk()` = loads its pictures the first time (called 7 s before the film by `sqAdTick`). Helpers: `poster` (game cover as backdrop, `/covers/*.webp`, `/t13/cover.webp`), `title(g,name,y,z,w,opts,subtitle,suby)`, `vm` (merged vertex-colour mesh).
 - A new game = copy one block, add it to the order line, and add a card in the Nexus web film (`cs`). A removed game must leave both places. No blood in the Table 13 film.
+
+## Solaria: cable car from Nexus City up to Cloud Peak · Đỉnh Mây (30 Dec 2026, `city.js?v=20261230cb1`)
+- Owner: a cable car station in the OLD Nexus City (not Novaterra), buy a ticket inside, two lines (up and down) between the city and a high mountain with its own station, realistic, with jolts.
+- Place: block 7,0 (the north park, its trees are left out, the metro entrance stays) → straight north along x = 32 over the expressway → a new 177 m peak at (32,-1360) (`PL.cable` + a bump in `wildBuild`). Snow above about 100 m on all wild mountains (`SNW`, vertex colours above 1 to cancel the green grass texture).
+- `CBL` (constants, state), `cblBuild()` runs after `metroBuild()`. One building made twice in local space (x right, z back), the top one turned 180°. Pylons `CBL.tw`, rope height table `CBL.Yt` / `cblY(b)` (b = metres from the bottom wheel).
+- 30 cabins on one time table: `cblQ(t)` (slow round the wheel, speed up, cruise 9 m/s, slow down), `cblAt(i,o)`. InstancedMesh per material (`CBL.im`). In multiplayer `CBL.T` follows `wNow()` modulo one cabin gap, so cabins line up for everybody.
+- Swing: `cblSwing` (pendulum fed by acceleration, pylons, gusts and weather), `cblJolt` (sound + bump for the rider: grip, tower, slow, dock).
+- Player: `cblGround` (upstairs floor, steps and escalators), colliders `CBL.col` / `CBL.plinth` switch by level in `cblTick`, `cblOption` = E: buy (one way $40, return $70, `save.cbl` = rides left), step in, change view, step out, telescope. A ride counts when the cabin leaves the station. `cblCam` = both riding views, `cblFog` = clearer air up high. GPS to the peak leads to the bottom station.
+- Also fixed: other players standing on a hill were drawn at twice the height (`mpTick`).
+- Tests: `_dbg.cbl`. Tested headless (low, mid, phone size) and on /dev/ with an empty profile; not on the owner's computer, and multiplayer not with two real players.
