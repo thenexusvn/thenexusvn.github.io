@@ -1843,3 +1843,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Events `cw cx lv pl fa` in `upEv`; goals `upGoal`; camera view `camLo/camView`; bots `botUp`. If the host leaves during the fall the next host ends it (`G.fQ`).
 - Chef can nap in bed (`slp`), Lily has upstairs scares (apron, stair rail). Voices `k7 k8`.
 - Measured with friends on autopilot and no deaths: slaughterhouse about 14 min; the whole story about 25 min.
+
+## Table 13: calmer scares, Lily's six jokes, no floor collapse (t13m, 30/12/2026)
+- Owner's rules: Dead Scared keeps every kind of scare, one about every minute (`maGone(rnd(50,70))`; small noises `d.amb` 45 to 70 s; `G.hoT`, `G.rg` space the ones in the locked room and on the road).
+- The collapse after the banquet is gone (`faLo`, event `fa`). `pd===15` sets `hk` and `fa`; everybody walks down the stairs.
+- Dead Funny `ghFun`: only the owner's six jokes: `fart` (corridor), `tight` (a cupboard interior `W.cub` far away at `CUB`, `EARP` keeps the ears in the real one), `vat` (own camera `q.fn` in `d.jump`, at most every 95 s and never near a chef), `eyes` (chef state `'blind'` in `brain`, host only, `G.L.ey` max 2 per run, everybody sees it), `dress` (once, changing room; ALWAYS fully clothed: pajamas and curlers `lnPj`), `thung` (box). `lnGone` cleans everything up. Do not bring the old antics back.
+- Voices `q1..q8` in `t13/v/`.
