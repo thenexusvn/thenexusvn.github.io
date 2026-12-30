@@ -1849,3 +1849,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - The collapse after the banquet is gone (`faLo`, event `fa`). `pd===15` sets `hk` and `fa`; everybody walks down the stairs.
 - Dead Funny `ghFun`: only the owner's six jokes: `fart` (corridor), `tight` (a cupboard interior `W.cub` far away at `CUB`, `EARP` keeps the ears in the real one), `vat` (own camera `q.fn` in `d.jump`, at most every 95 s and never near a chef), `eyes` (chef state `'blind'` in `brain`, host only, `G.L.ey` max 2 per run, everybody sees it), `dress` (once, changing room; ALWAYS fully clothed: pajamas and curlers `lnPj`), `thung` (box). `lnGone` cleans everything up. Do not bring the old antics back.
 - Voices `q1..q8` in `t13/v/`.
+
+## Table 13: Lily's new voice (t13n, 30/12/2026)
+- The owner found the Supertonic voice unreal. New set in `t13/v2/{vi,en}-<key>.mp3` (keys in `VOK`): Vietnamese VieNeu-TTS v3 Turbo, preset "Thục Đoan" (southern, `pip install vieneu`, CPU, about real time); English Chatterbox (`chatterbox-tts`, needs `setuptools<81`) with a pitched Kokoro `af_heart` clip as reference, exaggeration .45 to 1. Several takes per line, best one by speech recognition, DNSMOS and pitch range. Level: mean about -17 dB.
+- New keys `n7`, `n7f` (last line of the film is its own file). No more pitch change (`r`) on her lines. English lines use contractions. Keep subtitles and recordings the same text.
+- `t13/v/` is the old set, no longer used by new pages.
