@@ -1864,3 +1864,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 
 ## Table 13: brighter Dead Funny (t13q, 30/12/2026)
 - Dead Funny is about a fifth brighter overall and its darkest parts about half brighter (`kA` 3.5 in `lookLo`, 2.9 in `goWorld`, `kB`, phone light, `FX.ex` 1.74). Dead Scared stays at the t13p2 values; only the back door scene (`STEP.linh`) got the same small lift. Compared at all three picture tiers (phone low, iPad mid, computer high): no tier is darker than the others.
+
+## Altas remembers the old Nexus projects (30 Dec 2026, vault-ai `?v=20261230old1`)
+- Owner's request: Altas said Last Zone never existed. It must remember removed projects and say they are gone. This overrides "do not mention it in new text" for Altas's own knowledge only; the rest of the site still does not mention them.
+- `PAST_RE` + `pastNexus(text,prev)` add a second Nexus entry of `KB` (old projects, dates from the git history). It is only sent when the question names one or asks about old projects. The main entry keeps a one-line list.
+- When something is removed or renamed: move it to the `PAST_RE` entry with its dates, and add its name to `NEXUS_RE` so it is never searched on the web.
+- Also corrected in the main entry: Nexus Legends was still listed as playable, Rim Rush was missing, Nexus City is now Solaria.

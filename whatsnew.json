@@ -1,20 +1,5 @@
 [
  {
-  "at": 1798447158305,
-  "vi": "Bàn Số 13: ông đầu bếp thứ hai có ngoại hình riêng, ghê rợn hơn",
-  "en": "Table 13: the second chef has a new, scarier look"
- },
- {
-  "at": 1798447865814,
-  "vi": "Bàn Số 13: cú sốc giữa game diễn ra ngay lúc đang chơi",
-  "en": "Table 13: the big surprise now happens while you play"
- },
- {
-  "at": 1798448889675,
-  "vi": "Ourbi: 6 kiểu phòng mới siêu đẹp cho cả 5 phòng, bấm Sửa phòng để thử miễn phí",
-  "en": "Ourbi: 6 beautiful new designs for all 5 rooms, press Room design to try them for free"
- },
- {
   "at": 1798475601814,
   "vi": "Nút tải Nexus giờ nằm đúng một chỗ, trên thanh trên cùng",
   "en": "The download button now has one place, in the bar at the top"
@@ -93,5 +78,10 @@
   "at": 1798617151923,
   "vi": "Bàn Số 13: Cười Xỉu sáng hơn một chút",
   "en": "Table 13: Dead Funny is a little brighter"
+ },
+ {
+  "at": 1798634763100,
+  "vi": "Altas nhớ lại các dự án cũ của Nexus như Last Zone, SonicDeck, Golazo",
+  "en": "Altas remembers old Nexus projects like Last Zone, SonicDeck and Golazo"
  }
 ]
