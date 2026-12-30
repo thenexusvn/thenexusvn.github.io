@@ -1857,3 +1857,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 
 ## Table 13: scares as often as before (t13o, 30/12/2026)
 - The owner tried one scare a minute (t13m) and asked for the old pace back. All timing of t13m is undone: `maGone(rnd(9,20))` after a scare, first one after 7 to 9 s, `d.amb` 8 to 17 s (locked room 9 to 17 s), no `G.hoT` / `G.rg`. This replaces the "one about every minute" rule of the t13m section. Lily's six jokes, no floor collapse and the new voice stay.
+
+## Table 13: random scares, brighter Dead Scared (t13p2, 30/12/2026)
+- The owner wants nobody to be able to guess the next scare, in both modes. `lnGap()` gives the wait after every scare or joke: bursts (`G.bu`, 1.5 to 6 s apart), normal (12 to 42 s) or long (60 to 125 s, never two in a row, `G.lg`). About 14 in 7 minutes, between 8 and 22. First one after 4 to 30 s. The cupboard joke keeps a long wait that was already running. Replaces the timing of t13m and t13o; `d.amb` stays at the t13o values.
+- Dead Scared is about a quarter brighter (`kA`, `kB`, phone light, `FX.ex`); Dead Funny light is unchanged.
