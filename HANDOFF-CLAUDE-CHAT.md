@@ -1870,3 +1870,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `PAST_RE` + `pastNexus(text,prev)` add a second Nexus entry of `KB` (old projects, dates from the git history). It is only sent when the question names one or asks about old projects. The main entry keeps a one-line list.
 - When something is removed or renamed: move it to the `PAST_RE` entry with its dates, and add its name to `NEXUS_RE` so it is never searched on the web.
 - Also corrected in the main entry: Nexus Legends was still listed as playable, Rim Rush was missing, Nexus City is now Solaria.
+
+## Altas knows its own birthday (30 Dec 2026, vault-ai `?v=20261230born1`)
+- Bug: "ý là bạn dc thành lập khi nào" got "no information, ask in #courtdraft". `SELF_RE` in `aboutNexus()` now catches questions about Altas's own age, birth and maker, plus "còn bạn?" right after a Nexus question.
+- The main `KB` entry holds the opening dates of every area (Vietnam time, from the git history). Altas: AI from 20 Dec 2026 (tutor + Lumi, merged the same evening), The 7-Vault renamed Altas 23 Dec. New area or game = add its date there.
+- When Altas does not know, it says so and no longer sends people to a CommsHub channel.
+- `history()`: built-in knowledge is sent only with the newest question (`ctxOf`, `noKb`). Before, copies on old questions filled the 6000-character limit and Altas lost the earlier chat.
