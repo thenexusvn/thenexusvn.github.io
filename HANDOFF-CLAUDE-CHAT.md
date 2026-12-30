@@ -1854,3 +1854,6 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - The owner found the Supertonic voice unreal. New set in `t13/v2/{vi,en}-<key>.mp3` (keys in `VOK`): Vietnamese VieNeu-TTS v3 Turbo, preset "Thục Đoan" (southern, `pip install vieneu`, CPU, about real time); English Chatterbox (`chatterbox-tts`, needs `setuptools<81`) with a pitched Kokoro `af_heart` clip as reference, exaggeration .45 to 1. Several takes per line, best one by speech recognition, DNSMOS and pitch range. Level: mean about -17 dB.
 - New keys `n7`, `n7f` (last line of the film is its own file). No more pitch change (`r`) on her lines. English lines use contractions. Keep subtitles and recordings the same text.
 - `t13/v/` is the old set, no longer used by new pages.
+
+## Table 13: scares as often as before (t13o, 30/12/2026)
+- The owner tried one scare a minute (t13m) and asked for the old pace back. All timing of t13m is undone: `maGone(rnd(9,20))` after a scare, first one after 7 to 9 s, `d.amb` 8 to 17 s (locked room 9 to 17 s), no `G.hoT` / `G.rg`. This replaces the "one about every minute" rule of the t13m section. Lily's six jokes, no floor collapse and the new voice stay.
