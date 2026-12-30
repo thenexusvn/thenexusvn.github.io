@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20261230074206">
+<meta name="nexus-build" content="20261230075231">
 <title>Nexus - Free 3D online games, videos and chat with friends</title>
 <meta name="description" content="Nexus is a free website with 3D browser games: Solaria, Rim Rush, Table 13 and Desky. Watch videos, ask an AI assistant and chat with friends.">
 <link rel="canonical" href="https://thenexusvn.github.io/">
@@ -3336,7 +3336,7 @@ function recText(sv){const r=$('#t13Rec');if(!r||!sv||!sv.fin)return;r.textConte
 try{recText(JSON.parse(localStorage.getItem('t13-save')||'null'));}catch(_){}
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error(src));};document.head.appendChild(s);});}
 async function open(){for(const k of['NexusCity','NexusMobaUI','NexusSlam','NexusDesky'])if(window[k]&&window[k].close)window[k].close();wrap.hidden=false;if(game){if(window.NexusReopen.stale('t13'))return;game.start();return;}if(loading)return;loading=true;window.NexusReopen.mark('t13');$('#t13Status').textContent=L('Đang mở cửa quán...','Opening the restaurant...');
-  try{if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.Table13)await load('table13.js?v=20261230t13p2');}catch(_){$('#t13Status').textContent=L('Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.','Could not load the 3D library. Check your connection.');loading=false;return;}
+  try{if(!window.THREE)await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.Table13)await load('table13.js?v=20261230t13q');}catch(_){$('#t13Status').textContent=L('Chưa tải được thư viện 3D. Kiểm tra mạng rồi thử lại.','Could not load the 3D library. Check your connection.');loading=false;return;}
   await new Promise(r=>setTimeout(r,40));if(wrap.hidden){loading=false;return;}
   try{const u=window.NexusData&&window.NexusData.user;game=window.Table13.create({view:$('#t13View'),hudRoot:$('#t13Hud'),mobile:matchMedia('(pointer:coarse)').matches,playerName:u&&!u.anon?u.name:'',onSave:recText});}
   catch(e){console.error(e);$('#t13Status').textContent=L('Trình duyệt này chưa chạy được đồ hoạ 3D (WebGL). Thử Chrome, Edge hoặc Safari bản mới.','This browser cannot run 3D graphics (WebGL). Try a new Chrome, Edge or Safari.');loading=false;return;}

@@ -1861,3 +1861,6 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Table 13: random scares, brighter Dead Scared (t13p2, 30/12/2026)
 - The owner wants nobody to be able to guess the next scare, in both modes. `lnGap()` gives the wait after every scare or joke: bursts (`G.bu`, 1.5 to 6 s apart), normal (12 to 42 s) or long (60 to 125 s, never two in a row, `G.lg`). About 14 in 7 minutes, between 8 and 22. First one after 4 to 30 s. The cupboard joke keeps a long wait that was already running. Replaces the timing of t13m and t13o; `d.amb` stays at the t13o values.
 - Dead Scared is about a quarter brighter (`kA`, `kB`, phone light, `FX.ex`); Dead Funny light is unchanged.
+
+## Table 13: brighter Dead Funny (t13q, 30/12/2026)
+- Dead Funny is about a fifth brighter overall and its darkest parts about half brighter (`kA` 3.5 in `lookLo`, 2.9 in `goWorld`, `kB`, phone light, `FX.ex` 1.74). Dead Scared stays at the t13p2 values; only the back door scene (`STEP.linh`) got the same small lift. Compared at all three picture tiers (phone low, iPad mid, computer high): no tier is darker than the others.
