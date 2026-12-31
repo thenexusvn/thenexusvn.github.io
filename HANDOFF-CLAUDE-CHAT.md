@@ -1930,3 +1930,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `seqUpdate` now takes the height from `hwySurf` on the expressway.
 - Unchanged: motorbikes, and cars whose driver's door is blocked (`startEnter` returns false), still board at once.
 - Tested headless on /dev/: sports, limo and bus from every side, with a building or a car blocking one end.
+
+## First person on C, with an interior for every vehicle (31 Dec 2026, `city.js` + `cabin.js` `?v=20261231pov2`)
+- C no longer recentres the camera. It switches first / third person: `FPV.foot` on foot, `FPV.veh` in vehicles, both start in third person each session. Phones have a "Góc nhìn / View" button. Swimming keeps C = dive; in the cable car C switches the cabin view.
+- `cabin.js` (`window.NexusCabin.create`) builds the interiors: `car` (28 configs in `CARS`, tier 1 to 5: dearer cars get more), `bike`, `plane` (cessna, heli, sjet, jet; the sightseeing airliner reuses `jet`), `boat` (y1 to y5), `gun` (close-up gun on foot). Origin = the driver's eye, -z forward. Each group has `tick(state)` and `dispose()`. A new car needs an entry in `CARS`; its size comes from `dims(type,CAR_T[type],seat)`.
+- `city.js`, block "FIRST PERSON": `fpMode` (what you are in, null = normal camera only), `fpKey`, `fpEnter` / `fpLeave`, `fpCam` (first line of `camUpdate`), `fpState` (values for the dials), `fpMirror` (live mirrors, not on low or phones, off when slow).
+- `fpSkin`: the vehicle's own meshes go to layer 1 and copies without the triangles in `fpZone` are drawn instead. `fpLeave` puts everything back.
+- Rain and snow nearer than `FPV.near` are not drawn, so a closed cabin stays dry.
+- Tested headless (all vehicles, passenger seat, sightseeing flight, phone button) and the published /dev/ page on the owner's computer. Real frame rate was not measured; one frame costs about 25-30 % more than third person there.
