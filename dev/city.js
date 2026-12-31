@@ -9006,7 +9006,8 @@ function nvHere(){const t=P.inside&&P.outside?P.outside:(P.car||P);return(t.x>99
 let nvOldDrawn=false;
 function mapCur(){if(nvHere()){const m=nvMap();return{c:m.c,x0:m.x0,z0:m.z0,t:'NOVATERRA CITY',nv:1};}
   if(!nvOldDrawn){nvOldDrawn=true;const g=mapBg.getContext('2d'),X=x=>(x-MAPX0)*MK1,Z=z=>(z-MAPZ0)*MK1;g.save();g.lineCap='round';g.beginPath();for(let s=0;s<=NVBR.len;s+=8){const p=brAt(s);if(p.x>MAPX1+20)break;s?g.lineTo(X(p.x),Z(p.z)):g.moveTo(X(p.x),Z(p.z));}g.strokeStyle='#1b1b1f';g.lineWidth=26*MK1;g.stroke();g.strokeStyle='#ffe08a';g.lineWidth=18*MK1;g.stroke();
-    g.fillStyle='#ffe08a';g.strokeStyle='#1b1b1f';g.lineWidth=8;const ax=mapBg.width-6,ay=Z(-256);g.beginPath();g.moveTo(ax,ay);g.lineTo(ax-70,ay-48);g.lineTo(ax-70,ay+48);g.closePath();g.fill();g.stroke();g.restore();}
+    {let q=null;for(let t=0;t<=NVBR.len;t+=4){const p=brAt(t);if(p.x>MAPX1-22)break;q=p;}g.translate(X(q.x),Z(q.z));g.rotate(Math.atan2(q.dz,q.dx));g.fillStyle='#ffe08a';g.strokeStyle='#1b1b1f';g.lineWidth=8;g.beginPath();g.moveTo(14,0);g.lineTo(-56,-42);g.lineTo(-56,42);g.closePath();g.fill();g.stroke();}
+    g.restore();for(const p of PADS)if(p.x0>500&&p.x1<800&&p.z0>-900&&p.z1<-380&&p.y<4){g.fillStyle='#b98d5c';g.fillRect(X(p.x0),Z(p.z0)-2,(p.x1-p.x0)*MK1,(p.z1-p.z0)*MK1+4);}if(RS.built)rsMap(g,X,Z,MK1);}
   return{c:mapBg,x0:MAPX0,z0:MAPZ0,t:'NEXUS CITY'};}
 function nvPOI(){return[{n:L('Đường về Nexus City','Road to Nexus City'),x:NVBR.A.x+60,z:NVBR.A.z,i:'#e9edf2'}].concat(NVX.pois.map(p=>({n:p.n,x:p.x,z:p.z,i:p.i})));}
 /* ---------- Novaterra traffic: cars follow the curved roads in their lane (right-hand), stop behind cars and the player ---------- */
@@ -9214,7 +9215,7 @@ let banT=0,promptT=0,promptTxt='';
 function banner(t,d,dur){hud.banner.querySelector('b').textContent=t;hud.banner.querySelector('span').textContent=d||'';hud.banner.classList.add('on');clearTimeout(banT);banT=setTimeout(()=>hud.banner.classList.remove('on'),(dur||2.6)*1000);}
 function showPrompt(t,dur){promptTxt=t;promptT=dur||1.5;}
 // minimap background
-const MAPX0=WA.x0-10,MAPX1=WATER+60,MAPZ0=WA.z0-10,MAPZ1=AP.z1+10,MK1=1.2;
+const MAPX0=WA.x0-10,MAPZ0=WA.z0-10,MAPZ1=AP.z1+10,MAPX1=MAPX0+MAPZ1-MAPZ0,MK1=1.2; /* square: the open sea, the bridge and the resort shore fill the east side */
 const mapBg=document.createElement('canvas');mapBg.width=Math.ceil((MAPX1-MAPX0)*MK1);mapBg.height=Math.ceil((MAPZ1-MAPZ0)*MK1);
 {const g=mapBg.getContext('2d'),X=x=>(x-MAPX0)*MK1,Z=z=>(z-MAPZ0)*MK1;g.fillStyle='#55683f';g.fillRect(0,0,mapBg.width,mapBg.height);g.fillStyle='#3b3a40';g.fillRect(X(-HALF-RW/2-3),Z(-HALF-RW/2-3),(2*HALF+RW+6)*MK1,(2*HALF+RW+6)*MK1);
   g.fillStyle='#d9c08c';g.fillRect(X(SAND0),0,mapBg.width,mapBg.height);g.fillRect(0,Z(road(N)+RW/2),mapBg.width,mapBg.height);
@@ -9259,19 +9260,19 @@ function drawMini(){const g=mm,Wd=hud.mini.width,Hd=hud.mini.height,k=1.6;g.save
   const h=(P.car?P.car.h:P.h);g.save();g.translate(Wd/2,Hd*.62);g.rotate(cam.yaw-h);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,-10);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath();g.fill();g.stroke();g.restore();}
 function pin(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#ff5fd2';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-3,-6,-9,-9,-9,-15);g.arc(0,-15,9,Math.PI,0);g.bezierCurveTo(9,-9,3,-6,0,0);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(0,-15,3.5,0,7);g.fill();g.restore();}
 const mapS=()=>{const c=mapCur().c;return hud.mapC.width/Math.max(c.width,c.height);},mapOY=()=>(hud.mapC.height-mapCur().c.height*mapS())/2;
-/* city name and progress: in the empty strip beside the map when there is one, otherwise on a dark plate; drawn before the dots so it never hides a place */
-function mapHead(g,MB,s,oy){const W=hud.mapC.width,x0=MB.c.width*s,sw=W-x0;g.save();g.textAlign='left';g.textBaseline='alphabetic';
-  const fit=(t,w,px,max,f)=>{g.font=w+' '+px+'px '+f;const m=g.measureText(t).width;if(m>max)g.font=w+' '+Math.floor(px*max/m)+'px '+f;},SG='"Space Grotesk",Inter';
-  if(sw<170){g.font='700 26px '+SG;const w=g.measureText(MB.t).width;g.fillStyle='rgba(10,12,20,.88)';g.fillRect(x0-w-32,oy+8,w+24,38);g.fillStyle='#fff';g.fillText(MB.t,x0-w-20,oy+36);g.restore();return;}
-  const x=x0+18,mw=sw-32;let y=oy+40;fit(MB.t,700,30,mw,SG);g.fillStyle='#fff';g.fillText(MB.t,x,y);
-  if(WILD.places&&!MB.nv)for(const[t,n,m]of[[L('Khám phá','Explored'),WILD.places.filter(p=>save.disc[p.id]).length,WILD.places.length],[L('Kim cương','Diamonds'),(save.dia||[]).length,DIAS.length],[L('Ngọc Nexus','Nexus gems'),save.gems.length,WILD.gems.length]]){
-    y+=46;fit(t,600,22,mw,'Inter');g.fillStyle='#d6dbe6';g.fillText(t,x,y);y+=34;g.font='700 30px '+SG;g.fillStyle='#c1f354';g.fillText(n+'/'+m,x,y);}
+/* city name and progress: a small dark card at the top right, over open sea on both maps; drawn before the dots so it never hides a place */
+function mapHead(g,MB,oy){const W=hud.mapC.width,SG='"Space Grotesk",Inter',R=[];g.save();g.textBaseline='alphabetic';
+  if(WILD.places&&!MB.nv)R.push([L('Khám phá','Explored'),WILD.places.filter(p=>save.disc[p.id]).length+'/'+WILD.places.length],[L('Kim cương','Diamonds'),(save.dia||[]).length+'/'+DIAS.length],[L('Ngọc Nexus','Nexus gems'),save.gems.length+'/'+WILD.gems.length]);
+  g.font='700 26px '+SG;const w=Math.max(g.measureText(MB.t).width,R.length?178:0)+28,h=46+R.length*31+(R.length?6:0),x=W-w-10,y=oy+10,r=12;
+  g.fillStyle='rgba(10,12,20,.9)';g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill();
+  g.textAlign='left';g.fillStyle='#fff';g.fillText(MB.t,x+14,y+33);
+  R.forEach(([t,n],k)=>{const ty=y+68+k*31;g.textAlign='left';g.font='600 19px Inter';g.fillStyle='#d6dbe6';g.fillText(t,x+14,ty);g.textAlign='right';g.font='700 21px '+SG;g.fillStyle='#c1f354';g.fillText(n,x+w-14,ty);});
   g.restore();}
-function drawBigMap(){const c=hud.mapC,g=c.getContext('2d'),s=mapS();g.fillStyle='#111';g.fillRect(0,0,c.width,c.height);const oy=mapOY();const MB=mapCur();g.drawImage(MB.c,0,oy,MB.c.width*s,MB.c.height*s);mapHead(g,MB,s,oy);
+function drawBigMap(){const c=hud.mapC,g=c.getContext('2d'),s=mapS();g.fillStyle='#2b86a3';g.fillRect(0,0,c.width,c.height);const oy=mapOY();const MB=mapCur();g.drawImage(MB.c,0,oy,MB.c.width*s,MB.c.height*s);mapHead(g,MB,oy);
   const tr=(x,z)=>[(x-MB.x0)*MK1*s,(z-MB.z0)*MK1*s+oy];
   if(gps.pts){g.lineJoin='round';g.lineCap='round';const path=()=>{g.beginPath();gps.pts.forEach((p,k)=>{const q=tr(p[0],p[1]);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});};path();g.lineWidth=7;g.strokeStyle='rgba(0,0,0,.6)';g.stroke();path();g.lineWidth=4;g.strokeStyle=gps.col;g.stroke();}
   // labels never overlap: icons first, then each name tries right, left, above, below; names that do not fit appear when you hover the dot
-  const items=poiList().map(p=>({p,q:tr(p.x,p.z)})),boxes=[],hit=b=>b.x0<2||b.x1>c.width-2||b.y0<oy+(MB.nv&&b.x1>MB.c.width*s-280?50:2)||boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
+  const items=poiList().map(p=>({p,q:tr(p.x,p.z)})),boxes=[],hit=b=>b.x0<2||b.x1>c.width-2||b.y0<oy+(b.x1>c.width-270?MB.nv?62:160:2)||boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
   for(const it of items){icon(g,it.q[0],it.q[1],it.p.i,it.p.i.length>6?.95:1.15);boxes.push({x0:it.q[0]-10,x1:it.q[0]+10,y0:it.q[1]-10,y1:it.q[1]+10});}
   if(MAPHIT)for(const p of MAPHIT){const q=tr(p.x,p.z),r=17+Math.sin(performance.now()/160)*2;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();g.lineWidth=2.5;g.strokeStyle='#ffd166';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();}
   g.font='700 17px Inter';g.lineJoin='round';MAPLAB=[];
