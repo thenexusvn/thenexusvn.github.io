@@ -62,10 +62,13 @@ function brAt(s){const B=NVBR;if(s<=B.L1)return{x:B.A.x+s,z:B.A.z,dx:1,dz:0};if(
 /* s along the bridge and signed offset (lat, + is to the right going east) of a point, or null when it is not near the bridge */
 function brQ(x,z){if(x<444||x>1352||z>-230||z<-1012)return null;const B=NVBR;let s=-1,lat=1e9;
   if(x<=B.A.x+B.L1+2){const l=z-B.A.z;if(Math.abs(l)<Math.abs(lat)){s=Math.max(0,x-B.A.x);lat=l;}}
-  {const vx=x-B.C.x,vz=z-B.C.z,a=Math.atan2(vx,vz);if(a>=-.01&&a<=B.AN+.01){const l=Math.hypot(vx,vz)-B.R;if(Math.abs(l)<Math.abs(lat)){s=B.L1+Math.min(B.AN,Math.max(0,a))*B.R;lat=l;}}}
+  {const vx=x-B.C.x,vz=z-B.C.z,a=Math.atan2(vx,vz);if(a>=0&&a<=B.AN+.01){const l=Math.hypot(vx,vz)-B.R;if(Math.abs(l)<Math.abs(lat)){s=B.L1+Math.min(B.AN,Math.max(0,a))*B.R;lat=l;}}}
   {const vx=x-B.E.x,vz=z-B.E.z,t=vx*B.dx+vz*B.dz;if(t>=-1&&t<=B.L2+6){const l=-vx*B.dz+vz*B.dx;if(Math.abs(l)<Math.abs(lat)){s=B.L1+B.LA+Math.max(0,t);lat=l;}}}
   return s<0||Math.abs(lat)>40?null:{s,lat};}
-function brY(s){const e=NVBR.len;if(s<60)return null;if(s<270)return .3+7.7*nvSm((s-60)/210);if(s<e-210)return 8;return 3+5*nvSm((e-s)/210);}
+/* the foot of the bridge on the Nexus side: a short ramp (6 %, 1.5 m up) from the street at s 39, a crest at s 63..66 where cars bob, then a long gentle climb to 8 m */
+function brFoot(s){const G=.062,g=.012,A=39,B=63,C=66,yB=-.02+G*(B-A),yC=yB+(G+g)/2*(C-B);if(s<B)return -.02+G*(s-A);if(s<C){const t=s-B;return yB+G*t-(G-g)*t*t/(2*(C-B));}
+  const L=270-C,t=(s-C)/L,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*yC+(t3-2*t2+t)*L*g+(3*t2-2*t3)*8;}
+function brY(s){const e=NVBR.len;if(s<39)return null;if(s<270)return brFoot(s);if(s<e-210)return 8;return 3+5*nvSm((e-s)/210);}
 function brDeck(x,z){const q=brQ(x,z);if(!q||Math.abs(q.lat)>NVBR.W+.6)return null;return brY(q.s);}
 function nvIn(x,z){const q=brQ(x,z);return!!q&&q.s>40&&Math.abs(q.lat)<NVBR.W-.45;}
 function nvBand(x,z){const q=brQ(x,z);return!!q&&q.s>40&&Math.abs(q.lat)<NVBR.W+1.5;}
@@ -2753,13 +2756,16 @@ function roughAmp(x,z){if(!inHills(x,z))return 0;
   if(!RGS){RGS=new Set();for(const R of[...ROADX,...(WILD.roads||[]).map(r=>r.P)])for(const p of R)for(let a=-5;a<=5;a+=2.5)for(let b=-5;b<=5;b+=2.5)RGS.add(Math.floor((p[0]+a)/3)*100003+Math.floor((p[1]+b)/3));}
   return RGS.has(Math.floor(x/3)*100003+Math.floor(z/3))?0:.05;}
 function roughH(x,z,a){return a*(.35+.4*Math.sin(x*1.45+z*.6)+.35*Math.sin(z*1.75-x*.8+1.3)+.25*Math.sin(x*2.9-z*2.3+.7));}
+/* the bob at the foot of the Novaterra bridge: the body dips where street and ramp meet, and lifts then settles on the crest going up */
+function brBob(c,px,SU,sp){if(!SU||!SU.on||c.air>.14||sp<3||Math.abs(c.z-NVBR.A.z)>NVBR.W+1)return;const hit=X=>(px<X)!==(c.x<X),k=Math.min(1.5,.35+sp*.045);
+  if(hit(NVBR.A.x+39)){SU.ld=Math.max(SU.ld,.7);SU.yv-=k;}else if(c.x>px&&hit(NVBR.A.x+66))SU.yv+=k*.7;else if(c.x<px&&hit(NVBR.A.x+63))SU.yv+=k*.4;}
 /* runs after carStep for your car, police cars and anything that was knocked loose. Keeps c.fl {y,vy,g,p,r,air} and c.air (metres above the ground) */
 function carAir(c,dt){if(dt<=0)return;let f=c.fl;if(c.wet){c.fl=null;c.air=0;return;}
   const G=carPose(c);let gy=G[0];if(c.x>440||c.z>380||c.x<-400){const sf=(c.y||0)>.25?null:seaFloorAt(c.x,c.z);if(sf!=null)gy=Math.min(gy,Math.max(sf,-.6));}
   const sp=hyp(c.vx,c.vz),q=rideQ(c),me=c===P.car;
   if(!f||hyp(c.x-f.x,c.z-f.z)>sp*dt*3+1.5){c.fl={x:c.x,z:c.z,y:gy,g:gy,vy:0,gv:0,p:G[1],r:G[2],air:0,t:0,top:0};c.air=0;return;}
-  let gv=(gy-f.g)/dt;const lim=sp*1.3+1.5;if(gv<-lim||gv>lim)gv=f.gv;f.gv=gv;f.g=gy;f.x=c.x;f.z=c.z;
-  const SU=c.sus;let ny=f.y+f.vy*dt-.5*CG_AIR*dt*dt,vn=f.vy-CG_AIR*dt;
+  let gv=(gy-f.g)/dt;const lim=sp*1.3+1.5;if(gv<-lim||gv>lim)gv=f.gv;const px=f.x;f.gv=gv;f.g=gy;f.x=c.x;f.z=c.z;
+  const SU=c.sus;let ny=f.y+f.vy*dt-.5*CG_AIR*dt*dt,vn=f.vy-CG_AIR*dt;if(px>484&&px<526)brBob(c,px,SU,sp);
   if(f.air<=0){
     if(ny>gy+.003&&(sp>4||f.y-gy>.5)){f.y=ny;f.vy=vn;f.air=ny-gy;f.t=0;f.top=0;}
     else{f.y=gy;const d=(gv-f.vy)*(1-Math.exp(-26*dt));f.vy+=d;if(SU&&SU.on&&d>0)SU.yv-=d*(.75-.45*q);}
@@ -7172,19 +7178,21 @@ const NVX=(()=>{
   /* the bridge has its own group so it stays visible from Nexus City (the island group hides west of x 560) */
   const BG=new T.Group();scene.add(BG);X.brg=BG;const v0=VC.length,e0={};for(const c in EM)e0[c]=EM[c].length;
   {const DK=new GB(),SL=new GB(),MW=new GB(),MY=new GB(),BW=NVBR.W,len=NVBR.len;const pt=(s,o,y)=>{const p=brAt(s);return[p.x-p.dz*o,y,p.z+p.dx*o];};
-    const yS=s=>s<60?Math.max(.05,beachH(brAt(s).x,brAt(s).z))+.05:brY(s)+.07;
-    for(let s=36;s<len;s+=4){const s2=Math.min(len,s+4),a=yS(s),b=yS(s2);const A0=pt(s,-BW,a),A1=pt(s,BW,a),B0=pt(s2,-BW,b),B1=pt(s2,BW,b);
+    const yS=s=>s<39?.035:brY(s)+.07;
+    for(let s=32,st=1;s<len;s+=st){st=s<43?1:s<63?4:s<67?1:s<68?1:4;const s2=Math.min(len,s+st),a=yS(s),b=yS(s2);const A0=pt(s,-BW,a),A1=pt(s,BW,a),B0=pt(s2,-BW,b),B1=pt(s2,BW,b);
       DK.quad(A0,A1,B1,B0,[0,1,0],[A0,A1,B1,B0].map(p=>[p[0]/10,p[2]/10]));
-      if(s>=60){for(const sd of[-1,1]){const P0=pt(s,sd*BW,a),P1=pt(s2,sd*BW,b);const q=[[P0[0],a-1.6,P0[2]],[P1[0],b-1.6,P1[2]],[P1[0],b,P1[2]],[P0[0],a,P0[2]]];SL.quad(...(sd>0?q:[q[1],q[0],q[3],q[2]]),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);
-          const I0=pt(s,sd*(BW-.5),a),I1=pt(s2,sd*(BW-.5),b);for(const[o0,o1]of[[0,.9]]){const r=[[I0[0],a+o0,I0[2]],[I1[0],b+o0,I1[2]],[I1[0],b+o1,I1[2]],[I0[0],a+o1,I0[2]]];SL.quad(...(sd<0?r:[r[1],r[0],r[3],r[2]]),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);SL.quad(...(sd>0?r:[r[1],r[0],r[3],r[2]]),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);}}
+      {for(const sd of[-1,1]){const P0=pt(s,sd*BW,a),P1=pt(s2,sd*BW,b);const q=[[P0[0],a-1.6,P0[2]],[P1[0],b-1.6,P1[2]],[P1[0],b,P1[2]],[P0[0],a,P0[2]]];SL.quad(...(sd>0?q:[q[1],q[0],q[3],q[2]]),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);
+          const I0=pt(s,sd*(BW-.5),a),I1=pt(s2,sd*(BW-.5),b);if(s>=47)for(const[o0,o1]of[[0,.9]]){const r=[[I0[0],a+o0,I0[2]],[I1[0],b+o0,I1[2]],[I1[0],b+o1,I1[2]],[I0[0],a+o1,I0[2]]];SL.quad(...(sd<0?r:[r[1],r[0],r[3],r[2]]),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);/* outer face 30 cm further out plus a cap, so the two faces do not flicker */const O0=pt(s,sd*(BW-.2),a),O1=pt(s2,sd*(BW-.2),b),w=[[O0[0],a+o0,O0[2]],[O1[0],b+o0,O1[2]],[O1[0],b+o1,O1[2]],[O0[0],a+o1,O0[2]]],tp=[r[3],w[3],w[2],r[2]];SL.quad(...(sd>0?w:[w[1],w[0],w[3],w[2]]),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);SL.quad(...(sd>0?tp:[tp[1],tp[0],tp[3],tp[2]]),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);}}
         SL.quad(pt(s,-BW,a-1.6),pt(s,BW,a-1.6),pt(s2,BW,b-1.6),pt(s2,-BW,b-1.6),[0,-1,0],[[0,0],[1,0],[1,1],[0,1]]);}
       const ln=(gb,o0,o1,skip)=>{if(skip)return;gb.quad(pt(s,o0,a+.03),pt(s,o1,a+.03),pt(s2,o1,b+.03),pt(s2,o0,b+.03),[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);};
-      if(s>=60){ln(MY,-.3,-.12);ln(MY,.12,.3);ln(MW,-4.3,-4.05,Math.floor(s/8)%2);ln(MW,4.05,4.3,Math.floor(s/8)%2);ln(MW,-BW+.7,-BW+.9);ln(MW,BW-.9,BW-.7);}}
+      if(s>=43){ln(MY,-.3,-.12);ln(MY,.12,.3);ln(MW,-4.3,-4.05,Math.floor(s/8)%2);ln(MW,4.05,4.3,Math.floor(s/8)%2);ln(MW,-BW+.7,-BW+.9);ln(MW,BW-.9,BW-.7);}}
     const dm=new T.Mesh(DK.geo(),new T.MeshStandardMaterial({map:TX.asphalt,roughness:.93}));dm.receiveShadow=Q.shadows;BG.add(dm);
     BG.add(new T.Mesh(SL.geo(),new T.MeshStandardMaterial({color:lin('#c4c1ba'),roughness:.85,side:T.DoubleSide})));
     const mk=(gb,c)=>BG.add(new T.Mesh(gb.geo(),new T.MeshStandardMaterial({color:lin(c),roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})));mk(MW,'#ecebe6');mk(MY,'#e8c24a');
-    for(let s=150;s<len-30;s+=42){const p=brAt(s),y=brY(s);if(y<2)continue;const f=Math.atan2(p.dx,p.dz);for(const sd of[-1,1]){const q=pt(s,sd*5.2,0);vcyl(q[0],-14,y-1.6,q[2],1.1,'#bdb9b2');}VC.push({geo:BOX1,pos:[p.x,y-2.2,p.z],scale:[2*BW+1,1.2,2.4],rot:f,color:'#b5b1aa'});}
+    for(let s=108;s<len-30;s+=42){const p=brAt(s),y=brY(s);if(y<2)continue;const f=Math.atan2(p.dx,p.dz);for(const sd of[-1,1]){const q=pt(s,sd*5.2,0);vcyl(q[0],-14,y-1.6,q[2],1.1,'#bdb9b2');}VC.push({geo:BOX1,pos:[p.x,y-2.2,p.z],scale:[2*BW+1,1.2,2.4],rot:f,color:'#b5b1aa'});}
     for(let s=90,k=0;s<len-20;s+=44,k++){const sd=k%2?1:-1,p=brAt(s),y=yS(s),q=pt(s,sd*(BW-.3),y),f=Math.atan2(p.dx,p.dz)+(sd>0?-Math.PI/2:Math.PI/2);vcyl(q[0],y,y+9,q[2],.12,'#3b4148',CYL6);vbox(q[0]+Math.sin(f)*1.2,y+9,q[2]+Math.cos(f)*1.2,.18,.14,2.5,f,'#3b4148');glow('#fff1cc',q[0]+Math.sin(f)*2.3,y+8.85,q[2]+Math.cos(f)*2.3,.5,.12,.9,f);}
+    /* the railings are solid from the beach side too, with a post at each end */
+    for(const sd of[-1,1]){const q=pt(47,sd*(BW-.4),0);vbox(q[0],yS(47)+.5,q[2],.7,1.1,.6,0,'#c4c1ba');const z=NVBR.A.z+sd*(BW-.25);addCol({t:'b',x0:NVBR.A.x+46.7,x1:NVBR.A.x+126,z0:z-.25,z1:z+.25,h:1});}
     /* cable-stayed pylons: an A frame over the deck, cables fanned both ways */
     const CB=new GB();for(const ps of[620,940]){const p=brAt(ps),y=brY(ps),top=y+62;const L0=pt(ps,-BW-1.5,-6),R0=pt(ps,BW+1.5,-6),TP=pt(ps,0,top);
       for(const B of[L0,R0]){const mx=(B[0]+TP[0])/2,my=(B[1]+TP[1])/2,mz=(B[2]+TP[2])/2,l=Math.hypot(TP[0]-B[0],TP[1]-B[1],TP[2]-B[2]);const g=new T.CylinderGeometry(.9,1.6,l,8);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(TP[0]-B[0],TP[1]-B[1],TP[2]-B[2]).normalize())));g.translate(mx,my,mz);VC.push({geo:g,pos:[0,0,0],scale:[1,1,1],color:'#eef1f3'});}
