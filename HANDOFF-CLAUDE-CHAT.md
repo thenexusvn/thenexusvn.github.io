@@ -1989,7 +1989,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `chRoof`: camera under a hall roof, so no rain or snow falls there.
 - Tested headless: low, mid, Meltdown and phone builds, day and night, walking in, stairs, walls, both prayers to the end, bell, drum, meal.
 
-## Mỗi căn nhà sang một thiết kế riêng + 4 sảnh khách sạn (31/12/2026, ?v=20261231home1)
+## Mỗi căn nhà sang một thiết kế riêng + 4 sảnh khách sạn (31/12/2026, ?v=20261231home2)
 - `DZ` kit (just before `/* the six interiors */` in city.js): `dzTex` (lazy textures), `DZX` (texture makers), `DZA` (actions), `dzFrame`, `dzRoom(id,cx,{W,D,h,z,s,m})`, `DZ.wall/bend/glass/ceil/door/lamp/rug/art/bed/sofa/seat/table/kit/isl/tub/…`. `dzB(C)` binds the kit to a room (`$`).
 - One plan per home in `DZP`: nvu1-6 (Japanese, Scandinavian, loft, 70s, bamboo, cyber), htr1-4 (captain, deco, clouds, baroque), rsv2-4 (Santorini, riad, Indochine), rsr1-4 (sea shell, surf, Roman baths, moon), hsn2-5 (cottage, chalet, concrete, supercar), hs3-5 (50s diner, Bauhaus, Miami).
 - u = from left wall, v = from window wall (0) to entrance (D); h quarter turns, 0 faces the door.
