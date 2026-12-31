@@ -1,30 +1,5 @@
 [
  {
-  "at": 1798512575002,
-  "vi": "Khách sạn 3 tháp: sảnh lớn đã có tường phía sau, hết nhìn xuyên qua",
-  "en": "Three-tower hotel: the big lobby now has a back wall, no more seeing through it"
- },
- {
-  "at": 1798513262682,
-  "vi": "Solaria: xe bay khỏi vách đá, đỉnh dốc rồi đáp xuống nhún phuộc; xe xịn êm hơn xe thường",
-  "en": "Solaria: cars fly off cliffs and crests and land on their springs; better cars ride smoother"
- },
- {
-  "at": 1798514462013,
-  "vi": "Solaria: đường lên Đỉnh Novaterra êm và liền mạch, hết cỏ mọc trên mặt đường",
-  "en": "Solaria: the road up to Novaterra Peak is smooth and in one piece, no more grass on the asphalt"
- },
- {
-  "at": 1798515856379,
-  "vi": "Solaria: Trường THPT Nexus 5 tầng siêu to, vào được rồi! Lớp học, thư viện, hồ bơi, nhà bóng rổ, nhà hát, nhà chiếu sao...",
-  "en": "Solaria: step inside the huge 5-floor Nexus High School! Classrooms, library, pool, basketball hall, theatre, planetarium..."
- },
- {
-  "at": 1798517523815,
-  "vi": "Ống nhòm trên SkyShip nhìn thật được sân bay và thành phố, phóng to được",
-  "en": "Skyship telescopes now really show the airport and the city, with zoom"
- },
- {
   "at": 1798523407973,
   "vi": "Bàn Số 13: hình đẹp hơn, chế độ Sợ Xỉu có thêm cô gái ma",
   "en": "Table 13: better graphics, and a ghost girl in Dead Scared"
@@ -107,5 +82,10 @@
   "at": 1798683077561,
   "vi": "Bàn Số 13: bạn bè đứng hai bên khi cắt dây, không còn che màn hình",
   "en": "Table 13: friends stand on each side when cutting ropes and no longer block your view"
+ },
+ {
+  "at": 1798694867105,
+  "vi": "Bản đồ Nexus City: tên thành phố và tiến độ khám phá, kim cương, ngọc giờ dễ đọc",
+  "en": "Nexus City map: the city name and your explored, diamonds and gems progress are now easy to read"
  }
 ]
