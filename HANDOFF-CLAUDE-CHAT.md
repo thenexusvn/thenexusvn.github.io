@@ -1988,3 +1988,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Mud physics (`nvMud`), mud colours and mud furniture are gone; their random draws are kept, checked: all buildings, trees, doors and petrol stations are where they were. The road "off" is now "Đường vào chùa" and ends at a car park.
 - `chRoof`: camera under a hall roof, so no rain or snow falls there.
 - Tested headless: low, mid, Meltdown and phone builds, day and night, walking in, stairs, walls, both prayers to the end, bell, drum, meal.
+
+## Mỗi căn nhà sang một thiết kế riêng + 4 sảnh khách sạn (31/12/2026, ?v=20261231home1)
+- `DZ` kit (just before `/* the six interiors */` in city.js): `dzTex` (lazy textures), `DZX` (texture makers), `DZA` (actions), `dzFrame`, `dzRoom(id,cx,{W,D,h,z,s,m})`, `DZ.wall/bend/glass/ceil/door/lamp/rug/art/bed/sofa/seat/table/kit/isl/tub/…`. `dzB(C)` binds the kit to a room (`$`).
+- One plan per home in `DZP`: nvu1-6 (Japanese, Scandinavian, loft, 70s, bamboo, cyber), htr1-4 (captain, deco, clouds, baroque), rsv2-4 (Santorini, riad, Indochine), rsr1-4 (sea shell, surf, Roman baths, moon), hsn2-5 (cottage, chalet, concrete, supercar), hs3-5 (50s diner, Bauhaus, Miami).
+- u = from left wall, v = from window wall (0) to entrance (D); h quarter turns, 0 faces the door.
+- Hotel lobbies: rooms `lbnv lbcl lbsm lbcp` (`lbRent`, `lbDesk`, `lbStaff`, `LBN` names). Generic downtown hotels still use room `hotel`. `robShops(list)` registers the robberies.
+- ITX entries take `e` (self glow) for ceilings, leaves and white parts.
+- `apUnit`, `AP_CFG`, `HT_CFG` are no longer used by any room and can be removed later.
