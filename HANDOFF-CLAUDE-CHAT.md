@@ -1913,3 +1913,4 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Big map: name and progress readable (31 Dec 2026, `city.js?v=20261231mh1`)
 - Owner could not read "Nexus City / Explored / Diamonds / Nexus gems" over the snow on the map. `mapHead()` (called early in `drawBigMap`) now writes them in the empty dark strip right of the map; when the strip is narrow (Novaterra) the name sits on a dark plate at the top right, over the sea.
 - Tested headless with the published dev file (Vietnamese and English, both cities), not on the owner's computer.
+- Follow-up (`city.js?v=20261231mh2`): owner asked to remove the "Bấm vào một điểm trên bản đồ…" help paragraph from the map side panel (`.nc-side`).
