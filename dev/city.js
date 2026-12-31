@@ -9259,11 +9259,19 @@ function drawMini(){const g=mm,Wd=hud.mini.width,Hd=hud.mini.height,k=1.6;g.save
   const h=(P.car?P.car.h:P.h);g.save();g.translate(Wd/2,Hd*.62);g.rotate(cam.yaw-h);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,-10);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath();g.fill();g.stroke();g.restore();}
 function pin(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#ff5fd2';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-3,-6,-9,-9,-9,-15);g.arc(0,-15,9,Math.PI,0);g.bezierCurveTo(9,-9,3,-6,0,0);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(0,-15,3.5,0,7);g.fill();g.restore();}
 const mapS=()=>{const c=mapCur().c;return hud.mapC.width/Math.max(c.width,c.height);},mapOY=()=>(hud.mapC.height-mapCur().c.height*mapS())/2;
-function drawBigMap(){const c=hud.mapC,g=c.getContext('2d'),s=mapS();g.fillStyle='#111';g.fillRect(0,0,c.width,c.height);const oy=mapOY();const MB=mapCur();g.drawImage(MB.c,0,oy,MB.c.width*s,MB.c.height*s);
+/* city name and progress: in the empty strip beside the map when there is one, otherwise on a dark plate; drawn before the dots so it never hides a place */
+function mapHead(g,MB,s,oy){const W=hud.mapC.width,x0=MB.c.width*s,sw=W-x0;g.save();g.textAlign='left';g.textBaseline='alphabetic';
+  const fit=(t,w,px,max,f)=>{g.font=w+' '+px+'px '+f;const m=g.measureText(t).width;if(m>max)g.font=w+' '+Math.floor(px*max/m)+'px '+f;},SG='"Space Grotesk",Inter';
+  if(sw<170){g.font='700 26px '+SG;const w=g.measureText(MB.t).width;g.fillStyle='rgba(10,12,20,.88)';g.fillRect(x0-w-32,oy+8,w+24,38);g.fillStyle='#fff';g.fillText(MB.t,x0-w-20,oy+36);g.restore();return;}
+  const x=x0+18,mw=sw-32;let y=oy+40;fit(MB.t,700,30,mw,SG);g.fillStyle='#fff';g.fillText(MB.t,x,y);
+  if(WILD.places&&!MB.nv)for(const[t,n,m]of[[L('Khám phá','Explored'),WILD.places.filter(p=>save.disc[p.id]).length,WILD.places.length],[L('Kim cương','Diamonds'),(save.dia||[]).length,DIAS.length],[L('Ngọc Nexus','Nexus gems'),save.gems.length,WILD.gems.length]]){
+    y+=46;fit(t,600,22,mw,'Inter');g.fillStyle='#d6dbe6';g.fillText(t,x,y);y+=34;g.font='700 30px '+SG;g.fillStyle='#c1f354';g.fillText(n+'/'+m,x,y);}
+  g.restore();}
+function drawBigMap(){const c=hud.mapC,g=c.getContext('2d'),s=mapS();g.fillStyle='#111';g.fillRect(0,0,c.width,c.height);const oy=mapOY();const MB=mapCur();g.drawImage(MB.c,0,oy,MB.c.width*s,MB.c.height*s);mapHead(g,MB,s,oy);
   const tr=(x,z)=>[(x-MB.x0)*MK1*s,(z-MB.z0)*MK1*s+oy];
   if(gps.pts){g.lineJoin='round';g.lineCap='round';const path=()=>{g.beginPath();gps.pts.forEach((p,k)=>{const q=tr(p[0],p[1]);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});};path();g.lineWidth=7;g.strokeStyle='rgba(0,0,0,.6)';g.stroke();path();g.lineWidth=4;g.strokeStyle=gps.col;g.stroke();}
   // labels never overlap: icons first, then each name tries right, left, above, below; names that do not fit appear when you hover the dot
-  const items=poiList().map(p=>({p,q:tr(p.x,p.z)})),boxes=[],hit=b=>b.x0<2||b.x1>c.width-2||b.y0<oy+70||boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
+  const items=poiList().map(p=>({p,q:tr(p.x,p.z)})),boxes=[],hit=b=>b.x0<2||b.x1>c.width-2||b.y0<oy+(MB.nv&&b.x1>MB.c.width*s-280?50:2)||boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
   for(const it of items){icon(g,it.q[0],it.q[1],it.p.i,it.p.i.length>6?.95:1.15);boxes.push({x0:it.q[0]-10,x1:it.q[0]+10,y0:it.q[1]-10,y1:it.q[1]+10});}
   if(MAPHIT)for(const p of MAPHIT){const q=tr(p.x,p.z),r=17+Math.sin(performance.now()/160)*2;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();g.lineWidth=2.5;g.strokeStyle='#ffd166';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();}
   g.font='700 17px Inter';g.lineJoin='round';MAPLAB=[];
@@ -9281,9 +9289,7 @@ function drawBigMap(){const c=hud.mapC,g=c.getContext('2d'),s=mapS();g.fillStyle
   g.textAlign='left';
   if(MK.target.visible)icon(g,...tr(MK.target.position.x,MK.target.position.z),'#ffd166',1.6);
   if(gps.wp){const q=tr(gps.wp.x,gps.wp.z);pin(g,q[0],q[1],1.6);}
-  const t=P.car||P,p=tr(t.x,t.z),h=P.car?P.car.h:P.h;g.save();g.translate(p[0],p[1]);g.rotate(Math.PI-h);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.fill();g.stroke();g.restore();
-  g.fillStyle='#fff';g.font='700 26px "Space Grotesk",Inter';g.textAlign='left';g.fillText(MB.t,16,mapOY()+34);
-  if(WILD.places&&!MB.nv){g.font='600 19px Inter';g.fillStyle='#d6f5ff';g.fillText(L('Khám phá ','Explored ')+WILD.places.filter(p=>save.disc[p.id]).length+'/'+WILD.places.length+'   ·   '+L('Kim cương ','Diamonds ')+(save.dia||[]).length+'/'+DIAS.length+'   ·   '+L('Ngọc Nexus ','Nexus gems ')+save.gems.length+'/'+WILD.gems.length,16,mapOY()+62);}}
+  const t=P.car||P,p=tr(t.x,t.z),h=P.car?P.car.h:P.h;g.save();g.translate(p[0],p[1]);g.rotate(Math.PI-h);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.fill();g.stroke();g.restore();}
 /* MAP SEARCH: type to filter places (accents optional, Vietnamese or English), Enter picks the first, matches glow on the map */
 const mapNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9$ ]+/g,' ').replace(/\s+/g,' ').trim();
 const POIKW={house:'home nha cua ban safe house',bank:'bank ngan hang tien',hosp:'hospital benh vien y te',police:'police station don canh sat','#ffb703':'food restaurant quan an com','#e63946':'mart gas xang cua hang tien loi','#ad8dff':'clothes quan ao thoi trang shop','#8f1a20':'guns weapons sung','#2d6a4f':'gym dojo vo duong','#ffd166':'garage sua xe repair paint son','#a0522d':'cafe coffee ca phe','#ff7b1c':'fast food do an nhanh','#22c55e':'toll tram thu phi','#5fbf5a':'park cong vien'};
