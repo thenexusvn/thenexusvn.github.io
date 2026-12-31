@@ -1939,7 +1939,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Rain and snow nearer than `FPV.near` are not drawn, so a closed cabin stays dry.
 - Tested headless (all vehicles, passenger seat, sightseeing flight, phone button) and the published /dev/ page on the owner's computer. Real frame rate was not measured; one frame costs about 25-30 % more than third person there.
 
-## Real dials and screens in every cabin (31 Dec 2026, `city.js` + `cabin.js` `?v=20261231gau1`)
+## Real dials and screens in every cabin (31 Dec 2026, `city.js` + `cabin.js` `?v=20261231gau2`)
 - Speed dial: `face(topSpeed)` in `cabin.js` picks the end of the scale just above what that vehicle can reach (`tuneStats`), so slow cars have a small dial (van 140) and fast cars a big one (hyper 320, Legend 600); tuning a car makes it grow. Rev counter: `RV` = [end of dial, red line] per car, never above 8. Bike to 12, boats in knots (`BR`, `knots`), planes in knots / feet / N1, helicopter rotor and torque.
 - `fpLive(dt,m)` in `city.js` runs in every vehicle, also in third person: revs with gears, engine and oil temperature, boost, G, trip, fuel (`o._fu`, only shown, never stops a car; fills at `SP.gas`). `fpState` passes it all to the screens.
 - Screens: `fpMap` draws the real city map turned with the vehicle (route, waypoint, places); `fpRadio` gives the song that plays, its position and its spectrum (`NexusSynth.levels`); two clocks: city time (same as the HUD) and the real time of the computer; `outTemp` / `skyWord` for the weather. In R the centre screen shows the live rear picture (not on low or phones). The echo sounder draws the sea floor under the boat.
