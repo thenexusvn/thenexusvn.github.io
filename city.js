@@ -115,6 +115,8 @@ function chIn(x,z,m){m=m||0;const l=CHU.Z-z,f=x-CHU.X,B=CHU.B;return l>B.x0-m&&l
 function chH(x,z){if(!chIn(x,z))return null;const l=CHU.Z-z,f=x-CHU.X;for(const h of CHU.H){const dx=Math.abs(l-h.x),dz=f-h.z;if(dx<=h.hw&&Math.abs(dz)<=h.hd)return CHU.G+h.y;if(dx<=h.sw&&dz>h.hd&&dz<h.sz)return CHU.G+h.y*(1-(dz-h.hd)/(h.sz-h.hd));}
   for(const p of CHU.PV)if(Math.abs(l-p[0])<4.6&&Math.abs(f-p[1])<4.6)return CHU.G+.3;return null;}
 /* the hall you are standing in */
+/* camera under a pagoda roof: no rain or snow in there */
+function chRoof(){const c=camera.position;return c.y<13&&!!chHall(c.x,c.z);}
 function chHall(x,z,m){if(!CHU.built)return null;const l=CHU.Z-z,f=x-CHU.X;m=m||0;for(const h of CHU.H)if(Math.abs(l-h.x)<h.wx+m&&Math.abs(f-h.z)<h.wz+m)return h;return null;}
 /* real-view glass: hotel rooms, the hotel's glass lift and Novaterra flats show the real city through their windows. The scene is drawn a
    second time from a matching outdoor camera into PORT.rt; the window planes then show that picture in screen space (portTick) */
@@ -1931,7 +1933,7 @@ function weatherUpdate(dt){if(MPMODE){const r=mpWeather();if(r.target===1&&weath
     const j=Math.floor(r.s*2);if(j!==weather.fj){weather.fj=j;if(r.w>.85&&!P.inside&&wHash(j*.731+5)<1/28){weather.flash=.25;setTimeout(()=>sfx('thunder'),300+wHash(j*.37)*1500);}}}
   else{weather.hold-=dt;if(weather.hold<=0){const r=Math.random();weather.target=r<.5?0:r<.72?.35:1;weather.hold=rnd(60,160);if(weather.target===1)showPrompt(L('Trời bắt đầu mưa','It is starting to rain'),2);}
   weather.w+=clamp(weather.target-weather.w,-dt*.04,dt*.04);}const w=weather.w;
-  const show=w>.4&&!P.inside;rain.visible=show;if(show){const cp=camera.position,fall=26*dt;rainMat.opacity=Math.min(.55,(w-.4)*1.2);for(let i=0;i<RAINN;i++){const o=i*6;let y=rainPos[o+1]-fall;if(y<0)y+=30;rainPos[o+1]=y;rainPos[o+4]=y+.7;}rainG.attributes.position.needsUpdate=true;rain.position.set(Math.round(cp.x),cp.y-12,Math.round(cp.z));}
+  const show=w>.4&&!P.inside&&!chRoof();rain.visible=show;if(show){const cp=camera.position,fall=26*dt;rainMat.opacity=Math.min(.55,(w-.4)*1.2);for(let i=0;i<RAINN;i++){const o=i*6;let y=rainPos[o+1]-fall;if(y<0)y+=30;rainPos[o+1]=y;rainPos[o+4]=y+.7;}rainG.attributes.position.needsUpdate=true;rain.position.set(Math.round(cp.x),cp.y-12,Math.round(cp.z));}
   if(!MPMODE&&w>.85&&!P.inside&&Math.random()<dt/14){weather.flash=.25;setTimeout(()=>sfx('thunder'),rnd(300,1800));}
   if(weather.flash>0)weather.flash-=dt;}
 function weatherApply(){const w=weather.w,U=skyMat.uniforms;U.cover.value=Math.min(1,w*1.1);
@@ -9631,7 +9633,7 @@ if(XMAS){
   for(const k in SP){if(!/^park\d+$/.test(k))continue;const p=SP[k];if(SP.parkMain&&p.x===SP.parkMain.x&&p.z===SP.parkMain.z)continue;if((COURTS||[]).some(c=>Math.abs(c.cx-p.x)<1&&Math.abs(c.cz-p.z)<1))continue;xmTree(p.x,p.z,.8);}
   if(SP.parkMain)xmTree(SP.parkMain.x,SP.parkMain.z,1.55);
   XMS=window.NexusXmas.snow(T,scene,{n:GFX==='low'?3000:5000,S:60,H:30,size:.15});}
-function xmTick(dt){if(!XMAS)return;const day=tod.day==null?1:tod.day;XMS.tick(dt,camera,!!P.inside||(TUN.on&&TUN.k>.4),.25+.75*day,renderer);
+function xmTick(dt){if(!XMAS)return;const day=tod.day==null?1:tod.day;XMS.tick(dt,camera,!!P.inside||chRoof()||(TUN.on&&TUN.k>.4),.25+.75*day,renderer);
   const tw=.75+.25*Math.sin(time*3.1);for(const m of XMT)m.material.color.setScalar(tw);}
 spawnAt(SP.house.door.x,SP.house.door.z-1.5,0);
 placeGivers();

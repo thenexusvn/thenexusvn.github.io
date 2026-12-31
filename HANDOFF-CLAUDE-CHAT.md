@@ -1977,7 +1977,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - House safes, robberies and garages use `H.room||H.id` now. Selling works from the bag like other houses.
 - Tested headless: walking from the road to all 32 doors, buying, going in and out of the six kinds, tour, garage and driving out, night, story mode and mobile build. Test hooks `_dbg.hn`.
 
-## Quan Am Pagoda · Chùa Quan Âm (31 Dec 2026, `city.js?v=20261231chua1`)
+## Quan Am Pagoda · Chùa Quan Âm (31 Dec 2026, `city.js?v=20261231chua2`)
 - Owner: remove the mud park in Novaterra, build a big Vietnamese pagoda with three halls there. RULE from the owner: this place is sacred, keep it serious and respectful (no jokes, no fights, no money).
 - `CHU` (constants after `sqIn`): own frame, origin = middle of the main hall, +z = front (east, to the sea), +x = north; `chW(lx,lz)` to the world, `chL(x,z)` back. `chIn`, `chH` (platform and stair heights, used in `heightAt`), `chHall` (which hall).
 - `chBuild` (right after `sqBuild()`): `roof` (curved tier with raised corners), `hall(h,xs,zs,opts)` for all three halls, gate, bell and drum pavilions, lotus pond, burner, altar, trees. Merged per material; interiors use a soft light of their own (`chFill` in the shader) because the roof shades them.
