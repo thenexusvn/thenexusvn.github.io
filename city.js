@@ -7802,7 +7802,7 @@ try{metroBuild();}catch(err){console.warn('metro build',err);}
    Every cabin follows one time table (cblQ), spaced evenly, so in multiplayer the cabins line up through wNow(). Station local space: x right, z back
    (the cabins leave towards -z); the top station is the same building turned by 180 degrees. The rope is a table of heights (CBL.Yt) with sag between
    the pylons, so passing a pylon really bends the path; cblSwing turns speed changes, pylons and gusts into a pendulum. ===== */
-const CBL={X:32,ZA:-424,ZT:-1340,R:3.2,V0:.6,V:9,S0:9,SA:25,H:4.2,F:[5.75,0],PB:32,PZ:-1360,PR:34,N:0,T:0,cab:[],st:[],tw:[],on:false,ride:null,tk:0,fp:true,sh:0,fogK:0,built:false,gate:[0,0],ONE:40,RET:70};
+const CBL={X:32,ZA:-424,ZT:-1340,R:3.2,V0:.6,V:9,S0:9,SA:25,H:4.2,F:[5.75,0],PB:32,PZ:-1360,PR:34,N:0,T:0,cab:[],st:[],tw:[],on:false,ride:null,tk:0,fp:true,sh:0,fogK:0,built:false,gate:[0,0],ONE:70,RET:120};
 {CBL.D=CBL.ZA-CBL.ZT;CBL.CL=Math.PI*CBL.R;const a=(CBL.V*CBL.V-CBL.V0*CBL.V0)/(2*CBL.SA);CBL.A=a;CBL.t1=(CBL.CL+CBL.S0)/CBL.V0;CBL.t2=CBL.t1+(CBL.V-CBL.V0)/a;CBL.t3=CBL.t2+(CBL.D-2*(CBL.S0+CBL.SA))/CBL.V;CBL.t4=CBL.t3+(CBL.V-CBL.V0)/a;CBL.TH=CBL.t4+CBL.S0/CBL.V0;CBL.N=Math.round(CBL.TH*2/10);CBL.DT=CBL.TH*2/CBL.N;}
 /* time in a half loop to distance: slow round the wheel, speed up, cruise, slow down */
 function cblQ(t){const C=CBL,b1=C.S0,b2=C.S0+C.SA,b3=C.D-b2;if(t<C.t1)return[t*C.V0-C.CL,C.V0];if(t<C.t2){const u=t-C.t1;return[b1+C.V0*u+C.A*u*u/2,C.V0+C.A*u];}if(t<C.t3)return[b2+(t-C.t2)*C.V,C.V];if(t<C.t4){const u=t-C.t3;return[b3+C.V*u-C.A*u*u/2,C.V-C.A*u];}return[C.D-C.S0+(t-C.t4)*C.V0,C.V0];}
