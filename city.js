@@ -10675,7 +10675,7 @@ function fpGunTick(dt){const w=P.weapon,on=w!=='fist'&&!P.seq&&!P.sit&&!P.fall&&
 const fpApi=()=>FPV.api||(FPV.api=window.NexusCabin.create({T,L,lin,reg:ENV_OK?hdrReg:null,env:ENV_OK,low:GFX==='low'||MOBILE}));
 function fpHex(c){return'#'+c.clone().convertLinearToSRGB().getHexString();}
 function fpEnter(m,id){FPV.at=m;FPV.id=id;FPV.n=0;if(m.k==='foot'){FPV.near.value=0;FPV.ey=0;return true;}
-  try{const A=fpApi(),look=playerLook();let D=null,cab,e;FPV.room=null;FPV.base=-.13;FPV.fov=74;FPV.px=0;FPV.back=m.k==='car'&&m.type!=='bike'?.06:0;
+  try{const A=fpApi(),look=playerLook();let D=null,cab,e;if(A.px)A.px(renderer.domElement.height/1.507/.67);FPV.room=null;FPV.base=-.13;FPV.fov=74;FPV.px=0;FPV.back=m.k==='car'&&m.type!=='bike'?.06:0;
     if(m.k==='car'){const o={paint:fpHex(m.c.paint.color),pass:m.pass};if(m.type==='bike'){cab=A.bike(look,o);e=[0,1.66,.12];FPV.near.value=0;FPV.base=-.24;}
       else{D=A.dims(m.type,CAR_T[m.type],m.c.D.seat);cab=A.car(D,look,o);e=[D.x,D.y,D.z];FPV.near.value=A.CARS[m.type]&&A.CARS[m.type].open?0:m.type==='bus'?3.2:2;FPV.px=m.pass?D.cx*2:0;}}
     else if(m.k==='plane'){cab=A.plane(m.type==='airliner'?'jet':m.type,look,{pass:m.pass});e={cessna:[.29,1.98,1.45],heli:[.44,2.25,1.25],sjet:[.46,2.95,8.9],jet:[.62,2.15,7.5],airliner:[.62,4.05,14.4]}[m.type];FPV.near.value=2.6;FPV.px=m.pass?e[0]*2:0;FPV.base=-.24;}

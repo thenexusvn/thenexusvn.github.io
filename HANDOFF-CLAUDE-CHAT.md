@@ -1960,3 +1960,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `city.js`: `fpEnter` sets `FPV.fov=74` (was 68) and `FPV.back=.06` for cars (eye 6 cm further back; `fpCam` fades it out when looking sideways). The floating power tag of your own car is hidden in first person (`tuneTick`, `tuneRemote`).
 - Testing on a hand-made page: the canvas needs CSS `width:100%;height:100%`, otherwise you only see its top-left corner.
 - Tested headless (12 car types) and on the published /dev/ page (Nexus Drift RS).
+
+## Readable cabin screens (31 Dec 2026, `city.js` and `cabin.js?v=20261231chu1`)
+- Old problem: text on the screens was about 5 pixels tall. RULE now: text on a cabin screen is at least about .0145 m tall (11 pixels in a 760 pixel window), so few and big items. Long names slide (`roll`) instead of shrinking.
+- `screen(w,h,pw,ph,draw,hz)`: w x h are only layout units; the canvas gets as many pixels as the screen covers (`PXM`, set by `NexusCabin…px()` from `fpEnter`).
+- Bigger panels: centre screen .29-.44 m wide (`sc3`, `sX`: a little to the right and turned to the driver), cluster .33 m, steering wheels at least .2 m radius with the hands lower so they do not cover the dials. Boat screens stand up (`up`, `st`).
+- Dials (`dial`): numbers .25 of the radius, every second mark when there are many. `CLUS`, `SCR`, `pfd`, `nd`, `eng`, `engH`, `gauge6` redrawn.
+- Looked at all 28 car types, motorbike, 3 aircraft types, helicopter and 5 boats headless; Nexus Drift RS and sedan on the published /dev/ page.
