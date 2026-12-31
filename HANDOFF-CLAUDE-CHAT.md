@@ -1945,3 +1945,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Screens: `fpMap` draws the real city map turned with the vehicle (route, waypoint, places); `fpRadio` gives the song that plays, its position and its spectrum (`NexusSynth.levels`); two clocks: city time (same as the HUD) and the real time of the computer; `outTemp` / `skyWord` for the weather. In R the centre screen shows the live rear picture (not on low or phones). The echo sounder draws the sea floor under the boat.
 - R (radio) now also works in boats and planes; it stops when you leave.
 - Tested headless and on the published /dev/ page (dials, clock, song and map checked there; the moving bars were not, sound was off).
+
+## Fuel and petrol stations (31 Dec 2026, `city.js?v=20261231xang1`)
+- Cars and motorbikes only; planes, helicopters and boats never run dry. Block "FUEL AND PETROL STATIONS" just before `interactOption`; test hooks in `_dbg.fuel`.
+- `c._fu` (0..1) is the tank, `fuelCap` = 100 L for premium, sports, super, hyper and legend, 50 L for the rest. Always read with `fuelOf`, write with `fuelSet`: owned cars keep it in `save.garage[i].fu`, the first car in `save.homeFu`, street cars start at 35-95 %. `p_volt` counts in kWh.
+- `fuelTick` (in `step`) burns 50 L in about 16 km flat out, warns at 15 % and 5 % (and sets a waypoint if there is none). At 0 the car rolls to a stop (`dry` in `playerUpdate`) and E runs `fuelTow`: car and player to a free bay of the nearest station.
+- At a pump: `fuelTake` (nozzle and hose), `fuelOpen` (litres panel), `fuelPay`, `fuelDone`. No free automatic filling any more.
+- Price: `gasPrice()` 10-20 dollars a litre, new every game day (`save.gasDay`; in multiplayer from the shared clock). `gasPaint` draws it on every price tower and pump.
+- Stations: `SP.gasL` (23: 9 in the Nexus grid, 4 in the countryside, 9 in Novaterra, 1 on the resort island), map icon `'gas'`. City blocks in `GASB` and lots near `GSP` gave up their building, but all their random numbers are still drawn (`SP.gasGh`, `MUTE`), so every other building, door and shop stays where it was.
+- Tested headless and on the published /dev/ page on the owner's computer.
