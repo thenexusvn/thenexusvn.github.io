@@ -1986,4 +1986,5 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - People: `chPlan` / `chPeople` / `chAnim`, kept in `CHU.ppl`, NOT in `npcs`, so nobody can hit them. Poses: `chArm` (two-bone reach for a wrist), `chPalms`, `chPose` (stand to kneel), `chLay` (full bow).
 - E: `chOption` → `chPray(spot)` (list of phases), `chPrayStep`, `chPrayCam`; two spots in `CHU.sp` (yard burner, main altar). E again stops. Weapons are put away and punches are off inside the walls.
 - Mud physics (`nvMud`), mud colours and mud furniture are gone; their random draws are kept, checked: all buildings, trees, doors and petrol stations are where they were. The road "off" is now "Đường vào chùa" and ends at a car park.
+- `chRoof`: camera under a hall roof, so no rain or snow falls there.
 - Tested headless: low, mid, Meltdown and phone builds, day and night, walking in, stairs, walls, both prayers to the end, bell, drum, meal.
