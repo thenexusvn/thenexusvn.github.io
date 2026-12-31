@@ -1906,3 +1906,6 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `cutSpot(b,t)`: alone = in front; with others or a human near = left, right, then front. The side is kept in `b.cs`.
 - `inEye(p)` (used in `people()`): a standing friend within 0.36 m of the camera is not drawn while playing (`look`, `ho`, `lo`, `duong`), never in films or when caught.
 - Tests: 6 headless locked-room runs, 3 full games to the ending, and the published /dev/ page. Not tested with real players online.
+
+## Solaria: cable car tickets cost more (31 Dec 2026, `city.js?v=20261231cb2`)
+- Owner: $70 one way, $120 return (was $40 / $70). Prices are `CBL.ONE` and `CBL.RET`; the desk signs and prompts read them.
