@@ -1900,3 +1900,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Player: `cblGround` (upstairs floor, steps and escalators), colliders `CBL.col` / `CBL.plinth` switch by level in `cblTick`, `cblOption` = E: buy (one way $40, return $70, `save.cbl` = rides left), step in, change view, step out, telescope. A ride counts when the cabin leaves the station. `cblCam` = both riding views, `cblFog` = clearer air up high. GPS to the peak leads to the bottom station.
 - Also fixed: other players standing on a hill were drawn at twice the height (`mpTick`).
 - Tests: `_dbg.cbl`. Tested headless (low, mid, phone size) and on /dev/ with an empty profile; not on the owner's computer, and multiplayer not with two real players.
+
+## Table 13: friends no longer stand inside each other (31 Dec 2026, `table13.js?v=20261231t13r`)
+- Bug: in the locked room every bot cutting the same person walked to the same point (`front(P[t],.62)`), so 2 or 3 bodies stood on top of the player and the screen showed the inside of a head.
+- `cutSpot(b,t)`: alone = in front; with others or a human near = left, right, then front. The side is kept in `b.cs`.
+- `inEye(p)` (used in `people()`): a standing friend within 0.36 m of the camera is not drawn while playing (`look`, `ho`, `lo`, `duong`), never in films or when caught.
+- Tests: 6 headless locked-room runs, 3 full games to the ending, and the published /dev/ page. Not tested with real players online.
