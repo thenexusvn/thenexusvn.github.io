@@ -3165,8 +3165,19 @@ function doorsUpdate(dt){for(const c of cars){const m=c.m;if(!m.door)continue;
     const open=c.doorA>.002;m.door.visible=m.hole.visible=open;if(open)m.door.rotation.y=-ease(c.doorA/DOOR_OPEN)*DOOR_OPEN;
     m.drv.visible=!!(c.driver||c.pseat)&&c.mesh.visible&&hyp(c.x-P.x,c.z-P.z)<70;}}
 function seqCancel(){const q=P.seq;if(!q)return;P.seq=null;const c=q.c;c.slam=1;c.doorT=0;if(q.k==='in'){if(q.kind0&&c.driver){c.kind=q.kind0;}P.H.root.visible=true;c.pseat=false;}else finishExit(q);}
+// the way to the driver's door: straight there when nothing is in between, otherwise round the bonnet or the boot (car space: +x driver's side, +z bonnet)
+function carW2L(c,x,z){const ch=Math.cos(c.h),sh=Math.sin(c.h),dx=x-c.x,dz=z-c.z;return[dx*ch-dz*sh,dx*sh+dz*ch];}
+function segBox(a,b,w,l){let t0=0,t1=1;for(const[p,d,m]of[[a[0],b[0]-a[0],w],[a[1],b[1]-a[1],l]]){if(Math.abs(d)<1e-6){if(Math.abs(p)>=m)return false;continue;}const u=(-m-p)/d,v=(m-p)/d;t0=Math.max(t0,Math.min(u,v));t1=Math.min(t1,Math.max(u,v));}return t1-t0>1e-4;}
+function enterPath(c){const w=c.spec.w/2,l=c.spec.len/2,W=w+.5,L1=l+.5,bw=w+.3,bl=l+.3,end=[w+.6,c.m.D.zc-.25],me=carW2L(c,P.x,P.z),st=me.slice();
+  if(Math.abs(st[0])<bw&&Math.abs(st[1])<bl){if(bw-Math.abs(st[0])<bl-Math.abs(st[1]))st[0]=(st[0]<0?-1:1)*(bw+.01);else st[1]=(st[1]<0?-1:1)*(bl+.01);}
+  const lead=st[0]===me[0]&&st[1]===me[1]?[]:[st];if(!segBox(st,end,bw,bl))return[...lead,end];
+  let best=null,bs=1e9;for(const s of[1,-1]){let pts=[[-W,-s*L1],[-W,s*L1],[W,s*L1],end];while(pts.length>1&&!segBox(st,pts[1],bw,bl))pts=pts.slice(1);
+    let len=0,bad=0,a=st;for(const b of pts){const d=hyp(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/.4));len+=d;
+      for(let i=1;i<=n;i++){const q=L2W(c,a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n);if(resolve(q[0],q[1],.25))bad++;else for(const o of cars){if(o===c||hyp(o.x-q[0],o.z-q[1])>8)continue;const u=carW2L(o,q[0],q[1]);if(Math.abs(u[0])<o.spec.w/2+.15&&Math.abs(u[1])<o.spec.len/2+.15){bad++;break;}}}a=b;}
+    const sc=len+bad*20;if(sc<bs){bs=sc;best=pts;}}
+  return[...lead,...best];}
 function startEnter(c){const D=c.m.D,o=L2W(c,c.spec.w/2+.6,D.zc-.25);if(resolve(o[0],o[1],.32)||Math.abs(c.vf)>4)return false;
-  const q={k:'in',c,ph:'walk',t:0,kind0:null};if(c.driver){q.kind0=c.kind;c.kind='held';c.ai=null;}c.vx=c.vz=c.vf=0;P.seq=q;P.blocking=false;P.pend=null;return true;}
+  const q={k:'in',c,ph:'walk',t:0,kind0:null,path:enterPath(c)};if(c.driver){q.kind0=c.kind;c.kind='held';c.ai=null;}c.vx=c.vz=c.vf=0;P.seq=q;P.blocking=false;P.pend=null;return true;}
 function startExit(c){const D=c.m.D,o=L2W(c,c.spec.w/2+.6,D.zc-.25);if(resolve(o[0],o[1],.32))return false;
   c.vx=c.vz=c.vf=0;radioStop();engineOff();P.seq={k:'out',c,ph:'open',t:0};c.doorT=DOOR_OPEN;sfx('door');return true;}
 function finishEnter(c){c.kind='player';c.ai=null;c.driver=false;c.pseat=true;setDriverLook(c,CHARS[save.char]||CHARS.minh);P.car=c;P.H.root.visible=false;mount(c);engineOn();P.blocking=false;P.pend=null;cam.lastDrag=-1e9;
@@ -3177,7 +3188,8 @@ function pullDriver(c){const a=L2W(c,c.spec.w/2+.25,c.m.D.zc-.1),pol=c.kind==='p
   if(pol){crime(2,true);}else{crime(1,false);if(Math.random()<.3){n.fighter=true;}}return n;}
 function seqUpdate(dt){const q=P.seq,c=q.c,H=P.H,D=c.m.D,S=D.seat;q.t+=dt;let spd=0;const out=L2W(c,c.spec.w/2+.6,D.zc-.25),seat=L2W(c,S.x,S.z),faceIn=c.h-Math.PI/2,faceOut=c.h+Math.PI/2;
   if(q.k==='in'){
-    if(q.ph==='walk'){const dx=out[0]-P.x,dz=out[1]-P.z,d=hyp(dx,dz);if(d>.08&&q.t<1.6){const st=Math.min(d,4.6*dt);P.x+=dx/d*st;P.z+=dz/d*st;P.h=lerpA(P.h,Math.atan2(dx,dz),1-Math.exp(-14*dt));spd=4.6;}else{P.x=out[0];P.z=out[1];q.ph='open';q.t=0;c.doorT=DOOR_OPEN;sfx('door');}}
+    if(q.ph==='walk'){let go=4.6*dt;while(go>1e-6&&q.path.length){const g=L2W(c,q.path[0][0],q.path[0][1]),dx=g[0]-P.x,dz=g[1]-P.z,d=hyp(dx,dz);if(d<=go){P.x=g[0];P.z=g[1];go-=d;q.path.shift();}else{P.x+=dx/d*go;P.z+=dz/d*go;go=0;}if(d>.02)q.wh=Math.atan2(dx,dz);}
+      if(q.wh!==undefined)P.h=lerpA(P.h,q.wh,1-Math.exp(-14*dt));spd=4.6;if(!q.path.length||q.t>8){P.x=out[0];P.z=out[1];q.ph='open';q.t=0;c.doorT=DOOR_OPEN;sfx('door');}}
     else if(q.ph==='open'){P.h=lerpA(P.h,faceIn,1-Math.exp(-14*dt));if(q.t>.42){q.t=0;q.ph=c.driver?'pull':'climb';if(c.driver)q.n=pullDriver(c);}}
     else if(q.ph==='pull'){const n=q.n,k=Math.min(1,q.t/.6),e=ease(k),src=L2W(c,c.spec.w/2+.25,D.zc-.1),dst=L2W(c,c.spec.w/2+1.4,D.zc-1.4);
       if(n&&npcs.includes(n)){n.x=src[0]+(dst[0]-src[0])*e;n.z=src[1]+(dst[1]-src[1])*e;n.h=faceIn;if(k>.55)n.H.ko=1;if(q.t>1.05){n.t=1.3;n.onRoad=false;}}
@@ -3191,7 +3203,7 @@ function seqUpdate(dt){const q=P.seq,c=q.c,H=P.H,D=c.m.D,S=D.seat;q.t+=dt;let sp
     if(q.ph==='open'){P.x=seat[0];P.z=seat[1];P.h=c.h;if(q.t>.38){q.ph='climb';q.t=0;c.pseat=false;H.root.visible=true;}}
     else if(q.ph==='climb'){const k=Math.min(1,q.t/.55),e=ease(k);P.x=seat[0]+(out[0]-seat[0])*e;P.z=seat[1]+(out[1]-seat[1])*e;P.h=lerpA(c.h,faceOut,e);spd=k<1?2.5:0;if(k>=1){P.h=faceOut;finishExit(q);}}
   }
-  P.y=groundY(P.x,P.z);H.root.position.set(P.x,P.y,P.z);H.root.rotation.y=P.h;animHuman(H,dt,spd,time);
+  const hy=!P.inside&&HWY.built?hwySurf(P.x,P.z,P.y):null;P.y=hy!=null?hy:groundY(P.x,P.z);H.root.position.set(P.x,P.y,P.z);H.root.rotation.y=P.h;animHuman(H,dt,spd,time);
   // hands on the door, then a tug when pulling someone out, and a step up into the seat
   if(q.ph==='open'&&q.k==='in'){H.armR.rotation.x=-1.15;H.elR.rotation.x=-.3;}
   if(q.ph==='pull'){const k=Math.min(1,q.t/.6);H.armL.rotation.x=H.armR.rotation.x=-1.35+k*.6;H.elL.rotation.x=H.elR.rotation.x=-.5;H.spine.rotation.x=-.32*Math.sin(Math.min(1,q.t/.8)*Math.PI);}

@@ -1923,3 +1923,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `brQ`: the arc counts only from angle 0 (there was a small bump at s 130 going down).
 - Railings start at s 47 with end posts, have two separate faces and a cap (they flickered), and block from the beach side (`addCol` boxes on the straight part). Piers start at s 108.
 - Tested headless with the published dev file: sedan at 7, 15, 28 and 60 m/s up, and 15, 28 and 60 down. Not on the owner's computer.
+
+## Walk round the car to the driver's door (31 Dec 2026)
+- Before: from the passenger side the character walked straight through the car to the driver's door.
+- `enterPath(c)` returns waypoints in car space (`carW2L`/`L2W`, +x driver's side, +z bonnet): straight to the door if `segBox` finds nothing in between, otherwise round the bonnet or the boot, whichever is shorter. A route through a wall or another car costs extra, so the free side wins. `startEnter` stores it in `P.seq.path`; the `walk` phase of `seqUpdate` follows it at 4.6 m/s.
+- `seqUpdate` now takes the height from `hwySurf` on the expressway.
+- Unchanged: motorbikes, and cars whose driver's door is blocked (`startEnter` returns false), still board at once.
+- Tested headless on /dev/: sports, limo and bus from every side, with a building or a car blocking one end.
