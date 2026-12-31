@@ -115,8 +115,6 @@ function chIn(x,z,m){m=m||0;const l=CHU.Z-z,f=x-CHU.X,B=CHU.B;return l>B.x0-m&&l
 function chH(x,z){if(!chIn(x,z))return null;const l=CHU.Z-z,f=x-CHU.X;for(const h of CHU.H){const dx=Math.abs(l-h.x),dz=f-h.z;if(dx<=h.hw&&Math.abs(dz)<=h.hd)return CHU.G+h.y;if(dx<=h.sw&&dz>h.hd&&dz<h.sz)return CHU.G+h.y*(1-(dz-h.hd)/(h.sz-h.hd));}
   for(const p of CHU.PV)if(Math.abs(l-p[0])<4.6&&Math.abs(f-p[1])<4.6)return CHU.G+.3;return null;}
 /* the hall you are standing in */
-/* camera under a pagoda roof: no rain or snow in there */
-function chRoof(){const c=camera.position;return c.y<13&&!!chHall(c.x,c.z);}
 function chHall(x,z,m){if(!CHU.built)return null;const l=CHU.Z-z,f=x-CHU.X;m=m||0;for(const h of CHU.H)if(Math.abs(l-h.x)<h.wx+m&&Math.abs(f-h.z)<h.wz+m)return h;return null;}
 /* real-view glass: hotel rooms, the hotel's glass lift and Novaterra flats show the real city through their windows. The scene is drawn a
    second time from a matching outdoor camera into PORT.rt; the window planes then show that picture in screen space (portTick) */
@@ -8898,6 +8896,8 @@ function chSnd(k,v){const a=sfxAC;if(!a||!active)return;if(a.state==='suspended'
   else if(k==='drum'){o(92,.8,1.1,54);o(150,.3,.35,80);}
   else if(k==='mo'){o(410,.2,.13,330);o(820,.06,.05);}}
 /* ---------- E: light incense, bell, drum, meals, seats ---------- */
+/* camera under a pagoda roof: no rain or snow in there */
+function chRoof(){const c=camera.position;return c.y<13&&!!chHall(c.x,c.z);}
 function chOption(near){if(!CHU.built||P.car||P.inside||P.boat||!chIn(P.x,P.z,6))return null;if(CHU.pr)return{k:'E',txt:L('Dừng lại','Stop'),fn:()=>chPrayEnd()};
   const l=chL(P.x,P.z),d=(x,z)=>hyp(l[0]-x,l[1]-z);if(P.sit)return null;
   for(const s of CHU.sp)if(d(s.cx,s.cz)<s.r&&Math.abs(P.y-s.y)<1&&(s.k!=='hall'||chHall(P.x,P.z)))return{k:'E',txt:L('🪷 Thắp nhang, khấn Mẹ Quan Âm','🪷 Light incense and pray to Quan Âm'),fn:()=>chPray(s)};
