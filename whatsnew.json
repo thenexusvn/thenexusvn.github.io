@@ -102,5 +102,10 @@
   "at": 1798699644886,
   "vi": "Solaria: bấm C để đổi góc nhìn thứ nhất / thứ ba. Mỗi xe, máy bay, tàu có khoang lái riêng",
   "en": "Solaria: press C to switch between first and third person. Every car, plane and boat has its own cabin"
+ },
+ {
+  "at": 1798700579448,
+  "vi": "Solaria: đồng hồ và màn hình trong xe, máy bay, tàu giờ chạy thật: tốc độ, vòng tua, giờ, radio, bản đồ",
+  "en": "Solaria: dials and screens in cars, planes and boats are now live: speed, revs, clock, radio, map"
  }
 ]
