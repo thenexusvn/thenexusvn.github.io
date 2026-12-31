@@ -1967,3 +1967,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Bigger panels: centre screen .29-.44 m wide (`sc3`, `sX`: a little to the right and turned to the driver), cluster .33 m, steering wheels at least .2 m radius with the hands lower so they do not cover the dials. Boat screens stand up (`up`, `st`).
 - Dials (`dial`): numbers .25 of the radius, every second mark when there are many. `CLUS`, `SCR`, `pfd`, `nd`, `eng`, `engH`, `gauge6` redrawn.
 - Looked at all 28 car types, motorbike, 3 aircraft types, helicopter and 5 boats headless; Nexus Drift RS and sedan on the published /dev/ page.
+
+## Mountain homes · Nhà trên núi (31 Dec 2026, `city.js?v=20261231nui1`)
+- Owner: the houses on the hill next to the mud park in Novaterra (Lookout Hill, `NV.HC`) can now be bought and lived in, $200k to $1M, from a shabby cabin to a super villa.
+- `HN` (top of `city.js`): `K` = six kinds (name, contents, `gar`), `L` = the 32 houses (also pushed into `HOUSES`, with `nv:1`, `nt` kind, `room:'hsn'+kind`), `por` = porches and ramps the player walks on (`hnPor`, used in `nvH`). Saves keep `hn1`..`hn32` in `save.houses`.
+- `HN.lots` is a FIXED table (place, size, kind, price): the house number is the place in the list, the same on phones and computers. Never reorder it.
+- Outside: `hnBuild` in the NVX build (merged meshes, sale boards in one texture painted by `HN.paint`, gate at the foot of the road). `hnYard` keeps trees out and opens the guard rail. The old random draws stay, so the rest of the city did not move.
+- Inside: "MOUNTAIN HOMES (interiors)": rooms `hsn0`..`hsn5` (x 18200-18494). 2 to 5 are made by `apUnit`; new modules `AP_MOD.gar` and `AP_MOD.show` (turntable with your best car). Windows show the real view (`hnAnchor`). `hnCur()` = the house you are in; `hnTour` = free look before buying.
+- House safes, robberies and garages use `H.room||H.id` now. Selling works from the bag like other houses.
+- Tested headless: walking from the road to all 32 doors, buying, going in and out of the six kinds, tour, garage and driving out, night, story mode and mobile build. Test hooks `_dbg.hn`.
