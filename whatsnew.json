@@ -1,10 +1,5 @@
 [
  {
-  "at": 1798523407973,
-  "vi": "Bàn Số 13: hình đẹp hơn, chế độ Sợ Xỉu có thêm cô gái ma",
-  "en": "Table 13: better graphics, and a ghost girl in Dead Scared"
- },
- {
   "at": 1798538158628,
   "vi": "Bàn Số 13: gặp Linh, cô gái của nhóm số 7. Tìm điện thoại của cô ấy để xem chuyện gì đã xảy ra.",
   "en": "Table 13: meet Lily from group 7. Find her phone to see what happened."
@@ -92,5 +87,10 @@
   "at": 1798695527327,
   "vi": "Bản đồ Nexus City: có thêm biển, cầu sang Novaterra và bến du thuyền, không còn cột đen",
   "en": "Nexus City map: now shows the sea, the bridge to Novaterra and the marina instead of a black column"
+ },
+ {
+  "at": 1798696472444,
+  "vi": "Chân cầu sang Novaterra: xe không còn bị lún, có dốc thoải và xe nhún khi lên xuống",
+  "en": "Foot of the Novaterra bridge: cars no longer sink, there is a gentle ramp and a little bounce"
  }
 ]

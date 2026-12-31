@@ -1915,3 +1915,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Tested headless with the published dev file (Vietnamese and English, both cities), not on the owner's computer.
 - Follow-up (`city.js?v=20261231mh2`): owner asked to remove the "Bấm vào một điểm trên bản đồ…" help paragraph from the map side panel (`.nc-side`).
 - Follow-up (`city.js?v=20261231mh3`): owner disliked the empty black column. `MAPX1` now makes `mapBg` square, so the east side shows sea, the bridge up to an arrow at the edge, the piers (`PADS`) and the west shore of the resort island (`rsMap`), all drawn once in `mapCur`. `mapHead(g,MB,oy)` is a small dark card at the top right on both maps; the canvas background is sea blue.
+
+## Foot of the Novaterra bridge (2026-12-31, city.js?v=20261231br1)
+- Owner: cars sank into the asphalt at the Nexus end. Cause: the drawn deck was .3 m high from s 47, but `heightAt` stayed 0 until s 60, then jumped (cars were thrown up to 1.6 m).
+- `brFoot(s)` is now the only height there (`brY` from s 39, deck mesh = `brY`+.07): 6 % ramp to 1.5 m, crest at s 63..66, long climb to 8 m at s 270. The mesh starts at s 32 under the ground ring.
+- `brBob` (called in `carAir`): the body dips at the foot both ways and lifts on the crest.
+- `brQ`: the arc counts only from angle 0 (there was a small bump at s 130 going down).
+- Railings start at s 47 with end posts, have two separate faces and a cap (they flickered), and block from the beach side (`addCol` boxes on the straight part). Piers start at s 108.
+- Tested headless with the published dev file: sedan at 7, 15, 28 and 60 m/s up, and 15, 28 and 60 down. Not on the owner's computer.
