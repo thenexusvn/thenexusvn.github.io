@@ -10504,7 +10504,7 @@ function fpKey(){if(CBL.ride){CBL.fp=!CBL.fp;return;}const m=fpMode();if(!m)retu
 const fpLook=(dx,dy)=>{FPV.p=clamp(FPV.p-dy,FPV.id==='foot'?-1.3:-1.15,1.2);};
 /* the part of the vehicle that the cabin replaces, in the vehicle's own frame */
 function fpZone(m,D){if(m.k==='car'){if(m.type==='bike')return(x,y,z)=>y>.42&&z>-.85&&z<1.05;const s=CAR_T[m.type],a=Math.min(s.cabin[0][0]-.02,D.z-D.rear),b=D.z+D.wb+.02,y0=s.yb+.1;return(x,y,z)=>y>y0&&z>a&&z<b;}
-  if(m.k==='plane')return m.type==='cessna'?(x,y,z)=>Math.abs(x)<.95&&z>-2&&z<4.45:m.type==='heli'?(x,y,z)=>z>-2.6&&z<4&&y>.95&&y<3:(x,y,z)=>Math.abs(x)<1.9&&z>1.5&&y<6;
+  if(m.k==='plane')return m.type==='cessna'?(x,y,z)=>Math.abs(x)<.95&&z>-2&&z<4.45:m.type==='heli'?(x,y,z)=>z>-2.6&&z<4&&y>.95&&y<3:m.type==='airliner'?(x,y,z)=>Math.abs(x)<2.1&&z>11.5&&y<6:(x,y,z)=>Math.abs(x)<1.9&&z>1.5&&y<6;
   const h=m.o.Y.helm,r=FPV.room,k5=m.type==='y1';return r?(x,y,z)=>y>h[1]-.03&&y<h[1]+r.h&&Math.abs(x)<r.w&&z>h[2]-r.b&&z<h[2]+r.f:(x,y,z)=>y>h[1]+.05&&y<h[1]+2.4&&Math.abs(x-h[0])<(k5?1.45:1.05)&&z>h[2]-.75&&z<h[2]+(k5?3.4:1.6);}
 function fpCutGeo(g,mx,zone){const p=g.attributes.position;if(!p)return null;const ix=g.index,n=ix?ix.count:p.count,keep=[],v=_fpV,V=[];
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(mx);V.push(v.x,v.y,v.z);}
@@ -10532,7 +10532,7 @@ function fpEnter(m,id){FPV.at=m;FPV.id=id;FPV.n=0;if(m.k==='foot'){FPV.near.valu
   try{const A=fpApi(),look=playerLook();let D=null,cab,e;FPV.room=null;FPV.base=-.13;FPV.fov=68;FPV.px=0;
     if(m.k==='car'){const o={paint:fpHex(m.c.paint.color),pass:m.pass};if(m.type==='bike'){cab=A.bike(look,o);e=[0,1.66,.12];FPV.near.value=0;FPV.base=-.24;}
       else{D=A.dims(m.type,CAR_T[m.type],m.c.D.seat);cab=A.car(D,look,o);e=[D.x,D.y,D.z];FPV.near.value=A.CARS[m.type]&&A.CARS[m.type].open?0:m.type==='bus'?3.2:2;FPV.px=m.pass?D.cx*2:0;}}
-    else if(m.k==='plane'){cab=A.plane(m.type,look,{pass:m.pass});e={cessna:[.29,1.98,1.45],heli:[.44,2.25,1.25],sjet:[.46,2.95,8.9],jet:[.62,2.15,7.5]}[m.type];FPV.near.value=2.6;FPV.px=m.pass?e[0]*2:0;FPV.base=-.24;}
+    else if(m.k==='plane'){cab=A.plane(m.type==='airliner'?'jet':m.type,look,{pass:m.pass});e={cessna:[.29,1.98,1.45],heli:[.44,2.25,1.25],sjet:[.46,2.95,8.9],jet:[.62,2.15,7.5],airliner:[.62,4.05,14.4]}[m.type];FPV.near.value=2.6;FPV.px=m.pass?e[0]*2:0;FPV.base=-.24;}
     else{const h=m.o.Y.helm,k=m.type;let o={};if(k==='y3'){o={cx:h[0],zf:-1.5,zb:3.4};FPV.room={h:2.2,w:1.95,b:3.5,f:1.95};}if(k==='y5'){o={cx:h[0],zf:-1.7,zb:4.5};FPV.room={h:2.4,w:3.1,b:4.7,f:2.2};}cab=A.boat(k,look,o);e=[h[0],h[1]+1.6,h[2]];FPV.near.value=FPV.room?5:0;FPV.base=-.3;}
     cab.position.set(...e);cab.rotation.y=Math.PI;cab.userData.fpv=1;m.m.add(cab);FPV.cab=cab;FPV.D=D;FPV.zone=fpZone(m,D);FPV.vis=P.H.root.visible;FPV.rl=0;FPV.p=FPV.base;FPV.lh=m.h;FPV.vf=0;FPV.y0=null;cam.yaw=m.h;fpSkin(true);return true;}
   catch(err){console.warn('fpv',err);FPV.veh=false;fpLeave();return false;}}
