@@ -1976,3 +1976,14 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Inside: "MOUNTAIN HOMES (interiors)": rooms `hsn0`..`hsn5` (x 18200-18494). 2 to 5 are made by `apUnit`; new modules `AP_MOD.gar` and `AP_MOD.show` (turntable with your best car). Windows show the real view (`hnAnchor`). `hnCur()` = the house you are in; `hnTour` = free look before buying.
 - House safes, robberies and garages use `H.room||H.id` now. Selling works from the bag like other houses.
 - Tested headless: walking from the road to all 32 doors, buying, going in and out of the six kinds, tour, garage and driving out, night, story mode and mobile build. Test hooks `_dbg.hn`.
+
+## Quan Am Pagoda · Chùa Quan Âm (31 Dec 2026, `city.js?v=20261231chua1`)
+- Owner: remove the mud park in Novaterra, build a big Vietnamese pagoda with three halls there. RULE from the owner: this place is sacred, keep it serious and respectful (no jokes, no fights, no money).
+- `CHU` (constants after `sqIn`): own frame, origin = middle of the main hall, +z = front (east, to the sea), +x = north; `chW(lx,lz)` to the world, `chL(x,z)` back. `chIn`, `chH` (platform and stair heights, used in `heightAt`), `chHall` (which hall).
+- `chBuild` (right after `sqBuild()`): `roof` (curved tier with raised corners), `hall(h,xs,zs,opts)` for all three halls, gate, bell and drum pavilions, lotus pond, burner, altar, trees. Merged per material; interiors use a soft light of their own (`chFill` in the shader) because the roof shades them.
+- Statues: `models/quan-am-ngoi.bin` (7 m, seated, main hall) and `models/quan-am-dung.bin` (pond), CC-BY 4.0, credit in `models/CREDITS.txt`; format and loader in `chStatue`.
+- Halls: main (worship), left (−x) monks' house, right (+x) vegetarian dining hall (free meal, `CHU.serve`).
+- People: `chPlan` / `chPeople` / `chAnim`, kept in `CHU.ppl`, NOT in `npcs`, so nobody can hit them. Poses: `chArm` (two-bone reach for a wrist), `chPalms`, `chPose` (stand to kneel), `chLay` (full bow).
+- E: `chOption` → `chPray(spot)` (list of phases), `chPrayStep`, `chPrayCam`; two spots in `CHU.sp` (yard burner, main altar). E again stops. Weapons are put away and punches are off inside the walls.
+- Mud physics (`nvMud`), mud colours and mud furniture are gone; their random draws are kept, checked: all buildings, trees, doors and petrol stations are where they were. The road "off" is now "Đường vào chùa" and ends at a car park.
+- Tested headless: low, mid, Meltdown and phone builds, day and night, walking in, stairs, walls, both prayers to the end, bell, drum, meal.

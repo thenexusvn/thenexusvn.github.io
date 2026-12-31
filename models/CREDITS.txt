@@ -7,3 +7,10 @@ https://github.com/makehumancommunity/makehuman. License: CC0 1.0 (public domain
 shapes baked, re-posed to stand with arms down, skinned to the game's own joints, shoes added, mesh simplified copy for crowds.
 
 covers/solaria.webp and seo/solaria.jpg show the "Car Concept" model above (repainted, rendered in Blender). covers/rim-rush.webp uses the people.bin bodies.
+
+quan-am-ngoi.bin (the great seated statue in the Quan Am Pagoda) — "The Goddess Of Mercy" by Diana123456 on Sketchfab,
+https://sketchfab.com/3d-models/30366dd94d49463dbcaaf9700c88c330
+quan-am-dung.bin (the standing statue in the lotus pond) — "Guanyin" by Diana123456 on Sketchfab,
+https://sketchfab.com/3d-models/4b0410c196c6475ba85d527966ea00b6
+License of both: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes for Nexus: meshes simplified, soft shading baked in,
+recoloured (white jade and gold), saved in the game's own small format.
