@@ -9416,10 +9416,10 @@ function tuneTick(dt){liveryTick(dt);const c=P.car;
   if(c&&!c.bike){const o=tuneRec(c);if(o){const k=(o.mk||'')+(o.tuned?'t':'');if(c._tk!==k)tuneApply(c,o);}}
   if(TUNE.open){const tc=TUNE.car;if(tc!==P.car){tuneClose(true);}else{tc.vx=tc.vz=tc.vf=0;}}
   if(!TUNE.tag)TUNE.tag=tuneSprite();const tg=TUNE.tag;
-  if(c&&c.mesh&&!P.inside&&!TUNE.open&&!P.plane){const r=tuneStats(c);if(r){tuneDraw(tg,r);const sp=CAR_T[c.type]||{},ry=sp.roof?sp.roof[2]:(sp.bike?1.4:1.5);tg.position.set(c.mesh.position.x,c.mesh.position.y+ry+.75,c.mesh.position.z);tg.visible=true;return;}}
+  if(c&&c.mesh&&!P.inside&&!TUNE.open&&!P.plane&&!FPV.cab){const r=tuneStats(c);if(r){tuneDraw(tg,r);const sp=CAR_T[c.type]||{},ry=sp.roof?sp.roof[2]:(sp.bike?1.4:1.5);tg.position.set(c.mesh.position.x,c.mesh.position.y+ry+.75,c.mesh.position.z);tg.visible=true;return;}}
   tg.visible=false;}
 /* other players: their car's numbers above it */
-function tuneRemote(o,show){if(!show||!o.d||!o.d.c||!o.d.ts||!o.car){if(o.tsTag)o.tsTag.visible=false;return;}if(!o.tsTag)o.tsTag=tuneSprite();
+function tuneRemote(o,show){if(!show||FPV.at&&FPV.at.o===o||!o.d||!o.d.c||!o.d.ts||!o.car){if(o.tsTag)o.tsTag.visible=false;return;}if(!o.tsTag)o.tsTag=tuneSprite();
   tuneDraw(o.tsTag,tuneParse(o.d.ts));const sp=CAR_T[o.d.c]||{},ry=sp.roof?sp.roof[2]:1.5;o.tsTag.position.set(o.x,o.car.g.position.y+ry+.75,o.z);
   if(o.tag)o.tag.position.y=Math.max(o.tag.position.y,o.tsTag.position.y+.5);o.tsTag.visible=true;}
 function tuneDrop(o){if(o&&o.tsTag){scene.remove(o.tsTag);o.tsTag.material.map.dispose();o.tsTag.material.dispose();o.tsTag=null;}}
@@ -10675,7 +10675,7 @@ function fpGunTick(dt){const w=P.weapon,on=w!=='fist'&&!P.seq&&!P.sit&&!P.fall&&
 const fpApi=()=>FPV.api||(FPV.api=window.NexusCabin.create({T,L,lin,reg:ENV_OK?hdrReg:null,env:ENV_OK,low:GFX==='low'||MOBILE}));
 function fpHex(c){return'#'+c.clone().convertLinearToSRGB().getHexString();}
 function fpEnter(m,id){FPV.at=m;FPV.id=id;FPV.n=0;if(m.k==='foot'){FPV.near.value=0;FPV.ey=0;return true;}
-  try{const A=fpApi(),look=playerLook();let D=null,cab,e;FPV.room=null;FPV.base=-.13;FPV.fov=68;FPV.px=0;
+  try{const A=fpApi(),look=playerLook();let D=null,cab,e;FPV.room=null;FPV.base=-.13;FPV.fov=74;FPV.px=0;FPV.back=m.k==='car'&&m.type!=='bike'?.06:0;
     if(m.k==='car'){const o={paint:fpHex(m.c.paint.color),pass:m.pass};if(m.type==='bike'){cab=A.bike(look,o);e=[0,1.66,.12];FPV.near.value=0;FPV.base=-.24;}
       else{D=A.dims(m.type,CAR_T[m.type],m.c.D.seat);cab=A.car(D,look,o);e=[D.x,D.y,D.z];FPV.near.value=A.CARS[m.type]&&A.CARS[m.type].open?0:m.type==='bus'?3.2:2;FPV.px=m.pass?D.cx*2:0;}}
     else if(m.k==='plane'){cab=A.plane(m.type==='airliner'?'jet':m.type,look,{pass:m.pass});e={cessna:[.29,1.98,1.45],heli:[.44,2.25,1.25],sjet:[.46,2.95,8.9],jet:[.62,2.15,7.5],airliner:[.62,4.05,14.4]}[m.type];FPV.near.value=2.6;FPV.px=m.pass?e[0]*2:0;FPV.base=-.24;}
@@ -10745,7 +10745,7 @@ function fpCam(dt){const m=fpMode();if(m&&m.k!=='foot')fpLive(dt,m);if(radio.on&
   FPV.rl=angD(cam.yaw,FPV.lh);if(K('q'))FPV.rl+=2.2*dt;FPV.lh=m.h;const s=fpState(dt,m);if(idle&&(Math.abs(FPV.v)>2||m.k==='plane'&&m.pass)){const k=1-Math.exp(-3*dt);FPV.rl-=FPV.rl*k;FPV.p+=(FPV.base-FPV.p)*k;}FPV.rl=clamp(FPV.rl,-2.75,2.75);cam.yaw=m.h+FPV.rl;
   lensTick();FPV.cab.tick(s);const acc=clamp((FPV.v-FPV.vf)/Math.max(.004,dt),-30,30);FPV.vf=FPV.v;const kk=1-Math.exp(-5*dt);FPV.ay+=(acc*.0016-FPV.ay)*kk;FPV.ax+=(clamp(s.steer*Math.min(30,Math.abs(FPV.v))*(m.k==='car'?.005:.002),-.045,.045)-FPV.ax)*kk;
   FPV.cab.updateWorldMatrix(true,false);const back=Math.max(0,Math.abs(FPV.rl)-1.2),bz=Math.min(1,s.kmh/220),jy=m.k==='car'?Math.sin(time*31)*.0012*bz+Math.sin(time*53)*.0008*bz:0;let sh=0;if(cam.shake>0){cam.shake-=dt;sh=Math.min(cam.shake,.4)*.12;}
-  _fpV.set(FPV.px-FPV.ax+(FPV.rl<0?1:-.35)*back*.16+rnd(-1,1)*sh,jy+rnd(-1,1)*sh,FPV.ay-back*.05).applyMatrix4(FPV.cab.matrixWorld);camera.position.copy(_fpV);
+  _fpV.set(FPV.px-FPV.ax+(FPV.rl<0?1:-.35)*back*.16+rnd(-1,1)*sh,jy+rnd(-1,1)*sh,FPV.ay-back*.05+(FPV.back||0)*Math.max(0,1-Math.abs(FPV.rl)/.8)).applyMatrix4(FPV.cab.matrixWorld);camera.position.copy(_fpV);
   FPV.cab.matrixWorld.decompose(_fpV,_fpQ,_fpS);camera.quaternion.copy(_fpQ).multiply(_fpQ2.setFromEuler(_fpE.set(FPV.p,FPV.rl,-FPV.ax*.35)));
   fpMirror(dt,m);return fpEnd(camera.position.x,camera.position.z);}
 

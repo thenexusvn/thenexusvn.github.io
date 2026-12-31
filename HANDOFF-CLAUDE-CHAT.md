@@ -1954,3 +1954,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Price: `gasPrice()` 10-20 dollars a litre, new every game day (`save.gasDay`; in multiplayer from the shared clock). `gasPaint` draws it on every price tower and pump.
 - Stations: `SP.gasL` (23: 9 in the Nexus grid, 4 in the countryside, 9 in Novaterra, 1 on the resort island), map icon `'gas'`. City blocks in `GASB` and lots near `GSP` gave up their building, but all their random numbers are still drawn (`SP.gasGh`, `MUTE`), so every other building, door and shop stays where it was.
 - Tested headless and on the published /dev/ page on the owner's computer.
+
+## Driver's eye height and wider cabin view (31 Dec 2026, `city.js` and `cabin.js?v=20261231eye1`)
+- `cabin.js`: table `EYE` (metres above the road, one number per car type) feeds `dims`: race and hyper cars 1.02-1.15, normal cars 1.3-1.5, SUV, van, pickup and jeep 1.8-2.24. Add a number there for each new car; without one it falls back to the seat height + 0.77.
+- `city.js`: `fpEnter` sets `FPV.fov=74` (was 68) and `FPV.back=.06` for cars (eye 6 cm further back; `fpCam` fades it out when looking sideways). The floating power tag of your own car is hidden in first person (`tuneTick`, `tuneRemote`).
+- Testing on a hand-made page: the canvas needs CSS `width:100%;height:100%`, otherwise you only see its top-left corner.
+- Tested headless (12 car types) and on the published /dev/ page (Nexus Drift RS).
