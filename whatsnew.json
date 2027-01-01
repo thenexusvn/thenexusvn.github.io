@@ -1,35 +1,5 @@
 [
  {
-  "at": 1798597632939,
-  "vi": "Bàn Số 13: Linh có giọng nói mới, thật hơn",
-  "en": "Table 13: Lily has a new, more natural voice"
- },
- {
-  "at": 1798613683958,
-  "vi": "Bàn Số 13: Sợ Xỉu hù dày lại như trước",
-  "en": "Table 13: Dead Scared scares as often as before"
- },
- {
-  "at": 1798616526430,
-  "vi": "Bàn Số 13: Linh hù ngẫu nhiên hơn, Sợ Xỉu sáng hơn một chút",
-  "en": "Table 13: Lily's scares are now random, Dead Scared is a little brighter"
- },
- {
-  "at": 1798617151923,
-  "vi": "Bàn Số 13: Cười Xỉu sáng hơn một chút",
-  "en": "Table 13: Dead Funny is a little brighter"
- },
- {
-  "at": 1798634763100,
-  "vi": "Altas nhớ lại các dự án cũ của Nexus như Last Zone, SonicDeck, Golazo",
-  "en": "Altas remembers old Nexus projects like Last Zone, SonicDeck and Golazo"
- },
- {
-  "at": 1798635164512,
-  "vi": "Altas biết ngày sinh của mình và ngày ra mắt các khu trong Nexus",
-  "en": "Altas knows its birthday and when each part of Nexus opened"
- },
- {
   "at": 1798644154275,
   "vi": "Solaria: Quảng trường Ngân Hà, phố đi bộ mới ở Novaterra với bảng quảng cáo 3D khổng lồ",
   "en": "Solaria: Galaxy Square, a new walking street in Novaterra with a giant 3D billboard",
@@ -125,5 +95,10 @@
   "at": 1798769254257,
   "vi": "Solaria: sửa góc nhìn khi ngồi nhờ xe trong hầm, số tốc độ máy bay chạy đúng",
   "en": "Solaria: fixed the passenger view in the tunnel, and the plane speed now updates"
+ },
+ {
+  "at": 1798809877353,
+  "vi": "Solaria: mọi cây cầu đều có dốc lên xuống, phuộc xe nhún thật hơn",
+  "en": "Solaria: every bridge now has ramps, and car suspension feels more real"
  }
 ]
