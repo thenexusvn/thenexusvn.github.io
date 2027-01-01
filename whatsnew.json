@@ -1,15 +1,5 @@
 [
  {
-  "at": 1798561422578,
-  "vi": "Bàn Số 13: có thêm lầu trên với 5 phòng mới và 2 nhiệm vụ mới",
-  "en": "Table 13: a new upper floor with 5 rooms and 2 new missions"
- },
- {
-  "at": 1798594619016,
-  "vi": "Bàn Số 13: bớt hù dồn dập, thêm 6 trò mới của Linh ở Cười Xỉu",
-  "en": "Table 13: calmer scares and six new jokes from Lily in Dead Funny"
- },
- {
   "at": 1798597632939,
   "vi": "Bàn Số 13: Linh có giọng nói mới, thật hơn",
   "en": "Table 13: Lily has a new, more natural voice"
@@ -130,5 +120,10 @@
   "at": 1798720719808,
   "vi": "24 căn nhà, căn hộ, phòng khách sạn và villa giờ mỗi căn một thiết kế, bố trí và nội thất riêng. 4 khách sạn Novaterra, Đồi Mây, Mỏ Bạc và Thuyền Trưởng có sảnh riêng.",
   "en": "24 homes, flats, hotel suites and villas now each have their own design, layout and furniture. The Novaterra, Cloud Hill, Silver Mine and Captain's hotels each have their own lobby."
+ },
+ {
+  "at": 1798769254257,
+  "vi": "Solaria: sửa góc nhìn khi ngồi nhờ xe trong hầm, số tốc độ máy bay chạy đúng",
+  "en": "Solaria: fixed the passenger view in the tunnel, and the plane speed now updates"
  }
 ]

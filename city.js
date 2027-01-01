@@ -11411,6 +11411,7 @@ function playerUpdate(dt){dpadTick();
   if(P.car){const c=P.car,dead=c.hp<=0||!!c.stall;if(dead&&!c.deadSaid){c.deadSaid=1;showPrompt(L('Xe hỏng máy · xuống xe hoặc tới garage','The engine is dead · get out or visit a garage'),2.4);}
     const dry=!dead&&fuelDry(c),rv=revCar(c);if(rv)revTick(c,dt,jump&&!dead&&!dry);
     {const ns=Math.min(6,Math.max(1,Math.ceil(Math.abs(c.vf)*dt/1.6)));for(let si=0;si<ns;si++){if(dry)carStep(c,dt/ns,0,c.vf>.6?Math.max(.12,-fwd):0,side,Math.abs(c.vf)<=.6||!rv&&jump);else carStep(c,dt/ns,dead?0:Math.max(0,fwd),dead?.3:Math.max(0,-fwd),side,rv?false:jump);const hy=carY(c);c.y=hy==null?0:hy;carAir(c,dt/ns);}}P.x=c.x;P.z=c.z;if(!(c.air>.05))seaCar(c,dt);P.moving=Math.abs(c.vf);return;}
+  if(P.ride){P.moving=0;return;} /* a passenger does not walk, swim or fall: mpTick puts you in the friend's car */
   if(HTL.up&&!P.inside&&htSwim(dt,fwd,side,jump,sprint))return;
   if(RS.sl){rsSlide(dt);return;}
   if(!P.inside&&(RS.inP||P.x>1300)&&rsSwim(dt,fwd,side,jump,sprint))return;
@@ -12103,12 +12104,13 @@ function hudUpdate(dt){
   else if(mis){const s=Math.max(0,Math.ceil(mis.left));if(mis.k==='deliver')obj=(mis.stage==='pickup'?L('Lấy gói hàng ở <span>điểm vàng</span>','Pick up the parcel at the <span>yellow marker</span>'):L('Giao hàng tới <span>điểm vàng</span>','Deliver to the <span>yellow marker</span>'))+` · ${s}s`;if(mis.k==='race')obj=L('Đua: điểm ','Race: checkpoint ')+`<span>${mis.cp+1}/${mis.cps.length}</span> · ${s}s`;if(mis.k==='fight')obj=L('Ẩu đả: hạ đối thủ ','Brawl: knock out rival ')+`<span>${mis.wave}/3</span> · ${s}s`;}
   else if(STORY&&(!P.inside||P.inside==='tower'))obj=stObj()+(stars>0?' · '+L('Cắt đuôi cảnh sát','Lose the police'):'');
   else if(stars>0)obj='Thoát khỏi tầm nhìn cảnh sát';
-  const key=[pr,obj,Math.round(save.money),P.dirty,stars,!!seenT,Math.round(P.hp),Math.round(save.armor),P.car?Math.round(Math.abs(P.car.vf)*3.6):P.boat?Math.round(Math.abs(P.boat.v)*3.6):-1,P.car?Math.ceil(fuelOf(P.car)*200):-1,heist&&heist.stage==='vault'?Math.round(heist.prog*100):-1].join('|');
+  const FPl=P.tour?AIR.tour:P.plane||(P.fall&&P.fall.hud);
+  const key=[pr,obj,Math.round(save.money),P.dirty,stars,!!seenT,Math.round(P.hp),Math.round(save.armor),P.car?Math.round(Math.abs(P.car.vf)*3.6):P.boat?Math.round(Math.abs(P.boat.v)*3.6):-1,P.car?Math.ceil(fuelOf(P.car)*200):-1,FPl?[Math.round((P.tour?P.tour.v:FPl.spd)*3.6),Math.round(FPl.y),P.plane?Math.round(P.plane.thr*100):'']:-1,heist&&heist.stage==='vault'?Math.round(heist.prog*100):-1].join('|');
   if(key===lastHUD)return;lastHUD=key;
   hud.prompt.innerHTML=pr;hud.obj.innerHTML=obj;hud.money.textContent=fmt$(save.money);hud.dirty.textContent=P.dirty?'Tiền nóng: '+fmt$(P.dirty):'';
   hud.stars.innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<stars?'on':''}">★</i>`).join('');hud.stars.classList.toggle('blink',stars>0&&!seenT);
   hud.hp.style.transform=`scaleX(${Math.max(0,P.hp)/maxHp()})`;hud.armor.style.transform=`scaleX(${Math.max(0,save.armor)/100})`;hud.arRow.hidden=!(save.armor>0);hud.hunger.style.transform=`scaleX(${save.hunger/100})`;hud.huRow.classList.toggle('low',save.hunger>0&&save.hunger<25);hud.huRow.classList.toggle('zero',save.hunger<=0);hud.hp.style.background=P.hp<30?'#ef4444':'#4ade80';
-  const FPl=P.tour?AIR.tour:P.plane||(P.fall&&P.fall.hud);const sp=FPl?Math.round((P.tour?P.tour.v:FPl.spd)*3.6):P.car?Math.round(Math.abs(P.car.vf)*3.6):P.boat?Math.round(Math.abs(P.boat.v)*3.6):-1;hud.speed.hidden=sp<0;if(sp>=0)hud.speed.innerHTML=FPl?`${sp}<small>km/h · ${Math.max(0,Math.round(FPl.y-planeGround(FPl.x,FPl.z).y))} m${P.plane?' · '+L('ga ','thr ')+Math.round(P.plane.thr*100)+'%':''}</small>`:`${sp}<small>km/h</small>`+(P.car&&!tut.on?fuelHud(P.car):'');
+  const sp=FPl?Math.round((P.tour?P.tour.v:FPl.spd)*3.6):P.car?Math.round(Math.abs(P.car.vf)*3.6):P.boat?Math.round(Math.abs(P.boat.v)*3.6):-1;hud.speed.hidden=sp<0;if(sp>=0)hud.speed.innerHTML=FPl?`${sp}<small>km/h · ${Math.max(0,Math.round(FPl.y-planeGround(FPl.x,FPl.z).y))} m${P.plane?' · '+L('ga ','thr ')+Math.round(P.plane.thr*100)+'%':''}</small>`:`${sp}<small>km/h</small>`+(P.car&&!tut.on?fuelHud(P.car):'');
   hud.bar.hidden=!(heist&&heist.stage==='vault');if(heist&&heist.stage==='vault')hud.barI.style.width=Math.round(heist.prog*100)+'%';
 }
 
@@ -13139,7 +13141,9 @@ function mpRideOpt(){if(P.ride){const o=MP.others[P.ride];if(P.ridePl)return{k:'
   const id=mpRideNear();if(!id)return null;const o=MP.others[id];return{k:'F',txt:L('Đi nhờ xe của ','Ride with ')+o.d.n+(Math.abs(o.d.s||0)>3?L(' (bảo bạn dừng lại)',' (ask them to stop)'):''),fn:()=>mpRideOn(id)};}
 function mpRideOn(id){const o=MP.others[id];if(!o||!(o.d.c||o.d.pl))return;if(o.d.pl){if(!o.lp||o.d.pa||Math.abs(o.d.s||0)>4){showPrompt(L('Máy bay đang chạy, bảo phi công dừng lại đã','The plane is moving, ask the pilot to stop first'),2);return;}P.ride=id;P.ridePl=o.lp;P.H.root.visible=false;if(typeof aimOff==='function')aimOff();cam.lastDrag=-1e9;showPrompt(L('Bạn đang ngồi trên máy bay của ','You are a passenger in ')+o.d.n+L(' · F để xuống',"'s plane · F to get off"),2.6);return;}if(Math.abs(o.d.s||0)>6){showPrompt(L('Xe đang chạy nhanh quá, bảo bạn dừng lại đã','The car is moving too fast, ask them to stop first'),2);return;}
   P.ride=id;P.H.root.visible=false;if(typeof aimOff==='function')aimOff();showPrompt(L('Bạn đang đi nhờ xe của ','You are riding with ')+o.d.n+L(' · F để xuống',' · F to get out'),2.4);}
-function mpRideOff(){const o=MP.others[P.ride];P.ride=null;P.H.root.visible=true;if(o){const s=Math.sin(o.h),c=Math.cos(o.h);P.x=o.x+c*2.3;P.z=o.z-s*2.3;const r=resolve(P.x,P.z,.4);if(r){P.x+=r[0];P.z+=r[1];}P.H.root.position.set(P.x,groundY(P.x,P.z),P.z);}P.y=0;}
+/* how high a friend's car really is (sea tunnel, bridges, expressway deck, a jump, floating), so the passenger's camera sits where the driver's does */
+function mpRideY(o){return(o.y>.25||o.y<-.05?o.y:heightAt(o.x,o.z))+(o.air||0);}
+function mpRideOff(){const o=MP.others[P.ride];P.ride=null;P.H.root.visible=true;if(o){const s=Math.sin(o.h),c=Math.cos(o.h);P.x=o.x+c*2.3;P.z=o.z-s*2.3;const r=resolve(P.x,P.z,.4);if(r){P.x+=r[0];P.z+=r[1];}P.y=mpRideY(o);P.H.root.position.set(P.x,P.y,P.z);}P.vy=0;}
 function mpTick(dt){if(!MP.on||!MP.ref)return;mpUiTick();MP.t-=dt;const now=Date.now()+MP.off;
   /* when two players are close, only one of them runs the street (the one whose id sorts first); the other hides its own
      traffic and people and shows the host's instead, so both see one city rather than two overlapping ones */
@@ -13165,7 +13169,7 @@ function mpTick(dt){if(!MP.on||!MP.ref)return;mpUiTick();MP.t-=dt;const now=Date
     o.tag.visible=vis&&hyp(o.x-P.x,o.z-P.z)<160;tuneRemote(o,o.tag.visible&&!!d.c&&!d.pl);if(vis)pvpRam(o,id);mpEnts(o,dt);}
   // riding in a friend's car: stay in their seat until they stop driving or you press F
   if(P.ride&&P.ridePl){const o=MP.others[P.ride];if(o&&o.d.pl&&!o.d.i&&o.lp){P.ridePl=o.lp;P.x=o.x;P.z=o.z;P.y=o.y;P.h=o.h;P.H.root.visible=false;}else mpPlaneLeave(true);}
-  else if(P.ride){const o=MP.others[P.ride];if(!o||!o.d.c||o.d.i){mpRideOff();showPrompt(L('Bạn đã xuống xe','You got out of the car'),1.6);}else{P.x=o.x;P.z=o.z;P.y=0;P.h=o.h;P.H.root.visible=false;P.H.root.position.set(o.x,groundY(o.x,o.z),o.z);}}
+  else if(P.ride){const o=MP.others[P.ride];if(!o||!o.d.c||o.d.i){mpRideOff();showPrompt(L('Bạn đã xuống xe','You got out of the car'),1.6);}else{P.x=o.x;P.z=o.z;P.y=mpRideY(o);P.vy=0;P.h=o.h;P.H.root.visible=false;P.H.root.position.set(o.x,groundY(o.x,o.z),o.z);}}
   {let pax=[];for(const id in MP.others)if(MP.others[id].d.r===MP.uid)pax.push(MP.others[id].d.n);const s=pax.join(', ');if(s!==(MP.pax||'')){if(s&&s.length>(MP.pax||'').length)showPrompt(s+(P.plane?L(' đang ngồi trên máy bay của bạn',' is on board your plane'):L(' đang đi cùng xe bạn',' is riding with you')),2.2);MP.pax=s;}}
   if(MP.el&&(MP.n!==n||MP.errN!==MP.err)){MP.n=n;MP.errN=MP.err;MP.el.textContent='🌐 '+L('Đang online: ','Online: ')+n+(MP.err?L(' · lỗi kết nối',' · connection error'):'');}}
 

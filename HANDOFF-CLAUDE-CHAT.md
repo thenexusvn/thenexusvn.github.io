@@ -1996,3 +1996,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Hotel lobbies: rooms `lbnv lbcl lbsm lbcp` (`lbRent`, `lbDesk`, `lbStaff`, `LBN` names). Generic downtown hotels still use room `hotel`. `robShops(list)` registers the robberies.
 - ITX entries take `e` (self glow) for ceilings, leaves and white parts.
 - `apUnit`, `AP_CFG`, `HT_CFG` are no longer used by any room and can be removed later.
+
+## Solaria: passenger view in the tunnel, live plane speed (1 Jan 2027, `city.js?v=20270101ride1`)
+- Riding in a friend's car kept `P.y=0`, so in the Lunara Tunnel (road at -14.3) the camera looked up at the ceiling, and on the expressway deck (9.5) it sat under the road. `mpRideY(o)` now gives the real height of the friend's car (deck/wet `o.y`, else `heightAt`, plus `o.air`); used in `mpTick` and `mpRideOff` (you get out on the road, not 14 m above it). `playerUpdate` returns early while `P.ride`, so a passenger no longer walks, swims or falls.
+- `hudUpdate` only redraws when `key` changes, and the key had no flight values: speed, height and throttle froze in planes, tours and freefall. The key now holds them (`FPl`).
+- Test: `NexusCity2.create({mode:'multi',mp:{db:<fake ref>,uid,name}})`, feed `child_changed` with a friend `{c:'sedan',x,z,y,h}`, set `P.ride`; replace `renderer.render` with a no-op so the loop runs fast headless.
