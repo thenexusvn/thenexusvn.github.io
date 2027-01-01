@@ -107,5 +107,12 @@
   "en": "Solaria: turn signals and manual gears for sports cars",
   "dvi": "Lên xe thể thao, bấm ← → để bật xi nhan, mỗi xe một tiếng riêng. Ấn giữ ↑ hoặc ↓ để bật số tay, rồi ↑ lên số, ↓ xuống số. Điện thoại và iPad có nút riêng.",
   "den": "In a sports car, ← → switch the turn signals, each car with its own sound. Hold ↑ or ↓ for manual gears, then ↑ shifts up and ↓ shifts down. Phones and iPads have their own buttons."
+ },
+ {
+  "at": 1798812198538,
+  "vi": "Solaria: điện thoại và iPad gọn nút hơn, tiếng bô đổi theo số",
+  "en": "Solaria: fewer buttons on phones and iPads, exhaust sound follows the gear",
+  "dvi": "Mỗi nút giờ có nhiều tính năng: chạm, hoặc giữ rồi kéo. Kéo cần tròn ra khỏi vành để chạy. Khi bật số tay, số thấp bô to, số cao bô nhỏ, mỗi xe một tiếng.",
+  "den": "Each button now does several things: tap it, or hold and drag. Push the stick past its ring to run. With manual gears on, low gears are loud and high gears are quiet, and every car sounds different."
  }
 ]

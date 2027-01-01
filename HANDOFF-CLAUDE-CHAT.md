@@ -2017,3 +2017,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Cabin: `clu()` in cabin.js wraps every cluster: green arrows, M + gear, and the on/off message (`s.sig`, `s.man`, `s.msg`).
 - Phone and iPad: `.nc-sps` (signals) above ◀ ▶, `.nc-spg` (+ −) beside the pedals.
 - Friends in multiplayer do not see your signals yet. Tested headless on PC, phone and iPad sizes and on the published /dev/ page; the sounds were not heard by ear.
+
+## Solaria: few touch buttons like Rim Rush, exhaust that follows the gear (1 Jan 2027, `city.js?v=20270101nut1`)
+- Phones and iPads: the old grid of 10 buttons and the 4 small signal / gear buttons are gone. `MB` + `mbDefs()` (what is shown now, positions from the right / bottom edge), `mbDraw`, `mbLay`, `mbDo(key,on)`, `mbInit` (touch), `mbTick` (from `frame`). Tap = main action, hold shows petals, drag to use one. To add an action: a petal in `mbDefs` and a line in `mbDo`.
+- On foot: punch / shoot, jump (drag left = block, aim, dive), more (map, bag, view). In a car: brake, get out, more (map, radio, bag, view), and `sport` in sports cars (left / right = signals, up / down = gears, tap = gear up, hold .7 s = manual on / off). `car` and `act` (E) only show when there is something to do. Hidden in minigames (`HP.on`, `MG.on`), which have their own buttons.
+- Running: push the stick past its ring (`tb.sprint`), no Run button. iPads have class `tab` on `.nc`: map top left. Tutorial steps point at the new buttons (`mo('map')` = first More, then the petal).
+- Exhaust in manual mode: `SPX[type].x` per car; `spLoud` (1st gear 2-3x the automatic, top gear about a third, silent for a moment on an upshift), `spPops`, extra tailpipe note `LOOPS.xo/xf/xg`. Automatic mode sounds as before.
+- Loudness per gear measured headless with an AnalyserNode for all 11 cars; not heard by ear. Touch tested with real touch events at iPhone 13, iPhone SE and iPad Mini sizes.
