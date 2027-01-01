@@ -100,5 +100,12 @@
   "at": 1798809877353,
   "vi": "Solaria: mọi cây cầu đều có dốc lên xuống, phuộc xe nhún thật hơn",
   "en": "Solaria: every bridge now has ramps, and car suspension feels more real"
+ },
+ {
+  "at": 1798811186555,
+  "vi": "Solaria: xe thể thao có xi nhan và số tay",
+  "en": "Solaria: turn signals and manual gears for sports cars",
+  "dvi": "Lên xe thể thao, bấm ← → để bật xi nhan, mỗi xe một tiếng riêng. Ấn giữ ↑ hoặc ↓ để bật số tay, rồi ↑ lên số, ↓ xuống số. Điện thoại và iPad có nút riêng.",
+  "den": "In a sports car, ← → switch the turn signals, each car with its own sound. Hold ↑ or ↓ for manual gears, then ↑ shifts up and ↓ shifts down. Phones and iPads have their own buttons."
  }
 ]

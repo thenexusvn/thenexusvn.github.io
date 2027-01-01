@@ -2008,3 +2008,12 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `carPose` now also covers the river bridges, the causeway and Nexus Airport (cars there used to sit .35 m too low).
 - `susStep`: any change of road slope (`c.gp` from `carPose`) kicks the body by speed × slope change, for your car and for traffic (replaces `brBob`). `sway` (`sp.ph`): every moving car floats, rocks and rolls a little. Low `rideQ` = worn dampers, longer travel, more roll; high `rideQ` = calmer, but road isolation `sky` is at most 62 % (was 90 %).
 - Tested headless (4 to 6 car types, 22 to 100 km/h, 20 to 144 fps, traffic, walking, phone build) and on the published /dev/ page in the owner's built-in browser; not driven by hand. Building and door positions unchanged.
+
+## Solaria: turn signals and manual gears, sports cars only (1 Jan 2027, `city.js?v=20270101xinhan1`, `cabin.js` same tag)
+- Cars: the keys of `SPX` (coupe, muscle, sports, super, hyper, legend, p_drift, p_storm, p_shark, p_neon, p_aero), which also holds the tick sound of each. To add a car, add a line there. `spCar()` = your car if it is one of them (never in the tutorial).
+- In those cars the arrow keys do NOT steer (`ak` in `playerUpdate`), W A S D does. `spKey` / `spUp`: ← → toggle `c.sig` (-1, 0, 1); ↑ ↓ held for .6 s = `spToggle` (`c.man`), tapped = `spShift` (`c.gr`).
+- Physics: `spThr` (rev limiter, weak pull in too high a gear), `spBrk` (engine braking); downshifts that would over-rev are refused; gear goes back to 1 when you stop. `spRpm` feeds the engine sound and the dials. Well-timed shifts are as fast as the automatic.
+- `spUpdate(dt)` from `frame`: blink, sound, hold timer, phone buttons; clears everything when you leave the car. `spLamps`: amber lamps made on first use (rays find the skin of the Meltdown model). `spHud`: arrows and M + gear next to the speed.
+- Cabin: `clu()` in cabin.js wraps every cluster: green arrows, M + gear, and the on/off message (`s.sig`, `s.man`, `s.msg`).
+- Phone and iPad: `.nc-sps` (signals) above ◀ ▶, `.nc-spg` (+ −) beside the pedals.
+- Friends in multiplayer do not see your signals yet. Tested headless on PC, phone and iPad sizes and on the published /dev/ page; the sounds were not heard by ear.
