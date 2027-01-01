@@ -2024,3 +2024,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Running: push the stick past its ring (`tb.sprint`), no Run button. iPads have class `tab` on `.nc`: map top left. Tutorial steps point at the new buttons (`mo('map')` = first More, then the petal).
 - Exhaust in manual mode: `SPX[type].x` per car; `spLoud` (1st gear 2-3x the automatic, top gear about a third, silent for a moment on an upshift), `spPops`, extra tailpipe note `LOOPS.xo/xf/xg`. Automatic mode sounds as before.
 - Loudness per gear measured headless with an AnalyserNode for all 11 cars; not heard by ear. Touch tested with real touch events at iPhone 13, iPhone SE and iPad Mini sizes.
+
+## Solaria: one How to Play button (1 Jan 2027, index.html only)
+- Owner: the long list of keys on the start and pause screens is gone. One glowing button (`.c-howbtn`, `[data-howto]`, in `#cNew` and `#cResume`) opens `#cHow`.
+- The script is just before the gamefit.js tag in index.html: `PC` = keyboard rows, `TC` = touch rows (same `(pointer:coarse)` test as the game). Text is `[vi, en]` per row, follows the site language. A new control in city.js needs a row here (and a tutorial step).
+- While the list is open it swallows key presses, so P does not resume the game behind it; Esc closes it.
+- Corrected against `onKey`: 1 = fists, 2 = gun (again = next gun), 3 = parachute; the old list said 1-4 switch weapon.
+- Tested headless with real clicks and taps (PC, iPhone both ways, iPad; vi and en), also on the published /dev/. Pause screen opened without a running game.

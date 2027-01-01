@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-build" content="20270101140318">
+<meta name="nexus-build" content="20270101142110">
 <title>Nexus - Free 3D online games, videos and chat with friends</title>
 <meta name="description" content="Nexus is a free website with 3D browser games: Solaria, Rim Rush, Table 13 and Desky. Watch videos, ask an AI assistant and chat with friends.">
 <link rel="canonical" href="https://thenexusvn.github.io/">
@@ -463,8 +463,27 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .c-char[aria-pressed="true"]{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
 .c-char .sw{height:64px;border-radius:10px;position:relative;overflow:hidden}
 .c-char .sw::after{content:"";position:absolute;left:50%;top:10px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--skin)}
-.c-keys{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:700px}
-.c-keys li{font-size:12.5px;background:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+.c-howbtn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px 0 12px;border-radius:99px;border:2px solid #ffd84d;background:linear-gradient(180deg,#ffe27a,#ffb13d);color:#2a1500;font:800 17px var(--body);cursor:pointer;box-shadow:0 0 22px rgba(255,200,70,.55);animation:cHow 1.8s ease-in-out infinite}
+.c-howbtn i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2a1500;color:#ffd84d;font-style:normal}
+.c-howbtn:hover{filter:brightness(1.08)}.c-howbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes cHow{50%{box-shadow:0 0 38px 6px rgba(255,200,70,.85)}}
+@media (prefers-reduced-motion:reduce){.c-howbtn{animation:none}}
+.c-how{position:absolute;inset:0;z-index:20;display:flex;padding:16px;background:rgba(6,5,12,.82)}
+.c-how[hidden]{display:none}
+.c-how-box{margin:auto;width:100%;max-width:1040px;max-height:100%;display:flex;flex-direction:column;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:#15121f;color:#f3f4f6;overflow:hidden}
+.c-how-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 20px;border-bottom:1px solid rgba(255,255,255,.12)}
+.c-how-top h3{font-size:22px}.c-how-top button{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#ffc44d;color:#2a1500;font:700 15px var(--body);cursor:pointer}
+.c-how-top button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.c-how-in{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 20px 22px;columns:2 300px;column-gap:28px}
+.c-how-in section{break-inside:avoid;margin:0 0 18px}.c-how-in h4{margin:0 0 4px;font:700 15px var(--body);color:#ffd166}
+.c-how-r{display:grid;grid-template-columns:136px 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14.5px;line-height:1.4;text-align:left;break-inside:avoid}
+.c-how-k{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.c-how-k kbd{min-width:28px;height:28px;padding:0 7px;display:inline-grid;place-items:center;border-radius:7px;border:1px solid rgba(255,255,255,.35);border-bottom-width:3px;background:#2a2638;color:#fff;font:700 13px var(--body);white-space:nowrap}
+.c-how-k em{font-style:normal;font-size:12.5px;color:#b9b6c6}
+.c-how.tc .c-how-r{grid-template-columns:76px 1fr}.c-how.tc .c-how-k{justify-content:center}
+.c-how-b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle at 50% 28%,var(--a,#6b7486),var(--m,#2b3140) 48%,var(--z,#10131b) 100%);font-size:20px;line-height:1}
+.c-how-b.or{--a:#ffc266;--m:#e0620f;--z:#5a1a00}.c-how-b.bu{--a:#7cc0ff;--m:#2465c8;--z:#0b1f4d}.c-how-b.rd{--a:#ff8f7a;--m:#cf2525;--z:#4d0512}.c-how-b.gn{--a:#7df0d8;--m:#0f8f86;--z:#04363f}.c-how-b.go{--a:#fff0a0;--m:#dd9a00;--z:#5e3500}
+.c-how-b.sq{width:34px;height:38px;border-radius:10px;font-size:16px;color:#fff}.c-how-b.joy{background:rgba(255,255,255,.12)}.c-how-b.joy::after{content:"";width:19px;height:19px;border-radius:50%;background:#fff}
 .c-go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
 @media (max-width:1100px){
@@ -1487,7 +1506,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('[data-intro]'),t=e.tar
         <button type="button" class="c-char" data-char="joseph" aria-pressed="true"><span class="sw" style="--skin:#c98e66;background:linear-gradient(180deg,#c98e66 0 38%,#3d5677 38% 72%,#27344b 72%)"></span><b>Joseph</b><span class="muted small">Áo khoác jean, áo thun trắng, râu lún phún</span></button>
         <button type="button" class="c-char" data-char="oscar" aria-pressed="false"><span class="sw" style="--skin:#e9bf9b;background:linear-gradient(180deg,#e9bf9b 0 38%,#b23a48 38% 72%,#1e2127 72%)"></span><b>Oscar</b><span class="muted small">Tóc buộc đuôi ngựa, áo đỏ, quần đen</span></button>
       </div>
-      <ul class="c-keys"><li>WASD / mũi tên: đi, lái</li><li>Shift: chạy</li><li>Space: nhảy, phanh tay</li><li>C: đổi góc nhìn thứ nhất / thứ ba, vào khoang lái</li><li>J hoặc click: đánh, bấm liền ra combo</li><li>K hoặc chuột phải: đỡ đòn</li><li>1-4: đổi vũ khí</li><li>2-4: cầm súng, di chuột để ngắm, B: bắn</li><li>X: cướp tiệm ở quầy tiền</li><li>H: còi xe</li><li>F: lên, xuống xe</li><li>Xe thể thao: ←/→ là xi nhan, ấn giữ ↑ hoặc ↓ để bật số tay, rồi ↑ lên số, ↓ xuống số</li><li>R: đổi bài radio trên xe</li><li>E: tương tác</li><li>M: bản đồ, bấm để chỉ đường</li><li>G: huỷ chỉ đường</li><li>Bấm vào game rồi di chuột / touchpad: xoay camera (Esc hiện chuột)</li><li>Cuộn chuột: zoom</li><li>P: tạm dừng</li></ul>
+      <button type="button" class="c-howbtn" data-howto><i aria-hidden="true">?</i><span>How to Play</span></button>
       <div class="c-gfx" role="group" aria-label="Đồ hoạ"><span>Đồ hoạ</span><button type="button" data-gfx="low">Mượt</button><button type="button" data-gfx="mid">Đẹp</button><button type="button" data-gfx="ultra">Ultra</button><button type="button" data-gfx="insane" title="Cực đẹp, cực nặng: cần máy mạnh">🔥 Meltdown</button></div>
       <div class="c-go"><button type="button" class="btn btn-ghost" id="cGo">Vào thẳng thành phố</button><button type="button" class="btn btn-ghost" id="cGoMp">🌐 Multiplayer · Chơi chung</button><button type="button" class="btn btn-lime" id="cStoryBtn">Story mode · Phá đảo game</button></div>
       <p class="small"><button type="button" class="btn btn-ghost btn-sm" data-nref>🎁 Mã mời bạn bè · Nhận quà</button> <button type="button" class="btn btn-ghost btn-sm" data-shop="sol">💵 Mua tiền đô · Gói Tỷ Phú</button></p>
@@ -1504,12 +1523,13 @@ el.addEventListener('click',e=>{const b=e.target.closest('[data-intro]'),t=e.tar
     </div>
     <div class="c-panel" id="cResume" hidden>
       <p>Thành phố đang tạm dừng.</p>
-      <ul class="c-keys"><li>WASD / mũi tên: đi, lái</li><li>Shift: chạy</li><li>Space: nhảy, phanh tay</li><li>C: đổi góc nhìn thứ nhất / thứ ba, vào khoang lái</li><li>J hoặc click: đánh, bấm liền ra combo</li><li>K hoặc chuột phải: đỡ đòn</li><li>1-4: đổi vũ khí</li><li>2-4: cầm súng, di chuột để ngắm, B: bắn</li><li>X: cướp tiệm ở quầy tiền</li><li>H: còi xe</li><li>F: lên, xuống xe</li><li>Xe thể thao: ←/→ là xi nhan, ấn giữ ↑ hoặc ↓ để bật số tay, rồi ↑ lên số, ↓ xuống số</li><li>R: đổi bài radio trên xe</li><li>E: tương tác</li><li>M: bản đồ, bấm để chỉ đường</li><li>G: huỷ chỉ đường</li><li>Bấm vào game rồi di chuột / touchpad: xoay camera (Esc hiện chuột)</li><li>Cuộn chuột: zoom</li><li>P: tạm dừng</li></ul>
+      <button type="button" class="c-howbtn" data-howto><i aria-hidden="true">?</i><span>How to Play</span></button>
       <div class="c-gfx" role="group" aria-label="Đồ hoạ"><span>Đồ hoạ</span><button type="button" data-gfx="low">Mượt</button><button type="button" data-gfx="mid">Đẹp</button><button type="button" data-gfx="ultra">Ultra</button><button type="button" data-gfx="insane" title="Cực đẹp, cực nặng: cần máy mạnh">🔥 Meltdown</button></div>
       <div class="c-go"><button type="button" class="btn btn-lime" id="cResumeBtn">Tiếp tục</button><button type="button" class="btn btn-ghost" id="cModes">Đổi chế độ chơi</button></div>
     </div>
     <p class="small" id="cStatus" style="color:var(--lime)" aria-live="polite"></p>
   </div>
+  <div class="c-how" id="cHow" hidden role="dialog" aria-modal="true" aria-labelledby="cHowT"><div class="c-how-box"><div class="c-how-top"><h3 id="cHowT">How to Play</h3><button type="button" id="cHowX"></button></div><div class="c-how-in" id="cHowIn" tabindex="0"></div></div></div>
 </div>
 <div class="city" id="nlw" hidden role="dialog" aria-modal="true" aria-label="Nexus Legends">
   <div id="nlView" style="position:absolute;inset:0"></div>
@@ -3848,6 +3868,85 @@ let js=null;window.loadOurbi=()=>js||(js=new Promise((res,rej)=>{const s=documen
 const go=()=>{if(el.hidden||on)return;
   on=(async()=>{(await loadOurbi()).mount(el);})().catch(()=>{on=null;el.innerHTML='<p class="muted" style="padding:28px">Chưa tải được Ourbi. Kiểm tra mạng rồi thử lại.</p>';});};
 new MutationObserver(go).observe(el,{attributes:true,attributeFilter:['hidden']});go();})();
+</script>
+<script>
+/* Solaria "How to Play" (1 Jan 2027): one glowing button on the start and pause screens opens the list of controls.
+   Computer = keys, phone / iPad = the touch buttons (same test as the game's `mobile`). A new control in city.js = add a row here.
+   Row: [keys or buttons, Vietnamese, English]. Touch buttons: 'colour:icon' (colours as in mbDefs). */
+(function(){
+const box=document.getElementById('cHow'),inn=document.getElementById('cHowIn'),x=document.getElementById('cHowX'),city=document.getElementById('city');if(!box)return;
+const L=(v,e)=>window.NexusI18n&&window.NexusI18n.lang==='en'?e:v;
+const PC=[
+ ['Đi bộ','On foot',[
+  ['W A S D','Đi tới, trái, lùi, phải (phím mũi tên cũng được)','Walk forward, left, back, right (arrow keys work too)'],
+  ['Shift','Giữ để chạy nhanh','Hold to run'],
+  ['Space','Nhảy. Khi bơi: nổi lên','Jump. When swimming: go up'],
+  ['E','Tương tác: mở cửa, mua đồ, nói chuyện','Interact: open doors, buy things, talk'],
+  ['F','Lên xe, xuống xe','Get in or out of a car'],
+  ['I','Mở túi đồ','Open your bag']]],
+ ['Nhìn và bản đồ','Camera and map',[
+  ['mouse','Bấm vào game một lần, rồi di chuột hoặc touchpad để nhìn quanh','Click the game once, then move the mouse or touchpad to look around'],
+  ['Esc','Hiện lại con trỏ chuột','Show the mouse cursor again'],
+  ['wheel','Phóng to, thu nhỏ','Zoom in and out'],
+  ['C','Đổi góc nhìn thứ nhất / thứ ba, vào khoang lái. Khi bơi: giữ để lặn','Switch first / third person, sit in the cockpit. When swimming: hold to dive'],
+  ['M','Mở bản đồ, bấm vào một nơi để được chỉ đường','Open the map, click a place to get directions'],
+  ['G','Huỷ chỉ đường','Cancel directions'],
+  ['P','Tạm dừng, chơi tiếp','Pause and resume']]],
+ ['Lái xe','Driving',[
+  ['W S','Ga tới, phanh và lùi','Accelerate, brake and reverse'],
+  ['A D','Quẹo trái, quẹo phải','Steer left and right'],
+  ['Space','Phanh tay','Handbrake'],
+  ['H','Bóp còi','Horn'],
+  ['R','Đổi bài radio trên xe','Change the car radio song']]],
+ ['Chỉ xe thể thao','Sports cars only',[
+  ['← →','Xi nhan trái, phải','Left and right turn signals'],
+  ['↑ ↓','Ấn giữ một trong hai phím để bật hoặc tắt số tay. Khi đã bật: ↑ lên số, ↓ xuống số','Hold either key to turn manual gears on or off. Once on: ↑ shifts up, ↓ shifts down']]],
+ ['Đánh nhau và súng','Fighting and guns',[
+  ['J / click','Đánh, bấm liên tục để ra combo','Attack, press repeatedly for combos'],
+  ['K / rclick','Giữ để đỡ đòn','Hold to block'],
+  ['1','Cất súng, dùng tay không','Put the gun away, use your fists'],
+  ['2','Cầm súng, bấm tiếp để đổi súng','Hold a gun, press again to switch guns'],
+  ['B','Bắn khi đang cầm súng, di chuột để ngắm','Shoot while holding a gun, move the mouse to aim'],
+  ['3','Bung dù khi đang rơi (cần mua dù trước)','Open your parachute while falling (buy one first)'],
+  ['X','Cướp tiệm khi đứng ở quầy tiền','Rob a store when standing at the till']]]];
+const TC=[
+ ['Đi bộ','On foot',[
+  ['joy:','<b>Cần tròn bên trái:</b> kéo để đi, kéo ra khỏi vành để chạy','<b>Stick on the left:</b> drag to walk, push past the ring to run'],
+  [':👆','<b>Vuốt trên màn hình</b> để nhìn xung quanh','<b>Swipe the screen</b> to look around'],
+  ['bu:⤴️','<b>Nhảy:</b> chạm để nhảy. Kéo nút qua trái và giữ để đỡ đòn, ngắm (khi cầm súng) hoặc lặn (khi bơi)','<b>Jump:</b> tap to jump. Drag it left and hold to block, aim (with a gun) or dive (in water)'],
+  ['go:✋','<b>E:</b> mở cửa, mua đồ, nói chuyện. Chỉ hiện khi có thứ để dùng','<b>E:</b> open doors, buy things, talk. Only shows when there is something to use'],
+  ['gn:🚗','<b>Lên xe:</b> hiện khi bạn đứng gần xe','<b>Get in:</b> shows when you stand near a car']]],
+ ['Lái xe','Driving',[
+  ['sq:▲ sq:▼','<b>Bên trái:</b> ga tới, phanh và lùi','<b>On the left:</b> accelerate, brake and reverse'],
+  ['sq:◀ sq:▶','<b>Bên phải:</b> quẹo trái, quẹo phải','<b>On the right:</b> steer left and right'],
+  ['rd:🛑','<b>Phanh:</b> giữ để phanh tay','<b>Brake:</b> hold for the handbrake'],
+  ['gn:🚗','<b>Xuống xe</b>','<b>Get out</b>'],
+  [':🕹️','<b>Số tay (chỉ xe thể thao):</b> kéo trái, phải để xi nhan. Ấn giữ để bật hoặc tắt số tay. Khi đã bật: kéo lên, xuống để đổi số','<b>Gears (sports cars only):</b> drag left or right to signal. Hold to turn manual gears on or off. Once on: drag up or down to shift']]],
+ ['Đánh nhau và súng','Fighting and guns',[
+  ['or:👊','<b>Đấm:</b> chạm liên tục để ra combo','<b>Punch:</b> tap repeatedly for combos'],
+  ['rd:🔫','<b>Bắn:</b> nút Đấm đổi thành nút này khi bạn cầm súng','<b>Shoot:</b> the Punch button turns into this while you hold a gun'],
+  ['sq:✊','<b>Ô vũ khí ở góc phải trên:</b> chạm để đổi vũ khí','<b>Weapon box at the top right:</b> tap to switch weapons'],
+  [':💰','<b>Cướp tiệm:</b> đứng ở quầy tiền, nút cướp tiệm sẽ hiện ra','<b>Rob a store:</b> stand at the till and the button appears']]],
+ ['Nút Khác','The More button',[
+  [':☰','<b>Khác:</b> chạm để mở các nút dưới đây','<b>More:</b> tap to open the buttons below'],
+  [':🗺️','<b>Bản đồ:</b> chạm vào một nơi để được chỉ đường','<b>Map:</b> tap a place to get directions'],
+  [':🎒','<b>Túi đồ</b>','<b>Bag</b>'],
+  [':🎥','<b>Góc nhìn:</b> đổi góc nhìn thứ nhất / thứ ba','<b>View:</b> switch first / third person'],
+  [':🎵','<b>Radio:</b> đổi bài khi ngồi trên xe','<b>Radio:</b> change the song while in a car']]]];
+const NM={mouse:['Di chuột','Mouse'],wheel:['Cuộn chuột','Wheel'],click:['Click','Click'],rclick:['Chuột phải','Right click']};
+let from=null,touch=false;
+function draw(){x.textContent=L('Đóng','Close');
+  const keys=k=>k.split(' ').map(q=>{if(touch){const i=q.indexOf(':');return`<span class="c-how-b ${q.slice(0,i)}" aria-hidden="true">${q.slice(i+1)}</span>`;}return q==='/'?`<em>${L('hoặc','or')}</em>`:`<kbd>${NM[q]?L(...NM[q]):q}</kbd>`;}).join('');
+  inn.innerHTML=(touch?TC:PC).map(g=>`<section><h4>${L(g[0],g[1])}</h4>${g[2].map(r=>`<div class="c-how-r"><div class="c-how-k">${keys(r[0])}</div><div>${L(r[1],r[2])}</div></div>`).join('')}</section>`).join('');}
+function open(b){from=b;touch=matchMedia('(pointer:coarse)').matches;box.classList.toggle('tc',touch);draw();box.hidden=false;inn.scrollTop=0;x.focus({preventScroll:true});}
+function close(){if(box.hidden)return;box.hidden=true;if(from&&from.offsetParent)from.focus({preventScroll:true});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-howto]');if(b)open(b);});
+x.addEventListener('click',close);box.addEventListener('click',e=>{if(e.target===box)close();});
+/* while the list is open the keys belong to it, not to the game behind */
+addEventListener('keydown',e=>{if(box.hidden||city.hidden)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===x?inn:x).focus();}},true);
+addEventListener('nexus-lang',()=>{if(!box.hidden)draw();});
+new MutationObserver(()=>{if(city.hidden)box.hidden=true;}).observe(city,{attributes:true,attributeFilter:['hidden']});
+})();
 </script>
 <script src="gamefit.js?v=20261228nolz"></script>
 <script src="settings.js?v=20261228bar1"></script>
