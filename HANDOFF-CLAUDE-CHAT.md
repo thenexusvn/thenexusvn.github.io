@@ -2084,3 +2084,11 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Looks: `o.who` = fixed face (`WHO` in people.js: joseph, oscar, jonathan, philip, mike, henry, rio, michael, han, vuong); `o.job` = face/build/hair by job (`ROLE`: cop, guard, monk, chef, butler, nurse...); `o.fs` = face seed (same seed, same face; `seedLook` sets it so online players agree).
 - Bodies are built a step at a time, nearest first (`tick`), with 3 detail levels; `fist` closes hands for guns and punches. After changing people.js or the data, raise `V` in `rhLoad`.
 - Bake scripts: project files `solaria-nguoi-that/bake-scripts.tgz`.
+
+## Airport interiors (city.js block "AIRPORT INTERIORS (TRM)", after `buildStrips();`)
+- Everything inside both terminals. Exteriors, columns and roofs are still built by the Nexus airport block and `napBuild`; the old desks, seats, cafés and jet bridges there were removed.
+- `trmKit` = building kit (merged per material, all sign text on one atlas), `trmParts` = pieces (check-in, kiosks, security lanes, escalators `esc`, walkways `walk`, carousels, toilets, shops, lounge, seats), `trmBridge` = jet bridge, `trmNexus` / `trmNova` = the two layouts. State: `TRM.A.nx`, `TRM.A.nv` (ramps, belts, decks, spots, seats, routes, movers...).
+- Floors: `trmMat` with a box gives reflections fitted to the room; `trmEnv` photographs the hall once per day/night (off on phones and low graphics). Nexus = ivory, navy and gold; Novaterra = emerald lotus. Novaterra floor is `NAP.y+.13` (the ground plate is at .07).
+- Standing: `trmGround` (called in `playerUpdate`), HLV 2 while on a ramp, `trmCam` in `camUpdate`, `trmOption` in `interactOption`, `trmTick` in `step`. The Nexus gates are upstairs (`AIR.deckY`).
+- People: `trmPeople` (walkers on `routes`), `trmCrewTick` (cleaners, robot), `trmSlots`/`trmBakeTick` (seated people and staff, simplified and merged; real people on Ultra through `trmReal`).
+- Sounds: `trmChime`, `trmAnnounce`, `trmSound`. Trip: `save.trmPass` (ticket bought at a kiosk), `trmBagDrop`, `trmArrived`, `trmClaim`, `trmLounge`.

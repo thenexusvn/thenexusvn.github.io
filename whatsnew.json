@@ -1,15 +1,5 @@
 [
  {
-  "at": 1798705017087,
-  "vi": "Xe hơi và xe máy giờ có bình xăng: hết xăng phải đi đổ, 23 cây xăng, giá thay đổi mỗi ngày trong game",
-  "en": "Cars and motorbikes now use petrol: fill up at 23 stations, with a new price every game day"
- },
- {
-  "at": 1798711242005,
-  "vi": "Solaria: ngồi trong xe nhìn cao và rộng hơn: SUV cao, xe thường vừa, xe đua thấp",
-  "en": "Solaria: higher, wider view inside cars: high in SUVs, normal in cars, low in race cars"
- },
- {
   "at": 1798717002812,
   "vi": "Solaria: màn hình trong xe, máy bay, trực thăng và tàu to hơn, chữ lớn và rõ",
   "en": "Solaria: bigger screens with large, sharp text in cars, planes, helicopters and boats"
@@ -110,5 +100,10 @@
   "at": 1798877206188,
   "vi": "Ultra và Meltdown: mọi người trong Solaria đều có khuôn mặt và cơ thể thật, mỗi người một mặt khác nhau và hợp với nghề: cảnh sát, sư thầy, đầu bếp, quản gia, y tá, các ông trùm. Smooth và Good giữ nguyên.",
   "en": "Ultra and Meltdown: everyone in Solaria now has a real face and body. Each person looks different and fits their job: police, monks, chefs, butlers, nurses and bosses. Smooth and Good are unchanged."
+ },
+ {
+  "at": 1798884521343,
+  "vi": "Sân bay Nexus và Novaterra lột xác bên trong: sàn đá bóng mới, thang cuốn, thang cuốn ngang, an ninh, băng chuyền hành lý, phòng chờ thương gia, ống lồng ra máy bay, hành khách và loa thông báo",
+  "en": "Nexus and Novaterra airports are all new inside: polished stone floors, escalators, moving walkways, security, baggage belts, business lounges, jet bridges, passengers and announcements"
  }
 ]
