@@ -2851,8 +2851,10 @@ function removeCar(c){c.mesh.visible=false;(carPool[c.type]=carPool[c.type]||[])
 /* STEERING of the car you drive yourself (not bikes, traffic or police): the wheel winds over slowly while the key is held and comes back quickly when it is let go.
    T = seconds from straight to full lock (the first 12 % goes 3 times faster, so a tap still does something), yaw = fastest turn in rad/s at that speed. c.sl = how far the wheel is over (-1..1), c.sv = the angle that is shown */
 const STR={T0:.7,T1:.8,back:.22,yaw:2.3,v:100,p:1.4};
-function ownSteer(c,st,vf,maxSt,hb,dt){const v=Math.abs(vf),lim=Math.min(maxSt,Math.atan(STR.yaw/(1+Math.pow(v/STR.v,STR.p))*2.7/Math.max(1,v)));
-  let u=clamp(c.sl==null?c.steer/maxSt:c.sl,-1,1);const T=(STR.T0+(STR.T1-STR.T0)*Math.min(1,v/12))/(hb?1.7:1)/(Math.abs(u)<.12?3:1);
+/* sports, race and other very quick cars cover far more ground while the wheel winds over, so they steer quicker and tighter: 0 = ordinary car, 1 = all of SPS */
+const SPS={T:1.6,yaw:2.9,v:150,lock:1.25},sportK=c=>RIDE_T[c.type]==='sport'?1:clamp((c.spec.acc-16)/14,0,1);
+function ownSteer(c,st,vf,maxSt,hb,dt){const v=Math.abs(vf),q=sportK(c),mix=(a,b)=>a+(b-a)*q,lim=Math.min(maxSt*mix(1,SPS.lock),Math.atan(mix(STR.yaw,SPS.yaw)/(1+Math.pow(v/mix(STR.v,SPS.v),STR.p))*2.7/Math.max(1,v)));
+  let u=clamp(c.sl==null?c.steer/maxSt:c.sl,-1,1);const T=(STR.T0+(STR.T1-STR.T0)*Math.min(1,v/12))/(hb?1.7:1)/mix(1,SPS.T)/(Math.abs(u)<.12?3:1);
   if(u*st<0||Math.abs(st)<Math.abs(u)){const g=u*st>0?st:0,d=dt/STR.back;u=u>g?Math.max(g,u-d):Math.min(g,u+d);}else u=st>u?Math.min(st,u+dt/T):Math.max(st,u-dt/T);
   c.sl=u;c.steer=u*lim;c.sv=u*maxSt;}
 function carStep(c,dt,thr,brk,st,hb){c.tIn=thr;const fly=c.air>.14;if(fly){thr=brk=0;hb=false;}const MZ=c.x>1700&&c.kind!=='parked'?nvMZ(c.x,c.z):0;
