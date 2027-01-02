@@ -2102,3 +2102,14 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Trạng thái `FLT.st`: dock → seat → fly → arr. Đường bay `fltRoute`, chạy bằng `fltStep`, camera `fltCam` (E đổi 3 góc, F bay luôn/tới nơi luôn, Space đứng dậy khi đang chờ).
 - Ống lồng: `trmBridge` nhận `info.n`, vách phía máy bay mở thành khung cửa. Cửa 10 và 12 không có xe phục vụ.
 - `_dbg.flt` có đủ hàm để thử.
+
+## Solaria: film look for Ultra and Meltdown (2 Jan 2027, `city.js?v=20270102rtx1`)
+- Owner: Good and Smooth must not change at all; Ultra and Meltdown get PBR materials, golden hour sun, soft shadows, GPU particles, planar reflection, motion blur and a colour grade.
+- Everything is behind `XQ` (= `ULTRA && !MOBILE`, computers only). Smooth and Good were compared with the old file with the same random seed: 0 different pixels in 4 scenes each. Keep it that way: any new look goes behind `XQ`.
+- `XFX` block (after the renderer): `XU` shared uniforms, `XL` golden colours, `xGold(h)`. Soft shadows = contact-hardening `getShadow`; the `T.ShaderChunk` text is swapped only inside this renderer's `render`, so Rim Rush and the others keep theirs.
+- Golden hour: in `todApply` (`gd`), about 15:30-19:30 and after sunrise; lower sun, warm light. The clock and multiplayer time are the same as before.
+- `XF` block (before PP): `mirror` (water and `ASPH` material patch), `pickY` (height of the mirror: sea .02, river -1.6, lake, canal 2.2, or null), `reflect(y)` (second small picture every 2nd frame, 3rd on slow computers; far, tiny and very dense things left out), `detail`/`dress` (concrete relief on plain coloured buildings), particles `emit`/`cars2`/`hit`/`crash`, GPU rain, splashes and dust motes, `snap` (shadow texels), `blur` (motion blur matrices).
+- `XU.wet` rises with rain and dries slowly, so puddles stay for a while. Mirror roads are only the flat streets of Nexus City.
+- PP: `velP` + `mblur` (own car stays sharp; off indoors, in films, planes, boats, rides and with reduced motion), `GD`/`gradeTick` (grades day, gold, night, rain, room), `film`.
+- `RFAC` photo walls now also on Ultra, which keeps its own wall colours (`rfDraw`); `pbrAO` multiplies the occlusion photo into the ground photos.
+- Tests: `_dbg.xf` {XF,XU,XL,frame}. `XF.fdt` fixes the blur time step for screenshots. Checked headless only (software rendering), real frame rate on the owner's computer not measured.

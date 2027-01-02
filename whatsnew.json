@@ -1,23 +1,5 @@
 [
  {
-  "at": 1798717002812,
-  "vi": "Solaria: màn hình trong xe, máy bay, trực thăng và tàu to hơn, chữ lớn và rõ",
-  "en": "Solaria: bigger screens with large, sharp text in cars, planes, helicopters and boats"
- },
- {
-  "at": 1798718075534,
-  "vi": "Solaria: mua được 32 căn nhà trên núi ở Novaterra, từ nhà gỗ dột $200.000 tới siêu biệt thự $1 triệu",
-  "en": "Solaria: 32 homes on the hill in Novaterra are for sale, from a leaky $200,000 cabin to a $1 million super villa"
- },
- {
-  "at": 1798719097586,
-  "vi": "🪷 Chùa Quan Âm ở Novaterra",
-  "en": "🪷 Quan Am Pagoda in Novaterra",
-  "dvi": "Ba tòa chùa lớn, tượng Mẹ Quan Âm, hồ sen, chuông và trống. Đến gần lư hương bấm E để thắp nhang và khấn.",
-  "den": "Three great halls, a statue of Quan Am, a lotus pond, a bell and a drum. Press E near the incense burner to light incense and pray.",
-  "img": "/whatsnew/chua-quan-am.jpg"
- },
- {
   "at": 1798720719808,
   "vi": "24 căn nhà, căn hộ, phòng khách sạn và villa giờ mỗi căn một thiết kế, bố trí và nội thất riêng. 4 khách sạn Novaterra, Đồi Mây, Mỏ Bạc và Thuyền Trưởng có sảnh riêng.",
   "en": "24 homes, flats, hotel suites and villas now each have their own design, layout and furniture. The Novaterra, Cloud Hill, Silver Mine and Captain's hotels each have their own lobby."
@@ -110,5 +92,10 @@
   "at": 1798886530541,
   "vi": "Bay thật giữa Nexus và Novaterra: mua vé, chọn ghế, đi qua ống lồng lên máy bay, ngồi xuống và ngắm cảnh qua cửa sổ",
   "en": "Real flights between Nexus and Novaterra: buy a ticket, pick a seat, walk through the jet bridge, sit down and watch from the window"
+ },
+ {
+  "at": 1798892525079,
+  "vi": "Solaria đẹp hơn ở Ultra và Meltdown: nắng hoàng hôn, bóng mềm, mặt nước và đường ướt soi gương, khói lốp, nhòe khi chạy nhanh",
+  "en": "Solaria looks better on Ultra and Meltdown: golden hour sun, soft shadows, mirror water and wet roads, tyre smoke, motion blur at speed"
  }
 ]
