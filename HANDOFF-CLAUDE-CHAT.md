@@ -2049,3 +2049,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Solaria: cars turn in a little faster (2 Jan 2027, `city.js?v=20270102str2`)
 - Owner: the first version was too slow and the car hit walls; only a little faster, not like the old one. Only `STR` changed: T0 1, T1 1.35, back .3, yaw 1.9, v 50.
 - Measured: 90 degrees in 1.6 s at 60 km/h and 1.8 s at 110 (the section above had 2.3 and 2.7, the original 0.8 and 0.6). A 0.2 s tap at 60 km/h is 3.5 degrees.
+
+## Solaria: suspension eased (2 Jan 2027, `city.js?v=20270102soc2`)
+- Owner: cheap cars were now too harsh, make them a little softer; sports cars must be harsh in a sporty way, not like a clunker; luxury in between, still felt.
+- Only the numbers in `RIDE` changed. `cheap` about 35 % gentler than `soc1`, still the loosest. `sport`: same stiffness, much more damping (C 14), so short hard taps and no bouncing. `lux` calmer than cheap, never flat. Keep the order cheap > lux in movement, sport smallest but hardest.

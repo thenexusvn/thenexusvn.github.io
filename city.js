@@ -2795,9 +2795,9 @@ function syncCar(c){const G=c.gp=carPose(c);c.mesh.rotation.order='YXZ';c.mesh.p
    but every bump is still felt. sport = very stiff and short: hardly leans, but hammers and rattles all the time. A car type not listed here is cheap.
    q: how well a landing is swallowed · K C: spring, damper · road: size of the road's roughness · sky: how much of a bump reaches the body · tr: travel · kick: bridges and crests · sway, roll, pit: rocking, leaning, nose dive · sh: camera shake */
 const RIDE={
-  cheap:{q:.04,K:120,C:3,road:.058,sky:1,tr:.12,kick:1.5,sway:1.6,roll:2,pit:1.9,sh:.024},
-  lux:{q:.5,K:92,C:5.2,road:.04,sky:.9,tr:.13,kick:1.25,sway:.8,roll:1.3,pit:1.2,sh:.01},
-  sport:{q:.14,K:310,C:8.5,road:.07,sky:1,tr:.07,kick:1.9,sway:.4,roll:.6,pit:.7,sh:.032},
+  cheap:{q:.08,K:114,C:3.7,road:.045,sky:.95,tr:.11,kick:1.25,sway:1.15,roll:1.65,pit:1.6,sh:.012},
+  lux:{q:.55,K:84,C:5.8,road:.031,sky:.82,tr:.13,kick:1,sway:.75,roll:1.15,pit:1.1,sh:.005},
+  sport:{q:.2,K:330,C:14,road:.044,sky:1,tr:.06,kick:1.5,sway:.22,roll:.5,pit:.6,sh:.02},
   bike:{q:.2,K:170,C:7,road:.03,sky:1,tr:.09,kick:1.2,sway:.5,roll:1,pit:1,sh:.014}};
 const RIDE_T={bike:'bike',limo:'lux',p_classic:'lux',p_royal:'lux',p_titan:'lux',p_raptor:'lux'};for(const k of['sports','super','hyper','legend','coupe','muscle','p_drift','p_storm','p_shark','p_volt','p_neon','p_aero'])RIDE_T[k]='sport';
 const rideOf=c=>RIDE[RIDE_T[c.type]||'cheap'],rideQ=c=>rideOf(c).q;
