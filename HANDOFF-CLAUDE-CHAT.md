@@ -2045,3 +2045,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `c.sv` = angle shown on the front wheels and the cabin steering wheel; `c.steer` is the real, smaller angle.
 - Measured: 90 degrees in 2.2 s at 20 and 60 km/h, 2.7 s at 110 (before 1.5, 0.8, 0.6). A 0.2 s tap at 60 km/h is 2 degrees (before 25). To tune: `T1` for how slowly it turns in, `yaw` for how tight.
 - Tested headless (20 and 60 fps) and on the published /dev/ page; not driven by hand.
+
+## Solaria: cars turn in a little faster (2 Jan 2027, `city.js?v=20270102str2`)
+- Owner: the first version was too slow and the car hit walls; only a little faster, not like the old one. Only `STR` changed: T0 1, T1 1.35, back .3, yaw 1.9, v 50.
+- Measured: 90 degrees in 1.6 s at 60 km/h and 1.8 s at 110 (the section above had 2.3 and 2.7, the original 0.8 and 0.6). A 0.2 s tap at 60 km/h is 3.5 degrees.
