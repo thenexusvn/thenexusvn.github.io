@@ -1,34 +1,5 @@
 [
  {
-  "at": 1798644154275,
-  "vi": "Solaria: Quảng trường Ngân Hà, phố đi bộ mới ở Novaterra với bảng quảng cáo 3D khổng lồ",
-  "en": "Solaria: Galaxy Square, a new walking street in Novaterra with a giant 3D billboard",
-  "dvi": "Đại lộ lát gạch dài, hàng cây, đài phun nước, hồ sen, quầy đồ ăn và 3 chỗ chụp hình. Giữa quảng trường, cá voi, rồng vàng, phi thuyền và siêu xe bay ra khỏi màn hình.",
-  "den": "A long paved avenue with trees, fountains, lotus pools, food kiosks and 3 photo spots. In the middle a whale, a golden dragon, a starship and a supercar fly out of the screen.",
-  "img": "/whatsnew/galaxy-square.jpg"
- },
- {
-  "at": 1798645134829,
-  "vi": "Bảng 3D ở Quảng trường Ngân Hà chiếu thêm quảng cáo các game của Nexus",
-  "en": "The 3D billboard on Galaxy Square now shows ads for the Nexus games",
-  "dvi": "5 quảng cáo 3D mới: Rim Rush, Bàn Số 13, Desky, Solaria và cả web Nexus. Mỗi cái 15 giây, chiếu xen kẽ với các phim cũ.",
-  "den": "5 new 3D ads: Rim Rush, Table 13, Desky, Solaria and the Nexus web itself. 15 seconds each, in turn with the earlier films.",
-  "img": "/whatsnew/galaxy-ads.jpg"
- },
- {
-  "at": 1798648991692,
-  "vi": "Solaria: đi cáp treo từ thành phố Nexus City lên Đỉnh Mây",
-  "en": "Solaria: ride the cable car from Nexus City up to Cloud Peak",
-  "dvi": "Nhà ga mới có quầy vé và thang cuốn, 2 tuyến lên và xuống, cabin lắc lư như thật. Trên đỉnh núi tuyết có sân ngắm cảnh và kính viễn vọng.",
-  "den": "A new station with a ticket desk and escalators, two lines up and down, cabins that really swing. On the snowy peak there is a viewing terrace with telescopes.",
-  "img": "/whatsnew/cable-car.jpg"
- },
- {
-  "at": 1798683077561,
-  "vi": "Bàn Số 13: bạn bè đứng hai bên khi cắt dây, không còn che màn hình",
-  "en": "Table 13: friends stand on each side when cutting ropes and no longer block your view"
- },
- {
   "at": 1798694867105,
   "vi": "Bản đồ Nexus City: tên thành phố và tiến độ khám phá, kim cương, ngọc giờ dễ đọc",
   "en": "Nexus City map: the city name and your explored, diamonds and gems progress are now easy to read"
@@ -119,5 +90,10 @@
   "at": 1798813270744,
   "vi": "Solaria: hướng dẫn nút bấm gom lại trong một nút How to Play",
   "en": "Solaria: all the controls are now in one How to Play button"
+ },
+ {
+  "at": 1798856765219,
+  "vi": "Solaria: phuộc xe sốc hơn nhiều, mỗi loại xe một cảm giác",
+  "en": "Solaria: much rougher suspension, and every kind of car feels different"
  }
 ]

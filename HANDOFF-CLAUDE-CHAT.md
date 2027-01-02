@@ -2031,3 +2031,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - While the list is open it swallows key presses, so P does not resume the game behind it; Esc closes it.
 - Corrected against `onKey`: 1 = fists, 2 = gun (again = next gun), 3 = parachute; the old list said 1-4 switch weapon.
 - Tested headless with real clicks and taps (PC, iPhone both ways, iPad; vi and en), also on the published /dev/. Pause screen opened without a running game.
+
+## Solaria: much harsher suspension, three families (2 Jan 2027, `city.js?v=20270102soc1`)
+- Owner: still far too smooth. Cheap and stolen cars must jolt hard, luxury cars softer but still jolting, sports and race cars extremely stiff and rough.
+- `RIDE` = `cheap` (default), `lux`, `sport`, `bike` with all spring numbers; `RIDE_T` maps car types to a family; `rideOf(c)`. A new luxury or sports car must be added to `RIDE_T`. `rideQ` is now only how well a landing is swallowed.
+- `roadGrain(x,z)`: the roughness of every road, also good asphalt, felt under each wheel (size `road` per family). Before, paved roads were perfectly flat. Wheels show only 35 % of it, so they do not float.
+- `sh` = steady camera shake for your own car. To make it all softer or harder: `road`, then `kick` (bridges) and `sh`.
+- Tested headless (14 to 216 km/h, 20 to 144 fps, traffic, bridge) and on the published /dev/ page in the owner's built-in browser; not driven by hand.
