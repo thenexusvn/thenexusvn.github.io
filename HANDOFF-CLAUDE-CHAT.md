@@ -2057,3 +2057,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Solaria: cars steer quicker, most of all at speed (2 Jan 2027, `city.js?v=20270102str3`)
 - Owner: still waited too long for the turn and hit walls at speed. Only `STR` changed: T0 .7, T1 .8, back .22, yaw 2.3, v 100.
 - Measured, 90 degrees: 1.1 s at 60 km/h, 1.15 at 110, 1.3 at 200, 1.7 at 350 (str2 had 1.6, 1.8 and 2.3 at 200). The very first version the owner called too fast had 0.8, 0.6 and 0.6. A 0.2 s tap is 5 to 6 degrees (first version 25 to 39).
+
+## Solaria start screen: real faces for Joseph and Oscar (2 Jan 2027)
+- Owner: remove the intro text above the character cards and show the characters' faces instead of colour blocks. The paragraph in `#cNew` (and its dictionary entry) is gone; `.c-char .sw` is now an `<img>` (`covers/joseph.webp`, `covers/oscar.webp`, 480 px, bump their `?v=` when replaced).
+- The portraits are Blender (Cycles) renders of MakeHuman heads dressed like `CHARS` (denim jacket + white tee + stubble, ponytail + red top), with generated hair strands. Build scripts: project files `mat-joseph-oscar/nguon/` (data: Ubuntu package `makehuman-data`). The 3D characters in the game are unchanged.
