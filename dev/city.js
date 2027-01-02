@@ -2835,7 +2835,7 @@ function carAir(c,dt){if(dt<=0)return;let f=c.fl;if(c.wet){c.fl=null;c.air=0;ret
 function removeCar(c){c.mesh.visible=false;(carPool[c.type]=carPool[c.type]||[]).push(c.m);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}
 /* STEERING of the car you drive yourself (not bikes, traffic or police): the wheel winds over slowly while the key is held and comes back quickly when it is let go.
    T = seconds from straight to full lock (the first 12 % goes 3 times faster, so a tap still does something), yaw = fastest turn in rad/s at that speed. c.sl = how far the wheel is over (-1..1), c.sv = the angle that is shown */
-const STR={T0:1,T1:1.35,back:.3,yaw:1.9,v:50,p:1.4};
+const STR={T0:.7,T1:.8,back:.22,yaw:2.3,v:100,p:1.4};
 function ownSteer(c,st,vf,maxSt,hb,dt){const v=Math.abs(vf),lim=Math.min(maxSt,Math.atan(STR.yaw/(1+Math.pow(v/STR.v,STR.p))*2.7/Math.max(1,v)));
   let u=clamp(c.sl==null?c.steer/maxSt:c.sl,-1,1);const T=(STR.T0+(STR.T1-STR.T0)*Math.min(1,v/12))/(hb?1.7:1)/(Math.abs(u)<.12?3:1);
   if(u*st<0||Math.abs(st)<Math.abs(u)){const g=u*st>0?st:0,d=dt/STR.back;u=u>g?Math.max(g,u-d):Math.min(g,u+d);}else u=st>u?Math.min(st,u+dt/T):Math.max(st,u-dt/T);
