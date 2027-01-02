@@ -2061,3 +2061,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Solaria start screen: real faces for Joseph and Oscar (2 Jan 2027)
 - Owner: remove the intro text above the character cards and show the characters' faces instead of colour blocks. The paragraph in `#cNew` (and its dictionary entry) is gone; `.c-char .sw` is now an `<img>` (`covers/joseph.webp`, `covers/oscar.webp`, 480 px, bump their `?v=` when replaced).
 - The portraits are Blender (Cycles) renders of MakeHuman heads dressed like `CHARS` (denim jacket + white tee + stubble, ponytail + red top), with generated hair strands. Build scripts: project files `mat-joseph-oscar/nguon/` (data: Ubuntu package `makehuman-data`). The 3D characters in the game are unchanged.
+
+## Flat roads, marked bad stretches, softer cars (2 Jan 2027, `city.js?v=20270102duong1`)
+- `roadQ(x,z)` 0..1 multiplies `roadGrain`: `RQ0`=.18 on nearly every road, up to 1 on `BADR` stretches, gravel and high mountain roads, .6 on country roads (`rgs()` map for hills and wilds, road kind `mtn`/`hill` in Novaterra), 1 off the road. Smoothed per car in `sp.rq` (`susStep`); also scales sway and camera shake. Deck of the expressway is always `RQ0`.
+- `buildRoadWear`: 8 bad city stretches (40 m, torn asphalt overlay, signs "ĐƯỜNG XẤU" / "ĐANG SỬA ĐƯỜNG", cones when `fix`) hold most potholes, holes and swells. Other streets: rare shallow potholes; signed speed humps kept. Ring, deck and joints milder.
+- `RIDE`: cheap, lux and sport one step softer; bike unchanged.
