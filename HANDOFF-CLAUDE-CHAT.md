@@ -2071,3 +2071,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Owner: ordinary cars fine, but sports and race cars still turned far too late, pulling away and at speed. Cause: all cars had the same steering, and sports cars cover 2 to 3 times the distance while the wheel winds over.
 - `sportK(c)` = 1 for the `sport` family in `RIDE_T`, otherwise from `spec.acc` (16 to 30), so the quick luxury cars (p_classic, p_royal, p_titan, p_raptor) get it too. `SPS` = what those cars get at 1: `T` times quicker wheel, own `yaw` and `v`, `lock` times more lock when slow. Ordinary cars still use `STR` alone.
 - Measured by driving 28 car types with the throttle held (walls off): 90 degrees from standstill .8 to 1 s (before 1.15), at 120 to 250 km/h .8 to .95 s (before 1.2 to 1.5). Distance needed about half. Ordinary cars unchanged at 1.1 to 1.35 when moving.
+
+## Speed humps, yellow rumble strips, softer sports cars (2 Jan 2027, `city.js?v=20270102go1`)
+- `HUMPS`: fixed list of the 64 speed humps (x, z, 1 = street along x). They used to come from the random stream, so changing potholes moved them; (-350,192) is the one in front of the spawn house. Height .16 (was .1).
+- `susStep`: every axle that crosses a `hump` or `strip` gets a push that grows with speed; your own car also loses up to 10 % speed per axle on a hump.
+- `buildStrips()` (before CHRISTMAS, after Novaterra is built): rows of six yellow lines (`STRIPS`, RF type `strip`) on the expressway deck and ground ring, sea bridge, airport causeway, country roads and Novaterra's main roads. Sound `sfx('strip')`.
+- `RIDE.sport` softer.
