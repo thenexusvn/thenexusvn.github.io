@@ -2833,6 +2833,13 @@ function carAir(c,dt){if(dt<=0)return;let f=c.fl;if(c.wet){c.fl=null;c.air=0;ret
   const k=1-Math.exp(-rt*dt);f.p+=(tp-f.p)*k;f.r+=(tr-f.r)*k;c.air=f.air;
   c.mesh.position.set(c.x,f.y+(G[0]-gy>.01&&f.air<=0?G[0]-gy:0),c.z);c.mesh.rotation.order='YXZ';c.mesh.rotation.set(f.p,c.h,f.r);}
 function removeCar(c){c.mesh.visible=false;(carPool[c.type]=carPool[c.type]||[]).push(c.m);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}
+/* STEERING of the car you drive yourself (not bikes, traffic or police): the wheel winds over slowly while the key is held and comes back quickly when it is let go.
+   T = seconds from straight to full lock (the first 12 % goes 3 times faster, so a tap still does something), yaw = fastest turn in rad/s at that speed. c.sl = how far the wheel is over (-1..1), c.sv = the angle that is shown */
+const STR={T0:1.5,T1:2.2,back:.35,yaw:1.5,v:40,p:1.4};
+function ownSteer(c,st,vf,maxSt,hb,dt){const v=Math.abs(vf),lim=Math.min(maxSt,Math.atan(STR.yaw/(1+Math.pow(v/STR.v,STR.p))*2.7/Math.max(1,v)));
+  let u=clamp(c.sl==null?c.steer/maxSt:c.sl,-1,1);const T=(STR.T0+(STR.T1-STR.T0)*Math.min(1,v/12))/(hb?1.7:1)/(Math.abs(u)<.12?3:1);
+  if(u*st<0||Math.abs(st)<Math.abs(u)){const g=u*st>0?st:0,d=dt/STR.back;u=u>g?Math.max(g,u-d):Math.min(g,u+d);}else u=st>u?Math.min(st,u+dt/T):Math.max(st,u-dt/T);
+  c.sl=u;c.steer=u*lim;c.sv=u*maxSt;}
 function carStep(c,dt,thr,brk,st,hb){c.tIn=thr;const fly=c.air>.14;if(fly){thr=brk=0;hb=false;}const MZ=c.x>1700&&c.kind!=='parked'?nvMZ(c.x,c.z):0;
   const s=c.spec,fx=Math.sin(c.h),fz=Math.cos(c.h),rx=-fz,rz=fx;
   let vf=c.vx*fx+c.vz*fz,vl=c.vx*rx+c.vz*rz;
@@ -2841,14 +2848,14 @@ function carStep(c,dt,thr,brk,st,hb){c.tIn=thr;const fly=c.air>.14;if(fly){thr=b
   if(!thr&&!brk&&!fly){vf-=vf*.18*dt+Math.sign(vf)*Math.min(Math.abs(vf),1.2*dt);}
   if(hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),11*dt);
   if(!fly)vl-=vl*Math.min(1,(hb?1.6:s.grip)*dt);
-  const maxSt=.62/(1+Math.abs(vf)/22+Math.max(0,Math.abs(vf)-45)/40);c.steer+=(st*maxSt-c.steer)*Math.min(1,9*dt);
+  const maxSt=.62/(1+Math.abs(vf)/22+Math.max(0,Math.abs(vf)-45)/40);if(c===P.car&&!s.bike)ownSteer(c,st,vf,maxSt,hb,dt);else{c.steer+=(st*maxSt-c.steer)*Math.min(1,9*dt);c.sv=c.steer;}
   const yaw=fly?0:vf*Math.tan(c.steer)/2.7*(hb?1.35:1);c.h-=yaw*dt;
   const nfx=Math.sin(c.h),nfz=Math.cos(c.h),nrx=-nfz,nrz=nfx;
   c.vx=nfx*vf+nrx*vl;c.vz=nfz*vf+nrz*vl;c.vf=vf;
   c.x+=c.vx*dt;c.z+=c.vz*dt;
   // static collision with two circles
   RAIR=c.air||0;if(RAIR<5)lampHits(c);if(!fly&&inHills(c.x,c.z)){const fx=Math.sin(c.h),fz=Math.cos(c.h),sl=(heightAt(c.x-fx*1.4,c.z-fz*1.4)-heightAt(c.x+fx*1.4,c.z+fz*1.4))/2.8,GK=MZ||6.86;c.vx+=fx*GK*sl*dt;c.vz+=fz*GK*sl*dt;}const CO=s.co||1.25,CR=s.cr||1.15;for(const o of(s.offs||[CO,-CO])){const cx=c.x+nfx*o,cz=c.z+nfz*o,p=resolve(cx,cz,CR);if(p){c.x+=p[0];c.z+=p[1];const l=hyp(p[0],p[1])||1,nx=p[0]/l,nz=p[1]/l,vn=c.vx*nx+c.vz*nz;if(vn<0){c.vx-=nx*vn*1.35;c.vz-=nz*vn*1.35;if(-vn>6)dentCar(c,cx-nx*CR,cz-nz*CR,-vn);if(-vn>9)onCrash(c,-vn);}}}RAIR=0;
-  for(const w of c.wheels)w.rotation.x+=vf*dt/c.spec.wr;for(const p of c.steerW)p.rotation.y=-c.steer;
+  for(const w of c.wheels)w.rotation.x+=vf*dt/c.spec.wr;for(const p of c.steerW)p.rotation.y=-c.sv;
   {const dp=susStep(c,dt,vf,yaw);if(dp&&Math.abs(vf)>6){const k=Math.pow(.992,dp);c.vx*=k;c.vz*=k;c.vf*=k;if(c===P.car)c.h+=rnd(-1,1)*.004*dp;}}
   syncCar(c);
 }
@@ -12206,7 +12213,7 @@ function fpState(dt,m){const s=FPS,F=FPL,o=m.o,v=F.v,D0=new Date();s.dt=dt;s.t=t
   s.rpm=F.rpm;s.gear=F.gear;s.boost=F.boost;s.g=F.g;s.trip=F.trip;s.tt=F.tt;s.egt=F.egt;s.pw=F.pw;s.bhp=F.bhp||0;s.tq=F.tq;s.fuel=o._fu;s.temp=o._tc;s.oilT=o._to;s.oil=F.on?clamp(14+F.rpm*48-Math.max(0,o._to-95)*.25,8,60):0;s.volt=F.on?13.7+Math.min(.5,F.rpm)-(tod.day<.4?.25:0):12.4;s.cam=!!FPV.live;fpRadio(s,dt);
   s.hb=0;s.hp=1;s.steer=0;s.thr=0;s.brk=0;s.man=s.sig=0;s.msg=null;
   if(m.k==='car'){if(m.pass){const d=angD(m.h,FPV.ph===undefined?m.h:FPV.ph);FPV.ph=m.h;s.steer=clamp(-d/Math.max(.001,dt)*.35,-.5,.5);}
-    else{s.steer=o.steer||0;s.thr=v>=-.5?Math.max(0,o.tIn||0):0;const sq=spCar()===o;s.brk=K('s')||!sq&&K('arrowdown')||joy.y<-.2?1:0;if(sq){s.man=o.man?1:0;s.sig=SPD.on?o.sig||0:0;s.msg=SPD.mt>0?SPD.msg:null;}s.hb=K(' ')?1:0;s.hp=clamp((o.hp===undefined?100:o.hp)/100,0,1);}}
+    else{s.steer=(o.sv==null?o.steer:o.sv)||0;s.thr=v>=-.5?Math.max(0,o.tIn||0):0;const sq=spCar()===o;s.brk=K('s')||!sq&&K('arrowdown')||joy.y<-.2?1:0;if(sq){s.man=o.man?1:0;s.sig=SPD.on?o.sig||0:0;s.msg=SPD.mt>0?SPD.msg:null;}s.hb=K(' ')?1:0;s.hp=clamp((o.hp===undefined?100:o.hp)/100,0,1);}}
   else if(m.k==='plane'){s.thrP=m.pass?.7:o.thr||0;s.pitch=o.p||0;s.roll=-(o.r||0);s.alt=Math.max(0,o.y-planeGround(o.x,o.z).y);s.ft=s.alt*3.281;const vs=FPV.y0==null?0:(o.y-FPV.y0)/Math.max(.001,dt);s.vs=(s.vs||0)+(vs-(s.vs||0))*Math.min(1,dt*4);FPV.y0=o.y;
     s.ip=m.pass?0:clamp((K('arrowup')?1:0)-(K('arrowdown')?1:0)+(MOBILE?joy.y:0),-1,1);s.it=m.pass?0:clamp((K('d')||K('arrowright')?1:0)-(K('a')||K('arrowleft')?1:0)+joy.x,-1,1);}
   else{s.steer=o.st||0;s.thr=K('w')||K('arrowup')||joy.y>.2?1:0;s.brk=K('s')||K('arrowdown')||joy.y<-.2?1:0;const f=seaFloorAt(o.x,o.z);s.depth=f==null?0:Math.max(0,-f-o.Y.draft);if((F.dht=(F.dht||0)-dt)<=0){F.dht=.25;F.dh.push(s.depth);if(F.dh.length>60)F.dh.shift();}s.dh=F.dh;}
