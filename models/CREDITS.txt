@@ -14,3 +14,7 @@ quan-am-dung.bin (the standing statue in the lotus pond) — "Guanyin" by Diana1
 https://sketchfab.com/3d-models/4b0410c196c6475ba85d527966ea00b6
 License of both: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes for Nexus: meshes simplified, soft shading baked in,
 recoloured (white jade and gold), saved in the game's own small format.
+
+
+covers/joseph.webp and covers/oscar.webp (character cards on the Solaria start screen) are pictures rendered in Blender from MakeHuman models,
+skins and clothes. License of MakeHuman exports: CC0 1.0. Hair and beard were made for Nexus.
