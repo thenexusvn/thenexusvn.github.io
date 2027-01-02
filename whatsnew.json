@@ -1,10 +1,5 @@
 [
  {
-  "at": 1798720719808,
-  "vi": "24 căn nhà, căn hộ, phòng khách sạn và villa giờ mỗi căn một thiết kế, bố trí và nội thất riêng. 4 khách sạn Novaterra, Đồi Mây, Mỏ Bạc và Thuyền Trưởng có sảnh riêng.",
-  "en": "24 homes, flats, hotel suites and villas now each have their own design, layout and furniture. The Novaterra, Cloud Hill, Silver Mine and Captain's hotels each have their own lobby."
- },
- {
   "at": 1798769254257,
   "vi": "Solaria: sửa góc nhìn khi ngồi nhờ xe trong hầm, số tốc độ máy bay chạy đúng",
   "en": "Solaria: fixed the passenger view in the tunnel, and the plane speed now updates"
@@ -97,5 +92,10 @@
   "at": 1798892525079,
   "vi": "Solaria đẹp hơn ở Ultra và Meltdown: nắng hoàng hôn, bóng mềm, mặt nước và đường ướt soi gương, khói lốp, nhòe khi chạy nhanh",
   "en": "Solaria looks better on Ultra and Meltdown: golden hour sun, soft shadows, mirror water and wet roads, tyre smoke, motion blur at speed"
+ },
+ {
+  "at": 1798899738441,
+  "vi": "Solaria: đường bằng phẳng hẳn, lâu lâu có chỗ trũng hoặc nhô làm xe lắc, nghiêng tùy độ êm",
+  "en": "Solaria: flat roads, with a dip or a rise now and then that rocks the car"
  }
 ]

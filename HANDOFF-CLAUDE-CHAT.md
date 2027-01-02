@@ -2113,3 +2113,7 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - PP: `velP` + `mblur` (own car stays sharp; off indoors, in films, planes, boats, rides and with reduced motion), `GD`/`gradeTick` (grades day, gold, night, rain, room), `film`.
 - `RFAC` photo walls now also on Ultra, which keeps its own wall colours (`rfDraw`); `pbrAO` multiplies the occlusion photo into the ground photos.
 - Tests: `_dbg.xf` {XF,XU,XL,frame}. `XF.fdt` fixes the blur time step for screenshots. Checked headless only (software rendering), real frame rate on the owner's computer not measured.
+
+## Flat roads with single dips and rises (2 Jan 2027, `city.js?v=20270102phang1`)
+- `RQ0`=0: no grain at all on normal roads, sway almost off. Bad stretches, country, gravel and mountain roads keep theirs (`roadQ`).
+- `buildDips()` (after `buildStrips`): about 420 single shallow dips (dark patch) and low rises (light patch), RF type `dip` (h<0 sinks, h>0 rises), list `DIPS`, fixed seed. Most sit under one wheel track, so the car leans; `RIDE` decides how much. City, expressway deck and ring, sea bridge, causeway, country roads, Novaterra. Never near humps, strips, river bridges or bad stretches.
