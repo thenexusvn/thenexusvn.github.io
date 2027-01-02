@@ -2092,3 +2092,13 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - Standing: `trmGround` (called in `playerUpdate`), HLV 2 while on a ramp, `trmCam` in `camUpdate`, `trmOption` in `interactOption`, `trmTick` in `step`. The Nexus gates are upstairs (`AIR.deckY`).
 - People: `trmPeople` (walkers on `routes`), `trmCrewTick` (cleaners, robot), `trmSlots`/`trmBakeTick` (seated people and staff, simplified and merged; real people on Ultra through `trmReal`).
 - Sounds: `trmChime`, `trmAnnounce`, `trmSound`. Trip: `save.trmPass` (ticket bought at a kiosk), `trmBagDrop`, `trmArrived`, `trmClaim`, `trmLounge`.
+
+## Chuyến bay thật (2027-01-02, city.js?v=20270102fly1)
+- Khối `FLT` / `flt*` nằm ngay sau khối TRM. Thay phim `napFly` cho khách thường (hàm `napFly` vẫn còn cho chỗ khác gọi).
+- Vé lưu ở `save.trmTk={to,cls:'e'|'b',seat,gate,hour,no}`; giá `FLT.price` (1000/3000). `save.trmPass` cũ được hoàn tiền trong `fltTick`.
+- Lịch bay thật: `fltNext(id,n,min)`, mỗi giờ game 1 chuyến, Nexus cửa 1/2, Novaterra cửa 10/12. `trmFidsDraw`, loa `TRMPA` và quầy đều đọc từ đây.
+- Mua vé `fltShop` / `fltBuy` (qua `openShop('trmkiosk')`), thẻ `trmCard`, dòng nhắc trên màn hình `fltChip`.
+- Máy bay có khoang: `fltBuild` (thân có lỗ cửa sổ, cửa), đậu bằng `fltDock`; sàn `fltGround`, va chạm `fltSolid`/`fltClamp`, camera `fltFree`. Cờ `FLTIN` = đang đi trong khoang, `FLTFL` = đang bay (chặn `banner`).
+- Trạng thái `FLT.st`: dock → seat → fly → arr. Đường bay `fltRoute`, chạy bằng `fltStep`, camera `fltCam` (E đổi 3 góc, F bay luôn/tới nơi luôn, Space đứng dậy khi đang chờ).
+- Ống lồng: `trmBridge` nhận `info.n`, vách phía máy bay mở thành khung cửa. Cửa 10 và 12 không có xe phục vụ.
+- `_dbg.flt` có đủ hàm để thử.
