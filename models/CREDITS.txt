@@ -18,3 +18,5 @@ recoloured (white jade and gold), saved in the game's own small format.
 
 covers/joseph.webp and covers/oscar.webp (character cards on the Solaria start screen) are pictures rendered in Blender from MakeHuman models,
 skins and clothes. License of MakeHuman exports: CC0 1.0. Hair and beard were made for Nexus.
+
+people/ (people.bin.gz, skins, hair, eyes, clothes): bodies, face and body targets, skins, hair and clothes from MakeHuman (makehumancommunity.org), assets released under CC0 1.0. Posed, packed and simplified for Solaria.
