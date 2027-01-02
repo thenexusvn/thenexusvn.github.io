@@ -2117,3 +2117,9 @@ The owner decided the football game was not a good fit and asked to remove it fr
 ## Flat roads with single dips and rises (2 Jan 2027, `city.js?v=20270102phang1`)
 - `RQ0`=0: no grain at all on normal roads, sway almost off. Bad stretches, country, gravel and mountain roads keep theirs (`roadQ`).
 - `buildDips()` (after `buildStrips`): about 420 single shallow dips (dark patch) and low rises (light patch), RF type `dip` (h<0 sinks, h>0 rises), list `DIPS`, fixed seed. Most sit under one wheel track, so the car leans; `RIDE` decides how much. City, expressway deck and ring, sea bridge, causeway, country roads, Novaterra. Never near humps, strips, river bridges or bad stretches.
+
+## Reversing camera with steering lines (2 Jan 2027, `city.js` and `cabin.js?v=20270102lui1`)
+- It had vanished on 31 Dec because the centre screens were enlarged and the old picture stayed behind them. Now `RQ` in `car()` (cabin.js) is the place of the centre screen and the camera always sits on it: move or resize a screen with `sc3` and the camera follows. p_classic has no screen, so a small one pops up in reverse; `tall` uses the upper part, `full` (p_neon) a part near the driver.
+- `rearCam` (cabin.js): wide lens with a slight bend, guide lines (`way`, `pro`) drawn on the road along the real path of the car's tail; red to .9 m, yellow to 1.9 m, green to 3.6 m. `s.rc.cv` = tan(`c.steer`)/2.7, the same turn as in `carStep`: change one, change the other. Checked against real driving: .2 to .4 m off after 3 m at full lock.
+- `fpRear` (city.js): own camera low on the tail, 24 pictures a second (12 on Smooth, phones or slow computers), only while reversing. `F.rv` switches on when rolling back, stays on up to 10 s while standing, off when driving on.
+- `fpSky`: sky in the mirrors and the camera has the colour of the horizon (it was black).
