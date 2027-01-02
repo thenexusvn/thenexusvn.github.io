@@ -2267,7 +2267,7 @@ const CLW=(()=>{
   return{canvasFor,T:T2,B:B2,N:N2,TOPS:TOPS.map(a=>a[0]),BOTS:BOTS.map(a=>a[0]),NAILS:NAILS.map(a=>a[0]),dress,apply,pack,unpack,thumb,nailThumb,WATCH,BAG};})();
 /* ---- REAL PEOPLE (Ultra and Meltdown only): people.js + models/people/. Smooth and Good never load them and keep the simple people above. ---- */
 const RHUM={on:ULTRA,D:null,NX:null,loading:false,full:0,pre:[],t:0,drv:[],err:null};
-function rhLoad(){if(!RHUM.on||RHUM.loading)return;RHUM.loading=true;const V='1',fail=e=>{console.warn('people',e);RHUM.err=String(e&&e.stack||e);RHUM.on=false;RHUM.pre.length=0;};
+function rhLoad(){if(!RHUM.on||RHUM.loading)return;RHUM.loading=true;const V='2',fail=e=>{console.warn('people',e);RHUM.err=String(e&&e.stack||e);RHUM.on=false;RHUM.pre.length=0;};
   const s=document.createElement('script');s.src='/people.js?v='+V;s.onerror=()=>fail('load');s.onload=()=>{try{
     const NX=RHUM.NX=window.NXPeople({T,v:V,base:'/models/people/',shadows:Q.shadows,small:MOBILE,near:MOBILE?.5:INSANE?1.25:1,far:MOBILE?70:150,aniso:Math.min(MOBILE?2:8,MAXANISO||4),item:(k,id)=>(k==='T'?CLW.T:CLW.B)[id],outfit:rhOutfit,dress:rhDress});
     NX.load().then(()=>{RHUM.D=NX.D;for(const p of RHUM.pre){let r=p.HH.root;while(r.parent)r=r.parent;if(r!==scene&&!humanPool.includes(p.HH))continue;rhAdopt(p);}RHUM.pre.length=0;try{rebuildPlayer();}catch(e){console.warn(e);}}).catch(fail);}catch(e){fail(e);}};document.head.appendChild(s);}
@@ -2316,7 +2316,7 @@ function rhDrivers(){const mx=MOBILE?9:17,cx=camera.position.x,cz=camera.positio
   HH.legL.rotation.x=HH.legR.rotation.x=-1.38;HH.knL.rotation.x=HH.knR.rotation.x=1.1;HH.spine.rotation.x=-.1;HH.head.rotation.x=.08;HH.armL.rotation.set(-.92,0,.1);HH.armR.rotation.set(-.92,0,-.1);HH.elL.rotation.x=HH.elR.rotation.x=-.5;HH.grip=1;
   const w=new T.Mesh(WHEELG,RHC.wm||(RHC.wm=new T.MeshStandardMaterial({color:lin('#18191c'),roughness:.7})));w.position.set(S.x,S.hip+.5*S.sc,S.z+.5);par.add(w);b.m.drv.material=RHNO;RHUM.drv.push({c:b,m:b.m.drv,HH,w,look:lk});}
 function rhDrvLook(c){if(c.pseat||c===P.car)return RHUM.pl||(RHUM.pl=playerLook());if(!c.look){c.look=randomLook(c.kind==='police'?'cop':'ped');}return c.look;}
-function makeHumanReal(o){if(o.skin==='#e8e4de'&&o.hair===o.skin)o.noid=1;const H=RHUM.NX.make(o,!!RHUM.full),G=H.G;G.shR.rotation.z=.07;G.shL.rotation.z=-.07;scene.add(H.root);
+function makeHumanReal(o){if(o.skin==='#e8e4de'&&o.hair===o.skin)o.noid=1;const H=RHUM.NX.make(o,!!RHUM.full),G=H.G;G.shR.rotation.z=-.045;G.shL.rotation.z=.045;scene.add(H.root);
   return H.st={root:H.root,hips:G.hips,spine:G.spine,head:G.head,armL:G.shL,armR:G.shR,elL:G.elL,elR:G.elR,legL:G.legL,legR:G.legR,knL:G.knL,knR:G.knR,anL:G.anL,anR:G.anR,wrL:G.wrL,wrR:G.wrR,ph:Math.random()*6,punchT:0,side:1,guard:0,ko:0,koK:0,hitT:0,real:1,nx:H};}
 if(RHUM.on)setTimeout(rhLoad,400);
 

@@ -38,7 +38,7 @@ function skinMat(g,f){const m=new T.MeshStandardMaterial({map:tex('skin_'+g+f.sk
   float lp=clamp((1.-mq.a)*2.1,0.,1.);sk=mix(sk,uL*(.75+.5*mq.r),lp*uB.z);
   vec3 eC=texture2D(ey,vUv*.5+eO).rgb;float eL=dot(eC,vec3(.3,.59,.11)),eS=max(eC.r,max(eC.g,eC.b))-min(eC.r,min(eC.g,eC.b));if(eC.r>eC.b)eC=mix(vec3(eL)*vec3(1.,.97,.94),eL*vec3(.95,.52,.28),smoothstep(.45,.28,eL));if(uB.w>1.5)eC=uA*uT;diffuseColor.rgb*=mix(sk,eC,vE);`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness+.12*(mq.r-.5)+.22*mb-.14*lp,.09,vE);')
-      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=mix(vec3(1.05,.985,.97),vec3(1.),vE);reflectedLight.indirectDiffuse*=mix(1.4,1.,vE);');};
+      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=mix(vec3(1.05,.985,.97),vec3(1.),vE);reflectedLight.indirectDiffuse*=mix(1.22,1.,vE);');};
   m.customProgramCacheKey=()=>'nxp-skin';return m;}
 let CM=null;function clothMat(out){if(!out&&CM)return CM;const m=new T.MeshStandardMaterial({map:tex('cloth_d.webp'),normalMap:tex('cloth_n.webp'),normalScale:new T.Vector2(.9,.9),vertexColors:true,roughness:.86,side:T.DoubleSide,skinning:true});
   const u={oT:{value:out||null}};m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 c2;attribute vec4 c3;attribute vec2 u2;varying vec4 vC2;varying vec4 vC3;varying vec2 vU2;').replace('#include <uv_vertex>','#include <uv_vertex>\nvC2=c2;vC3=c3;vU2=u2;');
@@ -112,7 +112,7 @@ function face(o){const F=!!o.female,g=F?'f':'m';let seed=o.fs;if(WHO[o.who])seed
   f.dn.old=clamp(f.age,-.12,1)*.92;
   // skin picture: by tone and age, then tinted to the exact skin colour of the look
   const dark=L<.13;f.skin=w?w.skin:dark?(f.age>.6?9:f.age>.3?8:7):f.age>.62?(R()<.65?5:6):f.age>.25?(R()<.5?3:4):pick([0,1,1,2,2]);const av=S.D.skin[g+f.skin];f.avg=av;
-  const warm=w?0:nz()*.05;f.tint=sk.map((c,i)=>clamp(lerp(c/av[i],L/(av[0]*.3+av[1]*.59+av[2]*.11),.28)*(.97+(i===0?warm:i===2?-warm:0)),.05,2.4));
+  const warm=w?0:nz()*.05;f.tint=sk.map((c,i)=>clamp(lerp(c/av[i],L/(av[0]*.3+av[1]*.59+av[2]*.11),.08)*(.97+(i===0?warm:i===2?-warm:0)),.05,2.4));
   const red=.012;f.avg=av;
   // hair
   let hc=o.hair||'#1a1410';if(!w&&f.age>.68&&!o.keepHair&&R()<.8)hc=pick(['#8d8a86','#6d6a66','#b9b5ae','#55524e']);
@@ -211,7 +211,7 @@ function rig(d){const L=d.L,v=(a,b)=>new T.Vector3(L[a][0]-(b?L[b][0]:0),L[a][1]
 /* ---------- one person ---------- */
 function adopt(HH){const G={hips:HH.hips,spine:HH.spine,head:HH.head};for(const[s,k]of[['R','R'],['L','L']]){G['sh'+s]=HH['arm'+k];G['el'+s]=HH['el'+k];G['wr'+s]=HH['wr'+k];G['leg'+s]=HH['leg'+k];G['kn'+s]=HH['kn'+k];G['an'+s]=HH['an'+k];}return G;}
 const PA={spine:'hips',head:'spine',shR:'spine',elR:'shR',wrR:'elR',shL:'spine',elL:'shL',wrL:'elL',legR:'hips',knR:'legR',anR:'knR',legL:'hips',knL:'legL',anL:'knL'};
-function fitRig(H){const L=H.d.L;for(const k in PA)H.G[k].position.set(L[k][0]-L[PA[k]][0],L[k][1]-L[PA[k]][1],L[k][2]-L[PA[k]][2]);H.root.scale.multiplyScalar(H.f.h/(H.f.g==='f'?.95:1));}
+function fitRig(H){const L=H.d.L;for(const[k,s]of[['shR',1],['shL',-1]])if(Math.abs(H.G[k].rotation.z-s*.07)<.001)H.G[k].rotation.z=-s*.045;for(const k in PA)H.G[k].position.set(L[k][0]-L[PA[k]][0],L[k][1]-L[PA[k]][1],L[k][2]-L[PA[k]][2]);H.root.scale.multiplyScalar(H.f.h/(H.f.g==='f'?.95:1));}
 function make(o,full,HH){const f=face(o),d=S.D[f.g],R=HH?{root:HH.root,G:adopt(HH)}:rig(d);if(HH)R.sk=new T.Skeleton(JN.map(k=>R.G[k]),JN.map(k=>new T.Matrix4().makeTranslation(-d.L[k][0],-d.L[k][1],-d.L[k][2])));const H={o,f,root:R.root,G:R.G,sk:R.sk,bind:[],W:null,m:null,lod:full?0:1,full:!!full,d};H.W=wear(o,f);if(!HH)R.root.scale.setScalar(f.h);R.root.userData.nxp=H;H.HH=HH;H.st=HH;if(full&&!HH&&ready(f)&&!S.job)build(H);S.all.push(H);return H;}
 function drop(H){if(!H.m)return;for(const m of H.m){H.root.remove(m);m.geometry.dispose();if(m.material!==CM)m.material.dispose();}if(H.ot)H.ot.dispose();if(H.sk.boneTexture){H.sk.boneTexture.dispose();H.sk.boneTexture=null;}H.m=null;H.fs=false;}
 /* open hand or fist (guns, punches, steering wheels) */
