@@ -2038,3 +2038,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `roadGrain(x,z)`: the roughness of every road, also good asphalt, felt under each wheel (size `road` per family). Before, paved roads were perfectly flat. Wheels show only 35 % of it, so they do not float.
 - `sh` = steady camera shake for your own car. To make it all softer or harder: `road`, then `kick` (bridges) and `sh`.
 - Tested headless (14 to 216 km/h, 20 to 144 fps, traffic, bridge) and on the published /dev/ page in the owner's built-in browser; not driven by hand.
+
+## Solaria: cars turn in gradually (2 Jan 2027, `city.js?v=20270102str1`)
+- Owner: a car snapped fully over in under 1 s, and a tap swerved far too much at speed. Cars only; bikes, planes, helicopters and boats stay as they were.
+- `ownSteer` + `STR` (just above `carStep`): only for `P.car` and not a bike. The wheel needs about 2 s to full lock (`T0` slow, `T1` from 43 km/h), returns in `back` s; `yaw`, `v`, `p` cap the turning speed by car speed. The handbrake still turns in 1.7x faster. Traffic and police keep the old steering.
+- `c.sv` = angle shown on the front wheels and the cabin steering wheel; `c.steer` is the real, smaller angle.
+- Measured: 90 degrees in 2.2 s at 20 and 60 km/h, 2.7 s at 110 (before 1.5, 0.8, 0.6). A 0.2 s tap at 60 km/h is 2 degrees (before 25). To tune: `T1` for how slowly it turns in, `yaw` for how tight.
+- Tested headless (20 and 60 fps) and on the published /dev/ page; not driven by hand.
