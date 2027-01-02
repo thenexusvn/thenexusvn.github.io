@@ -2077,3 +2077,10 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `susStep`: every axle that crosses a `hump` or `strip` gets a push that grows with speed; your own car also loses up to 10 % speed per axle on a hump.
 - `buildStrips()` (before CHRISTMAS, after Novaterra is built): rows of six yellow lines (`STRIPS`, RF type `strip`) on the expressway deck and ground ring, sea bridge, airport causeway, country roads and Novaterra's main roads. Sound `sfx('strip')`.
 - `RIDE.sport` softer.
+
+## Real people in Ultra and Meltdown (2 Jan 2027)
+- New `people.js` (`NXPeople`) + `models/people/` (MakeHuman, CC0): one body per sex, ~70 face/body shapes mixed per person, skins, hair, clothes. Loaded only when `RHUM.on` (= `ULTRA`); Smooth and Good never fetch it and keep `makeHuman`'s simple people. `models/people.bin` (old Meltdown body) is no longer used.
+- city.js block "REAL PEOPLE": `rhLoad`, `rhKeep`/`rhAdopt` (people made before the load get the body in place, same joints), `rhDress` (caps, glasses, badges, belts, jewellery from measures), `rhOutfit` (shop clothes), `rhDrivers`.
+- Looks: `o.who` = fixed face (`WHO` in people.js: joseph, oscar, jonathan, philip, mike, henry, rio, michael, han, vuong); `o.job` = face/build/hair by job (`ROLE`: cop, guard, monk, chef, butler, nurse...); `o.fs` = face seed (same seed, same face; `seedLook` sets it so online players agree).
+- Bodies are built a step at a time, nearest first (`tick`), with 3 detail levels; `fist` closes hands for guns and punches. After changing people.js or the data, raise `V` in `rhLoad`.
+- Bake scripts: project files `solaria-nguoi-that/bake-scripts.tgz`.

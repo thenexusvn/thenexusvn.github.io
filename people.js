@@ -112,7 +112,7 @@ function face(o){const F=!!o.female,g=F?'f':'m';let seed=o.fs;if(WHO[o.who])seed
   f.dn.old=clamp(f.age,-.12,1)*.92;
   // skin picture: by tone and age, then tinted to the exact skin colour of the look
   const dark=L<.13;f.skin=w?w.skin:dark?(f.age>.6?9:f.age>.3?8:7):f.age>.62?(R()<.65?5:6):f.age>.25?(R()<.5?3:4):pick([0,1,1,2,2]);const av=S.D.skin[g+f.skin];f.avg=av;
-  const warm=w?0:nz()*.05;f.tint=sk.map((c,i)=>clamp(lerp(c/av[i],L/(av[0]*.3+av[1]*.59+av[2]*.11),.08)*(.97+(i===0?warm:i===2?-warm:0)),.05,2.4));
+  const warm=w?0:nz()*.05;const dim=1-.26*clamp((L-.3)/.3,0,1)*1;f.tint=sk.map((c,i)=>clamp(dim*[1.04,1,.94][i]*lerp(c/av[i],L/(av[0]*.3+av[1]*.59+av[2]*.11),.08)*(.97+(i===0?warm:i===2?-warm:0)),.05,2.4));
   const red=.012;f.avg=av;
   // hair
   let hc=o.hair||'#1a1410';if(!w&&f.age>.68&&!o.keepHair&&R()<.8)hc=pick(['#8d8a86','#6d6a66','#b9b5ae','#55524e']);
