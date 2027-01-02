@@ -2066,3 +2066,8 @@ The owner decided the football game was not a good fit and asked to remove it fr
 - `roadQ(x,z)` 0..1 multiplies `roadGrain`: `RQ0`=.18 on nearly every road, up to 1 on `BADR` stretches, gravel and high mountain roads, .6 on country roads (`rgs()` map for hills and wilds, road kind `mtn`/`hill` in Novaterra), 1 off the road. Smoothed per car in `sp.rq` (`susStep`); also scales sway and camera shake. Deck of the expressway is always `RQ0`.
 - `buildRoadWear`: 8 bad city stretches (40 m, torn asphalt overlay, signs "ĐƯỜNG XẤU" / "ĐANG SỬA ĐƯỜNG", cones when `fix`) hold most potholes, holes and swells. Other streets: rare shallow potholes; signed speed humps kept. Ring, deck and joints milder.
 - `RIDE`: cheap, lux and sport one step softer; bike unchanged.
+
+## Solaria: sports and quick cars steer quicker and tighter (2 Jan 2027, `city.js?v=20270102str4`)
+- Owner: ordinary cars fine, but sports and race cars still turned far too late, pulling away and at speed. Cause: all cars had the same steering, and sports cars cover 2 to 3 times the distance while the wheel winds over.
+- `sportK(c)` = 1 for the `sport` family in `RIDE_T`, otherwise from `spec.acc` (16 to 30), so the quick luxury cars (p_classic, p_royal, p_titan, p_raptor) get it too. `SPS` = what those cars get at 1: `T` times quicker wheel, own `yaw` and `v`, `lock` times more lock when slow. Ordinary cars still use `STR` alone.
+- Measured by driving 28 car types with the throttle held (walls off): 90 degrees from standstill .8 to 1 s (before 1.15), at 120 to 250 km/h .8 to .95 s (before 1.2 to 1.5). Distance needed about half. Ordinary cars unchanged at 1.1 to 1.35 when moving.
